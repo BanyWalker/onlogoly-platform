@@ -12,14 +12,7 @@
 		</ElFormItem>
 		<ElFormItem label="领域" required>
 			<div class="domain-row">
-				<ElSelect v-model="draft.domainId" placeholder="选择既有领域" class="domain-select">
-					<ElOption v-for="domain in domains" :key="domain.domainId" :label="domain.name" :value="domain.domainId">
-						<span class="domain-option">
-							<i class="domain-dot" :style="{ background: domain.color }" />{{ domain.name }}
-						</span>
-					</ElOption>
-				</ElSelect>
-				<ElButton text type="primary" @click="inlineCreate?.open()">添加新的域</ElButton>
+				<DomainSelect v-model="draft.domainId" :bindings="domains" class="domain-select" aria-label="领域" />
 			</div>
 		</ElFormItem>
 		<div v-if="mode === 'edit'" class="meta-block">
@@ -66,15 +59,14 @@
 				</div>
 			</div>
 		</div>
-		<DomainInlineCreate ref="inlineCreate" @created="handleDomainCreated" />
 	</ElForm>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 
 import { relationTargetIds, type AttributeDef, type DomainDef, type GraphRelation } from "../../types";
-import DomainInlineCreate from "../DomainInlineCreate.vue";
+import DomainSelect from "@/components/domain/DomainSelect.vue";
 
 export interface OverviewDraft {
 	id: string;
@@ -93,15 +85,7 @@ const { mode, domains, revision, completeness, attributes, relations } = defineP
 }>();
 
 const draft = defineModel<OverviewDraft>({ required: true });
-const emit = defineEmits<{ (e: "domain-created", domain: DomainDef): void }>();
-
-const inlineCreate = ref<InstanceType<typeof DomainInlineCreate>>();
 const relatedRelations = computed(() => relations.filter(relation => relation.status !== "deprecated" && (relation.sourceType === draft.value.id || relationTargetIds(relation).includes(draft.value.id))));
-
-function handleDomainCreated(domain: DomainDef) {
-	emit("domain-created", domain);
-	draft.value.domainId = domain.domainId;
-}
 
 function validate(): string | null {
 	if (!draft.value.id.trim()) return "标识为必填项";
@@ -112,7 +96,7 @@ function validate(): string | null {
 		return "说明（业务定义）为必填项";
 	}
 	if (!draft.value.domainId) {
-		return "必须选择或创建领域";
+		return "必须选择领域";
 	}
 	return null;
 }

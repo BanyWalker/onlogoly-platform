@@ -12,6 +12,9 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.xiyuan.ontology.terminology.TerminologyReadFacade;
+import com.xiyuan.ontology.terminology.TerminologyFailure;
 
 import com.xiyuan.ontology.modeling.api.ApiException;
 import com.xiyuan.ontology.modeling.api.ErrorDetail;
@@ -50,12 +53,17 @@ public class ModelingService {
 	private final ModelStorage storage;
 
 	private final String workspaceId;
+	private final TerminologyReadFacade terminology;
 
 	private final ModelJsonCodec codec = new ModelJsonCodec();
 
-	public ModelingService(ModelStorage storage, @Value("${xiyuan.workspace.id:ENV-OM-001}") String workspaceId) {
+	public ModelingService(ModelStorage storage, String workspaceId) { this(storage, workspaceId, null); }
+
+	@Autowired
+	public ModelingService(ModelStorage storage, @Value("${xiyuan.workspace.id:ENV-OM-001}") String workspaceId, TerminologyReadFacade terminology) {
 		this.storage = storage;
 		this.workspaceId = workspaceId;
+		this.terminology = terminology;
 	}
 
 	// ---------------------------------------------------------------- 画布与导出
@@ -970,6 +978,19 @@ public class ModelingService {
 
 	private void assertDomainExists(ModelDocument doc, String domainId) {
 		if (findDomain(doc, domainId) == null) {
+			// Adopt a selected directory entry in the same model transaction, including its stable identity.
+			// Existing model domain identities and historical revisions are deliberately preserved.
+			ObjectNode source = null;
+			try { if (terminology != null) source = terminology.domain(domainId); }
+			catch (TerminologyFailure e) { throw ApiException.conflict("DOMAIN_CATALOG_UNAVAILABLE", "术语管理领域目录暂不可用，请恢复后重试"); }
+			if (source != null) {
+				assertGloballyUnique(doc, domainId, null);
+				ObjectNode adopted = JsonNodeFactory.instance.objectNode().put("domainId", domainId).put("terminologyDomainId", domainId)
+					.put("name", source.path("name").asText()).put("code", source.path("code").asText()).put("description", source.path("description").asText());
+				doc.addDomain(adopted);
+				appendRevision(doc, domainId, "CREATE", "从术语管理领域目录选入", adopted);
+				return;
+			}
 			throw ApiException.badRequest("DOMAIN_NOT_FOUND", "归属领域不存在: " + domainId,
 					List.of(new ErrorDetail("domainId", domainId, null)));
 		}

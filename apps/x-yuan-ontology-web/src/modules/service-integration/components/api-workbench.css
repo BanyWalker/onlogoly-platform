@@ -1,4 +1,4 @@
-.api-workbench-dialog.el-dialog {
+.integration-page .api-workbench {
 	--el-text-color-primary: #343b4c;
 	--el-text-color-regular: #525c70;
 	--el-text-color-secondary: #8a91a0;
@@ -12,50 +12,48 @@
 	--ctff-table-row-hover-bg: var(--ctff-brand-color-background);
 
 	display: flex;
+	flex: 1 1 auto;
 	flex-direction: column;
-	width: 1280px;
-	max-width: calc(100vw - 48px);
-	height: min(940px, calc(100dvh - 48px));
-	max-height: calc(100dvh - 48px);
+	width: 100%;
+	min-width: 0;
+	min-height: 0;
 	padding: 0;
 	overflow: hidden;
 	color: var(--el-text-color-primary);
 	background: #fff;
 	border: 1px solid #e9eaf0;
 	border-radius: 12px;
-	box-shadow: 0 20px 80px #26304a24;
 }
 
-.api-workbench-dialog .el-dialog__header {
+.api-workbench-header {
+	display: flex;
 	flex-shrink: 0;
-	padding: 14px 60px 14px 24px;
+	gap: 16px;
+	align-items: center;
+	padding: 12px 24px;
 	margin: 0;
 	border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
-.api-workbench-dialog .el-dialog__headerbtn {
-	top: 5px;
-	right: 8px;
+.integration-page .api-workbench .api-workbench-back {
+	flex-shrink: 0;
+	padding-inline: 8px;
 }
 
-.api-workbench-dialog .el-dialog__body {
+.api-workbench-panel {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
+	min-width: 0;
 	min-height: 0;
 	padding: 0;
 	overflow: hidden;
 	font-size: 13px;
 }
 
-.api-workbench-dialog .el-dialog__footer {
-	flex-shrink: 0;
-	padding: 10px 24px;
-	border-top: 1px solid var(--el-border-color-lighter);
-}
-
-.api-workbench-dialog .api-workbench-heading {
+.integration-page .api-workbench .api-workbench-heading {
 	display: flex;
+	flex: 1;
 	gap: 10px;
 	align-items: center;
 	min-width: 0;
@@ -114,7 +112,7 @@
 	flex-shrink: 0;
 }
 
-.api-workbench-dialog .api-workbench-navigation {
+.integration-page .api-workbench .api-workbench-navigation {
 	display: flex;
 	flex-shrink: 0;
 	align-items: center;
@@ -132,6 +130,9 @@
 
 .api-mode-tabs button {
 	position: relative;
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
 	padding: 0 4px;
 	font: inherit;
 	font-size: 14px;
@@ -139,6 +140,14 @@
 	cursor: pointer;
 	background: transparent;
 	border: 0;
+}
+
+.api-unsaved-dot {
+	flex-shrink: 0;
+	width: 6px;
+	height: 6px;
+	background: var(--ctff-brand-color);
+	border-radius: 50%;
 }
 
 .api-mode-tabs button.is-active {
@@ -168,7 +177,7 @@
 	outline-offset: -2px;
 }
 
-.api-workbench-dialog .api-request-form {
+.integration-page .api-workbench .api-request-form {
 	flex-shrink: 0;
 	padding: 16px 24px 10px;
 	border-bottom: 1px solid var(--el-border-color-lighter);
@@ -180,7 +189,7 @@
 	align-items: center;
 }
 
-.api-workbench-dialog .api-request-toolbar > .el-button {
+.integration-page .api-workbench .api-request-toolbar > .el-button {
 	height: 40px;
 	padding-inline: 18px;
 	margin-left: 0;
@@ -201,7 +210,7 @@
 	border-radius: 8px;
 }
 
-.api-workbench-dialog .api-request-method {
+.integration-page .api-workbench .api-request-method {
 	flex: 0 0 104px;
 	width: 104px;
 }
@@ -232,7 +241,7 @@
 	background: #fdecee;
 }
 
-.api-workbench-dialog .api-request-url {
+.integration-page .api-workbench .api-request-url {
 	flex: 1;
 	min-width: 0;
 	font-family: var(--ctff-font-family-code, monospace);
@@ -286,7 +295,7 @@
 	border-radius: 50%;
 }
 
-.api-workbench-dialog .api-editor-scroll {
+.integration-page .api-workbench .api-editor-scroll {
 	display: block;
 	flex: 1;
 	height: auto;
@@ -312,14 +321,14 @@
 	margin-bottom: 16px;
 }
 
-.api-workbench-dialog h2,
-.api-workbench-dialog h3,
-.api-workbench-dialog h4 {
+.integration-page .api-workbench h2,
+.integration-page .api-workbench h3,
+.integration-page .api-workbench h4 {
 	margin: 0;
 	color: #343b4c;
 }
 
-.api-workbench-dialog h2 {
+.integration-page .api-workbench h2 {
 	max-width: 600px;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -328,12 +337,12 @@
 	white-space: nowrap;
 }
 
-.api-workbench-dialog h3 {
+.integration-page .api-workbench h3 {
 	font-size: 15px;
 	font-weight: 600;
 }
 
-.api-workbench-dialog h4 {
+.integration-page .api-workbench h4 {
 	font-size: 13px;
 	font-weight: 400;
 	color: #7f8798;
@@ -359,34 +368,35 @@
 	color: #9299a6;
 }
 
-.api-workbench-dialog .api-form-grid {
+.integration-page .api-workbench .api-form-grid {
 	gap: 24px;
 }
 
-.api-workbench-dialog .api-basic-form .el-form-item {
+.integration-page .api-workbench .api-basic-form .el-form-item {
 	margin-bottom: 18px;
 }
 
-.api-workbench-dialog .el-form-item__label {
+.integration-page .api-workbench .el-form-item__label {
 	font-size: 12px;
 	color: #81899a;
 }
 
-.api-workbench-dialog .api-workbench-section {
+.integration-page .api-workbench .api-workbench-section {
 	padding: 20px 28px 24px;
 	border-top: 1px solid var(--el-border-color-lighter);
 }
 
-.api-workbench-dialog .api-request-tabs > .el-tabs__header {
+.integration-page .api-workbench .api-request-tabs > .el-tabs__header {
 	margin-bottom: 16px;
+	border-bottom: 0;
 }
 
-.api-workbench-dialog .el-tabs__nav-wrap::after {
+.integration-page .api-workbench .el-tabs__nav-wrap::after {
 	height: 1px;
 	background: #f0f1f5;
 }
 
-.api-workbench-dialog .el-tabs__item {
+.integration-page .api-workbench .el-tabs__item {
 	gap: 5px;
 	height: 40px;
 	font-size: 13px;
@@ -394,21 +404,21 @@
 	color: #7a8294;
 }
 
-.api-workbench-dialog .el-tabs__item.is-active {
+.integration-page .api-workbench .el-tabs__item.is-active {
 	font-weight: 500;
 	color: var(--ctff-brand-color);
 }
 
-.api-workbench-dialog.el-dialog .el-tabs .el-tabs__item.is-active,
-.api-workbench-dialog.el-dialog .el-tabs .el-tabs__item:hover {
+.integration-page .api-workbench .el-tabs .el-tabs__item.is-active,
+.integration-page .api-workbench .el-tabs .el-tabs__item:hover {
 	color: var(--ctff-brand-color);
 }
 
-.api-workbench-dialog.el-dialog .el-tabs .el-tabs__active-bar {
+.integration-page .api-workbench .el-tabs .el-tabs__active-bar {
 	background: var(--ctff-brand-color);
 }
 
-.api-workbench-dialog .api-tab-count {
+.integration-page .api-workbench .api-tab-count {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -436,7 +446,7 @@
 	min-width: 0;
 }
 
-.api-workbench-dialog .api-parameter-type-cell .el-button {
+.integration-page .api-workbench .api-parameter-type-cell .el-button {
 	width: 24px;
 	min-width: 24px;
 	height: 24px;
@@ -448,18 +458,18 @@
 	border-radius: 6px;
 }
 
-.api-workbench-dialog .api-parameter-type-cell .api-parameter-required {
+.integration-page .api-workbench .api-parameter-type-cell .api-parameter-required {
 	padding-top: 5px;
 	font-size: 20px;
 	font-weight: 500;
 }
 
-.api-workbench-dialog .api-parameter-type-cell .api-parameter-required.is-required {
+.integration-page .api-workbench .api-parameter-type-cell .api-parameter-required.is-required {
 	color: #df7b83;
 	background: #fdf1f2;
 }
 
-.api-workbench-dialog .api-parameter-type-cell .api-parameter-settings-button:is(:hover, .is-active) {
+.integration-page .api-workbench .api-parameter-type-cell .api-parameter-settings-button:is(:hover, .is-active) {
 	color: var(--ctff-brand-color);
 	background: var(--ctff-brand-color-background);
 }
@@ -592,7 +602,7 @@
 	margin-bottom: 10px;
 }
 
-.api-workbench-dialog.el-dialog .el-table {
+.integration-page .api-workbench .el-table {
 	--el-table-header-bg-color: #fff;
 	--el-table-header-text-color: #858c9d;
 	--el-table-border-color: #f0f1f5;
@@ -603,98 +613,106 @@
 	border-radius: 0;
 }
 
-.api-workbench-dialog.el-dialog .el-table th.el-table__cell .cell::after {
+.integration-page .api-workbench .el-table th.el-table__cell .cell::after {
 	display: none;
 }
 
-.api-workbench-dialog.el-dialog .el-table th.el-table__cell::before,
-.api-workbench-dialog.el-dialog .el-table th.el-table__cell .cell::before {
+.integration-page .api-workbench .el-table th.el-table__cell::before,
+.integration-page .api-workbench .el-table th.el-table__cell .cell::before {
 	display: none;
 }
 
-.api-workbench-dialog.el-dialog .el-table th.el-table__cell .cell {
+.integration-page .api-workbench .el-table th.el-table__cell .cell {
 	border-right: 0;
 }
 
-.api-workbench-dialog .api-parameter-table .el-input.is-disabled .el-input__inner {
+.integration-page .api-workbench .api-parameter-table .el-input.is-disabled .el-input__inner {
 	-webkit-text-fill-color: #758093;
 }
 
-.api-debug-dialog.api-workbench-dialog .el-checkbox__inner {
+.integration-page .api-workbench .api-debug-panel .el-checkbox__inner {
 	background: #fff;
 	border-color: #dce0e8;
 }
 
-.api-debug-dialog.api-workbench-dialog .el-checkbox__input.is-checked .el-checkbox__inner {
+.integration-page .api-workbench .api-debug-panel .el-checkbox__input.is-checked .el-checkbox__inner {
 	background: #fff;
 	border-color: #a6d8b8;
 }
 
-.api-debug-dialog.api-workbench-dialog .el-checkbox__input.is-checked .el-checkbox__inner::after {
+.integration-page .api-workbench .api-debug-panel .el-checkbox__input.is-checked .el-checkbox__inner::after {
 	border-color: #69b587;
 }
 
-.api-workbench-dialog.el-dialog .el-table th.el-table__cell {
+.integration-page .api-workbench .el-table th.el-table__cell {
 	height: 38px;
 	font-weight: 500;
 	background: #fff;
 }
 
-.api-workbench-dialog.el-dialog .el-table th.el-table__cell::after {
+.integration-page .api-workbench .el-table th.el-table__cell::after {
 	display: none;
 }
 
-.api-workbench-dialog .api-schema-row .el-input__wrapper,
-.api-workbench-dialog .api-schema-row .el-select__wrapper {
+.integration-page .api-workbench .api-schema-row .el-input__wrapper,
+.integration-page .api-workbench .api-schema-row .el-select__wrapper {
 	background: transparent;
 	box-shadow: none;
 }
 
-.api-workbench-dialog .api-schema-row :is(.el-input__wrapper, .el-select__wrapper):hover {
+.integration-page .api-workbench .api-schema-row :is(.el-input__wrapper, .el-select__wrapper):hover {
 	background: var(--ctff-brand-color-background);
 }
 
-.api-workbench-dialog .api-schema-row .el-input__wrapper.is-focus,
-.api-workbench-dialog .api-schema-row .el-select__wrapper.is-focused {
+.integration-page .api-workbench .api-schema-row .el-input__wrapper.is-focus,
+.integration-page .api-workbench .api-schema-row .el-select__wrapper.is-focused {
 	box-shadow: 0 0 0 1px var(--ctff-brand-color-disabled-border) inset;
 }
 
-.api-workbench-dialog .api-table-heading {
+.integration-page .api-workbench .api-table-heading {
 	background: #fff;
 }
 
-.api-workbench-dialog .el-table .cell {
+.integration-page .api-workbench .el-table .cell {
 	padding-inline: 10px;
 }
 
-.api-workbench-dialog :is(.api-parameter-table, .api-debug-parameter-table) .el-input__wrapper,
-.api-workbench-dialog .api-parameter-table .el-select__wrapper {
+.integration-page .api-workbench .el-table .cell > .el-button {
+	padding-inline: 0;
+}
+
+.integration-page .api-workbench .el-table .cell > .el-button:not(:last-child)::after {
+	display: none;
+}
+
+.integration-page .api-workbench :is(.api-parameter-table, .api-debug-parameter-table) .el-input__wrapper,
+.integration-page .api-workbench .api-parameter-table .el-select__wrapper {
 	padding-inline: 6px;
 	background: transparent;
 	box-shadow: none;
 }
 
-.api-workbench-dialog :is(.api-parameter-table, .api-debug-parameter-table) .el-input__wrapper:hover,
-.api-workbench-dialog .api-parameter-table .el-select__wrapper:hover {
+.integration-page .api-workbench :is(.api-parameter-table, .api-debug-parameter-table) .el-input__wrapper:hover,
+.integration-page .api-workbench .api-parameter-table .el-select__wrapper:hover {
 	background: var(--ctff-brand-color-background);
 }
 
-.api-workbench-dialog :is(.api-parameter-table, .api-debug-parameter-table) .el-input__wrapper.is-focus,
-.api-workbench-dialog .api-parameter-table .el-select__wrapper.is-focused {
+.integration-page .api-workbench :is(.api-parameter-table, .api-debug-parameter-table) .el-input__wrapper.is-focus,
+.integration-page .api-workbench .api-parameter-table .el-select__wrapper.is-focused {
 	box-shadow: 0 0 0 1px var(--ctff-brand-color-disabled-border) inset;
 }
 
-.api-workbench-dialog .el-table__empty-block {
+.integration-page .api-workbench .el-table__empty-block {
 	min-height: 38px;
 }
 
-.api-workbench-dialog .el-table__empty-text {
+.integration-page .api-workbench .el-table__empty-text {
 	font-size: 12px;
 	line-height: 38px;
 	color: #b0b5c1;
 }
 
-.api-workbench-dialog .api-add-parameter-row {
+.integration-page .api-workbench .api-add-parameter-row {
 	justify-content: flex-start;
 	width: 100%;
 	height: 36px;
@@ -730,7 +748,7 @@
 	font-size: 22px;
 }
 
-.api-workbench-dialog .api-auth-summary {
+.integration-page .api-workbench .api-auth-summary {
 	padding: 12px 16px;
 	background: var(--el-fill-color-light);
 	border-radius: 6px;
@@ -740,7 +758,7 @@
 	max-width: 680px;
 }
 
-.api-workbench-dialog .api-response-statusbar {
+.integration-page .api-workbench .api-response-statusbar {
 	flex-wrap: nowrap;
 	gap: 16px;
 	margin-bottom: 18px;
@@ -752,7 +770,7 @@
 	min-width: 0;
 }
 
-.api-workbench-dialog .api-response-status-tabs > .el-tabs__header {
+.integration-page .api-workbench .api-response-status-tabs > .el-tabs__header {
 	margin: 0;
 }
 
@@ -760,7 +778,7 @@
 	display: none;
 }
 
-.api-workbench-dialog .api-response-status-tabs .el-tabs__nav-wrap::after {
+.integration-page .api-workbench .api-response-status-tabs .el-tabs__nav-wrap::after {
 	display: none;
 }
 
@@ -786,20 +804,7 @@
 	color: #da6975;
 }
 
-.api-workbench-footer,
-.api-workbench-footer > span {
-	display: flex;
-	gap: 7px;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.api-workbench-footer > span {
-	font-size: 11px;
-	color: #959cac;
-}
-
-.api-workbench-dialog .api-editor-error {
+.integration-page .api-workbench .api-editor-error {
 	flex-shrink: 0;
 	width: auto;
 	margin: 10px 24px 0;
@@ -827,24 +832,24 @@
 	overflow: hidden;
 }
 
-.api-workbench-dialog .api-debug-tabs {
+.integration-page .api-workbench .api-debug-tabs {
 	display: flex;
 	flex-direction: column;
 	height: 100%;
 }
 
-.api-workbench-dialog .api-debug-tabs > .el-tabs__header {
+.integration-page .api-workbench .api-debug-tabs > .el-tabs__header {
 	flex-shrink: 0;
 }
 
-.api-workbench-dialog .api-debug-tabs > .el-tabs__content {
+.integration-page .api-workbench .api-debug-tabs > .el-tabs__content {
 	flex: 1;
 	min-height: 0;
 	padding-bottom: 12px;
 	overflow: auto;
 }
 
-.api-workbench-dialog .api-debug-section {
+.integration-page .api-workbench .api-debug-section {
 	margin-bottom: 22px;
 }
 
@@ -947,11 +952,11 @@
 	color: #aab0bd;
 }
 
-.api-workbench-dialog .api-response-tabs {
+.integration-page .api-workbench .api-response-tabs {
 	flex-shrink: 0;
 }
 
-.api-workbench-dialog .api-response-tabs > .el-tabs__header {
+.integration-page .api-workbench .api-response-tabs > .el-tabs__header {
 	margin-bottom: 0;
 }
 
@@ -995,7 +1000,7 @@
 }
 
 @media (width <= 760px) {
-	.api-editor-dialog .api-workbench-heading {
+	.integration-page .api-workbench .api-workbench-heading {
 		flex-wrap: wrap;
 		row-gap: 6px;
 	}
@@ -1005,31 +1010,32 @@
 		margin-left: 37px;
 	}
 
-	.api-workbench-dialog.el-dialog {
-		max-width: calc(100vw - 16px);
-		height: calc(100dvh - 16px);
-		max-height: calc(100dvh - 16px);
+	.api-workbench-header {
+		gap: 8px;
+		padding-inline: 12px;
 	}
 
-	.api-workbench-dialog :is(.api-workbench-navigation, .api-request-form, .api-debug-request-pane, .api-debug-response-pane) {
+	.integration-page
+		.api-workbench
+		:is(.api-workbench-navigation, .api-request-form, .api-debug-request-pane, .api-debug-response-pane) {
 		padding-inline: 16px;
 	}
 
-	.api-workbench-dialog :is(.api-overview-section, .api-workbench-section) {
+	.integration-page .api-workbench :is(.api-overview-section, .api-workbench-section) {
 		padding-inline: 16px;
 	}
 
-	.api-workbench-dialog .api-form-grid {
+	.integration-page .api-workbench .api-form-grid {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0;
 	}
 
-	.api-workbench-dialog .api-request-method {
+	.integration-page .api-workbench .api-request-method {
 		flex-basis: 88px;
 		width: 88px;
 	}
 
-	.api-workbench-dialog .api-request-toolbar > .el-button {
+	.integration-page .api-workbench .api-request-toolbar > .el-button {
 		padding-inline: 10px;
 	}
 
@@ -1043,21 +1049,16 @@
 
 	.api-workbench-heading .api-heading-id,
 	.api-section-heading > .api-editor-hint,
-	.api-owner,
-	.api-workbench-footer > span {
+	.api-owner {
 		display: none;
 	}
 
-	.api-workbench-dialog h2 {
+	.integration-page .api-workbench h2 {
 		max-width: 180px;
 		font-size: 17px;
 	}
 
-	.api-workbench-footer {
-		justify-content: flex-end;
-	}
-
-	.api-workbench-dialog .api-response-statusbar {
+	.integration-page .api-workbench .api-response-statusbar {
 		flex-wrap: wrap;
 	}
 

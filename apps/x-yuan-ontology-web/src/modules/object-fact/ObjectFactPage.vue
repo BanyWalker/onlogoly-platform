@@ -28,15 +28,7 @@
 					><template #prefix
 						><ElIcon><Search /></ElIcon></template
 				></ElInput>
-				<ElSelect
-					v-model="store.filters.domain"
-					size="small"
-					clearable
-					filterable
-					class="fact-domain-filter"
-					placeholder="全部领域"
-					><ElOption v-for="domain in store.catalog.domains" :key="domain.domainId" :value="domain.domainId" :label="domain.name"
-				/></ElSelect>
+				<DomainSelect v-model="store.filters.domain" :bindings="store.catalog.domains" size="small" clearable class="fact-domain-filter" placeholder="全部领域" aria-label="领域筛选" />
 				<ElSelect v-model="store.filters.mark" size="small" clearable class="fact-mark-filter" placeholder="一致性标记"
 					><ElOption label="待复核" value="pendingReview" /><ElOption label="引用失效" value="invalidRef"
 				/></ElSelect>
@@ -272,6 +264,7 @@
 </template>
 
 <script setup lang="ts">
+import DomainSelect from "@/components/domain/DomainSelect.vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import {

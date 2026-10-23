@@ -67,9 +67,9 @@
 				><ElFormItem label="HTTP 状态码"
 					><ElSelect v-model="newCode" filterable allow-create default-first-option aria-label="新增响应状态码"
 						><ElOption
-							v-for="code in ['200', '201', '202', '204', '400', '401', '403', '404', '409', '500', '503', 'default']"
+							v-for="(meaning, code) in statusMeanings"
 							:key="code"
-							:label="code"
+							:label="`${code} ${meaning}`"
 							:value="code" /></ElSelect></ElFormItem
 				><ElFormItem label="说明"><ElInput v-model="newDescription" placeholder="响应结果说明" /></ElFormItem
 			></ElForm>
@@ -104,6 +104,20 @@ const statusNames: Record<string, string> = {
 	"409": "Conflict",
 	"500": "Internal Server Error",
 	"503": "Service Unavailable"
+};
+const statusMeanings: Record<string, string> = {
+	"200": "成功",
+	"201": "已创建",
+	"202": "已接受请求",
+	"204": "无响应内容",
+	"400": "请求错误",
+	"401": "未认证",
+	"403": "禁止访问",
+	"404": "资源未找到",
+	"409": "资源冲突",
+	"500": "服务器内部错误",
+	"503": "服务不可用",
+	default: "其他未定义状态码的响应"
 };
 const responseDefinitions = computed(() =>
 	Object.fromEntries(Object.entries(props.modelValue).filter(([code]) => !code.startsWith("x-")))

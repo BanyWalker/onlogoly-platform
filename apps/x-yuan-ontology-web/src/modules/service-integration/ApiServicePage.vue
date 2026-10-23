@@ -14,7 +14,7 @@
 
 		<div v-if="error" class="page-alert"><ElAlert type="error" :title="error.message" show-icon :closable="false" /></div>
 
-		<section class="service-layout">
+		<section v-show="!apiWorkspaceVisible" class="service-layout">
 			<aside class="service-directory">
 				<div class="directory-toolbar">
 					<strong>服务目录</strong>
@@ -51,7 +51,7 @@
 								<div class="api-summary-field"><dt>版本</dt><dd class="mono">{{ selectedService.version || "待配置" }}</dd></div>
 								<div class="api-summary-field"><dt>环境</dt><dd>{{ selectedService.environment || "待配置" }}</dd></div>
 								<div class="api-summary-field"><dt>认证方式</dt><dd><template v-if="selectedService.auth?.configured">{{ selectedService.auth.masked || "已配置" }}</template><ElTag v-else size="small" type="warning">待配置</ElTag></dd></div>
-								<div class="api-summary-field"><dt>领域归属</dt><dd>{{ selectedService.domainId }}</dd></div>
+								<div class="api-summary-field"><dt>领域归属</dt><dd>{{ domainCatalog.label(selectedService.domainId) }}</dd></div>
 								<div class="api-summary-field"><dt>责任方</dt><dd>{{ selectedService.owner }}</dd></div>
 							</dl>
 						</section>
@@ -76,6 +76,8 @@
 			<ElEmpty v-else description="选择或登记一个 API 服务" class="detail-empty" />
 		</section>
 
+		<ApiWorkspace v-model="apiWorkspaceVisible" :api="editingApi" :service="selectedService" :saving="saving" :initial-mode="workspaceMode" :sending="debugSending" :result="debugResult" :error="debugError" @save="saveApi" @debug="sendDebug" />
+
 		<ElDialog v-model="serviceDialogVisible" class="integration-dialog" :title="editingService ? '编辑 API 服务' : '登记 API 服务'" width="800px" destroy-on-close align-center>
 			<ElForm class="registration-form" :model="serviceForm" label-position="top">
 				<ElFormItem label="服务标识" required><ElInput v-model="serviceForm.id" :disabled="!!editingService" placeholder="例如 API-ITSM" /></ElFormItem>
@@ -84,7 +86,7 @@
 				<div class="form-two-col">
 					<ElFormItem label="版本" required><ElInput v-model="serviceForm.version" placeholder="v1" /></ElFormItem>
 					<ElFormItem label="环境" required><ElSelect v-model="serviceForm.environment"><ElOption label="生产" value="生产" /><ElOption label="预发" value="预发" /><ElOption label="测试" value="测试" /></ElSelect></ElFormItem>
-					<ElFormItem label="领域" required><ElInput v-model="serviceForm.domainId" placeholder="例如 DOMAIN-OPS" /></ElFormItem>
+					<ElFormItem label="领域" required><DomainSelect v-model="serviceForm.domainId" aria-label="领域" /></ElFormItem>
 					<ElFormItem label="责任方" required><ElInput v-model="serviceForm.owner" placeholder="例如 运维平台团队" /></ElFormItem>
 				</div>
 				<ElFormItem label="基础地址" required><ElInput v-model="serviceForm.baseUrl" placeholder="https://api.example.com" /></ElFormItem>
@@ -93,8 +95,6 @@
 			</ElForm>
 			<template #footer><ElButton @click="serviceDialogVisible = false">取消</ElButton><ElButton type="primary" :loading="saving" @click="saveService">保存草稿</ElButton></template>
 		</ElDialog>
-		<ApiEditorDialog v-model="apiDialogVisible" :api="editingApi" :service="selectedService" :saving="saving" @save="saveApi" @save-debug="saveApi($event, true)" />
-		<ApiDebugDialog v-model="debugDialogVisible" :api="debugApi" :service="selectedService" :sending="debugSending" :result="debugResult" :error="debugError" @send="sendDebug" @edit="editDebugApi" />
 		<ElDialog v-model="mappingDialogVisible" class="integration-dialog" title="新增本体映射" width="560px" destroy-on-close align-center>
 			<ElForm :model="mappingForm" label-position="top">
 				<ElFormItem label="API" required><ElSelect v-model="mappingForm.apiId" style="width: 100%"><ElOption v-for="api in selectedService?.apis || []" :key="api.id" :label="api.name || api.id" :value="api.id" /></ElSelect></ElFormItem>
@@ -104,18 +104,19 @@
 			</ElForm>
 			<template #footer><ElButton @click="mappingDialogVisible = false">取消</ElButton><ElButton type="primary" :loading="saving" @click="saveMapping">保存映射</ElButton></template>
 		</ElDialog>
-		<ElDialog v-model="importDialogVisible" class="integration-dialog" title="从 OpenAPI 导入服务" width="760px" destroy-on-close align-center><ElAlert title="支持 OpenAPI 3.0.x JSON。文档中的 info、servers 会自动带入；下方治理字段可覆盖自动解析结果。" type="info" :closable="false" /><ElForm :model="importForm" label-position="top" class="import-form"><div class="form-two-col"><ElFormItem label="服务标识"><ElInput v-model="importForm.id" placeholder="留空则根据标题生成" /></ElFormItem><ElFormItem label="服务名称"><ElInput v-model="importForm.name" placeholder="留空则读取 info.title" /></ElFormItem><ElFormItem label="版本"><ElInput v-model="importForm.version" placeholder="留空则读取 info.version" /></ElFormItem><ElFormItem label="环境"><ElSelect v-model="importForm.environment"><ElOption label="生产" value="生产" /><ElOption label="预发" value="预发" /><ElOption label="测试" value="测试" /></ElSelect></ElFormItem><ElFormItem label="领域"><ElInput v-model="importForm.domainId" placeholder="DOMAIN-OPS" /></ElFormItem><ElFormItem label="责任方"><ElInput v-model="importForm.owner" placeholder="服务接入管理员" /></ElFormItem></div><ElFormItem label="基础地址"><ElInput v-model="importForm.baseUrl" placeholder="留空则读取 servers[0].url" /></ElFormItem><ElFormItem label="服务说明"><ElInput v-model="importForm.definition" type="textarea" :rows="2" placeholder="留空则读取 info.description" /></ElFormItem><ElFormItem label="OpenAPI JSON"><ElInput v-model="importForm.documentText" class="openapi-input" type="textarea" :rows="10" placeholder="粘贴 OpenAPI 3.0.x JSON" /></ElFormItem></ElForm><template #footer><ElButton @click="importDialogVisible = false">取消</ElButton><ElButton type="primary" :loading="saving" @click="handleImportService">解析并导入</ElButton></template></ElDialog>
+		<ElDialog v-model="importDialogVisible" class="integration-dialog" title="从 OpenAPI 导入服务" width="760px" destroy-on-close align-center><ElAlert title="支持 OpenAPI 3.0.x JSON。文档中的 info、servers 会自动带入；下方治理字段可覆盖自动解析结果。" type="info" :closable="false" /><ElForm :model="importForm" label-position="top" class="import-form"><div class="form-two-col"><ElFormItem label="服务标识"><ElInput v-model="importForm.id" placeholder="留空则根据标题生成" /></ElFormItem><ElFormItem label="服务名称"><ElInput v-model="importForm.name" placeholder="留空则读取 info.title" /></ElFormItem><ElFormItem label="版本"><ElInput v-model="importForm.version" placeholder="留空则读取 info.version" /></ElFormItem><ElFormItem label="环境"><ElSelect v-model="importForm.environment"><ElOption label="生产" value="生产" /><ElOption label="预发" value="预发" /><ElOption label="测试" value="测试" /></ElSelect></ElFormItem><ElFormItem label="领域" required><DomainSelect v-model="importForm.domainId" aria-label="领域" clearable /></ElFormItem><ElFormItem label="责任方"><ElInput v-model="importForm.owner" placeholder="服务接入管理员" /></ElFormItem></div><ElFormItem label="基础地址"><ElInput v-model="importForm.baseUrl" placeholder="留空则读取 servers[0].url" /></ElFormItem><ElFormItem label="服务说明"><ElInput v-model="importForm.definition" type="textarea" :rows="2" placeholder="留空则读取 info.description" /></ElFormItem><ElFormItem label="OpenAPI JSON"><ElInput v-model="importForm.documentText" class="openapi-input" type="textarea" :rows="10" placeholder="粘贴 OpenAPI 3.0.x JSON" /></ElFormItem></ElForm><template #footer><ElButton @click="importDialogVisible = false">取消</ElButton><ElButton type="primary" :loading="saving" @click="handleImportService">解析并导入</ElButton></template></ElDialog>
 	</div>
 </template>
 
 <script setup lang="ts">
+import DomainSelect from "@/components/domain/DomainSelect.vue";
+import { useDomainCatalog } from "@/components/domain/catalog";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { Bell, ChromeFilled, Coin, DataLine, Document, Edit, InfoFilled, Plus, Search, SetUp } from "@element-plus/icons-vue";
 
 import { apiServiceApi } from "./api";
-import ApiEditorDialog from "./components/ApiEditorDialog.vue";
-import ApiDebugDialog from "./components/ApiDebugDialog.vue";
+import ApiWorkspace from "./components/ApiWorkspace.vue";
 import ApiAuthEditor from "./components/ApiAuthEditor.vue";
 import type { ApiAuthConfig, ApiCallLog, ApiDebugRequest, ApiDefinition, ApiError, ApiMapping, ApiService, ApiSnapshot, ApiTestResult } from "./types";
 
@@ -133,19 +134,19 @@ const snapshots = ref<ApiSnapshot[]>([]);
 const logs = ref<ApiCallLog[]>([]);
 const mappings = ref<ApiMapping[]>([]);
 const serviceDialogVisible = ref(false);
-const apiDialogVisible = ref(false);
-const debugDialogVisible = ref(false);
+const apiWorkspaceVisible = ref(false);
+const workspaceMode = ref<"edit" | "debug">("edit");
 const importDialogVisible = ref(false);
 const mappingDialogVisible = ref(false);
 const editingService = ref<ApiService | null>(null);
 const editingApi = ref<ApiDefinition | null>(null);
-const debugApi = ref<ApiDefinition | null>(null);
 const debugSending = ref(false);
 const debugResult = ref<ApiTestResult | null>(null);
 const debugError = ref("");
 const serviceAuth = ref<ApiAuthConfig>({ authType: "NONE" });
-const serviceForm = reactive<Partial<ApiService>>({ id: "", name: "", definition: "", domainId: "DOMAIN-OPS", owner: "", version: "v1", baseUrl: "", environment: "测试", timeoutMs: 10000 });
-const importForm = reactive({ id: "", name: "", definition: "", version: "", baseUrl: "", environment: "测试", domainId: "DOMAIN-OPS", owner: "服务接入管理员", documentText: "" });
+const domainCatalog = useDomainCatalog();
+const serviceForm = reactive<Partial<ApiService>>({ id: "", name: "", definition: "", domainId: "", owner: "", version: "v1", baseUrl: "", environment: "测试", timeoutMs: 10000 });
+const importForm = reactive({ id: "", name: "", definition: "", version: "", baseUrl: "", environment: "测试", domainId: "", owner: "服务接入管理员", documentText: "" });
 const mappingForm = reactive({ apiId: "", targetRef: "", mappingKind: "RESULT", description: "" });
 
 const statusFilters = [{ label: "全部", value: "" }, { label: "已启用", value: "ENABLED" }, { label: "草稿", value: "DRAFT" }, { label: "已禁用", value: "DISABLED" }];
@@ -163,7 +164,7 @@ function missingPublishFields(service: ApiService): string[] {
 		["业务说明", service.definition],
 		["版本", service.version],
 		["环境", service.environment],
-		["领域", service.domainId],
+		["领域", domainCatalog.label(service.domainId)],
 		["责任方", service.owner],
 		["基础地址", service.baseUrl]
 	].filter(([, value]) => !String(value ?? "").trim()).map(([label]) => label);
@@ -206,12 +207,12 @@ async function selectService(id: string) {
 	}
 	catch (cause) { error.value = cause as ApiError; }
 }
-function openCreateService() { editingService.value = null; Object.assign(serviceForm, { id: "", name: "", definition: "", domainId: "DOMAIN-OPS", owner: "", version: "v1", baseUrl: "", environment: "测试", timeoutMs: 10000 }); serviceDialogVisible.value = true; }
+function openCreateService() { editingService.value = null; Object.assign(serviceForm, { id: "", name: "", definition: "", domainId: "", owner: "", version: "v1", baseUrl: "", environment: "测试", timeoutMs: 10000 }); serviceDialogVisible.value = true; }
 function openEditService() { if (!selectedService.value) return; editingService.value = selectedService.value; Object.assign(serviceForm, selectedService.value); serviceDialogVisible.value = true; }
-function openCreateApi() { editingApi.value = null; apiDialogVisible.value = true; }
-function openEditApi(api: ApiDefinition) { editingApi.value = api; apiDialogVisible.value = true; }
-function openDebug(api: ApiDefinition) { debugApi.value = api; debugResult.value = null; debugError.value = ""; debugDialogVisible.value = true; }
-function editDebugApi() { if (!debugApi.value || debugSending.value) return; debugDialogVisible.value = false; openEditApi(selectedService.value?.apis.find(api => api.id === debugApi.value?.id) ?? debugApi.value); }
+function openApiWorkspace(api: ApiDefinition | null, mode: "edit" | "debug") { editingApi.value = api; workspaceMode.value = mode; debugResult.value = null; debugError.value = ""; apiWorkspaceVisible.value = true; }
+function openCreateApi() { openApiWorkspace(null, "edit"); }
+function openEditApi(api: ApiDefinition) { openApiWorkspace(api, "edit"); }
+function openDebug(api: ApiDefinition) { openApiWorkspace(api, "debug"); }
 function openFirstApiDebug() { const api = selectedService.value?.apis[0]; if (api) openDebug(api); }
 function apiName(id: string) { return selectedService.value?.apis.find(api => api.id === id)?.name || id; }
 async function loadLogs() {
@@ -269,8 +270,8 @@ async function removeMapping(mapping: ApiMapping) {
 		if (cause !== "cancel") ElMessage.error((cause as ApiError).message || "删除映射失败");
 	}
 }
-async function saveService() { if (!serviceForm.id) { ElMessage.warning("请填写服务标识"); return; } saving.value = true; try { const authType = serviceAuth.value.authType || "NONE"; const configured = authType !== "NONE" && Boolean(serviceAuth.value.apiKeyValue || serviceAuth.value.token || serviceAuth.value.password || serviceAuth.value.headerValue); const body = { id: serviceForm.id, name: serviceForm.name, definition: serviceForm.definition, domainId: serviceForm.domainId, owner: serviceForm.owner, version: serviceForm.version, baseUrl: serviceForm.baseUrl, environment: serviceForm.environment, timeoutMs: serviceForm.timeoutMs, auth: { ...serviceAuth.value, authType, configured: configured || editingService.value?.auth?.configured || false, masked: configured ? "已配置" : editingService.value?.auth?.masked || "未配置" } }; const updated = editingService.value ? await apiServiceApi.update(editingService.value.id, { ...body, revision: editingService.value.revision }) : await apiServiceApi.create(body); await loadServices(); selectedId.value = updated.id; await selectService(updated.id); serviceDialogVisible.value = false; ElMessage.success("API 服务草稿已保存"); } catch (cause) { ElMessage.error((cause as ApiError).message || "保存失败"); } finally { saving.value = false; } }
-async function saveApi(body: Partial<ApiDefinition>, debugAfterSave = false) { if (!selectedService.value) return; saving.value = true; try { const saved = editingApi.value ? await apiServiceApi.updateApi(selectedService.value.id, editingApi.value.id, body) : await apiServiceApi.createApi(selectedService.value.id, body); await selectService(selectedService.value.id); apiDialogVisible.value = false; ElMessage.success(editingApi.value ? "API 编辑成功" : "API 新增成功"); if (debugAfterSave) openDebug(selectedService.value.apis.find(api => api.id === saved.id) ?? saved); } catch (cause) { ElMessage.error((cause as ApiError).message || "API 保存失败"); } finally { saving.value = false; } }
+async function saveService() { if (!serviceForm.domainId) { ElMessage.warning("请选择领域"); return; } if (!serviceForm.id) { ElMessage.warning("请填写服务标识"); return; } saving.value = true; try { const authType = serviceAuth.value.authType || "NONE"; const configured = authType !== "NONE" && Boolean(serviceAuth.value.apiKeyValue || serviceAuth.value.token || serviceAuth.value.password || serviceAuth.value.headerValue); const body = { id: serviceForm.id, name: serviceForm.name, definition: serviceForm.definition, domainId: serviceForm.domainId, owner: serviceForm.owner, version: serviceForm.version, baseUrl: serviceForm.baseUrl, environment: serviceForm.environment, timeoutMs: serviceForm.timeoutMs, auth: { ...serviceAuth.value, authType, configured: configured || editingService.value?.auth?.configured || false, masked: configured ? "已配置" : editingService.value?.auth?.masked || "未配置" } }; const updated = editingService.value ? await apiServiceApi.update(editingService.value.id, { ...body, revision: editingService.value.revision }) : await apiServiceApi.create(body); await loadServices(); selectedId.value = updated.id; await selectService(updated.id); serviceDialogVisible.value = false; ElMessage.success("API 服务草稿已保存"); } catch (cause) { ElMessage.error((cause as ApiError).message || "保存失败"); } finally { saving.value = false; } }
+async function saveApi(body: Partial<ApiDefinition>) { if (!selectedService.value) return; saving.value = true; try { if (editingApi.value) await apiServiceApi.updateApi(selectedService.value.id, editingApi.value.id, body); else await apiServiceApi.createApi(selectedService.value.id, body); await selectService(selectedService.value.id); apiWorkspaceVisible.value = false; ElMessage.success(editingApi.value ? "API 编辑成功" : "API 新增成功"); } catch (cause) { ElMessage.error((cause as ApiError).message || "API 保存失败"); } finally { saving.value = false; } }
 async function testApi(api: ApiDefinition) { if (!selectedService.value) return; testingId.value = api.id; try { const result = await apiServiceApi.testApi(selectedService.value.id, api.id); await selectService(selectedService.value.id); ElMessage[result.outcome === "SUCCESS" ? "success" : "error"](result.message); } catch (cause) { ElMessage.error((cause as ApiError).message || "测试失败"); } finally { testingId.value = ""; } }
 async function publishService() { if (!selectedService.value) return; const missing = missingPublishFields(selectedService.value); if (missing.length) { ElMessage.error(`请补全必填项：${missing.join("、")}`); return; } await changeServiceState(() => apiServiceApi.publish(selectedService.value!.id, selectedService.value!.revision), "API 服务已发布"); }
 async function unpublishService() { if (!selectedService.value) return; await changeServiceState(() => apiServiceApi.unpublish(selectedService.value!.id, selectedService.value!.revision), "API 服务已下架"); }
@@ -279,8 +280,8 @@ async function disableService() { if (!selectedService.value) return; await chan
 async function changeServiceState(action: () => Promise<ApiService>, message: string) { saving.value = true; try { const updated = await action(); services.value.splice(services.value.findIndex(item => item.id === updated.id), 1, updated); ElMessage.success(message); } catch (cause) { ElMessage.error((cause as ApiError).message || "状态更新失败"); } finally { saving.value = false; } }
 async function deleteApi(api: ApiDefinition) { if (!selectedService.value) return; try { await ElMessageBox.confirm(`确认删除 API “${api.name || api.id}”？`, "请确认", { type: "warning" }); await apiServiceApi.deleteApi(selectedService.value.id, api.id); await selectService(selectedService.value.id); ElMessage.success("API 已删除"); } catch (cause) { if (cause !== "cancel") ElMessage.error((cause as ApiError).message || "操作失败"); } }
 async function deleteService() { if (!selectedService.value) return; try { await ElMessageBox.confirm(`确认删除草稿服务“${selectedService.value.name || selectedService.value.id}”？`, "请确认", { type: "warning" }); await apiServiceApi.remove(selectedService.value.id, selectedService.value.revision); await loadServices(); ElMessage.success("API 服务已删除"); } catch (cause) { if (cause !== "cancel") ElMessage.error((cause as ApiError).message || "删除失败"); } }
-async function handleImportService() { let document: Record<string, unknown>; try { document = JSON.parse(importForm.documentText); } catch { ElMessage.error("请输入有效的 JSON 文档"); return; } saving.value = true; try { const options = Object.fromEntries(Object.entries(importForm).filter(([key, value]) => key !== "documentText" && typeof value === "string" && value.trim())); const created = await apiServiceApi.importOpenApi(options, document); await loadServices(); selectedId.value = created.id; await selectService(created.id); importDialogVisible.value = false; Object.assign(importForm, { id: "", name: "", definition: "", version: "", baseUrl: "", environment: "测试", domainId: "DOMAIN-OPS", owner: "服务接入管理员", documentText: "" }); ElMessage.success(`已导入服务 ${created.name}`); } catch (cause) { ElMessage.error((cause as ApiError).message || "OpenAPI 导入失败"); } finally { saving.value = false; } }
-async function sendDebug(debug: ApiDebugRequest) { if (!selectedService.value || !debugApi.value) return; debugSending.value = true; debugError.value = ""; try { debugResult.value = await apiServiceApi.testApi(selectedService.value.id, debugApi.value.id, debug); await selectService(selectedService.value.id); } catch (cause) { debugError.value = (cause as ApiError).message || "调试失败"; } finally { debugSending.value = false; } }
+async function handleImportService() { if (!importForm.domainId) { ElMessage.warning("请选择领域"); return; } let document: Record<string, unknown>; try { document = JSON.parse(importForm.documentText); } catch { ElMessage.error("请输入有效的 JSON 文档"); return; } saving.value = true; try { const options = Object.fromEntries(Object.entries(importForm).filter(([key, value]) => key !== "documentText" && typeof value === "string" && value.trim())); const created = await apiServiceApi.importOpenApi(options, document); await loadServices(); selectedId.value = created.id; await selectService(created.id); importDialogVisible.value = false; Object.assign(importForm, { id: "", name: "", definition: "", version: "", baseUrl: "", environment: "测试", domainId: "", owner: "服务接入管理员", documentText: "" }); ElMessage.success(`已导入服务 ${created.name}`); } catch (cause) { ElMessage.error((cause as ApiError).message || "OpenAPI 导入失败"); } finally { saving.value = false; } }
+async function sendDebug(debug: ApiDebugRequest) { const apiId = debug.draft?.id || editingApi.value?.id; if (!selectedService.value || !apiId) return; debugSending.value = true; debugError.value = ""; try { debugResult.value = await apiServiceApi.testApi(selectedService.value.id, apiId, debug); await selectService(selectedService.value.id); } catch (cause) { debugError.value = (cause as ApiError).message || "调试失败"; } finally { debugSending.value = false; } }
 watch(serviceDialogVisible, visible => { if (visible) serviceAuth.value = editingService.value?.auth ? { ...editingService.value.auth } as ApiAuthConfig : { authType: "NONE" }; });
 onMounted(loadServices);
 </script>

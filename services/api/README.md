@@ -55,6 +55,8 @@ curl.exe --fail http://127.0.0.1:8080/actuator/health
 
 API 服务和 MCP 服务的列表接口分别是 `/api/v1/integrations/api-services` 和 `/api/v1/integrations/mcp-servers`。当前未配置 Java 热更新；新增或修改后端代码后，需停止并重新执行 `spring-boot:run`，否则原进程不会加载新接口。未知 API 路径应返回 404，内部错误分派保留原始错误状态。
 
+API 调试接口 `POST /api/v1/integrations/api-services/{id}/endpoints/{endpointId}/test` 支持可选的 `draft` 对象，临时使用其中的 `method`、`path`、`timeoutMs`、`contract` 等配置发送请求，适用于尚未保存的新 API 或编辑内容。临时调试只追加调用记录，不创建 API、不改变已保存的定义、修订号或其测试结果；省略 `draft` 时沿用已保存配置的连接测试行为。编辑与调试切换不触发保存，保存仍由用户明确点击完成。
+
 ## 配置与启用方式
 
 | 配置 | 作用 |
@@ -108,3 +110,13 @@ java -jar .\target\ontology-api-0.0.1-SNAPSHOT.jar
 下载日期：2026-10-09。原始 ZIP、请求参数、SHA-256 和 Maven 原包位于 [backend-bootstrap](../../tools/backend-bootstrap/README.md)。框架、Modulith 与 Maven 使用 Apache-2.0，原始许可证和组件说明也保存在该目录。
 
 工程声明 Spring Boot 4.1.1 / Spring Modulith 2.1.1 / Java 21，TDD v1.3.0 §1.5 引用的是工程事实，兼容性仍须实施验证。拟新增本地预置账号、会话 Cookie/CSRF 和 Spring Session JDBC，与 bootstrap/OIDC 互斥；当前代码尚未提供 local 模式，启动示例不代表本地账号已实现。OpenAPI/schema、迁移和授权仍需按批准设计实施。
+
+## 术语管理
+
+`terminology` 模块提供 `GET /api/v1/terminology/session` 和 `/api/v1/workspaces/{workspaceId}/terminology` 目录 API。GET 返回术语、词表、领域的一致快照及 ETag；POST 子目录、PUT/DELETE 条目均要求 `If-Match` 目录版本。缺少版本428，冲突409，字段校验422，存储不可用503。词表删除保留术语，领域被使用时拒绝删除。默认模式沿用平台开放建模约定；JWT 按 `workspaces` 声明和 MODELER/VIEWER/DOMAIN_EXPERT 权限检查。
+
+数据权威文件为 `${xiyuan.workspace.dir}/terminology/current.json`，空工作空间不自动填充示例。通过独占锁、原子替换和保存后更新内存保证目录与归属一致，损坏文件保留并关闭该模块读写。此目录不向对象/规则模块提供固定修订来源，也不自动导入浏览器原型数据。
+
+专项测试：`mvnw.cmd -B -ntp "-Dtest=TerminologyIntegrationTests,TerminologyStoreTests" test`。完整实现、并发和备份边界见 [TDD-TM-001](../../../曦元本体平台SDD开发/02_技术设计/TDD-TM-001_术语管理实现设计.md)。
+
+2026-10-23 按用户要求共享领域选择：`GET /api/v1/terminology/domains` 返回当前工作空间的只读领域目录（`data.items`），沿用术语查看权限。`TerminologyReadFacade` 是其他业务模块的公开读取边界。对象保存选择的新领域时，在同一模型事务内选入领域快照并保留 `terminologyDomainId`；已有模型领域身份不迁移。规则目录补充尚未进入模型的当前领域，使新领域可通过归属检查。共享领域目录不改变规则端术语固定修订来源的可用性。

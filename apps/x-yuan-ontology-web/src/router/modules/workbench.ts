@@ -8,8 +8,8 @@ export const workbenchRoutes: RouteRecordRaw[] = [
 		meta: { title: "本体建模", icon: "policy", menu: true, order: 1 },
 		children: [
 			{ path: "/object-model", name: "object-model", component: () => import("@/modules/object-model/ObjectModelPage.vue"), meta: { title: "对象建模", icon: "objectModel", menu: true, order: 1 } },
-			{ path: "/rule-modeling", name: "rule-modeling", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "规则建模", icon: "ruleModel", menu: true, order: 2, disabled: true, badge: "后续版本" } },
-			{ path: "/terminology", name: "terminology", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "术语管理", icon: "terminology", menu: true, order: 3, disabled: true, badge: "后续版本" } },
+			{ path: "/rule-modeling", name: "rule-modeling", component: () => import("@/modules/rule-modeling/RuleModelingPage.vue"), meta: { title: "规则建模", icon: "ruleModel", menu: true, order: 2 } },
+			{ path: "/terminology", name: "terminology", component: () => import("@/modules/terminology/TerminologyPage.vue"), meta: { title: "术语管理", icon: "terminology", menu: true, order: 3 } },
 			{ path: "/inspection-report", name: "inspection-report", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "检查报告", icon: "inspectionReport", menu: true, order: 4, disabled: true, badge: "后续版本" } }
 		]
 	},
@@ -21,7 +21,7 @@ export const workbenchRoutes: RouteRecordRaw[] = [
 		children: [
 			{ path: "/api-service", name: "api-service", component: () => import("@/modules/service-integration/ApiServicePage.vue"), meta: { title: "API服务", icon: "apiService", menu: true, order: 1 } },
 			{ path: "/mcp-service", name: "mcp-service", component: () => import("@/modules/service-integration/McpServicePage.vue"), meta: { title: "MCP服务", icon: "mcpService", menu: true, order: 2 } },
-			{ path: "/function-service", name: "function-service", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "函数服务", icon: "functionService", menu: true, order: 3, disabled: true, badge: "后续版本" } }
+			{ path: "/function-service", name: "function-service", component: () => import("@/modules/function-service/FunctionServicePage.vue"), meta: { title: "函数服务", icon: "functionService", menu: true, order: 3 } }
 		]
 	},
 	{
@@ -39,6 +39,32 @@ export const workbenchRoutes: RouteRecordRaw[] = [
 			{ path: "/fact-provenance", name: "fact-provenance", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "事实溯源", icon: "detail", menu: true, order: 2, disabled: true, badge: "后续版本" } },
 			{ path: "/fact-events", name: "fact-events", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "状态与事件", icon: "ticket", menu: true, order: 3, disabled: true, badge: "后续版本" } },
 			{ path: "/fact-history", name: "fact-history", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "版本与回溯", icon: "audit", menu: true, order: 4, disabled: true, badge: "后续版本" } }
+		]
+	},
+	{
+		path: "scenario-orchestration",
+		name: "scenario-orchestration",
+		redirect: { name: "scenario-management" },
+		meta: { title: "场景编排", icon: "scenario", menu: true, order: 4 },
+		children: [
+			{
+				path: "/scenarios",
+				name: "scenario-management",
+				component: () => import("@/modules/scenario/ScenarioPage.vue"),
+				meta: { title: "场景管理", icon: "scenario", menu: true, order: 1 }
+			},
+			{
+				path: "/scenario-editor",
+				name: "scenario-editor",
+				component: () => import("@/modules/scenario/ScenarioEditorPage.vue"),
+				meta: { title: "场景编辑器", icon: "form", menu: false, activeMenu: "scenario-management" }
+			},
+			{
+				path: "/scenario-runs",
+				name: "scenario-runs",
+				component: () => import("@/modules/scenario/ScenarioRunsPage.vue"),
+				meta: { title: "运行记录", icon: "audit", menu: false, activeMenu: "scenario-management" }
+			}
 		]
 	}
 ];

@@ -93,19 +93,11 @@
 					<div class="canvas-footer">
 						<div class="canvas-status-bar">
 							<span class="stat-chip" aria-live="polite">{{ store.visibleObjects.length }} 对象 · {{ store.visibleRelations.length }} 关系</span>
-							<div class="domain-switcher" role="group" aria-label="领域筛选">
-								<button
-									v-for="domain in store.domains"
-									:key="domain.domainId"
-									type="button"
-									class="domain-filter-button"
-									:class="{ 'is-active': !store.domainFilter || store.domainFilter === domain.domainId }"
-									:aria-pressed="!store.domainFilter || store.domainFilter === domain.domainId"
-									:title="`${domain.name}（${domain.objectCount ?? 0} 个对象）`"
-									@click="store.domainFilter = store.domainFilter === domain.domainId ? null : domain.domainId"
-								>
-									<i class="domain-dot" :style="{ background: store.domainColorMap.get(domain.domainId) }" />{{ domain.name }}
-								</button>
+							<div class="domain-legend" role="list" aria-label="领域图例">
+								<span v-for="domain in store.domains" :key="domain.domainId" class="domain-legend-item" role="listitem">
+									<i class="domain-dot" :style="{ background: store.domainColorMap.get(domain.domainId) }" aria-hidden="true" />
+									{{ domain.name }}
+								</span>
 							</div>
 							<div class="relation-legend" role="group" aria-label="画布图例">
 								<span class="legend-item"><i class="legend-arrow" aria-hidden="true" />有向关系</span>
@@ -182,7 +174,6 @@
 							:relations="store.relations"
 							:revision="store.currentObject?.revision ?? 1"
 							:completeness="store.currentObject?.completeness ?? 'draft'"
-							@domain-created="handleDomainCreated"
 						/>
 					</ElTabPane>
 					<ElTabPane label="属性" name="attributes" :disabled="store.drawerMode === 'create-object'">
@@ -252,7 +243,7 @@ import { apiServiceApi } from "../service-integration/api";
 import { mcpApi } from "../service-integration/mcp-api";
 import type { ApiService } from "../service-integration/types";
 import type { McpServer } from "../service-integration/mcp-types";
-import type { ActionServiceOption, ActionServiceType, DomainDef, ObjectAction, ObjectTypeDetail, RelationDetail } from "./types";
+import type { ActionServiceOption, ActionServiceType, ObjectAction, ObjectTypeDetail, RelationDetail } from "./types";
 
 const store = useObjectModelStore();
 const canvasRef = ref<InstanceType<typeof ObjectCanvas>>();
@@ -361,7 +352,7 @@ watch(
 			objectDetailDraft.value = clone(object);
 		}
 		else {
-			Object.assign(objectDraft, { id: "", name: "", definition: "", domainId: store.domains[0]?.domainId || "" });
+			Object.assign(objectDraft, { id: "", name: "", definition: "", domainId: "" });
 			objectDetailDraft.value = null;
 		}
 	},
@@ -557,11 +548,6 @@ function handleFullscreenChange() {
 	isFullscreen.value = document.fullscreenElement === canvasHostRef.value;
 }
 
-function handleDomainCreated(domain: DomainDef) {
-	store.domains.push({ ...domain, color: "var(--ctff-brand-color)" });
-	objectDraft.domainId = domain.domainId;
-}
-
 function resetDrafts() {
 	if (store.drawerMode === "object" && store.currentObject) {
 		Object.assign(objectDraft, {
@@ -577,7 +563,7 @@ function resetDrafts() {
 		Object.assign(relationDraft, clone(store.currentRelation));
 	}
 	else if (store.drawerMode === "create-object") {
-		Object.assign(objectDraft, { id: "", name: "", definition: "", domainId: store.domains[0]?.domainId || "" });
+		Object.assign(objectDraft, { id: "", name: "", definition: "", domainId: "" });
 	}
 	else if (store.drawerMode === "create-relation") {
 		const source = store.pendingRelationSource || "";
@@ -673,7 +659,7 @@ async function exportModel() {
 </script>
 
 <style scoped>
-:global(.ctff-workspace) {
+:global(.ctff-workspace:has(.object-model-page)) {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -903,49 +889,23 @@ async function exportModel() {
 	pointer-events: auto;
 }
 
-.domain-switcher {
+.domain-legend {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 4px;
 	align-items: center;
 	min-width: 0;
-	overflow-x: auto;
 }
 
-.domain-filter-button {
+.domain-legend-item {
 	display: inline-flex;
 	flex-shrink: 0;
 	gap: 7px;
 	align-items: center;
 	padding: 4px 7px;
-	border: 1px solid transparent;
-	border-radius: 5px;
-	background: transparent;
 	color: #58718b;
-	font: inherit;
 	font-size: 12px;
 	white-space: nowrap;
-	cursor: pointer;
-}
-
-.domain-filter-button.is-active {
-	background: rgb(244 248 252 / 76%);
-}
-
-.domain-filter-button:not(.is-active) {
-	color: #94a3b8;
-}
-
-.domain-filter-button:not(.is-active) .domain-dot {
-	opacity: 0.45;
-}
-
-.domain-filter-button:hover {
-	background: rgb(239 245 250 / 84%);
-}
-
-.domain-filter-button:focus-visible {
-	outline: 2px solid var(--ctff-brand-color);
-	outline-offset: -2px;
 }
 
 .relation-legend {

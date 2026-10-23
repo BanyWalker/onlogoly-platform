@@ -66,6 +66,7 @@ export interface ApiAuthConfig {
 }
 
 export interface ApiDebugRequest {
+	draft?: Partial<ApiDefinition>;
 	path?: Record<string, string>;
 	query?: Record<string, string>;
 	headers?: Record<string, string>;

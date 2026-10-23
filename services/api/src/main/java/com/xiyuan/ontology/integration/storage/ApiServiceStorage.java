@@ -294,8 +294,26 @@ public class ApiServiceStorage {
 	 */
 	public synchronized ObjectNode testEndpoint(String serviceId, String endpointId, ObjectNode debug) {
 		ObjectNode service = findService(serviceId);
-		ObjectNode endpoint = findEndpoint(service, endpointId);
 		ObjectNode input = debug == null ? JsonNodeFactory.instance.objectNode() : debug;
+		boolean draftRequest = input.has("draft");
+		ObjectNode storedEndpoint = findEndpointOrNull(service, endpointId);
+		ObjectNode endpoint;
+		if (draftRequest) {
+			if (!input.path("draft").isObject()) throw IntegrationStorageException.badRequest("SI_INVALID_DRAFT", "调试配置必须是 JSON 对象");
+			endpoint = storedEndpoint == null ? JsonNodeFactory.instance.objectNode().put("id", endpointId) : storedEndpoint.deepCopy();
+			JsonNode draft = input.path("draft");
+			for (String field : List.of("name", "definition", "method", "path", "timeoutMs", "contract")) {
+				if (draft.has(field)) endpoint.set(field, draft.path(field).deepCopy());
+			}
+			String method = required(endpoint, "method").toUpperCase(Locale.ROOT);
+			if (!List.of("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS").contains(method)) throw IntegrationStorageException.badRequest("SI_INVALID_METHOD", "请选择有效的 HTTP 方法");
+			String path = required(endpoint, "path");
+			if (!path.startsWith("/") || path.matches(".*[?#\\s].*")) throw IntegrationStorageException.badRequest("SI_INVALID_PATH", "请求路径必须以 / 开头，查询参数请单独配置");
+			if (endpoint.has("contract") && !endpoint.path("contract").isObject()) throw IntegrationStorageException.badRequest("SI_INVALID_CONTRACT", "API 契约必须是 JSON 对象");
+			if (storedEndpoint != null && storedEndpoint.path("contract").path("x-auth").isObject()) {
+				mergeAuthSecrets(endpoint.path("contract").path("x-auth"), (ObjectNode) storedEndpoint.path("contract").path("x-auth"));
+			}
+		} else endpoint = findEndpoint(service, endpointId);
 		long started = System.nanoTime();
 		String outcome = "FAILED";
 		String category = "NETWORK_UNREACHABLE";
@@ -316,7 +334,7 @@ public class ApiServiceStorage {
 			JsonNode content = endpoint.path("contract").path("requestBody").path("content");
 			if (body != null && !body.isBlank() && content.isObject() && content.size() > 0) headers.putIfAbsent("Content-Type", content.propertyNames().iterator().next());
 			HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(URI.create(url))
-					.timeout(Duration.ofMillis(Math.min(60000, Math.max(1, service.path("timeoutMs").asLong(10000)))));
+					.timeout(Duration.ofMillis(Math.min(60000, Math.max(1, endpoint.path("timeoutMs").asLong(service.path("timeoutMs").asLong(10000))))));
 			for (Map.Entry<String, String> header : headers.entrySet()) {
 				if (header.getKey() != null && !header.getKey().isBlank() && header.getValue() != null) {
 					requestBuilder.header(header.getKey(), header.getValue());
@@ -369,8 +387,10 @@ public class ApiServiceStorage {
 		result.put("by", "service-admin-local");
 		result.set("request", requestInfo);
 		if (responseInfo != null) result.set("response", responseInfo);
-		endpoint.set("lastTest", result);
-		service.put("updatedAt", Instant.now().toString());
+		if (!draftRequest) {
+			endpoint.set("lastTest", result);
+			service.put("updatedAt", Instant.now().toString());
+		}
 		ObjectNode log = result.deepCopy();
 		log.put("callId", "CALL-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT));
 		log.put("serviceId", serviceId);

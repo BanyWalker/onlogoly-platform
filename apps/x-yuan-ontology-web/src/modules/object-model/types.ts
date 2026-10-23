@@ -22,6 +22,8 @@ export interface Cardinality {
 export interface DomainDef {
 	domainId: string;
 	name: string;
+	code?: string;
+	terminologyDomainId?: string;
 	description?: string | null;
 	ownerRole?: string;
 	color?: string;

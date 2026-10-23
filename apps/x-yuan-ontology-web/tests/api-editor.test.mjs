@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { createRenderer, h, nextTick, reactive, ssrContextKey } from "vue";
+import ElementPlus, { ID_INJECTION_KEY, ZINDEX_INJECTION_KEY } from "element-plus";
+import { renderToString } from "@vue/server-renderer";
+import { createRenderer, createSSRApp, h, nextTick, reactive, ssrContextKey } from "vue";
 import { createServer } from "vite";
 
 let server;
@@ -24,16 +26,30 @@ const renderer = createRenderer({
 });
 before(async () => {
 	server = await createServer({ server: { middlewareMode: true }, appType: "custom" });
-	Editor = (await server.ssrLoadModule("/src/modules/service-integration/components/ApiEditorDialog.vue")).default;
+	Editor = (await server.ssrLoadModule("/src/modules/service-integration/components/ApiWorkspace.vue")).default;
 	ContentEditor = (await server.ssrLoadModule("/src/modules/service-integration/components/ApiContentEditor.vue")).default;
 	ParameterEditor = (await server.ssrLoadModule("/src/modules/service-integration/components/ApiParameterEditor.vue")).default;
 	ParameterSettings = (await server.ssrLoadModule("/src/modules/service-integration/components/ApiParameterSettings.vue"))
 		.default;
 	SchemaFields = (await server.ssrLoadModule("/src/modules/service-integration/components/ApiSchemaFields.vue")).default;
-	Debugger = (await server.ssrLoadModule("/src/modules/service-integration/components/ApiDebugDialog.vue")).default;
+	Debugger = (await server.ssrLoadModule("/src/modules/service-integration/components/ApiDebugPanel.vue")).default;
 });
 after(async () => {
 	await server?.close();
+});
+
+test("the API workspace renders inside the page with a return button and both panels, without a dialog", async () => {
+	const app = createSSRApp(Editor, { modelValue: true, api: null, saving: false });
+	app.use(ElementPlus);
+	app.provide(ID_INJECTION_KEY, { prefix: 100, current: 0 });
+	app.provide(ZINDEX_INJECTION_KEY, { current: 0 });
+	const html = await renderToString(app);
+	assert.match(html, /^<section[^>]+class="api-workbench"/);
+	assert.match(html, /api-workbench-back/);
+	assert.equal((html.match(/class="api-mode-tabs"/g) || []).length, 1);
+	assert.match(html, /id="api-workspace-edit"/);
+	assert.match(html, /id="api-workspace-debug"/);
+	assert.equal(/role="dialog"|class="el-overlay/.test(html), false);
 });
 
 function mountEditor(t, api = null) {
@@ -478,19 +494,127 @@ test("Path requirement is locked in both row actions and the parameter popover",
 	assert.equal(settings.props.modelValue.schema.nullable, true);
 });
 
-test("save and debug validates the draft and preserves request authentication through advanced JSON", async t => {
+test("switching between editing and debugging retains unsaved changes and never emits a save", async t => {
 	const editor = mountEditor(t);
 	await open(editor);
-	editor.state.save(true);
+	assert.equal(editor.state.dirty.value, false);
+	editor.state.startDebug();
+	assert.equal(editor.state.mode.value, "debug");
 	assert.equal(editor.events.length, 0);
+	assert.equal(editor.state.submitted.value, false);
+	editor.state.startEdit();
 	Object.assign(editor.state.form.value, { name: "查询主机", definition: "读取主机详情", path: "/hosts" });
 	editor.state.authDraft.value = { authType: "BEARER", token: "test-token" };
+	await nextTick();
+	assert.equal(editor.state.dirty.value, true);
 	editor.state.toggleAdvanced();
 	assert.equal(JSON.parse(editor.state.contractText.value)["x-auth"].token, "test-token");
+	editor.state.startDebug();
+	assert.equal(editor.events.length, 0);
+	assert.equal(editor.state.debugApiDraft.value.contract["x-auth"].token, "test-token");
+	editor.state.sendDebug({ query: { status: "active" } });
+	assert.equal(editor.events[0].name, "debug");
+	assert.equal(editor.events[0].value.draft.path, "/hosts");
+	assert.equal(editor.events[0].value.draft.contract["x-auth"].token, "test-token");
+	editor.state.startEdit();
+	assert.equal(editor.state.form.value.name, "查询主机");
+	assert.equal(editor.state.advanced.value, true);
+	assert.equal(editor.state.dirty.value, true);
+	editor.state.save();
+	assert.equal(editor.events.at(-1).name, "save");
+});
+
+test("the unsaved indicator tracks actual draft changes and clears when they are reverted or a session is reopened", async t => {
+	const editor = mountEditor(t);
+	await open(editor);
+	const state = editor.state;
+	state.toggleAdvanced();
+	assert.equal(state.dirty.value, false);
+	state.toggleAdvanced();
+	state.form.value.name = "已更改";
+	assert.equal(state.dirty.value, true);
+	state.form.value.name = "";
+	assert.equal(state.dirty.value, false);
+	state.queries.value = [{ name: "limit", in: "query", schema: { type: "integer" } }];
+	assert.equal(state.dirty.value, true);
+	state.queries.value = [];
+	assert.equal(state.dirty.value, false);
+	state.authDraft.value = { authType: "NONE" };
+	assert.equal(state.dirty.value, true);
+	editor.props.modelValue = false;
+	await nextTick();
+	await open(editor);
+	assert.equal(state.dirty.value, false);
+});
+
+test("inline workspace switches retain the editing session and return to the service page without saving", async t => {
+	const editor = mountEditor(t);
+	await open(editor);
+	const state = editor.state;
+	state.form.value.name = "保留的草稿";
+	state.requestTab.value = "headers";
+	state.metadataCollapsed.value = true;
+	state.startDebug();
+	const key = state.debugStateKey.value;
+	const draft = state.debugApiDraft.value;
+	state.startDebug();
+	assert.equal(state.debugApiDraft.value, draft);
+	state.startEdit();
+	assert.equal(state.requestTab.value, "headers");
+	assert.equal(state.metadataCollapsed.value, true);
+	assert.equal(state.form.value.name, "保留的草稿");
+	state.startDebug();
+	assert.equal(state.debugStateKey.value, key);
+	assert.equal(editor.events.length, 0);
+	state.goBack();
+	assert.equal(editor.props.modelValue, false);
+	assert.deepEqual(editor.events, [{ name: "update:modelValue", value: false }]);
+	await nextTick();
+	await open(editor);
+	assert.equal(state.mode.value, "edit");
+	assert.equal(state.form.value.name, "");
+	assert.equal(state.dirty.value, false);
+	assert.notEqual(state.debugStateKey.value, key);
+});
+
+test("an in-flight debug request keeps its workspace open and its active panel unchanged", async t => {
+	const editor = mountEditor(t);
+	await open(editor);
+	editor.state.startDebug();
+	editor.props.sending = true;
+	editor.state.startEdit();
+	editor.state.goBack();
+	assert.equal(editor.state.mode.value, "debug");
+	assert.equal(editor.props.modelValue, true);
+	assert.equal(editor.events.length, 0);
+	editor.props.sending = false;
+	editor.state.goBack();
+	assert.equal(editor.props.modelValue, false);
+});
+
+test("invalid advanced JSON can switch tabs without saving, but cannot be sent as a debug request", async t => {
+	const editor = mountEditor(t);
+	await open(editor);
 	editor.state.toggleAdvanced();
-	editor.state.save(true);
-	assert.equal(editor.events[0].name, "save-debug");
-	assert.equal(editor.events[0].value.contract["x-auth"].token, "test-token");
+	editor.state.contractText.value = "{ invalid";
+	editor.state.startDebug();
+	assert.equal(editor.state.mode.value, "debug");
+	assert.equal(editor.state.dirty.value, true);
+	assert.ok(editor.state.debugDraftError.value);
+	editor.state.sendDebug({});
+	assert.equal(editor.events.length, 0);
+	editor.state.startEdit();
+	assert.equal(editor.state.contractText.value, "{ invalid");
+});
+
+test("opening a workspace directly in debug mode creates an unchanged draft without saving", async t => {
+	const editor = mountEditor(t, { id: "API-DIRECT", method: "GET", path: "/hosts" });
+	editor.props.initialMode = "debug";
+	await open(editor);
+	assert.equal(editor.state.mode.value, "debug");
+	assert.equal(editor.state.debugApiDraft.value.id, "API-DIRECT");
+	assert.equal(editor.state.dirty.value, false);
+	assert.equal(editor.events.length, 0);
 });
 
 test("debug sends selected parameters, resolves the URL preview, and keeps the API definition unchanged", async t => {
@@ -554,4 +678,30 @@ test("debug blocks malformed JSON, supports primitive JSON examples, and resets 
 	assert.equal(debug.state.localError.value, "");
 	assert.equal(debug.state.tab.value, "params");
 	assert.equal(debug.state.bodyText.value, '"hello"');
+});
+
+test("debug inputs survive tab switches in the same draft and reset for a changed draft", async t => {
+	const debug = mountComponent(t, Debugger, {
+		modelValue: false,
+		stateKey: "session-1:draft-1",
+		api: {
+			id: "API-KEEP",
+			method: "GET",
+			path: "/hosts",
+			contract: { parameters: [{ name: "q", in: "query", example: "initial" }] }
+		}
+	});
+	await open(debug);
+	debug.state.queryValues.value.q = "temporary debug value";
+	debug.props.modelValue = false;
+	await nextTick();
+	await open(debug);
+	assert.equal(debug.state.queryValues.value.q, "temporary debug value");
+	debug.props.stateKey = "session-1:draft-2";
+	await nextTick();
+	assert.equal(debug.state.queryValues.value.q, "initial");
+	debug.props.draftError = "请修复 API 契约 JSON";
+	debug.state.send();
+	assert.equal(debug.state.localError.value, "请修复 API 契约 JSON");
+	assert.equal(debug.events.length, 0);
 });

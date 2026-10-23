@@ -741,6 +741,64 @@ html[data-ctff-theme="dark"] .ctff-element-plus-theme {
 	background: var(--ctff-workspace-bg);
 }
 
+/* List and form pages use the same neutral workspace as the modeling tools. */
+.ctff-app-shell:has(.ctff-content-page) {
+	--ctff-page-padding-block: var(--ctff-space-16);
+	--ctff-page-padding-inline: var(--ctff-space-16);
+	--ctff-shell-bg: var(--ctff-bg-color-page);
+	--ctff-workspace-bg: var(--ctff-bg-color-page);
+	--ctff-app-text-color: var(--ctff-text-color-primary);
+	--ctff-menu-active-bg: var(--ctff-brand-color-background);
+	--ctff-shell-muted-text-color: var(--ctff-text-color-tertiary);
+	--ctff-shell-sidebar-shadow: none;
+	--ctff-shell-topbar-shadow: none;
+	--el-color-primary: var(--ctff-brand-color);
+	--el-color-primary-light-3: var(--ctff-brand-color-hover);
+	--el-color-primary-light-5: color-mix(in srgb, var(--ctff-brand-color) 50%, var(--ctff-bg-color-container));
+	--el-color-primary-light-7: color-mix(in srgb, var(--ctff-brand-color) 30%, var(--ctff-bg-color-container));
+	--el-color-primary-light-8: color-mix(in srgb, var(--ctff-brand-color) 20%, var(--ctff-bg-color-container));
+	--el-color-primary-light-9: var(--ctff-brand-color-background);
+	--el-color-primary-dark-2: var(--ctff-brand-color-active);
+	--el-text-color-primary: var(--ctff-text-color-primary);
+	--el-text-color-regular: var(--ctff-text-color-secondary);
+	--el-text-color-secondary: var(--ctff-text-color-tertiary);
+	--el-border-color: var(--ctff-border-color-component);
+	--el-border-color-light: var(--ctff-border-color-grid);
+}
+
+html[data-ctff-theme="light"] .ctff-app-shell:has(.ctff-content-page) {
+	--ctff-bg-color-page: #f5f7fa;
+	--ctff-page-background-image: #f5f7fa;
+	--ctff-brand-color: #2f7be8;
+	--ctff-brand-color-rgb: 47, 123, 232;
+	--ctff-brand-color-hover: #4a8cf0;
+	--ctff-brand-color-active: #2368c8;
+	--ctff-brand-color-background: #eaf3ff;
+	--ctff-text-color-primary: #1d2129;
+	--ctff-text-color-secondary: #4e5969;
+	--ctff-text-color-tertiary: #86909c;
+	--ctff-text-color-quaternary: #c9cdd4;
+	--ctff-border-color-component: #e5e6eb;
+	--ctff-border-color-grid: #e5e6eb;
+}
+
+.ctff-app-shell:has(.ctff-content-page) :is(.ctff-shell-topbar, .ctff-shell-sidebar) {
+	border-color: var(--ctff-border-color-grid);
+	box-shadow: none;
+}
+
+.ctff-workspace:has(> .ctff-content-page) {
+	display: block;
+	overflow: auto;
+}
+
+@media (width <= 720px) {
+	.ctff-app-shell:has(.ctff-content-page) {
+		--ctff-page-padding-block: var(--ctff-space-8);
+		--ctff-page-padding-inline: var(--ctff-space-8);
+	}
+}
+
 .ctff-not-found {
 	display: grid;
 	place-items: center;

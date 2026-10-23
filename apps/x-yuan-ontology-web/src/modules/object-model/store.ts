@@ -31,7 +31,6 @@ interface ObjectModelState {
 	loadError: string;
 	saveError: ApiError | null;
 	saving: boolean;
-	domainFilter: string | null;
 	searchText: string;
 	drawerVisible: boolean;
 	drawerMode: DrawerMode;
@@ -77,7 +76,6 @@ export const useObjectModelStore = defineStore("objectModel", {
 		loadError: "",
 		saveError: null,
 		saving: false,
-		domainFilter: null,
 		searchText: "",
 		drawerVisible: false,
 		drawerMode: "object",
@@ -97,17 +95,13 @@ export const useObjectModelStore = defineStore("objectModel", {
 		},
 		visibleObjects(state): GraphData["objects"] {
 			const seen = new Set<string>();
-			let list = state.objects.filter(object => {
+			return state.objects.filter(object => {
 				if (object.status === "deprecated" || seen.has(object.id)) {
 					return false;
 				}
 				seen.add(object.id);
 				return true;
 			});
-			if (state.domainFilter) {
-				list = list.filter(object => object.domainId === state.domainFilter);
-			}
-			return list;
 		},
 		visibleRelations(state): GraphData["relations"] {
 			const visible = new Set(this.visibleObjects.map(object => object.id));
@@ -124,7 +118,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 			}
 			const visibleIds = new Set(
 				state.objects
-					.filter(object => object.status !== "deprecated" && (!state.domainFilter || object.domainId === state.domainFilter))
+					.filter(object => object.status !== "deprecated")
 					.map(object => object.id)
 			);
 			return new Set(

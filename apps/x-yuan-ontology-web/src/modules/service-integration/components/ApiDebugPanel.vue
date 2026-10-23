@@ -1,34 +1,5 @@
 ﻿<template>
-	<ElDialog
-		v-model="visible"
-		class="integration-dialog api-debug-dialog api-workbench-dialog"
-		title="调试 API"
-		width="1280px"
-		align-center
-		destroy-on-close
-		:close-on-click-modal="false"
-		:close-on-press-escape="!sending"
-		:show-close="!sending"
-	>
-		<template #header
-			><div class="api-workbench-heading">
-				<span class="api-workbench-icon"
-					><ElIcon><Connection /></ElIcon></span
-				><span>{{ service?.name || "API 服务" }}</span
-				><span class="api-heading-divider">/</span><strong>{{ api?.name || "调试 API" }}</strong
-				><span class="api-heading-id">{{ api?.id }}</span>
-			</div></template
-		>
-		<div class="api-workbench-navigation">
-			<div class="api-mode-tabs" role="tablist" aria-label="API 工作区">
-				<button type="button" role="tab" aria-selected="false" :disabled="sending" @click="emit('edit')">编辑</button
-				><button type="button" role="tab" aria-selected="true" class="is-active">调试</button>
-			</div>
-			<span class="api-debug-environment"
-				><span class="api-environment-dot"></span>{{ service?.environment || "默认环境"
-				}}<span class="api-caption-divider">·</span>{{ service?.version || "v1" }}</span
-			>
-		</div>
+	<div v-show="modelValue" id="api-workspace-debug" class="api-workbench-panel api-debug-panel" role="tabpanel" aria-label="调试">
 		<div class="api-request-form">
 			<div class="api-request-toolbar">
 				<div class="api-request-address" :class="api?.method?.toLowerCase()">
@@ -229,11 +200,11 @@
 				</div>
 			</section>
 		</div>
-	</ElDialog>
+	</div>
 </template>
 
 <script setup lang="ts">
-import { Connection, CopyDocument, Document, Link, Position, RefreshLeft, SetUp } from "@element-plus/icons-vue";
+import { CopyDocument, Document, Link, Position, RefreshLeft, SetUp } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { copyJson, displayValue, parameterSchema } from "../api-contract";
@@ -244,14 +215,15 @@ import "./api-workbench.css";
 
 const props = defineProps<{
 	modelValue: boolean;
-	api: ApiDefinition | null;
+	api: Partial<ApiDefinition> | null;
 	service?: ApiService;
 	sending?: boolean;
 	result?: ApiTestResult | null;
 	error?: string;
+	draftError?: string;
+	stateKey?: string;
 }>();
-const emit = defineEmits<{ "update:modelValue": [value: boolean]; send: [value: ApiDebugRequest]; edit: [] }>();
-const visible = computed({ get: () => props.modelValue, set: value => emit("update:modelValue", value) });
+const emit = defineEmits<{ send: [value: ApiDebugRequest] }>();
 const sending = computed(() => props.sending ?? false);
 const result = computed(() => props.result ?? null);
 const error = computed(() => props.error ?? "");
@@ -266,6 +238,7 @@ const variableValues = ref<Record<string, string>>({});
 const enabled = ref<Record<string, boolean>>({});
 const auth = ref<ApiAuthConfig>({ authType: "INHERIT", inherit: true });
 const bodyText = ref("");
+let initializedKey: string | undefined;
 let resizeContainer: HTMLElement | null = null;
 const pathRows = computed(() => parameters("path"));
 const queryRows = computed(() => parameters("query"));
@@ -351,10 +324,12 @@ function reset() {
 				: JSON.stringify(media.example, null, 2);
 }
 watch(
-	() => [props.modelValue, props.api?.id] as const,
+	() => [props.modelValue, props.api?.id, props.stateKey] as const,
 	([open]) => {
 		if (open) {
+			if (props.stateKey && initializedKey === props.stateKey) return;
 			reset();
+			initializedKey = props.stateKey;
 			tab.value = "params";
 			responseTab.value = "body";
 		} else stopResize();
@@ -375,6 +350,10 @@ function formatBody() {
 function send() {
 	if (sending.value) return;
 	localError.value = "";
+	if (props.draftError) {
+		localError.value = props.draftError;
+		return;
+	}
 	let body: unknown;
 	if (bodyText.value.trim()) {
 		try {

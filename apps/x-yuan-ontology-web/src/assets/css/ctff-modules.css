@@ -1,5 +1,44 @@
 /* CTFF business modules and page-level shared patterns. */
 
+.ctff-content-page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ctff-space-16);
+	width: 100%;
+	min-width: 0;
+	min-height: 100%;
+	color: var(--ctff-text-color-primary);
+}
+
+.ctff-content-page .ctff-page-heading {
+	display: flex;
+	gap: var(--ctff-space-16);
+	align-items: center;
+	justify-content: space-between;
+	min-width: 0;
+}
+
+.ctff-content-page .ctff-page-heading h1 {
+	margin: var(--ctff-space-4) 0;
+	font-size: var(--ctff-font-size-title);
+	font-weight: var(--ctff-font-weight-medium);
+	line-height: var(--ctff-line-height-26);
+}
+
+.ctff-content-page .ctff-page-heading p {
+	margin: 0;
+	font-size: var(--ctff-font-size-12);
+	line-height: var(--ctff-line-height-22);
+	color: var(--ctff-text-color-tertiary);
+}
+
+@media (width <= 720px) {
+	.ctff-content-page .ctff-page-heading {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
 .ctff-page-stack {
 	display: grid;
 	gap: var(--ctff-module-gap);

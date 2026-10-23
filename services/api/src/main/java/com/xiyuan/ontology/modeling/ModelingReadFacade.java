@@ -32,4 +32,25 @@ public class ModelingReadFacade {
 			return result;
 		});
 	}
+
+	/** Stable identities and fixed historical revisions for rule authoring. */
+	public ObjectNode ruleCatalog() {
+		return storage.read(workspaceId, session -> {
+			ObjectNode result = JsonNodeFactory.instance.objectNode();
+			result.put("version", session.metadata().commitVersion());
+			for (String field : new String[] { "objects", "relations", "domains" }) result.putArray(field);
+			for (var repository : java.util.List.of(session.objects(), session.relations(), session.domains())) {
+				for (var value : repository.findAll()) {
+					String field = switch (value.kind()) { case OBJECT -> "objects"; case RELATION -> "relations"; case DOMAIN -> "domains"; };
+					ObjectNode current = codec.json(value).put("elementKey", value.elementKey().toString()).put("revision", value.revision());
+					result.withArray(field).add(current);
+					for (var revision : session.revisions().findByElementKey(value.elementKey())) {
+						if (revision.revision() == value.revision()) continue;
+						result.withArray(field).add(codec.json(revision.snapshot()).put("elementKey", value.elementKey().toString()).put("revision", revision.revision()).put("historical", true));
+					}
+				}
+			}
+			return result;
+		});
+	}
 }

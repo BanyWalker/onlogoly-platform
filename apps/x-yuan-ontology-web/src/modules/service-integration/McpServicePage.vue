@@ -37,7 +37,7 @@
 					<ElTabPane label="概要" name="overview">
 						<section class="config-card">
 							<div class="config-card-header"><strong>连接配置</strong><span class="config-reference">FR-MCP-008 · DS-19</span></div>
-							<div class="config-grid"><div class="config-row"><span>服务地址</span><strong class="mono">{{ selectedServer.endpointUrl }}</strong></div><div class="config-row"><span>传输方式</span><strong>{{ selectedServer.transport === "HTTP" ? "Streamable HTTP" : selectedServer.transport }} <em>（枚举校验：STREAMABLE_HTTP / HTTP_SSE）</em></strong></div><div class="config-row"><span>协议版本</span><strong class="mono">{{ selectedServer.protocolVersion || "待发现" }}</strong></div><div class="config-row"><span>认证方式</span><strong v-if="selectedServer.auth?.configured">{{ selectedServer.auth.authType }} · {{ selectedServer.auth.masked || "已配置" }}</strong><ElTag v-else size="small" type="warning">待配置</ElTag></div><div class="config-row"><span>领域归属</span><strong>{{ selectedServer.domainId }}</strong></div><div class="config-row"><span>责任方</span><strong>{{ selectedServer.owner }}</strong></div></div>
+							<div class="config-grid"><div class="config-row"><span>服务地址</span><strong class="mono">{{ selectedServer.endpointUrl }}</strong></div><div class="config-row"><span>传输方式</span><strong>{{ selectedServer.transport === "HTTP" ? "Streamable HTTP" : selectedServer.transport }} <em>（枚举校验：STREAMABLE_HTTP / HTTP_SSE）</em></strong></div><div class="config-row"><span>协议版本</span><strong class="mono">{{ selectedServer.protocolVersion || "待发现" }}</strong></div><div class="config-row"><span>认证方式</span><strong v-if="selectedServer.auth?.configured">{{ selectedServer.auth.authType }} · {{ selectedServer.auth.masked || "已配置" }}</strong><ElTag v-else size="small" type="warning">待配置</ElTag></div><div class="config-row"><span>领域归属</span><strong>{{ domainCatalog.label(selectedServer.domainId) }}</strong></div><div class="config-row"><span>责任方</span><strong>{{ selectedServer.owner }}</strong></div></div>
 							<div class="config-section-title">自定义请求头</div><ElTable :data="selectedServer.headers || []" size="small" empty-text="未配置自定义请求头"><ElTableColumn prop="name" label="名称" min-width="180" /><ElTableColumn prop="masked" label="值（掩码）" min-width="240"><template #default="scope"><span class="mono">{{ scope.row.masked }}</span></template></ElTableColumn><ElTableColumn label="操作" width="100"><template #default><ElButton size="small" text @click="openEdit">更换</ElButton></template></ElTableColumn></ElTable><ElButton class="config-add" size="small" plain @click="openEdit">＋ 新增请求头</ElButton><div class="config-note">请求头值入凭证库加密存储，仅掩码回显；随连接测试、能力发现与调用注入。名称非法或重复时拒绝保存。</div>
 						</section>
 						<section class="config-card"><div class="config-card-header"><strong>服务信息</strong></div><div class="config-grid service-info-grid"><div class="config-row"><span>业务定义</span><strong>{{ selectedServer.definition || "尚未填写服务定义" }}</strong></div><div class="config-row"><span>稳定标识</span><strong class="mono">{{ selectedServer.id }}</strong></div><div class="config-row"><span>修订</span><strong>修订 {{ selectedServer.revision }}</strong></div><div class="config-row"><span>来源</span><strong>{{ selectedServer.source || "MCP 服务注册表" }}</strong></div><div class="config-row"><span>更新时间</span><strong>{{ formatUpdatedAt(selectedServer.updatedAt) }}</strong></div><div class="config-row"><span>默认超时</span><strong>{{ selectedServer.timeoutMs }} ms</strong></div></div></section>
@@ -80,7 +80,7 @@
 				<ElFormItem label="服务名称" required><ElInput v-model="serviceForm.name" placeholder="例如 CMDB 查询服务" /></ElFormItem>
 				<ElFormItem label="服务定义" required><ElInput v-model="serviceForm.definition" type="textarea" :rows="2" placeholder="说明服务提供的能力" /></ElFormItem>
 				<div class="form-two-col">
-					<ElFormItem label="领域" required><ElInput v-model="serviceForm.domainId" placeholder="例如 DOMAIN-OPS" /></ElFormItem>
+					<ElFormItem label="领域" required><DomainSelect v-model="serviceForm.domainId" aria-label="领域" /></ElFormItem>
 					<ElFormItem label="责任方" required><ElInput v-model="serviceForm.owner" placeholder="例如 运维平台团队" /></ElFormItem>
 				</div>
 				<ElFormItem class="form-span-full" label="MCP Endpoint" required><ElInput v-model="serviceForm.endpointUrl" placeholder="https://mcp.example.com" /></ElFormItem>
@@ -100,6 +100,8 @@
 </template>
 
 <script setup lang="ts">
+import DomainSelect from "@/components/domain/DomainSelect.vue";
+import { useDomainCatalog } from "@/components/domain/catalog";
 import { computed, onMounted, reactive, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { Cpu, Plus, Search } from "@element-plus/icons-vue";
@@ -130,7 +132,8 @@ const editingServer = ref<McpServer | null>(null);
 const selectedTool = ref<McpTool | null>(null);
 const debugArguments = ref("{}");
 const invokeResult = ref<McpInvokeResult | null>(null);
-const serviceForm = reactive({ id: "", name: "", definition: "", domainId: "DOMAIN-OPS", owner: "", endpointUrl: "", authType: "NONE", secret: "", timeoutMs: 10000 });
+const domainCatalog = useDomainCatalog();
+const serviceForm = reactive({ id: "", name: "", definition: "", domainId: "", owner: "", endpointUrl: "", authType: "NONE", secret: "", timeoutMs: 10000 });
 const mappingForm = reactive({ toolKey: "", targetRef: "", mappingKind: "RESULT", description: "" });
 
 const selectedServer = computed(() => servers.value.find(item => item.id === selectedId.value) || null);
@@ -146,7 +149,7 @@ function missingPublishFields(server: McpServer): string[] {
 	return [
 		["服务名称", server.name],
 		["服务定义", server.definition],
-		["领域", server.domainId],
+		["领域", domainCatalog.label(server.domainId)],
 		["责任方", server.owner],
 		["MCP Endpoint", server.endpointUrl]
 	].filter(([, value]) => !String(value ?? "").trim()).map(([label]) => label);
@@ -181,9 +184,9 @@ async function disableService() { if (!selectedServer.value) return; await chang
 async function changeServiceState(action: () => Promise<McpServer>, message: string) { saving.value = true; try { upsertServer(await action()); ElMessage.success(message); } catch (cause) { ElMessage.error((cause as McpApiError).message || "状态更新失败"); } finally { saving.value = false; } }
 async function toggleTool(tool: McpTool, enabled: boolean) { if (!selectedServer.value) return; try { await mcpApi.updateTool(selectedServer.value.id, tool.toolKey, { enabled }); await selectServer(selectedServer.value.id); } catch (cause) { ElMessage.error((cause as McpApiError).message || "工具状态更新失败"); } }
 async function reviewTool(tool: McpTool) { if (!selectedServer.value) return; try { await mcpApi.reviewTool(selectedServer.value.id, tool.toolKey); await selectServer(selectedServer.value.id); ElMessage.success("工具变更已复核"); } catch (cause) { ElMessage.error((cause as McpApiError).message || "复核失败"); } }
-function openCreate() { editingServer.value = null; Object.assign(serviceForm, { id: `MCP-${Date.now().toString().slice(-6)}`, name: "", definition: "", domainId: "DOMAIN-OPS", owner: "", endpointUrl: "", authType: "NONE", secret: "", timeoutMs: 10000 }); serviceDialogVisible.value = true; }
+function openCreate() { editingServer.value = null; Object.assign(serviceForm, { id: `MCP-${Date.now().toString().slice(-6)}`, name: "", definition: "", domainId: "", owner: "", endpointUrl: "", authType: "NONE", secret: "", timeoutMs: 10000 }); serviceDialogVisible.value = true; }
 function openEdit() { if (!selectedServer.value) return; editingServer.value = selectedServer.value; Object.assign(serviceForm, { id: selectedServer.value.id, name: selectedServer.value.name, definition: selectedServer.value.definition, domainId: selectedServer.value.domainId, owner: selectedServer.value.owner, endpointUrl: selectedServer.value.endpointUrl, authType: selectedServer.value.auth?.authType || "NONE", secret: "", timeoutMs: selectedServer.value.timeoutMs }); serviceDialogVisible.value = true; }
-async function saveService() { if (!serviceForm.id) { ElMessage.warning("请填写服务标识"); return; } saving.value = true; try { const body = { id: serviceForm.id, name: serviceForm.name, definition: serviceForm.definition, domainId: serviceForm.domainId, owner: serviceForm.owner, endpointUrl: serviceForm.endpointUrl, transport: "HTTP" as const, timeoutMs: serviceForm.timeoutMs, auth: { authType: serviceForm.authType, configured: Boolean(serviceForm.secret), masked: serviceForm.secret ? "已配置" : "未配置", secret: serviceForm.secret } }; const result = editingServer.value ? await mcpApi.update(editingServer.value.id, { ...body, revision: editingServer.value.revision }) : await mcpApi.create(body); upsertServer(result); selectedId.value = result.id; serviceDialogVisible.value = false; await selectServer(result.id); ElMessage.success("MCP 服务草稿已保存"); } catch (cause) { ElMessage.error((cause as McpApiError).message || "保存失败"); } finally { saving.value = false; } }
+async function saveService() { if (!serviceForm.domainId) { ElMessage.warning("请选择领域"); return; } if (!serviceForm.id) { ElMessage.warning("请填写服务标识"); return; } saving.value = true; try { const body = { id: serviceForm.id, name: serviceForm.name, definition: serviceForm.definition, domainId: serviceForm.domainId, owner: serviceForm.owner, endpointUrl: serviceForm.endpointUrl, transport: "HTTP" as const, timeoutMs: serviceForm.timeoutMs, auth: { authType: serviceForm.authType, configured: Boolean(serviceForm.secret), masked: serviceForm.secret ? "已配置" : "未配置", secret: serviceForm.secret } }; const result = editingServer.value ? await mcpApi.update(editingServer.value.id, { ...body, revision: editingServer.value.revision }) : await mcpApi.create(body); upsertServer(result); selectedId.value = result.id; serviceDialogVisible.value = false; await selectServer(result.id); ElMessage.success("MCP 服务草稿已保存"); } catch (cause) { ElMessage.error((cause as McpApiError).message || "保存失败"); } finally { saving.value = false; } }
 async function deleteService() { if (!selectedServer.value) return; try { await ElMessageBox.confirm(`确认删除草稿服务“${selectedServer.value.name || selectedServer.value.id}”？存在映射时无法删除。`, "请确认", { type: "warning" }); await mcpApi.remove(selectedServer.value.id, selectedServer.value.revision); await loadServers(); ElMessage.success("MCP 服务已删除"); } catch (cause) { if (cause !== "cancel") ElMessage.error((cause as McpApiError).message || "删除失败"); } }
 function schemaPlaceholder(schema: Record<string, unknown>) { return JSON.stringify(schema?.properties || {}, null, 2); }
 function openDebugger(tool: McpTool) { selectedTool.value = tool; debugArguments.value = "{}"; invokeResult.value = null; debugVisible.value = true; }

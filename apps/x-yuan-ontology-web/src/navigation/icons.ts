@@ -33,7 +33,8 @@ export const appIconRegistry = {
 	objectInstance: markRaw(Connection),
 	terminology: markRaw(Collection),
 	ruleModel: markRaw(SetUp),
-	inspectionReport: markRaw(DataAnalysis)
+	inspectionReport: markRaw(DataAnalysis),
+	scenario: markRaw(Operation)
 } satisfies Record<string, Component>;
 
 export type AppIconName = keyof typeof appIconRegistry;

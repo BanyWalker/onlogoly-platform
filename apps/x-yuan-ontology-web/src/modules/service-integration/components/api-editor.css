@@ -1,11 +1,3 @@
-.api-editor-dialog.el-dialog {
-	display: flex;
-	flex-direction: column;
-	max-width: calc(100vw - 32px);
-	max-height: 90vh;
-}
-
-.api-editor-dialog.el-dialog,
 .api-editor-subdialog.el-dialog {
 	background: var(--ctff-bg-color-container, var(--el-bg-color, #fff));
 }
@@ -17,15 +9,6 @@
 .api-editor-subdialog .el-dialog__body {
 	max-height: 65vh;
 	overflow: auto;
-}
-
-.api-editor-dialog .el-dialog__body {
-	display: flex;
-	flex: 1 1 auto;
-	flex-direction: column;
-	min-height: 0;
-	padding-top: 4px;
-	overflow: hidden;
 }
 
 .api-editor-context,
@@ -342,10 +325,6 @@
 	justify-content: flex-end;
 }
 
-.api-editor-dialog :is(.el-dialog__header, .el-dialog__footer) {
-	flex-shrink: 0;
-}
-
 /* Schema types share the same colours across parameters, bodies and debugging. */
 [data-api-schema-type="string"] {
 	--api-schema-type-color: #2f855a;
@@ -385,10 +364,6 @@
 }
 
 @media (width <= 760px) {
-	.api-editor-dialog.el-dialog {
-		max-width: calc(100vw - 16px);
-	}
-
 	.api-form-grid {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0;
