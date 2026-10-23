@@ -7,7 +7,7 @@
 在工作区根目录执行：
 
 ```powershell
-.\platform\tools\rule-modeling\start-local.ps1
+.\onlogoly-platform\tools\rule-modeling\start-local.ps1
 ```
 
 当前默认模式免登录，建模、案例/依据编辑、签认和发布权限全部开放。脚本只监听回环地址，不需要配置账户或密码；刷新页面后仍可直接编辑。操作历史由服务端统一记录为 `modeler-local`。
@@ -17,7 +17,7 @@
 前端沿用原启动方式：
 
 ```powershell
-Set-Location .\platform\apps\x-yuan-ontology-web
+Set-Location .\onlogoly-platform\apps\x-yuan-ontology-web
 pnpm dev
 ```
 
@@ -37,13 +37,13 @@ curl.exe --fail http://127.0.0.1:5173/api/v1/rule-model/capabilities
 已经运行旧后端时，可在核对进程 PID 后执行下面的本地替换脚本（PID 用当前 8080 进程号替换）。脚本会验证进程、备份现有工作空间、启动已构建 JAR、导入示例并检查接口，备份和日志保留在 `.tmp/rule-demo-restart-*`：
 
 ```powershell
-.\platform\tools\rule-modeling\restart-with-demo.ps1 -ExpectedProcessId <已核对的旧后端PID>
+.\onlogoly-platform\tools\rule-modeling\restart-with-demo.ps1 -ExpectedProcessId <已核对的旧后端PID>
 ```
 
 需要补充示例时，停止旧后端后执行：
 
 ```powershell
-.\platform\tools\rule-modeling\start-local.ps1 -SeedDemoData
+.\onlogoly-platform\tools\rule-modeling\start-local.ps1 -SeedDemoData
 ```
 
 也可在现有后端启动参数中加入 `--xiyuan.rules.seed-demo=true`。该开关默认关闭，仅从本地启动导入，不新增匿名写入接口。导入原子提交到规则 JSON 存储，重复执行跳过已有示例及用户修改，不重建已删除的示例。
@@ -60,7 +60,7 @@ curl.exe --fail http://127.0.0.1:5173/api/v1/rule-model/capabilities
 
 所有名称含“【示例】”，案例的指定专家留空，签认和发布历史为空。案例预期为人工编写的测试口径，未执行规则。默认模式下查看、编辑、指定专家和签认均无需登录。
 
-2026-10-20 示例导入已完成 20 项 HTTP 检查：后端直连和 Vite 代理均返回 200，目录、固定模型来源、各条规则的编辑包/案例/依据均可读取，约束类型与草稿状态筛选正常。实际数据为 4 条规则、14 个案例、4 份依据和 1 个规则集草稿；原有对象/实例/服务接入存储的哈希未改变。该次运行证据与备份位于 `platform/.tmp/rule-demo-restart-20261020-170620/`，其中 `verification.json` 为检查结果。
+2026-10-20 示例导入已完成 20 项 HTTP 检查：后端直连和 Vite 代理均返回 200，目录、固定模型来源、各条规则的编辑包/案例/依据均可读取，约束类型与草稿状态筛选正常。实际数据为 4 条规则、14 个案例、4 份依据和 1 个规则集草稿；原有对象/实例/服务接入存储的哈希未改变。该次运行证据与备份位于 `onlogoly-platform/.tmp/rule-demo-restart-20261020-170620/`，其中 `verification.json` 为检查结果。
 
 ## 已实现
 
@@ -114,11 +114,11 @@ services/workspace-data/workspaces/<workspaceId>/
 
 ```powershell
 # 后端（含规则、对象、实例、服务接入及模块边界回归）
-Set-Location .\platform\services\api
+Set-Location .\onlogoly-platform\services\api
 .\mvnw.cmd -o -B -ntp verify
 
 # 前端
-Set-Location .\platform\apps\x-yuan-ontology-web
+Set-Location .\onlogoly-platform\apps\x-yuan-ontology-web
 node --test tests/rule-modeling.test.mjs
 pnpm run lint -- --max-warnings=0
 pnpm run type-check

@@ -33,7 +33,7 @@
 Windows PowerShell：
 
 ```powershell
-Set-Location 'D:\code\本体平台\platform\services\api'
+Set-Location 'D:\code\本体平台\onlogoly-platform\services\api'
 .\mvnw.cmd -B -ntp verify
 .\mvnw.cmd spring-boot:run
 ```

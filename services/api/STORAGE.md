@@ -45,14 +45,14 @@ Controller / ModelingService
 从 `services/api/` 执行 `mvnw.cmd spring-boot:run`，默认读取 `../workspace-data/workspaces/ENV-OM-001/`。从其他目录启动或部署 JAR 时使用绝对路径：
 
 ```powershell
-$env:XIYUAN_DATA_DIR = 'D:\code\本体平台\platform\services\workspace-data'
+$env:XIYUAN_DATA_DIR = 'D:\code\本体平台\onlogoly-platform\services\workspace-data'
 $env:XIYUAN_STORAGE_BACKEND = 'json'
 .\mvnw.cmd spring-boot:run
 ```
 
 `XIYUAN_WORKSPACE_ID` 指定活动工作空间；保留 `XIYUAN_WORKSPACE_DIR` 作为完整路径覆盖项。Spring 不自动加载 `.env`。
 
-旧目录迁移应先停止后端写入，从 `platform/` 运行：
+旧目录迁移应先停止后端写入，从 `onlogoly-platform/` 运行：
 
 ```powershell
 .\tools\storage\move-workspace-data.ps1

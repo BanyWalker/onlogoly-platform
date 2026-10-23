@@ -1,6 +1,6 @@
 {
   "date": "2026-10-09",
-  "artifact": "platform/services/api/target/ontology-api-0.0.1-SNAPSHOT.jar",
+  "artifact": "onlogoly-platform/services/api/target/ontology-api-0.0.1-SNAPSHOT.jar",
   "artifactSha256": "867d2242c6a48dc21dc888c870b9c8c0a4c966d6dfa94adb1792756fb128dc82",
   "checks": [
     {

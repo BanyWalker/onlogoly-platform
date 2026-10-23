@@ -18,7 +18,7 @@
 
 ## 打包与运行检查
 
-最终通过的构建命令：在 `platform/services/api/` 执行 `./mvnw.cmd -o -B -ntp verify '-Ddebug=false'`，结果为 `BUILD SUCCESS`，3 项测试通过并生成可执行 JAR。`-o` 验证当前框架版本与构建所需依赖已缓存；新增依赖仍可能需要在线下载。
+最终通过的构建命令：在 `onlogoly-platform/services/api/` 执行 `./mvnw.cmd -o -B -ntp verify '-Ddebug=false'`，结果为 `BUILD SUCCESS`，3 项测试通过并生成可执行 JAR。`-o` 验证当前框架版本与构建所需依赖已缓存；新增依赖仍可能需要在线下载。
 
 初次在线构建完成编译与测试后，Maven Central 的 `org.ow2.asm:asm:9.7` 打包依赖下载超时。使用 Maven Central 的 Google 镜像获取该 JAR，并与 `repo1.maven.org` 提供的官方校验值比对后准备缓存，随后离线构建成功。来源与 SHA-256 见 `source-manifest.json` 的 `packagingDependencyRecovery`；未修改全局仓库配置。
 
