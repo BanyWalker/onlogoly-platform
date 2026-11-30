@@ -44,7 +44,8 @@ export default defineConfig(({ mode }) => {
 		},
 		server: {
 			host: "0.0.0.0",
-			port: 5173,
+			port: 5174,
+			strictPort: true,
 			open: false,
 			proxy: {
 				// 后端建模 API（services/api，默认 127.0.0.1:8080）

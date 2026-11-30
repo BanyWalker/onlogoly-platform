@@ -1,5 +1,7 @@
 # 曦元本体平台 Java 后端基础工程
 
+2026-10-26 新增事件与状态首个实现增量：`eventmodel` 提供定义草稿、案例签认、发布快照、冲突与幂等保护及独立联调沙盘，接口前缀 `/api/v1/event-model`。功能、运行与验证方式见[事件与状态说明](../../tools/event-modeling/README.md)。真实实例 R1 运行尚未接入，沙盘不写入对象事实。
+
 当前对象建模使用可替换的存储接口与 JSON 适配器，实际数据位于后端平级的 [workspace-data](../workspace-data/README.md)。存储契约、配置、事务恢复和迁移步骤见 [STORAGE.md](./STORAGE.md)。
 
 此目录从 [Spring Initializr](https://start.spring.io/) 下载并适配，当前包含对象建模 `modeling`、服务接入 `integration` 和对象事实 `objectfact` 业务模块。术语、规则及审批治理能力按各自后续增量推进。

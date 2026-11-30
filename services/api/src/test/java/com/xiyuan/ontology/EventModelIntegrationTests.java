@@ -1,0 +1,177 @@
+package com.xiyuan.ontology;
+
+import static com.xiyuan.ontology.eventmodel.EventJson.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import com.xiyuan.ontology.eventmodel.storage.EventModelStore;
+import com.xiyuan.ontology.objectfact.storage.FactStorage;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+@SpringBootTest(properties = { "logging.level.root=OFF", "debug=false" })
+@AutoConfigureMockMvc
+class EventModelIntegrationTests {
+	private static final Path WORKSPACE = Path.of("target/test-workspaces/events-" + UUID.randomUUID()).toAbsolutePath();
+	private static final String ROOT = "/api/v1/event-model";
+	@DynamicPropertySource static void workspace(DynamicPropertyRegistry r) { r.add("xiyuan.workspace.dir", WORKSPACE::toString); }
+	@Autowired MockMvc http;
+	@Autowired EventModelStore store;
+	@Autowired FactStorage facts;
+
+	@Test void partialAndUnknownDraftsRoundTripWithOptimisticLocking() throws Exception {
+		var draft = create("EVENT_TYPE", object().put("unknown", "preserve me")); String path = path(draft);
+		var body = object(); body.set("payload", JSON.nullNode()); body.set("cases", array());
+		call(put(path + "/draft"), body, 428);
+		var saved = call(put(path + "/draft").header("If-Match", draft.path("revision").asLong()), body, 200);
+		assertTrue(saved.path("payload").isNull());
+		call(put(path + "/draft").header("If-Match", 1), body, 412);
+		var result = publish(saved, UUID.randomUUID().toString());
+		assertEquals("REJECTED", result.path("state").asText());
+		assertTrue(call(get(path), null, 200).path("publications").isEmpty());
+	}
+
+	@Test void creationIdempotencyBindsTheExactRequest() throws Exception {
+		String key = UUID.randomUUID().toString(); var body = object().put("kind", "EVENT_TYPE"); body.set("payload", object().put("name", "original"));
+		var first = call(post(ROOT + "/resources").header("Idempotency-Key", key), body, 201);
+		assertEquals(first.path("resourceKey"), call(post(ROOT + "/resources").header("Idempotency-Key", key), body, 201).path("resourceKey"));
+		body.set("payload", object().put("name", "different")); call(post(ROOT + "/resources").header("Idempotency-Key", key), body, 409);
+	}
+
+	@Test void reviewedPublicationIsImmutableRecoverableAndProtectsItsCode() throws Exception {
+		var draft = reviewed(create("EVENT_TYPE", eventDefinition())); String key = UUID.randomUUID().toString();
+		var result = publish(draft, key); assertEquals("PUBLISHED", result.path("state").asText(), result.toString());
+		assertEquals(result, publish(draft, key));
+		assertEquals(result, call(get(ROOT + "/operations/" + key), null, 200));
+		var bundle = call(get(path(draft)), null, 200); assertEquals(1, bundle.path("publications").size());
+		assertFalse(bundle.path("publications").get(0).path("dependencies").get(0).path("elementKey").asText().isBlank());
+		var body = object(); var changed = bundle.path("payload").deepCopy(); ((ObjectNode) changed).put("name", "Renamed"); body.set("payload", changed); body.set("cases", bundle.path("cases"));
+		var saved = call(put(path(draft) + "/draft").header("If-Match", bundle.path("revision").asLong()), body, 200);
+		assertNotEquals(saved.path("payload"), saved.path("publications").get(0).path("payload"));
+		((ObjectNode) changed).put("code", "NEW_CODE"); body.set("payload", changed);
+		call(put(path(draft) + "/draft").header("If-Match", saved.path("revision").asLong()), body, 409);
+		call(delete(path(draft)).header("If-Match", saved.path("revision").asLong()), null, 409);
+	}
+
+	@Test void semanticChangesInvalidateReviewAndCannotUseOldToken() throws Exception {
+		var draft = reviewed(create("EVENT_TYPE", eventDefinition())); String token = draft.path("reviewToken").asText();
+		var body = object(); var changed = (ObjectNode) draft.path("payload").deepCopy(); changed.put("source", "a changed source"); body.set("payload", changed); body.set("cases", draft.path("cases"));
+		var saved = call(put(path(draft) + "/draft").header("If-Match", draft.path("revision").asLong()), body, 200);
+		assertFalse(saved.path("reviewCurrent").asBoolean());
+		call(post(path(draft) + "/reviews").header("If-Match", saved.path("revision").asLong()), object().put("token", token), 412);
+		assertEquals("REJECTED", publish(saved, UUID.randomUUID().toString()).path("state").asText());
+	}
+
+	@Test void stateMachineReusesModelEnumAndPublishesOnlyLegalPaths() throws Exception {
+		var draft = reviewed(create("STATE_MACHINE", machineDefinition()));
+		assertEquals("PUBLISHED", publish(draft, UUID.randomUUID().toString()).path("state").asText());
+		var invalid = machineDefinition(); ((ObjectNode) invalid.path("states").get(1)).put("initial", true); ((ObjectNode) invalid.path("transitions").get(0)).put("from", "STOPPED");
+		var bad = reviewed(create("STATE_MACHINE", invalid)); var report = publish(bad, UUID.randomUUID().toString());
+		assertEquals("REJECTED", report.path("state").asText());
+		assertTrue(report.path("report").path("issues").toString().contains("INITIAL_REQUIRED"));
+		assertTrue(report.path("report").path("issues").toString().contains("PATH_INVALID"));
+	}
+
+	@Test void eventTriggerMustResolveAnActualFixedPublication() throws Exception {
+		var event = reviewed(create("EVENT_TYPE", eventDefinition())); publish(event, UUID.randomUUID().toString());
+		var machine = machineDefinition(); var transition = (ObjectNode) machine.path("transitions").get(0);
+		transition.put("triggerKind", "EVENT").put("triggerCode", event.path("payload").path("code").asText()).put("eventResourceKey", event.path("resourceKey").asText()).put("eventRevision", 1);
+		var draft = reviewed(create("STATE_MACHINE", machine)); assertEquals("PUBLISHED", publish(draft, UUID.randomUUID().toString()).path("state").asText());
+		transition.put("eventRevision", 999); var invalid = reviewed(create("STATE_MACHINE", machine));
+		assertTrue(publish(invalid, UUID.randomUUID().toString()).path("report").path("issues").toString().contains("EVENT_PUBLICATION_REQUIRED"));
+	}
+
+	@Test void malformedNestedDraftProducesReportInsteadOfServerError() throws Exception {
+		var p = object().put("name", "unfinished"); p.set("transitions", array().add(JSON.nullNode()).add("bad")); p.set("states", object().put("wrong", true));
+		var draft = create("STATE_MACHINE", p); assertEquals("REJECTED", publish(draft, UUID.randomUUID().toString()).path("state").asText());
+		assertEquals(p, call(get(path(draft)), null, 200).path("payload"));
+	}
+
+	@Test void alertFlowSeparatesRegisteredFactsObservationAndCollaboration() throws Exception {
+		String originalFacts = facts.read(ObjectNode::toString); var s = sandbox("ALERT");
+		var denied = command(s, "CLOSE", object()); assertEquals("REJECTED", denied.path("outcome").asText());
+		s = command(denied.path("session"), "ACK", object()).path("session"); assertEquals("firing", s.path("observation").asText());
+		s = command(s, "REGISTER_RECOVERY", object().put("eventId", "E-1")).path("session"); assertEquals("firing", s.path("observation").asText());
+		s = command(s, "APPLY_EVENT", object().put("eventId", "E-1")).path("session"); assertEquals("resolved", s.path("observation").asText()); assertEquals("acknowledged", s.path("state").asText());
+		s = command(s, "CLOSE", object()).path("session"); assertEquals("closed", s.path("state").asText());
+		assertEquals(originalFacts, facts.read(ObjectNode::toString), "sandbox must never change real facts");
+	}
+
+	@Test void previewDoesNotWriteEvenTheStoreCommitOrTimeline() throws Exception {
+		var s = sandbox("ALERT"); long commit = store.read(root -> root.path("commitVersion").asLong());
+		var result = command(s, "CLOSE", object().put("preview", true)); assertEquals("REJECTED", result.path("outcome").asText());
+		assertEquals(commit, (long) store.read(root -> root.path("commitVersion").asLong()));
+		assertEquals(s.path("timeline"), result.path("session").path("timeline"));
+	}
+
+	@Test void repeatedCommandReturnsOriginalReceiptAndStaleRequestCannotOverwrite() throws Exception {
+		var s = sandbox("ALERT"); String key = UUID.randomUUID().toString(); var body = object().put("command", "ACK");
+		var request = post(ROOT + "/sandboxes/" + s.path("id").asText() + "/commands").header("If-Match", s.path("revision").asLong()).header("Idempotency-Key", key);
+		var first = call(request, body, 200); assertEquals(first, call(request, body, 200));
+		body.put("command", "CLOSE"); call(request, body, 409);
+		call(post(ROOT + "/sandboxes/" + s.path("id").asText() + "/commands").header("If-Match", 1).header("Idempotency-Key", UUID.randomUUID()), body, 412);
+		var latest = call(get(ROOT + "/sandboxes/" + s.path("id").asText()), null, 200); assertEquals(2, latest.path("timeline").size());
+	}
+
+	@Test void pausedSourceLeavesEventWaitingAndClosingItDoesNotCreateEvidence() throws Exception {
+		var s = sandbox("ALERT"); s = command(s, "REGISTER_RECOVERY", object().put("eventId", "E-2")).path("session"); s = command(s, "TOGGLE_SOURCE", object()).path("session");
+		var result = command(s, "APPLY_EVENT", object().put("eventId", "E-2")); assertEquals("REJECTED", result.path("outcome").asText());
+		s = command(result.path("session"), "CLOSE_UNAPPLIED", object().put("eventId", "E-2")).path("session");
+		assertEquals("firing", s.path("observation").asText()); assertFalse(s.has("confirmedAt")); assertEquals("CLOSED_UNAPPLIED", s.path("events").get(0).path("status").asText());
+	}
+
+	@Test void staleRecoveryEvidenceBlocksCloseWithoutChangingTheConfirmedValue() throws Exception {
+		var s = sandbox("ALERT"); s = command(s, "ACK", object()).path("session"); s = command(s, "REGISTER_RECOVERY", object().put("eventId", "E-3")).path("session"); s = command(s, "APPLY_EVENT", object().put("eventId", "E-3")).path("session");
+		String id = s.path("id").asText(); store.write(root -> { for (var value : root.path("sandboxes")) if (value.path("id").asText().equals(id)) ((ObjectNode) value).put("confirmedAt", Instant.now().minusSeconds(301).toString()); return null; });
+		var result = command(s, "CLOSE", object()); assertEquals("REJECTED", result.path("outcome").asText()); assertEquals("resolved", result.path("session").path("observation").asText()); assertEquals("acknowledged", result.path("session").path("state").asText());
+	}
+
+	@Test void ticketRequiresReasonAndAcceptanceAndStoppedBindingCannotResume() throws Exception {
+		var s = sandbox("TICKET"); s = command(s, "START", object()).path("session"); var denied = command(s, "SUSPEND", object()); assertEquals("REJECTED", denied.path("outcome").asText());
+		s = command(denied.path("session"), "SUSPEND", object().put("reason", "等待供应商")).path("session"); assertEquals("ticketPending", s.path("state").asText());
+		s = command(s, "RESUME", object()).path("session"); s = command(s, "RESOLVE", object()).path("session"); denied = command(s, "CLOSE", object()); assertEquals("REJECTED", denied.path("outcome").asText());
+		s = command(denied.path("session"), "ACCEPT", object()).path("session"); s = command(s, "CLOSE", object()).path("session"); assertEquals("closed", s.path("state").asText());
+		s = command(s, "STOP_BINDING", object()).path("session"); assertEquals("REJECTED", command(s, "RESUME_BINDING", object()).path("outcome").asText());
+	}
+
+	@Test void serverIdentityCannotBeForgedByBodyOrHeaders() throws Exception {
+		var draft = create("EVENT_TYPE", eventDefinition()); var body = object().put("token", draft.path("reviewToken").asText()).put("subject", "forged");
+		draft = withCases(draft); body.put("token", draft.path("reviewToken").asText());
+		var result = call(post(path(draft) + "/reviews").header("If-Match", draft.path("revision").asLong()).header("X-Xiyuan-Actor", "forged"), body, 200);
+		assertEquals("modeler-local", result.path("review").path("subject").asText());
+		assertFalse(call(get(ROOT + "/capabilities"), null, 200).path("liveRuntimeAvailable").asBoolean());
+	}
+
+	@Test void reopenedTicketRequiresNewAcceptance() throws Exception {
+		var s = sandbox("TICKET"); s = command(s, "START", object()).path("session"); s = command(s, "RESOLVE", object()).path("session"); s = command(s, "ACCEPT", object()).path("session");
+		s = command(s, "REOPEN", object()).path("session"); assertFalse(s.path("accepted").asBoolean());
+		s = command(s, "RESOLVE", object()).path("session"); assertEquals("REJECTED", command(s, "CLOSE", object()).path("outcome").asText());
+	}
+
+	private JsonNode call(MockHttpServletRequestBuilder request, JsonNode body, int expected) throws Exception {
+		if (body != null) request.contentType(APPLICATION_JSON).content(body.toString());
+		var response = http.perform(request).andReturn().getResponse(); String content = response.getContentAsString(StandardCharsets.UTF_8);
+		assertEquals(expected, response.getStatus(), content); var value = JSON.readTree(content); return value.has("data") ? value.path("data") : value;
+	}
+	private JsonNode create(String kind, JsonNode payload) throws Exception { var body = object().put("kind", kind); body.set("payload", payload); return call(post(ROOT + "/resources").header("Idempotency-Key", UUID.randomUUID()), body, 201); }
+	private String path(JsonNode draft) { return ROOT + "/resources/" + draft.path("resourceKey").asText(); }
+	private JsonNode withCases(JsonNode draft) throws Exception { var body = object(); body.set("payload", draft.path("payload")); body.set("cases", array().add(object().put("kind", "NORMAL").put("input", "合法输入").put("expected", "允许")).add(object().put("kind", "REJECTED").put("input", "不满足条件").put("expected", "拒绝"))); return call(put(path(draft) + "/draft").header("If-Match", draft.path("revision").asLong()), body, 200); }
+	private JsonNode reviewed(JsonNode draft) throws Exception { draft = withCases(draft); return call(post(path(draft) + "/reviews").header("If-Match", draft.path("revision").asLong()), object().put("token", draft.path("reviewToken").asText()), 200); }
+	private JsonNode publish(JsonNode draft, String key) throws Exception { return call(post(path(draft) + "/publications").header("If-Match", draft.path("revision").asLong()).header("Idempotency-Key", key), object(), 200); }
+	private ObjectNode eventDefinition() { var p = object().put("name", "运行恢复").put("code", "EVT_" + UUID.randomUUID()).put("description", "实例已恢复").put("owner", "运维团队").put("objectTypeRef", "OBJ-SERVICE-INSTANCE").put("source", "监控系统"); p.putArray("fields").add(object().put("name", "observedAt").put("type", "DateTime").put("required", true)); return p; }
+	private ObjectNode machineDefinition() { var p = object().put("name", "运行状态").put("code", "SM_" + UUID.randomUUID()).put("description", "运行状态的受控变化").put("owner", "运维团队").put("objectTypeRef", "OBJ-SERVICE-INSTANCE").put("attributeId", "ATTR-INSTANCE-STATUS").put("dimensionCode", "RUNTIME").put("mode", "MANAGED"); p.putArray("states").add(object().put("code", "HEALTHY").put("initial", true)).add(object().put("code", "DEGRADED")).add(object().put("code", "STOPPED").put("final", true)); p.putArray("transitions").add(object().put("id", "degrade").put("name", "降级").put("from", "HEALTHY").put("to", "DEGRADED").put("triggerKind", "REQUEST").put("triggerCode", "DEGRADE").put("guard", "NONE")); return p; }
+	private JsonNode sandbox(String scenario) throws Exception { return call(post(ROOT + "/sandboxes"), object().put("scenario", scenario), 201); }
+	private JsonNode command(JsonNode session, String command, ObjectNode body) throws Exception { body.put("command", command); return call(post(ROOT + "/sandboxes/" + session.path("id").asText() + "/commands").header("If-Match", session.path("revision").asLong()).header("Idempotency-Key", UUID.randomUUID()), body, 200); }
+}

@@ -190,6 +190,11 @@
 							:loading="actionServicesLoading"
 						/>
 					</ElTabPane>
+					<ElTabPane label="状态机" name="state-machines" :disabled="store.drawerMode === 'create-object'">
+						<p style="margin: 16px 0; line-height: 1.8">从当前对象的单值枚举属性配置状态维度与合法转换。</p>
+						<p v-if="drawerDirty">请先保存或撤销当前对象的修改，再配置状态机。</p>
+						<RouterLink v-else-if="store.currentObject" :to="{ path: '/event-modeling', query: { objectType: store.currentObject.id } }">配置当前对象的状态机 →</RouterLink>
+					</ElTabPane>
 				</ElTabs>
 			</template>
 			<RelationEditor v-else ref="relationEditorRef" :relation="relationDraft" :objects="store.objects" :creating="store.drawerMode === 'create-relation'" />
