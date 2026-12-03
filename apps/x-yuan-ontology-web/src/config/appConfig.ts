@@ -17,7 +17,7 @@ export interface AppConfig {
  * 首期仅"对象建模"启用（默认选中），其余功能线为禁用占位，后续原位启用、不重构外壳。
  */
 export const appConfig: AppConfig = {
-	brandName: "曦元本体平台",
+	brandName: "本体平台",
 	homeRouteName: "object-model",
 	navigationMode: "top-side",
 	showRouteTabs: false

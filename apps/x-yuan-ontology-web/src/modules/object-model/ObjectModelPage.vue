@@ -35,8 +35,13 @@
 						</template>
 					</div>
 					<span class="toolbar-spacer" />
-					<ElDropdown trigger="click" @command="handleLayoutCommand">
-						<ElButton size="small" text :icon="Sort">自动布局<ElIcon class="el-icon--right"><ArrowDown /></ElIcon></ElButton>
+					<ElSelect v-model="relationDisplay" size="small" class="relation-display-select" aria-label="关系显示方式" title="智能显示：1～3 条分开，4 条起折叠；总览聚合同向多关系">
+						<ElOption label="智能显示" value="auto" />
+						<ElOption label="全部展开" value="expanded" />
+						<ElOption label="总览聚合" value="overview" />
+					</ElSelect>
+					<ElDropdown class="layout-dropdown" split-button trigger="click" size="small" :disabled="store.layoutBusy" title="按关系聚类排列" @click="handleLayoutCommand(layoutDirection)" @command="handleLayoutCommand">
+						<ElIcon><Sort /></ElIcon>自动布局
 						<template #dropdown>
 							<ElDropdownMenu>
 								<ElDropdownItem command="horizontal">横向布局</ElDropdownItem>
@@ -44,7 +49,7 @@
 							</ElDropdownMenu>
 						</template>
 					</ElDropdown>
-					<ElButton size="small" text :icon="Refresh" :loading="store.loading" @click="store.loadGraph()">刷新</ElButton>
+					<ElButton size="small" text :icon="Refresh" :loading="store.loading" @click="refreshGraph()">刷新</ElButton>
 					<div class="layout-history-actions" role="group" aria-label="布局历史">
 						<ElButton size="small" text :disabled="!store.layoutUndoStack.length || store.layoutBusy" title="撤销布局（Ctrl/Cmd+Z）" @click="undoLayout">
 							<template #icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-5 5 5 5M4 9h9a6 6 0 0 1 0 12h-3" /></svg></template>
@@ -62,6 +67,7 @@
 						ref="canvasRef"
 						:objects="store.visibleObjects"
 						:relations="store.visibleRelations"
+						:relation-display="relationDisplay"
 						:domain-color-map="store.domainColorMap"
 						:domain-name-map="store.domainNameMap"
 						:highlighted-ids="store.highlightedIds"
@@ -92,17 +98,11 @@
 					</div>
 					<div class="canvas-footer">
 						<div class="canvas-status-bar">
-							<span class="stat-chip" aria-live="polite">{{ store.visibleObjects.length }} 对象 · {{ store.visibleRelations.length }} 关系</span>
 							<div class="domain-legend" role="list" aria-label="领域图例">
 								<span v-for="domain in store.domains" :key="domain.domainId" class="domain-legend-item" role="listitem">
 									<i class="domain-dot" :style="{ background: store.domainColorMap.get(domain.domainId) }" aria-hidden="true" />
 									{{ domain.name }}
 								</span>
-							</div>
-							<div class="relation-legend" role="group" aria-label="画布图例">
-								<span class="legend-item"><i class="legend-arrow" aria-hidden="true" />有向关系</span>
-								<span class="legend-item"><i class="legend-arrow is-highlighted" aria-hidden="true" />选中高亮链路</span>
-								<span class="legend-item" title="已废弃对象默认从画布隐藏"><i class="legend-deprecated" aria-hidden="true" />已废弃对象</span>
 							</div>
 						</div>
 					<div class="canvas-bottom-right">
@@ -131,13 +131,14 @@
 							</ElDropdown>
 							<button type="button" class="zoom-button" aria-label="放大" @click="canvasRef?.zoomIn()"><ElIcon><ZoomIn /></ElIcon></button>
 						</div>
-						<ElButton size="small" text class="fit-canvas-button" :icon="Aim" @click="fitCanvas">适应画布</ElButton>
+						<ElButton size="small" text class="fit-canvas-button" :icon="Aim" title="以可读比例定位到选中对象或核心节点" @click="canvasRef?.focusReadable()">清晰视图</ElButton>
+						<ElButton size="small" text title="缩放以查看所有节点" @click="fitCanvas">查看全图</ElButton>
 						<ElButton size="small" text :icon="FullScreen" @click="toggleFullscreen">{{ isFullscreen ? "退出全屏" : "全屏" }}</ElButton>
 					</div>
 					</div>
 					<div v-if="store.loadError && !store.loading" class="canvas-error">
 						<ElEmpty description="对象模型暂时无法加载">
-							<ElButton type="primary" plain @click="store.loadGraph">重新加载</ElButton>
+							<ElButton type="primary" plain @click="refreshGraph()">重新加载</ElButton>
 						</ElEmpty>
 					</div>
 				</div>
@@ -232,10 +233,11 @@ import {
 	ZoomIn,
 	ZoomOut
 } from "@element-plus/icons-vue";
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 
 import { objectModelApi } from "./api";
-import { alignedPositions, layeredLayout, type AlignAction, type Positions } from "./canvas-layout";
+import { alignedPositions, relationshipLayout, type AlignAction, type LayoutDirection, type Positions } from "./canvas-layout";
+import type { RelationDisplayMode } from "./canvas-relations";
 import AttributesEditor from "./components/tabs/AttributesEditor.vue";
 import ActionsEditor from "./components/tabs/ActionsEditor.vue";
 import ObjectCanvas from "./components/ObjectCanvas.vue";
@@ -263,6 +265,8 @@ const objectDetailDraft = ref<ObjectTypeDetail | null>(null);
 const actionServices = ref<Record<ActionServiceType, ActionServiceOption[]>>({ API: [], MCP: [], FUNCTION: [] });
 const actionServicesLoading = ref(false);
 const selectedObjectIds = ref<string[]>([]);
+const layoutDirection = ref<LayoutDirection>("horizontal");
+const relationDisplay = ref<RelationDisplayMode>("auto");
 const zoomPercent = ref(100);
 const zoomInput = ref("100");
 const zoomPresets = [50, 75, 100, 125, 150, 200];
@@ -394,11 +398,33 @@ watch(
 );
 
 onMounted(() => {
-	void store.loadGraph();
+	void refreshGraph();
 	void loadActionServices();
 	window.addEventListener("keydown", handleKeydown);
+	window.addEventListener("focus", refreshVisibleGraph);
+	document.addEventListener("visibilitychange", refreshVisibleGraph);
 	document.addEventListener("fullscreenchange", handleFullscreenChange);
 });
+
+let refreshingGraph = false;
+async function refreshGraph(background = false) {
+	if (refreshingGraph || (background && (store.loading || store.saving || store.layoutBusy || store.drawerVisible))) return;
+	refreshingGraph = true;
+	const previousPositions = JSON.stringify(store.objects.map(object => [object.id, object.layout]));
+	try {
+		await store.loadGraph({ background });
+		const positionsChanged = previousPositions !== JSON.stringify(store.objects.map(object => [object.id, object.layout]));
+		if (positionsChanged && !store.loadError) {
+			await nextTick();
+			canvasRef.value?.showDefaultView();
+		}
+	}
+	finally { refreshingGraph = false; }
+}
+
+function refreshVisibleGraph() {
+	if (document.visibilityState === "visible") void refreshGraph(true);
+}
 
 async function loadActionServices() {
 	actionServicesLoading.value = true;
@@ -435,6 +461,8 @@ function toMcpActionService(service: McpServer): ActionServiceOption {
 
 onBeforeUnmount(() => {
 	window.removeEventListener("keydown", handleKeydown);
+	window.removeEventListener("focus", refreshVisibleGraph);
+	document.removeEventListener("visibilitychange", refreshVisibleGraph);
 	document.removeEventListener("fullscreenchange", handleFullscreenChange);
 });
 
@@ -495,7 +523,8 @@ function focusSearchResult(index: number) {
 	canvasRef.value?.centerOn(result.id);
 }
 
-async function handleLayoutCommand(direction: "horizontal" | "vertical") {
+async function handleLayoutCommand(direction: LayoutDirection) {
+	if (store.layoutBusy) return;
 	const selected = selectedObjectIds.value.length > 1
 		? store.visibleObjects.filter(object => selectedObjectIds.value.includes(object.id))
 		: store.visibleObjects;
@@ -504,9 +533,14 @@ async function handleLayoutCommand(direction: "horizontal" | "vertical") {
 		const targets = Array.isArray(relation.targetType) ? relation.targetType : [relation.targetType];
 		return selectedIds.has(relation.sourceType) && targets.some(target => selectedIds.has(target));
 	});
-	const positions = layeredLayout(selected, relations, direction);
+	const positions = relationshipLayout(selected, relations, direction);
 	if (!Object.keys(positions).length) return;
-	await store.saveNodePositions(positions);
+	if (await store.saveNodePositions(positions)) {
+		layoutDirection.value = direction;
+		await nextTick();
+		if (selectedObjectIds.value.length > 1) canvasRef.value?.focusReadable(selectedObjectIds.value);
+		else canvasRef.value?.showDefaultView();
+	}
 }
 
 async function alignSelection(action: AlignAction) {
@@ -709,17 +743,8 @@ async function exportModel() {
 	box-shadow: 0 1px 14px rgba(37, 58, 92, 0.06);
 }
 
-.stat-chip {
-	display: inline-flex;
-	gap: 6px;
-	align-items: center;
-	padding: 0 10px;
-	height: 24px;
-	border-radius: 12px;
-	background: #f0f5fb;
-	color: #58718b;
-	font-size: 12px;
-	white-space: nowrap;
+.relation-display-select {
+	width: 126px;
 }
 
 .layout-history-actions {
@@ -870,7 +895,7 @@ async function exportModel() {
 	bottom: 12px;
 	left: 14px;
 	display: grid;
-	grid-template-columns: minmax(250px, 1fr) minmax(0, max-content) minmax(250px, 1fr);
+	grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(320px, 1fr);
 	gap: 10px;
 	align-items: center;
 	pointer-events: none;
@@ -879,13 +904,13 @@ async function exportModel() {
 .canvas-status-bar {
 	display: flex;
 	grid-column: 2;
-	flex-wrap: wrap;
-	gap: 10px 14px;
+	flex-wrap: nowrap;
+	gap: 6px 14px;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
 	max-width: 100%;
-	padding: 7px 12px;
+	padding: 5px 12px;
 	border: 1px solid rgb(219 229 239 / 54%);
 	border-radius: 10px;
 	background: rgb(251 252 254 / 94%);
@@ -896,10 +921,12 @@ async function exportModel() {
 
 .domain-legend {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	gap: 4px;
 	align-items: center;
 	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: thin;
 }
 
 .domain-legend-item {
@@ -907,61 +934,10 @@ async function exportModel() {
 	flex-shrink: 0;
 	gap: 7px;
 	align-items: center;
-	padding: 4px 7px;
+	padding: 2px 7px;
 	color: #58718b;
 	font-size: 12px;
 	white-space: nowrap;
-}
-
-.relation-legend {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px 18px;
-	align-items: center;
-	justify-content: center;
-}
-
-.legend-item {
-	display: inline-flex;
-	gap: 7px;
-	align-items: center;
-	color: #58718b;
-	font-size: 12px;
-	white-space: nowrap;
-}
-
-.legend-arrow {
-	position: relative;
-	display: inline-block;
-	width: 24px;
-	height: 2px;
-	background: #a9b8cc;
-	color: #a9b8cc;
-}
-
-.legend-arrow::after {
-	position: absolute;
-	top: -4px;
-	right: -1px;
-	width: 0;
-	height: 0;
-	border-top: 5px solid transparent;
-	border-bottom: 5px solid transparent;
-	border-left: 8px solid currentColor;
-	content: "";
-}
-
-.legend-arrow.is-highlighted {
-	background: #50bfa7;
-	color: #50bfa7;
-}
-
-.legend-deprecated {
-	width: 20px;
-	height: 16px;
-	border: 1px dashed #d8e3ed;
-	border-radius: 5px;
-	background: rgb(251 252 254 / 78%);
 }
 
 .canvas-bottom-right {
@@ -982,15 +958,11 @@ async function exportModel() {
 	.canvas-status-bar {
 		grid-column: 1;
 		width: fit-content;
-		max-width: calc(100% - 248px);
+		max-width: 100%;
 		justify-self: start;
 	}
 
 	.canvas-bottom-right {
-		/* 小屏时脱离状态栏的网格排布，始终贴着画布右下角。 */
-		position: absolute;
-		right: 0;
-		bottom: 0;
 		grid-column: 2;
 	}
 }

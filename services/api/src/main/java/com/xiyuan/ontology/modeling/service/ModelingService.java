@@ -13,8 +13,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.xiyuan.ontology.terminology.TerminologyReadFacade;
-import com.xiyuan.ontology.terminology.TerminologyFailure;
+import com.xiyuan.ontology.modeling.ModelDomainDirectory;
 
 import com.xiyuan.ontology.modeling.api.ApiException;
 import com.xiyuan.ontology.modeling.api.ErrorDetail;
@@ -53,17 +52,17 @@ public class ModelingService {
 	private final ModelStorage storage;
 
 	private final String workspaceId;
-	private final TerminologyReadFacade terminology;
+	private final ModelDomainDirectory directory;
 
 	private final ModelJsonCodec codec = new ModelJsonCodec();
 
 	public ModelingService(ModelStorage storage, String workspaceId) { this(storage, workspaceId, null); }
 
 	@Autowired
-	public ModelingService(ModelStorage storage, @Value("${xiyuan.workspace.id:ENV-OM-001}") String workspaceId, TerminologyReadFacade terminology) {
+	public ModelingService(ModelStorage storage, @Value("${xiyuan.workspace.id:ENV-OM-001}") String workspaceId, ModelDomainDirectory directory) {
 		this.storage = storage;
 		this.workspaceId = workspaceId;
-		this.terminology = terminology;
+		this.directory = directory;
 	}
 
 	// ---------------------------------------------------------------- 画布与导出
@@ -73,7 +72,7 @@ public class ModelingService {
 			ObjectNode data = JsonNodeFactory.instance.objectNode();
 			data.put("layoutRevision", doc.layoutRevision());
 			ArrayNode domains = data.putArray("domains");
-			List<JsonNode> domainArray = doc.domains();
+			List<JsonNode> domainArray = doc.domainViews();
 			for (int i = 0; i < domainArray.size(); i++) {
 				ObjectNode domain = (ObjectNode) domainArray.get(i);
 				ObjectNode item = domain.deepCopy();
@@ -421,7 +420,7 @@ public class ModelingService {
 	public ArrayNode listDomains() {
 		return read(doc -> {
 			ArrayNode result = JsonNodeFactory.instance.arrayNode();
-			for (JsonNode domain : doc.domains()) {
+			for (JsonNode domain : doc.domainViews()) {
 				ObjectNode item = ((ObjectNode) domain).deepCopy();
 				item.put("objectCount", countObjectsOfDomain(doc, domain.path("domainId").asString()));
 				result.add(item);
@@ -431,6 +430,7 @@ public class ModelingService {
 	}
 
 	public ObjectNode createDomain(JsonNode body) {
+		assertDirectoryManaged();
 		ObjectNode created = mutate("DOMAIN_CREATED", null, doc -> {
 			String name = requireText(body, "name", "DOMAIN_REQUIRED_MISSING", null);
 			String domainId = optionalText(body, "domainId");
@@ -455,6 +455,7 @@ public class ModelingService {
 	}
 
 	public ObjectNode updateDomain(String id, JsonNode body) {
+		assertDirectoryManaged();
 		ObjectNode updated = mutate("DOMAIN_UPDATED", id, doc -> {
 			ObjectNode domain = findDomain(doc, id);
 			if (domain == null) {
@@ -477,6 +478,7 @@ public class ModelingService {
 	}
 
 	public ObjectNode deleteDomain(String id) {
+		assertDirectoryManaged();
 		ObjectNode removed = mutate("DOMAIN_DELETED", id, doc -> {
 			ObjectNode domain = findDomain(doc, id);
 			if (domain == null) {
@@ -542,12 +544,18 @@ public class ModelingService {
 	}
 
 	private <T> T read(Function<ModelDocument, T> action) {
-		return this.storage.read(this.workspaceId, session -> action.apply(new ModelDocument(session, this.codec)));
+		if (directory == null) return this.storage.read(this.workspaceId, session -> action.apply(new ModelDocument(session, this.codec)));
+		return directory.withDomains(domains -> this.storage.read(this.workspaceId, session -> action.apply(new ModelDocument(session, this.codec, domains))));
 	}
 
 	private ObjectNode mutate(String eventType, String eventElementId, Function<ModelDocument, ObjectNode> action) {
+		if (directory != null) return directory.withDomains(domains -> mutate(eventType, eventElementId, action, domains));
+		return mutate(eventType, eventElementId, action, null);
+	}
+
+	private ObjectNode mutate(String eventType, String eventElementId, Function<ModelDocument, ObjectNode> action, ArrayNode domains) {
 		return this.storage.write(this.workspaceId, session -> {
-			ModelDocument document = new ModelDocument(session, this.codec);
+			ModelDocument document = new ModelDocument(session, this.codec, domains);
 			ObjectNode result = action.apply(document);
 			document.flush();
 			String elementId = eventElementId == null ? result.path("id").asString(result.path("domainId").asString()) : eventElementId;
@@ -977,23 +985,27 @@ public class ModelingService {
 	}
 
 	private void assertDomainExists(ModelDocument doc, String domainId) {
-		if (findDomain(doc, domainId) == null) {
-			// Adopt a selected directory entry in the same model transaction, including its stable identity.
-			// Existing model domain identities and historical revisions are deliberately preserved.
-			ObjectNode source = null;
-			try { if (terminology != null) source = terminology.domain(domainId); }
-			catch (TerminologyFailure e) { throw ApiException.conflict("DOMAIN_CATALOG_UNAVAILABLE", "术语管理领域目录暂不可用，请恢复后重试"); }
-			if (source != null) {
+		if (directory != null) {
+			JsonNode selected = doc.domainViews().stream().filter(d -> domainId.equals(d.path("domainId").asString())).findFirst().orElse(null);
+			if (selected == null) throw ApiException.badRequest("DOMAIN_NOT_FOUND", "请从术语管理领域目录选择有效领域",
+				List.of(new ErrorDetail("domainId", domainId, null)));
+			if (findDomain(doc, domainId) == null) {
 				assertGloballyUnique(doc, domainId, null);
-				ObjectNode adopted = JsonNodeFactory.instance.objectNode().put("domainId", domainId).put("terminologyDomainId", domainId)
-					.put("name", source.path("name").asText()).put("code", source.path("code").asText()).put("description", source.path("description").asText());
-				doc.addDomain(adopted);
-				appendRevision(doc, domainId, "CREATE", "从术语管理领域目录选入", adopted);
-				return;
+				ObjectNode reference = JsonNodeFactory.instance.objectNode().put("domainId", domainId)
+					.put("terminologyDomainId", selected.path("terminologyDomainId").asString());
+				doc.addDomain(reference);
+				appendRevision(doc, domainId, "CREATE", "引用术语管理领域", reference);
 			}
+			return;
+		}
+		if (findDomain(doc, domainId) == null) {
 			throw ApiException.badRequest("DOMAIN_NOT_FOUND", "归属领域不存在: " + domainId,
 					List.of(new ErrorDetail("domainId", domainId, null)));
 		}
+	}
+
+	private void assertDirectoryManaged() {
+		if (directory != null) throw ApiException.conflict("DOMAIN_MANAGED_BY_TERMINOLOGY", "领域统一在术语管理中维护，请使用术语管理领域接口");
 	}
 
 	private ObjectNode requireObject(ModelDocument doc, String objectId) {

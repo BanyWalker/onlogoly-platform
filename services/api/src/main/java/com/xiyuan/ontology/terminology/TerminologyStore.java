@@ -9,6 +9,9 @@ import java.util.*;
 import jakarta.annotation.PreDestroy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.ObjectProvider;
+import java.util.function.Function;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -21,6 +24,7 @@ public class TerminologyStore implements AutoCloseable {
 	private FileChannel lockChannel;
 	private FileLock lease;
 	private String problem;
+	@Autowired private ObjectProvider<DomainReferenceGuard> domainGuards;
 	public TerminologyStore(@Value("${xiyuan.workspace.dir}") String workspace) {
 		directory = Path.of(workspace).toAbsolutePath().normalize().resolve("terminology");
 		try {
@@ -43,6 +47,8 @@ public class TerminologyStore implements AutoCloseable {
 	public synchronized String problem() { return problem; }
 	private void ready() { if (problem != null) throw new TerminologyFailure(503, "TM_STORAGE_UNAVAILABLE", problem); }
 	public synchronized ObjectNode read() { ready(); return response(current); }
+	/** Lock order is directory then consumer storage, including deletion and model writes. */
+	public synchronized <T> T withCatalog(Function<ObjectNode, T> action) { ready(); return action.apply(response(current)); }
 	private ObjectNode response(ObjectNode state) {
 		ObjectNode result = state.deepCopy();
 		for (String kind : List.of("vocabularies", "domains")) for (JsonNode n : result.path(kind)) ((ObjectNode)n).put("termCount", count(state, kind, n.path("id").asText()));
@@ -59,6 +65,8 @@ public class TerminologyStore implements AutoCloseable {
 		if (delete && kind.equals("domains")) {
 			long usage = count(next, kind, id);
 			if (usage > 0) throw new TerminologyFailure(409, "TM_DOMAIN_IN_USE", "该领域被" + usage + "个术语使用，请先调整术语所属领域");
+			if (domainGuards != null && domainGuards.orderedStream().anyMatch(guard -> guard.usesDomain(id)))
+				throw new TerminologyFailure(409, "TM_DOMAIN_IN_USE", "该领域仍被对象或关系引用，请先调整模型所属领域");
 		}
 		ArrayNode entries = (ArrayNode)next.path(kind);
 		ObjectNode value = delete ? null : entry(kind, body, next, id == null ? "TM-" + UUID.randomUUID() : id);

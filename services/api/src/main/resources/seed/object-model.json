@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "kind": "object-model",
-  "workspace": { "id": "ENV-OM-001", "name": "曦元本体建模工作空间" },
+  "workspace": { "id": "ENV-OM-001", "name": "本体建模工作空间" },
   "meta": { "generatedAt": "2026-10-11T12:00:00Z", "generator": "xiyuan-modeling-api/1.0", "counts": { "objects": 6, "relations": 6, "attributes": 35, "domains": 1 } },
   "domains": [
     { "domainId": "DOMAIN-OPS", "name": "智能运维", "description": "面向应用拓扑、运行状态、告警处置与运维协同的业务知识分区", "ownerRole": "运维建模负责人", "color": "#38A6F2" }

@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.xiyuan.ontology.modeling.codec.ModelJsonCodec;
+import com.xiyuan.ontology.modeling.ModelDomainDirectory;
 import com.xiyuan.ontology.modeling.model.LayoutState;
 import com.xiyuan.ontology.modeling.model.LayoutState.Position;
 import com.xiyuan.ontology.modeling.model.ModelDefinition;
@@ -33,6 +34,7 @@ final class ModelDocument {
 	private final ModelReadSession session;
 
 	private final ModelJsonCodec codec;
+	private final ArrayNode directory;
 
 	private final Map<Kind, LinkedHashMap<UUID, Entry>> cache = new EnumMap<>(Kind.class);
 
@@ -43,8 +45,13 @@ final class ModelDocument {
 	private final List<RevisionRecord> revisions = new ArrayList<>();
 
 	ModelDocument(ModelReadSession session, ModelJsonCodec codec) {
+		this(session, codec, null);
+	}
+
+	ModelDocument(ModelReadSession session, ModelJsonCodec codec, ArrayNode directory) {
 		this.session = session;
 		this.codec = codec;
+		this.directory = directory;
 		for (Kind kind : Kind.values()) {
 			this.cache.put(kind, new LinkedHashMap<>());
 		}
@@ -64,6 +71,13 @@ final class ModelDocument {
 
 	List<JsonNode> domains() {
 		return all(Kind.DOMAIN);
+	}
+
+	List<JsonNode> domainViews() {
+		if (this.directory == null) return domains();
+		List<JsonNode> result = new ArrayList<>();
+		ModelDomainDirectory.project(this.directory).forEach(result::add);
+		return result;
 	}
 
 	ObjectNode findObject(String id) {
@@ -106,7 +120,7 @@ final class ModelDocument {
 				case RELATION -> "relations";
 				case DOMAIN -> "domains";
 			});
-			all(kind).forEach(node -> array.add(node.deepCopy()));
+			(kind == Kind.DOMAIN ? domainViews() : all(kind)).forEach(node -> array.add(node.deepCopy()));
 		}
 		return result;
 	}

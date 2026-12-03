@@ -1,0 +1,6143 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "object-model",
+  "meta": {
+    "generator": "company-active-v052/1.0",
+    "version": "v0.5.2",
+    "sourceDocument": "公司本体建模/ontology-scoped-v0.5-proposal.md",
+    "sourceSha256": "1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686",
+    "reviewDocument": "公司本体建模/ontology-v0.5.2-review.md",
+    "reviewSha256": "243caee1622e303af9f34e63b19eb9fd9a35309018a440c448b2dc8d5311d27d",
+    "status": "draft",
+    "forwardOnly": true,
+    "counts": {
+      "domains": 10,
+      "objects": 17,
+      "attributes": 259,
+      "relations": 33
+    }
+  },
+  "domains": [
+    {
+      "domainId": "DOMAIN-CO-D0",
+      "code": "CO-D0",
+      "name": "公共基础",
+      "description": "D0：用于股东、控制人、任职者等自然人身份；不把名称、地址、地区、指标建成公共对象。 本轮对象：人员。来源：公司本体v0.5。"
+    },
+    {
+      "domainId": "DOMAIN-CO-D1",
+      "code": "CO-D1",
+      "name": "公司概况",
+      "description": "D1：包含研究公司、关联企业及相关银行、交易场所等机构，统一维护身份。 本轮对象：组织机构。来源：公司本体v0.5。"
+    },
+    {
+      "domainId": "DOMAIN-CO-D2",
+      "code": "CO-D2",
+      "name": "公司治理",
+      "description": "D2：保留需要绑定比例、控制依据或任期的安排；治理机构与决议先不单独建对象。 本轮对象：持股安排、控制安排、任职。来源：公司本体v0.5。"
+    },
+    {
+      "domainId": "DOMAIN-CO-D3",
+      "code": "CO-D3",
+      "name": "商业模式",
+      "description": "D3：产品与板块分别可被引用；品牌、收入模式等先为属性。 本轮对象：业务板块、产品服务。来源：公司本体v0.5。"
+    },
+    {
+      "domainId": "DOMAIN-CO-D4",
+      "code": "CO-D4",
+      "name": "经营分析",
+      "description": "D4：工厂、研发或建设项目、客户供应商合作各自具有边界。 本轮对象：经营单元、项目、商业往来安排。来源：公司本体v0.5。"
+    },
+    {
+      "domainId": "DOMAIN-CO-D5",
+      "code": "CO-D5",
+      "name": "财务分析",
+      "description": "D5：一套期间、报表范围、版本下的主要财务指标；不预建整套指标与观察网络。 本轮对象：财务快照。来源：公司本体v0.5。"
+    },
+    {
+      "domainId": "DOMAIN-CO-D6",
+      "code": "CO-D6",
+      "name": "资本与证券",
+      "description": "D6：工具、交易上下文、协议、资本事项不混同。 本轮对象：证券、证券交易安排、融资协议、资本交易。来源：公司本体v0.5。"
+    },
+    {
+      "domainId": "DOMAIN-CO-D7",
+      "code": "CO-D7",
+      "name": "风险与合规",
+      "description": "D7：具体案件、监管、许可、担保、质押等；风险概述仍为属性。 本轮对象：法律合规事项。来源：公司本体v0.5。"
+    },
+    {
+      "domainId": "DOMAIN-CO-D8",
+      "code": "CO-D8",
+      "name": "ESG",
+      "description": "D8：具体事故、产品或客户影响事件；一般ESG指标和制度概述先为属性。 本轮对象：环境与社会事件。来源：公司本体v0.5。"
+    },
+    {
+      "domainId": "DOMAIN-CO-D9",
+      "code": "CO-D9",
+      "name": "行业分析",
+      "description": "D9：行业分类、地区、市场及政策环境先在公司、板块和产品中用属性表达；需要统一层级及版本管理时扩展。 本轮对象：暂无独立对象。来源：公司本体v0.5。"
+    }
+  ],
+  "objects": [
+    {
+      "id": "OBJ-CO-ORG",
+      "name": "组织机构",
+      "definition": "包括研究公司、关联企业及相关银行、交易场所、监管或其他机构的统一身份。",
+      "scope": "英文名：Organization。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "包括研究公司、关联企业及相关银行、交易场所、监管或其他机构的统一身份。",
+        "excludes": "公司是机构类别之一，不再与参与方建立一对一副本。股东、客户、融资方是关系角色；不因角色不同复制机构。非独立机构的工厂或部门使用经营单元。公司专有属性仅对公司适用。"
+      },
+      "domainId": "DOMAIN-CO-D1",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-ORG-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-ORG-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-name",
+          "name": "正式名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "当前正式名称；可变名称不替代稳定业务身份",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-shortName",
+          "name": "简称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "当前通用简称",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-englishName",
+          "name": "英文名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "公开使用的英文名称",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-formerNames",
+          "name": "曾用名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "独立名称集合；不与日期数组逐项配对",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-organizationKind",
+          "name": "机构类别",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "机构的组织性质；交易场所、出资方等角色由关系及说明限定",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "COMPANY",
+              "meaning": "公司",
+              "deprecated": false
+            },
+            {
+              "code": "PUBLIC_BODY",
+              "meaning": "公共机构",
+              "deprecated": false
+            },
+            {
+              "code": "NONPROFIT",
+              "meaning": "非营利机构",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-ORG-registrationScheme",
+          "name": "登记体系",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与主要登记号配对的登记制度或体系",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-registrationNumber",
+          "name": "主要登记号",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主要注册辖区的登记编号；保留前导零",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-unifiedCreditCode",
+          "name": "统一社会信用代码",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "适用时填写；不与登记号强制重复保存",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-lei",
+          "name": "法人机构识别编码",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "适用时的LEI",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-registeredJurisdiction",
+          "name": "注册辖区",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "代码或规范辖区名称，地区先作为属性",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-legalForm",
+          "name": "法律形式",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "公司适用的法律形式，不据此自动推断法律义务",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-existenceStatus",
+          "name": "存续状态",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "适用时的主体状态；不适用或未知不填",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ACTIVE",
+              "meaning": "存续",
+              "deprecated": false
+            },
+            {
+              "code": "LIQUIDATION",
+              "meaning": "清算",
+              "deprecated": false
+            },
+            {
+              "code": "DEREGISTERED",
+              "meaning": "注销",
+              "deprecated": false
+            },
+            {
+              "code": "REVOKED",
+              "meaning": "吊销",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-ORG-incorporationDate",
+          "name": "设立日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "机构设立的日日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-registeredAddress",
+          "name": "注册地址",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主要注册地址完整文本",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-headquartersAddress",
+          "name": "总部地址",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "总部详细地址",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-website",
+          "name": "官方网站",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "公开官方网站地址",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-businessSummary",
+          "name": "主营概述",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "公司主营业务及组织经营概况",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-strategySummary",
+          "name": "战略计划",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主体披露的战略与计划，不当作实现结果",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-governanceSummary",
+          "name": "治理制度及决议概况",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "治理制度、委员会及重大决议的说明",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-custodySummary",
+          "name": "名义持有及托管概况",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "名义托管不等同实益持股；逐项安排按需扩展",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-riskSummary",
+          "name": "风险概况",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "潜在风险，不等同已发生的事件",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-environmentSummary",
+          "name": "环境概况",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "环境管理及披露摘要；不作为结构化时序指标",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-employeeSummary",
+          "name": "员工及安全概况",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "员工、劳动及安全管理概况",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-communitySummary",
+          "name": "社会与社区概况",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "社会影响及社区投入概况",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-historySummary",
+          "name": "发展沿革",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主体沿革摘要，完整事件历史按需扩展",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-industryName",
+          "name": "主要行业名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "一套主要分类体系中的行业名称",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-industryCode",
+          "name": "主要行业代码",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "须与分类体系及版本共同解释",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-industryScheme",
+          "name": "行业分类体系",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主要行业代码所用体系",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-industryVersion",
+          "name": "行业分类版本",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主要分类体系适用版本",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-majorMarkets",
+          "name": "主要市场",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "独立市场名称集合，不表示已管理市场对象身份",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-policyEnvironmentSummary",
+          "name": "行业与政策环境",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "外部行业、竞争与政策环境的概况",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ORG-businessLines",
+          "name": "业务板块",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "组织机构—包含→业务板块。 源组织机构须为公司；板块是公司分析口径的组成部分，不推导它是法人或被公司直接运营。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-BUS"
+          ],
+          "relationRef": "REL-CO-ORG-businessLines"
+        },
+        {
+          "id": "ATTR-CO-ORG-operatingUnits",
+          "name": "运营的经营单元",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "组织机构—运营→经营单元。 源组织机构须为公司；经营单元允许共同运营；运营不推导所有权或控制权。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-UNIT"
+          ],
+          "relationRef": "REL-CO-ORG-operatingUnits"
+        },
+        {
+          "id": "ATTR-CO-ORG-ledProjects",
+          "name": "牵头项目",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "组织机构—牵头→项目。 只记录项目的牵头机构，不把所有参与机构等同于牵头机构。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-PRJ"
+          ],
+          "relationRef": "REL-CO-ORG-ledProjects"
+        },
+        {
+          "id": "ATTR-CO-ORG-issuedSecurities",
+          "name": "发行证券",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "组织机构—发行→证券。 源组织机构须为公司；每项证券恰有一个发行公司。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-SEC"
+          ],
+          "relationRef": "REL-CO-ORG-issuedSecurities"
+        },
+        {
+          "id": "ATTR-CO-ORG-tradingArrangements",
+          "name": "挂牌交易安排",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "组织机构—承载→证券交易安排。 源组织机构须实际承担交易场所角色；机构性质与交易场所业务角色分开。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-TRD"
+          ],
+          "relationRef": "REL-CO-ORG-tradingArrangements"
+        },
+        {
+          "id": "ATTR-CO-ORG-handledLegalMatters",
+          "name": "处理的法律合规事项",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "组织机构—处理→法律合规事项。 源组织机构须实际承担该事项的法院、监管或其他处理机构角色，不推导处理结果。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-LEG"
+          ],
+          "relationRef": "REL-CO-ORG-handledLegalMatters"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 760,
+        "y": 276
+      }
+    },
+    {
+      "id": "OBJ-CO-PER",
+      "name": "人员",
+      "definition": "可跨公司参与持股、控制和任职的自然人统一身份。",
+      "scope": "英文名：Person。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "可跨公司参与持股、控制和任职的自然人统一身份。",
+        "excludes": "同名不能自动认定为同一人；不建立个人敏感证件号码属性。任职角色与任期由任职对象表达。"
+      },
+      "domainId": "DOMAIN-CO-D0",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-PER-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-PER-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PER-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PER-name",
+          "name": "姓名",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "公开使用的姓名",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PER-englishName",
+          "name": "英文名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "公开英文姓名",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PER-aliases",
+          "name": "公开别名",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "独立别名集合，不作为自动身份匹配的充分条件",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PER-biographySummary",
+          "name": "公开履历摘要",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "公开履历和背景说明",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PER-appointments",
+          "name": "任职记录",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "人员—承担→任职。 每个任职记录必须对应一名人员；人员可以有零至多项任职，不能把任职记录直接等同于职务名称。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-APT"
+          ],
+          "relationRef": "REL-CO-PER-appointments"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 1750,
+        "y": 472
+      }
+    },
+    {
+      "id": "OBJ-CO-OWN",
+      "name": "持股安排",
+      "definition": "将持有人、公司权益或证券、权利类别、比例口径和期间绑定的持有安排。",
+      "scope": "英文名：OwnershipArrangement。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "将持有人、公司权益或证券、权利类别、比例口径和期间绑定的持有安排。",
+        "excludes": "持股不等于控制；名义托管不直接视为实益持股。同一权益按公司和证券两种视角表达时不得重复汇总。比例属于本安排，不属于持有人或公司整体。"
+      },
+      "domainId": "DOMAIN-CO-D2",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-OWN-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-OWN-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OWN-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OWN-holdingMode",
+          "name": "持有层级",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "区分直接持有与间接口径，不自动计算间接比例",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "DIRECT",
+              "meaning": "直接",
+              "deprecated": false
+            },
+            {
+              "code": "INDIRECT",
+              "meaning": "间接",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-OWN-rightsClass",
+          "name": "权利类别",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "普通权益、表决权或其他权利特征",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OWN-ownershipPercent",
+          "name": "持有比例",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "单位%，0至100；存在时必须说明分母口径及计量日期",
+          "termRefs": [],
+          "unit": "%"
+        },
+        {
+          "id": "ATTR-CO-OWN-denominatorDescription",
+          "name": "比例分母口径",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "总股本、特定证券类别或表决权等",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OWN-measurementDate",
+          "name": "比例计量日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "持有比例适用的业务时点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OWN-validFrom",
+          "name": "开始日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "安排适用起点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OWN-validTo",
+          "name": "结束日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "安排适用终点，起点不得晚于终点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OWN-holder",
+          "name": "持有人",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "持股安排—记录持有人→组织机构或人员。 绑定实际持有人身份",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG",
+            "OBJ-CO-PER"
+          ],
+          "relationRef": "REL-CO-OWN-holder"
+        },
+        {
+          "id": "ATTR-CO-OWN-holdingTarget",
+          "name": "持有标的",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "持股安排—指定持有标的→组织机构或证券。 绑定公司权益或证券；同一权益的两种视角不得重复汇总 目标类型为ORG时表示公司权益，限organizationKind=COMPANY；目标类型为SEC或UNIT时按对应业务身份解释。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG",
+            "OBJ-CO-SEC"
+          ],
+          "relationRef": "REL-CO-OWN-holdingTarget"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 1420,
+        "y": 276
+      }
+    },
+    {
+      "id": "OBJ-CO-CTL",
+      "name": "控制安排",
+      "definition": "一方对公司存在控制关系的认定及其依据和期间。",
+      "scope": "英文名：ControlArrangement。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "一方对公司存在控制关系的认定及其依据和期间。",
+        "excludes": "持股比例不能自动等同控制；本轮不执行控制链闭包计算。被控制目标必须为公司类别的组织机构。"
+      },
+      "domainId": "DOMAIN-CO-D2",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-CTL-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-CTL-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-CTL-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-CTL-controlLevel",
+          "name": "控制层级",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "区分直接与间接控制",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "DIRECT",
+              "meaning": "直接",
+              "deprecated": false
+            },
+            {
+              "code": "INDIRECT",
+              "meaning": "间接",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-CTL-controlBases",
+          "name": "控制依据",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": "N"
+          },
+          "valueSemantics": "同义独立依据集合，具体适用性由依据说明表达",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "VOTING",
+              "meaning": "表决权",
+              "deprecated": false
+            },
+            {
+              "code": "AGREEMENT",
+              "meaning": "协议",
+              "deprecated": false
+            },
+            {
+              "code": "ARTICLES",
+              "meaning": "章程",
+              "deprecated": false
+            },
+            {
+              "code": "NOMINATION",
+              "meaning": "提名权",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-CTL-basisDescription",
+          "name": "依据说明",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "具体认定口径、条件及边界",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-CTL-validFrom",
+          "name": "开始日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "控制安排适用起点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-CTL-validTo",
+          "name": "结束日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "控制安排适用终点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-CTL-controller",
+          "name": "控制方",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "控制安排—记录控制方→组织机构或人员。 支持机构或个人控制 控制方为ORG时，不得与本安排的被控制公司指向同一机构。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG",
+            "OBJ-CO-PER"
+          ],
+          "relationRef": "REL-CO-CTL-controller"
+        },
+        {
+          "id": "ATTR-CO-CTL-controlledCompany",
+          "name": "被控制公司",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "控制安排—指向→组织机构。 明确认定对象；须为公司 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG"
+          ],
+          "relationRef": "REL-CO-CTL-controlledCompany"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 1750,
+        "y": 276
+      }
+    },
+    {
+      "id": "OBJ-CO-APT",
+      "name": "任职",
+      "definition": "个人在某家公司担任一个职务的任职及任期。",
+      "scope": "英文名：Appointment。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "个人在某家公司担任一个职务的任职及任期。",
+        "excludes": "每个不同职务或任期分别识别；董事会与委员会名称先为背景属性，不建立治理机构中转对象。任职公司必须为公司类别。"
+      },
+      "domainId": "DOMAIN-CO-D2",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-APT-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-APT-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-APT-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-APT-positionName",
+          "name": "职务名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "具体职务，不把不同职务与日期拆成平行数组",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-APT-positionNature",
+          "name": "职务性质",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "适用时的职务性质",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "EXECUTIVE",
+              "meaning": "执行",
+              "deprecated": false
+            },
+            {
+              "code": "NON_EXECUTIVE",
+              "meaning": "非执行",
+              "deprecated": false
+            },
+            {
+              "code": "INDEPENDENT",
+              "meaning": "独立",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-APT-bodyName",
+          "name": "董事会或委员会名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "任职背景组织名称，暂不管理该组织的独立身份",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-APT-startDate",
+          "name": "任期开始",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "实际任期起点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-APT-endDate",
+          "name": "任期结束",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "实际任期终点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-APT-company",
+          "name": "任职公司",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "任职—任职于→组织机构。 任期及职务属于哪家公司 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG"
+          ],
+          "relationRef": "REL-CO-APT-company"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 1420,
+        "y": 472
+      }
+    },
+    {
+      "id": "OBJ-CO-BUS",
+      "name": "业务板块",
+      "definition": "研究公司按经营逻辑划分、可以独立描述和比较的业务组成。",
+      "scope": "英文名：BusinessLine。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "研究公司按经营逻辑划分、可以独立描述和比较的业务组成。",
+        "excludes": "首版采用扁平板块，不自动建立多级业务层次。业务板块不等于报告分部、法律主体或经营设施。所属机构必须为公司。"
+      },
+      "domainId": "DOMAIN-CO-D3",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-BUS-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-BUS-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-name",
+          "name": "板块名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "当前分析口径下的业务称谓",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-businessScope",
+          "name": "业务范围",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "明确包含与排除的业务内容",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-revenueModelKinds",
+          "name": "收入模式",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "机制类型标签，具体收费依据另说明",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "SALE",
+              "meaning": "销售",
+              "deprecated": false
+            },
+            {
+              "code": "SUBSCRIPTION",
+              "meaning": "订阅",
+              "deprecated": false
+            },
+            {
+              "code": "COMMISSION",
+              "meaning": "佣金或抽成",
+              "deprecated": false
+            },
+            {
+              "code": "LICENSE",
+              "meaning": "许可",
+              "deprecated": false
+            },
+            {
+              "code": "LEASE",
+              "meaning": "租赁",
+              "deprecated": false
+            },
+            {
+              "code": "SERVICE_FEE",
+              "meaning": "服务费",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-BUS-revenueMechanism",
+          "name": "收费说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "付费对象与收费依据，不与枚举列表逐项配对",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-valueChainRoles",
+          "name": "价值链环节",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "本板块主要承担的价值链职能",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "RD",
+              "meaning": "研发",
+              "deprecated": false
+            },
+            {
+              "code": "PROCUREMENT",
+              "meaning": "采购",
+              "deprecated": false
+            },
+            {
+              "code": "PRODUCTION",
+              "meaning": "生产",
+              "deprecated": false
+            },
+            {
+              "code": "SALES",
+              "meaning": "销售",
+              "deprecated": false
+            },
+            {
+              "code": "DELIVERY",
+              "meaning": "交付",
+              "deprecated": false
+            },
+            {
+              "code": "SERVICE",
+              "meaning": "服务",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-BUS-competitiveAdvantageSummary",
+          "name": "优势摘要",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主体披露的竞争优势，不表示已经验证",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-riskSummary",
+          "name": "风险摘要",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "板块风险，不等同已发生事件",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-planSummary",
+          "name": "经营计划",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "计划与实现结果分开",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-operatingSummary",
+          "name": "经营概况",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "产销、资源及经营情况的描述；时序指标按需扩展",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-industryName",
+          "name": "行业名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主要行业名称",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-industryCode",
+          "name": "行业代码",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与体系及版本共同解释的主要分类代码",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-industryScheme",
+          "name": "分类体系",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "行业代码所用体系",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-industryVersion",
+          "name": "分类版本",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "分类体系的适用版本",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-majorMarkets",
+          "name": "主要市场",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "市场名称集合",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-BUS-primaryOfferings",
+          "name": "主要归属产品服务",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "业务板块—提供→产品服务。 仅记录产品服务的主要归属板块；每项产品服务恰有一个主要板块，不表示多个板块不能协作。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-OFF"
+          ],
+          "relationRef": "REL-CO-BUS-primaryOfferings"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 430,
+        "y": 472
+      }
+    },
+    {
+      "id": "OBJ-CO-OFF",
+      "name": "产品服务",
+      "definition": "可被项目和商业往来引用、可单独描述特点和状态的产品或服务。",
+      "scope": "英文名：Offering。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "可被项目和商业往来引用、可单独描述特点和状态的产品或服务。",
+        "excludes": "本轮一条产品记录有一个主要归属板块；可沿板块获得研究公司。全球共享产品身份及多经营主体的严格归属按需扩展。品牌和系列先为属性。"
+      },
+      "domainId": "DOMAIN-CO-D3",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-OFF-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-OFF-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-name",
+          "name": "产品服务名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "产品或服务正式或业务名称",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-offeringKind",
+          "name": "产品服务类别",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "区分产品与服务的基本性质",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "PRODUCT",
+              "meaning": "产品",
+              "deprecated": false
+            },
+            {
+              "code": "SERVICE",
+              "meaning": "服务",
+              "deprecated": false
+            },
+            {
+              "code": "PLATFORM",
+              "meaning": "平台",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-OFF-description",
+          "name": "用途及特点",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "用途、需求与特点",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-seriesName",
+          "name": "产品系列名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "系列作为描述，不预建父子产品层级",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-brandNames",
+          "name": "品牌名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "独立品牌名称集合",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-brandAuthorizationSummary",
+          "name": "品牌及授权说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "自有、授权及范围摘要；逐品牌权利管理按需扩展",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-revenueModelKinds",
+          "name": "收入模式",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "产品层面明确披露的机制，不自动继承板块值",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "SALE",
+              "meaning": "销售",
+              "deprecated": false
+            },
+            {
+              "code": "SUBSCRIPTION",
+              "meaning": "订阅",
+              "deprecated": false
+            },
+            {
+              "code": "COMMISSION",
+              "meaning": "佣金或抽成",
+              "deprecated": false
+            },
+            {
+              "code": "LICENSE",
+              "meaning": "许可",
+              "deprecated": false
+            },
+            {
+              "code": "LEASE",
+              "meaning": "租赁",
+              "deprecated": false
+            },
+            {
+              "code": "SERVICE_FEE",
+              "meaning": "服务费",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-OFF-revenueMechanism",
+          "name": "收费说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "产品收费的整体说明",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-lifecycleStatus",
+          "name": "生命周期状态",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "产品供应状态",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "DEVELOPING",
+              "meaning": "开发中",
+              "deprecated": false
+            },
+            {
+              "code": "AVAILABLE",
+              "meaning": "在供",
+              "deprecated": false
+            },
+            {
+              "code": "DISCONTINUED",
+              "meaning": "停止",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-OFF-targetCustomers",
+          "name": "目标客户",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "目标群体描述，不等同具体往来主体名单",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-majorMarkets",
+          "name": "主要市场",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "产品面向的市场名称",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-OFF-technicalSummary",
+          "name": "技术及知识产权说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "技术和权利概况，不代替逐项权利身份",
+          "termRefs": []
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 100,
+        "y": 472
+      }
+    },
+    {
+      "id": "OBJ-CO-UNIT",
+      "name": "经营单元",
+      "definition": "具有独立位置、职能和状态的工厂、门店、产线、研发中心或其他设施。",
+      "scope": "英文名：OperatingUnit。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "具有独立位置、职能和状态的工厂、门店、产线、研发中心或其他设施。",
+        "excludes": "单元不要求独立法人资格；运营公司与所有权概念分开，不另建地址、地区或产品分配关系。"
+      },
+      "domainId": "DOMAIN-CO-D4",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-UNIT-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-UNIT-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-name",
+          "name": "单元名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "正式或业务名称",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-unitKind",
+          "name": "单元类型",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "经营资源的类型",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "FACTORY",
+              "meaning": "工厂",
+              "deprecated": false
+            },
+            {
+              "code": "STORE",
+              "meaning": "门店",
+              "deprecated": false
+            },
+            {
+              "code": "LINE",
+              "meaning": "产线",
+              "deprecated": false
+            },
+            {
+              "code": "RD_CENTER",
+              "meaning": "研发中心",
+              "deprecated": false
+            },
+            {
+              "code": "DEPARTMENT",
+              "meaning": "部门",
+              "deprecated": false
+            },
+            {
+              "code": "FACILITY",
+              "meaning": "设施",
+              "deprecated": false
+            },
+            {
+              "code": "NETWORK",
+              "meaning": "网络",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-UNIT-addresses",
+          "name": "详细地址",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "无序地址文本集合，不与区域或邮编数组逐项配对",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-regionName",
+          "name": "地区名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主要所在地区或覆盖范围名称",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-regionCode",
+          "name": "地区代码",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "包含编码体系及版本说明的地区代码",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-functionSummary",
+          "name": "职能说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "单元承担的经营职能",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-operatingSummary",
+          "name": "经营概况",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "单元经营情况的说明，结构化时序按需扩展",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-operatingStatus",
+          "name": "运营状态",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "当前业务状态",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "PLANNED",
+              "meaning": "规划",
+              "deprecated": false
+            },
+            {
+              "code": "ACTIVE",
+              "meaning": "运营",
+              "deprecated": false
+            },
+            {
+              "code": "SUSPENDED",
+              "meaning": "暂停",
+              "deprecated": false
+            },
+            {
+              "code": "CLOSED",
+              "meaning": "关闭",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-UNIT-openingDate",
+          "name": "启用日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "单元实际启用日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-closingDate",
+          "name": "关闭日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "单元实际关闭日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-UNIT-businessLines",
+          "name": "所支撑业务板块",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "经营单元—支撑→业务板块。 经营资源可能跨业务使用，不能从公司归属推导",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-BUS"
+          ],
+          "relationRef": "REL-CO-UNIT-businessLines"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 430,
+        "y": 276
+      }
+    },
+    {
+      "id": "OBJ-CO-PRJ",
+      "name": "项目",
+      "definition": "具有目标、责任主体、周期和预算结构的研发、建设、改进或公益项目。",
+      "scope": "英文名：Project。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "具有目标、责任主体、周期和预算结构的研发、建设、改进或公益项目。",
+        "excludes": "只合并结构相近的项目类别，不将资本交易或法律案件归入项目。实际支出不混入批准预算。"
+      },
+      "domainId": "DOMAIN-CO-D4",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-PRJ-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-PRJ-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-name",
+          "name": "项目名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "项目称谓",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-projectKind",
+          "name": "项目类别",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "项目管理结构相近的类别",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "RD",
+              "meaning": "研发",
+              "deprecated": false
+            },
+            {
+              "code": "CONSTRUCTION",
+              "meaning": "建设",
+              "deprecated": false
+            },
+            {
+              "code": "IMPROVEMENT",
+              "meaning": "改进",
+              "deprecated": false
+            },
+            {
+              "code": "COMMUNITY",
+              "meaning": "公益",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-PRJ-objective",
+          "name": "项目目标",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "目标、研发方向或建设范围",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-plannedStartDate",
+          "name": "计划开始日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "计划起点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-plannedEndDate",
+          "name": "计划结束日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "计划终点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-startDate",
+          "name": "实际开始日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "实际执行起点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-endDate",
+          "name": "实际结束日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "实际执行终点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-projectStatus",
+          "name": "项目状态",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "项目当前阶段",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "PLANNED",
+              "meaning": "规划",
+              "deprecated": false
+            },
+            {
+              "code": "IN_PROGRESS",
+              "meaning": "进行中",
+              "deprecated": false
+            },
+            {
+              "code": "COMPLETED",
+              "meaning": "完成",
+              "deprecated": false
+            },
+            {
+              "code": "TERMINATED",
+              "meaning": "终止",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-PRJ-approvedBudget",
+          "name": "批准预算",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "批准预算，非累计实际支出；非负",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-budgetCurrency",
+          "name": "预算币种",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "存在预算时必须说明币种",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-budgetUnit",
+          "name": "预算金额倍率",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "存在预算时必须说明倍率；以币种字段的基本货币单位为基准，不固定人民币",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "meaning": "基本货币单位（倍率1）",
+              "deprecated": false
+            },
+            {
+              "code": "THOUSAND",
+              "meaning": "千基本货币单位（倍率1000）",
+              "deprecated": false
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "meaning": "万基本货币单位（倍率10000）",
+              "deprecated": false
+            },
+            {
+              "code": "MILLION",
+              "meaning": "百万基本货币单位（倍率1000000）",
+              "deprecated": false
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "meaning": "亿基本货币单位（倍率100000000）",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-PRJ-resultIpSummary",
+          "name": "成果及知识产权摘要",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "项目成果与知识产权说明",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-riskSummary",
+          "name": "项目风险",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "项目风险概况",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-participantSummary",
+          "name": "其他参与者说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "牵头机构之外的参与方及职责摘要",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-PRJ-offerings",
+          "name": "面向产品服务",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "项目—面向→产品服务。 产品研发、建设目标与项目关联",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-OFF"
+          ],
+          "relationRef": "REL-CO-PRJ-offerings"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 100,
+        "y": 276
+      }
+    },
+    {
+      "id": "OBJ-CO-COM",
+      "name": "商业往来安排",
+      "definition": "一家公司与一个机构对方在明确合同或业务范围内的双边商业安排。",
+      "scope": "英文名：CommercialArrangement。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "一家公司与一个机构对方在明确合同或业务范围内的双边商业安排。",
+        "excludes": "对方角色以关注公司为参照；同一双方可有多项安排。多方联合协议不能无损拆成双边条款，逐方不同金额或期间需扩展参与结构。"
+      },
+      "domainId": "DOMAIN-CO-D4",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-COM-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-COM-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-COM-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-COM-counterpartyRole",
+          "name": "对方角色",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "交易对方相对于关注公司的角色",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CUSTOMER",
+              "meaning": "客户",
+              "deprecated": false
+            },
+            {
+              "code": "SUPPLIER",
+              "meaning": "供应商",
+              "deprecated": false
+            },
+            {
+              "code": "DISTRIBUTOR",
+              "meaning": "经销商",
+              "deprecated": false
+            },
+            {
+              "code": "CHANNEL",
+              "meaning": "渠道",
+              "deprecated": false
+            },
+            {
+              "code": "PARTNER",
+              "meaning": "合作方",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-COM-agreementReference",
+          "name": "协议编号",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "合同或合作安排的外部编号",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-COM-businessScope",
+          "name": "业务范围",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "明确往来的业务及产品边界",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-COM-cooperationMode",
+          "name": "合作方式",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "具体合作机制",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-COM-importanceSummary",
+          "name": "重要性说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "定性重要性，不作为可计算采购或销售占比",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-COM-termsSummary",
+          "name": "条款摘要",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "本项往来的主要条款",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-COM-validFrom",
+          "name": "开始日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "安排适用起点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-COM-validTo",
+          "name": "结束日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "安排适用终点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-COM-company",
+          "name": "关注公司",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "商业往来安排—涉及→组织机构。 确定客户或供应商角色的参照主体 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG"
+          ],
+          "relationRef": "REL-CO-COM-company"
+        },
+        {
+          "id": "ATTR-CO-COM-counterparty",
+          "name": "交易对方",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "商业往来安排—约定交易对方→组织机构。 同一对方可以参与多个不同商业安排；本轮机构间往来 对方不得与本安排的关注公司是同一机构；同集团不同公司不等同同一机构。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG"
+          ],
+          "relationRef": "REL-CO-COM-counterparty"
+        },
+        {
+          "id": "ATTR-CO-COM-offerings",
+          "name": "涉及产品服务",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "商业往来安排—涉及→产品服务。 明确往来的产品范围，不自动视为公司全部产品",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-OFF"
+          ],
+          "relationRef": "REL-CO-COM-offerings"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 100,
+        "y": 80
+      }
+    },
+    {
+      "id": "OBJ-CO-FIN",
+      "name": "财务快照",
+      "definition": "一家公司在一个期间、一套报表范围、一个版本和一套金额口径下的主要财务信息结构。",
+      "scope": "英文名：FinancialSnapshot。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "一家公司在一个期间、一套报表范围、一个版本和一套金额口径下的主要财务信息结构。",
+        "excludes": "不是报告文件本身；合并与单体分开。期间指标采用起止期间，资产负债等时点值取期末。分部、行情或其他经营序列不混入本对象。"
+      },
+      "domainId": "DOMAIN-CO-D5",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-FIN-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-FIN-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-reportKind",
+          "name": "报告类别",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "财务信息的报告类别",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ANNUAL",
+              "meaning": "年度",
+              "deprecated": false
+            },
+            {
+              "code": "INTERIM",
+              "meaning": "半年度",
+              "deprecated": false
+            },
+            {
+              "code": "QUARTERLY",
+              "meaning": "季度",
+              "deprecated": false
+            },
+            {
+              "code": "PROSPECTUS",
+              "meaning": "招股",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-FIN-periodStart",
+          "name": "期间开始",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "期间指标起点；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-periodEnd",
+          "name": "期间结束",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "期间终点，同时为本快照时点指标的日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-scopeKind",
+          "name": "报表范围",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "每条快照只采用一套范围",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CONSOLIDATED",
+              "meaning": "合并",
+              "deprecated": false
+            },
+            {
+              "code": "STANDALONE",
+              "meaning": "单体",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-FIN-scopeDescription",
+          "name": "范围说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "涵盖与排除边界，分部披露概况",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-accountingStandard",
+          "name": "会计准则",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "所采用的会计准则",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CAS",
+              "meaning": "中国准则",
+              "deprecated": false
+            },
+            {
+              "code": "IFRS",
+              "meaning": "国际准则",
+              "deprecated": false
+            },
+            {
+              "code": "US_GAAP",
+              "meaning": "美国准则",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-FIN-dataVersion",
+          "name": "数据版本",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "明确原发或具体修订重述版本",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-currency",
+          "name": "列报币种",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "本快照全部金额的列报币种",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-amountUnit",
+          "name": "金额倍率",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "本快照金额统一倍率；以币种字段的基本货币单位为基准，不固定人民币",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "meaning": "基本货币单位（倍率1）",
+              "deprecated": false
+            },
+            {
+              "code": "THOUSAND",
+              "meaning": "千基本货币单位（倍率1000）",
+              "deprecated": false
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "meaning": "万基本货币单位（倍率10000）",
+              "deprecated": false
+            },
+            {
+              "code": "MILLION",
+              "meaning": "百万基本货币单位（倍率1000000）",
+              "deprecated": false
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "meaning": "亿基本货币单位（倍率100000000）",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-FIN-revenue",
+          "name": "营业收入",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "按本快照期间、范围、币种及倍率解释",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-netProfit",
+          "name": "净利润",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "本快照期间净利润，允许为负",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-attributableNetProfit",
+          "name": "归母净利润",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "适用时的归属于母公司股东净利润",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-operatingCashFlow",
+          "name": "经营现金净额",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "期间经营活动产生的现金流量净额",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-totalAssets",
+          "name": "总资产",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "期末总资产",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-totalLiabilities",
+          "name": "总负债",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "期末总负债",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-totalEquity",
+          "name": "所有者权益",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "期末所有者权益",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-monetaryFunds",
+          "name": "货币资金",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "期末货币资金，与现金及现金等价物不混同",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-accountingPolicySummary",
+          "name": "会计政策摘要",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "适用于该报表范围的主要政策与变更",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-auditStatus",
+          "name": "审计状态",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "未知可留空，不能把未审计当作无保留意见",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "AUDITED",
+              "meaning": "已审计",
+              "deprecated": false
+            },
+            {
+              "code": "UNAUDITED",
+              "meaning": "未审计",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-FIN-auditorNames",
+          "name": "审计机构名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "对应同一组审计结论的机构名称，先不建立审计关系",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-auditOpinion",
+          "name": "审计意见",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "仅保存适用于该范围和版本的意见",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "UNQUALIFIED",
+              "meaning": "无保留",
+              "deprecated": false
+            },
+            {
+              "code": "QUALIFIED",
+              "meaning": "保留",
+              "deprecated": false
+            },
+            {
+              "code": "ADVERSE",
+              "meaning": "否定",
+              "deprecated": false
+            },
+            {
+              "code": "DISCLAIMER",
+              "meaning": "无法表示",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-FIN-auditSummary",
+          "name": "审计说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "意见、关键事项与范围的补充说明",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-auditReportDate",
+          "name": "审计报告日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "该组审计意见对应日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-reportTitle",
+          "name": "报告标题",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主要出处财务报告标题",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-publicationDate",
+          "name": "发布日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "报告公开日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-reportUri",
+          "name": "报告文件地址",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主要报告定位，不替代逐字段证据",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-FIN-company",
+          "name": "财务归属公司",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "财务快照—描述→组织机构。 将期间与口径绑定到明确公司 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG"
+          ],
+          "relationRef": "REL-CO-FIN-company"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 430,
+        "y": 80
+      }
+    },
+    {
+      "id": "OBJ-CO-SEC",
+      "name": "证券",
+      "definition": "具有确定发行人、工具类别、权利和期次特征的证券。",
+      "scope": "英文名：Security。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "具有确定发行人、工具类别、权利和期次特征的证券。",
+        "excludes": "公司、证券和交易代码分别识别；不因发行人相同而合并不同期次证券。发行机构必须为公司。"
+      },
+      "domainId": "DOMAIN-CO-D6",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-SEC-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-SEC-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-SEC-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-SEC-name",
+          "name": "证券名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "证券的正式或业务称谓",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-SEC-instrumentKind",
+          "name": "工具类别",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "发行工具性质",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ORDINARY_SHARE",
+              "meaning": "普通股",
+              "deprecated": false
+            },
+            {
+              "code": "PREFERRED_SHARE",
+              "meaning": "优先股",
+              "deprecated": false
+            },
+            {
+              "code": "BOND",
+              "meaning": "债券",
+              "deprecated": false
+            },
+            {
+              "code": "CONVERTIBLE",
+              "meaning": "可转债",
+              "deprecated": false
+            },
+            {
+              "code": "DEPOSITARY_RECEIPT",
+              "meaning": "存托凭证",
+              "deprecated": false
+            },
+            {
+              "code": "OPTION",
+              "meaning": "期权",
+              "deprecated": false
+            },
+            {
+              "code": "WARRANT",
+              "meaning": "权证",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-SEC-rightsClass",
+          "name": "权利类别",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "不同权利或流通类别",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-SEC-issueSeries",
+          "name": "发行期次",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "同类工具的发行批次",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-SEC-isin",
+          "name": "ISIN",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "证券识别编码，不作数值转换",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-SEC-faceValue",
+          "name": "面值",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "工具条款中的面值，存在时明确币种",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-SEC-faceCurrency",
+          "name": "面值币种",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "面值计价币种",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-SEC-maturityDate",
+          "name": "到期日",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "适用时的工具到期日；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 1090,
+        "y": 80
+      }
+    },
+    {
+      "id": "OBJ-CO-TRD",
+      "name": "证券交易安排",
+      "definition": "证券在一个场所、代码、币种及适用期间下的交易上下文。",
+      "scope": "英文名：TradingArrangement。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "证券在一个场所、代码、币种及适用期间下的交易上下文。",
+        "excludes": "合并原上市安排与柜台的通用信息；多个代码或币种分别建安排，证券不重复。需要独立管理跨柜台共享的上市身份时再拆分。交易场所须为承担相应角色的机构。"
+      },
+      "domainId": "DOMAIN-CO-D6",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-TRD-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-TRD-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TRD-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TRD-marketCode",
+          "name": "市场代码",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "保留前导零及市场后缀",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TRD-tradingCurrency",
+          "name": "交易币种",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "与本市场代码绑定的计价币种",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TRD-boardName",
+          "name": "交易板块",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "场所内交易板块名称",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TRD-listingDate",
+          "name": "上市或挂牌日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "本安排起始业务日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TRD-endDate",
+          "name": "结束日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "安排结束日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TRD-tradingStatus",
+          "name": "交易状态",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "当前交易状态",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ACTIVE",
+              "meaning": "有效",
+              "deprecated": false
+            },
+            {
+              "code": "SUSPENDED",
+              "meaning": "暂停",
+              "deprecated": false
+            },
+            {
+              "code": "CLOSED",
+              "meaning": "结束",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-TRD-security",
+          "name": "适用证券",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "证券交易安排—适用于→证券。 一套交易上下文归属一项证券",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-SEC"
+          ],
+          "relationRef": "REL-CO-TRD-security"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 760,
+        "y": 80
+      }
+    },
+    {
+      "id": "OBJ-CO-AGR",
+      "name": "融资协议",
+      "definition": "具有明确融资方、出资方、额度、期限和条款的融资协议。",
+      "scope": "英文名：FinancingAgreement。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "具有明确融资方、出资方、额度、期限和条款的融资协议。",
+        "excludes": "额度是合同约定，不等同某日余额。各出资方不同份额、条款及期间需要参与结构，不能将主体和金额拆成平行数组。"
+      },
+      "domainId": "DOMAIN-CO-D6",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-AGR-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-AGR-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-AGR-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-AGR-name",
+          "name": "协议名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "协议称谓",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-AGR-agreementReference",
+          "name": "协议号",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "外部合同或协议编号",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-AGR-financingKind",
+          "name": "融资类型",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "融资安排类别",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "LOAN",
+              "meaning": "借款",
+              "deprecated": false
+            },
+            {
+              "code": "CREDIT",
+              "meaning": "授信",
+              "deprecated": false
+            },
+            {
+              "code": "DEBT_ISSUANCE",
+              "meaning": "发债",
+              "deprecated": false
+            },
+            {
+              "code": "LEASE",
+              "meaning": "融资租赁",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-AGR-signatureDate",
+          "name": "签署日",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "实际签署日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-AGR-maturityDate",
+          "name": "到期日",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "协议约定到期日；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-AGR-committedAmount",
+          "name": "约定额度",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "合同条款额度，非动态余额；非负",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-AGR-currency",
+          "name": "额度币种",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "存在额度时必须说明币种",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-AGR-amountUnit",
+          "name": "额度金额倍率",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "存在额度时明确倍率；以币种字段的基本货币单位为基准，不固定人民币",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "meaning": "基本货币单位（倍率1）",
+              "deprecated": false
+            },
+            {
+              "code": "THOUSAND",
+              "meaning": "千基本货币单位（倍率1000）",
+              "deprecated": false
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "meaning": "万基本货币单位（倍率10000）",
+              "deprecated": false
+            },
+            {
+              "code": "MILLION",
+              "meaning": "百万基本货币单位（倍率1000000）",
+              "deprecated": false
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "meaning": "亿基本货币单位（倍率100000000）",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-AGR-termsSummary",
+          "name": "利率及条款摘要",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "利率、担保、约束及主要条件",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-AGR-agreementStatus",
+          "name": "协议状态",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "协议当前业务状态",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "PROPOSED",
+              "meaning": "拟议",
+              "deprecated": false
+            },
+            {
+              "code": "EFFECTIVE",
+              "meaning": "生效",
+              "deprecated": false
+            },
+            {
+              "code": "SETTLED",
+              "meaning": "结清",
+              "deprecated": false
+            },
+            {
+              "code": "DEFAULT",
+              "meaning": "违约",
+              "deprecated": false
+            },
+            {
+              "code": "TERMINATED",
+              "meaning": "终止",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-AGR-borrowers",
+          "name": "融资方",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": "N"
+          },
+          "valueSemantics": "融资协议—约定融资方→组织机构。 一项协议可以有同角色共同借款方",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG"
+          ],
+          "relationRef": "REL-CO-AGR-borrowers"
+        },
+        {
+          "id": "ATTR-CO-AGR-funders",
+          "name": "出资方",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "融资协议—约定出资方→组织机构或人员。 银行等机构或个人出资者；个人可用于股东借款等",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG",
+            "OBJ-CO-PER"
+          ],
+          "relationRef": "REL-CO-AGR-funders"
+        },
+        {
+          "id": "ATTR-CO-AGR-securities",
+          "name": "涉及证券",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "融资协议—涉及→证券。 债券融资涉及的工具不能仅从融资方推断",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-SEC"
+          ],
+          "relationRef": "REL-CO-AGR-securities"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 1420,
+        "y": 80
+      }
+    },
+    {
+      "id": "OBJ-CO-TXN",
+      "name": "资本交易",
+      "definition": "以一家研究公司为视角，具有自身标的、条款和进展的资本配置事项。",
+      "scope": "英文名：CapitalTransaction。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "以一家研究公司为视角，具有自身标的、条款和进展的资本配置事项。",
+        "excludes": "交易对方角色对其目标集合所有成员生效；不同对方角色、份额或期限需要扩展参与结构。核心金额只存一个明确性质的值，阶段历史不拆成平行数组。"
+      },
+      "domainId": "DOMAIN-CO-D6",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-TXN-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-TXN-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-name",
+          "name": "交易名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "交易事项称谓",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-transactionKind",
+          "name": "交易类型",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "资本配置类别",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ISSUANCE",
+              "meaning": "发行",
+              "deprecated": false
+            },
+            {
+              "code": "ACQUISITION",
+              "meaning": "并购",
+              "deprecated": false
+            },
+            {
+              "code": "DISPOSAL",
+              "meaning": "处置",
+              "deprecated": false
+            },
+            {
+              "code": "DIVIDEND",
+              "meaning": "分红",
+              "deprecated": false
+            },
+            {
+              "code": "REPURCHASE",
+              "meaning": "回购",
+              "deprecated": false
+            },
+            {
+              "code": "EQUITY_INCENTIVE",
+              "meaning": "股权激励",
+              "deprecated": false
+            },
+            {
+              "code": "CONVERSION",
+              "meaning": "转股",
+              "deprecated": false
+            },
+            {
+              "code": "REDEMPTION",
+              "meaning": "兑付赎回",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-TXN-companyRole",
+          "name": "关注公司角色",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "本记录视角下研究公司的角色",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ISSUER",
+              "meaning": "发行方",
+              "deprecated": false
+            },
+            {
+              "code": "ACQUIRER",
+              "meaning": "收购方",
+              "deprecated": false
+            },
+            {
+              "code": "SELLER",
+              "meaning": "出售方",
+              "deprecated": false
+            },
+            {
+              "code": "DISTRIBUTOR",
+              "meaning": "分配方",
+              "deprecated": false
+            },
+            {
+              "code": "BUYER",
+              "meaning": "购买方",
+              "deprecated": false
+            },
+            {
+              "code": "BENEFICIARY",
+              "meaning": "受益方",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-TXN-counterpartyRole",
+          "name": "对方角色",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "对全部交易对方适用；填写交易对方时应明确",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ACQUIRER",
+              "meaning": "收购方",
+              "deprecated": false
+            },
+            {
+              "code": "SELLER",
+              "meaning": "出售方",
+              "deprecated": false
+            },
+            {
+              "code": "SUBSCRIBER",
+              "meaning": "认购方",
+              "deprecated": false
+            },
+            {
+              "code": "RECIPIENT",
+              "meaning": "受领方",
+              "deprecated": false
+            },
+            {
+              "code": "PARTNER",
+              "meaning": "合作方",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-TXN-termsSummary",
+          "name": "主要条款",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "交易范围、目的及条款摘要",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-coreAmount",
+          "name": "核心金额",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "一项明确性质的核心金额，非全量多笔资金记录",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-amountMeaning",
+          "name": "金额性质",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "有核心金额时必需，不混合约定及实际值",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "AGREED",
+              "meaning": "约定对价",
+              "deprecated": false
+            },
+            {
+              "code": "BUDGET",
+              "meaning": "预算",
+              "deprecated": false
+            },
+            {
+              "code": "PAID",
+              "meaning": "实际支付",
+              "deprecated": false
+            },
+            {
+              "code": "DISTRIBUTION",
+              "meaning": "分配金额",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-TXN-currency",
+          "name": "金额币种",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "有核心金额时必需",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-amountUnit",
+          "name": "金额倍率",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "有核心金额时明确倍率；以币种字段的基本货币单位为基准，不固定人民币",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "meaning": "基本货币单位（倍率1）",
+              "deprecated": false
+            },
+            {
+              "code": "THOUSAND",
+              "meaning": "千基本货币单位（倍率1000）",
+              "deprecated": false
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "meaning": "万基本货币单位（倍率10000）",
+              "deprecated": false
+            },
+            {
+              "code": "MILLION",
+              "meaning": "百万基本货币单位（倍率1000000）",
+              "deprecated": false
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "meaning": "亿基本货币单位（倍率100000000）",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-TXN-amountDate",
+          "name": "金额日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "该值适用或计量日期，未知不伪造；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-currentStage",
+          "name": "当前阶段",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "概览状态，不等同完整流程日志",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "PROPOSED",
+              "meaning": "拟议",
+              "deprecated": false
+            },
+            {
+              "code": "ANNOUNCED",
+              "meaning": "公告",
+              "deprecated": false
+            },
+            {
+              "code": "APPROVED",
+              "meaning": "获批",
+              "deprecated": false
+            },
+            {
+              "code": "SIGNED",
+              "meaning": "签约",
+              "deprecated": false
+            },
+            {
+              "code": "COMPLETED",
+              "meaning": "完成",
+              "deprecated": false
+            },
+            {
+              "code": "TERMINATED",
+              "meaning": "终止",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-TXN-announcementDate",
+          "name": "公告日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "首次公告日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-signatureDate",
+          "name": "签署日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "当前主协议签署日；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-completionDate",
+          "name": "完成日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "交割或实施完成日；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-terminationDate",
+          "name": "终止日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "适用时的交易终止日；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-TXN-company",
+          "name": "关注公司",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "资本交易—涉及→组织机构。 一条交易记录以一家研究公司为分析视角 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG"
+          ],
+          "relationRef": "REL-CO-TXN-company"
+        },
+        {
+          "id": "ATTR-CO-TXN-counterparties",
+          "name": "交易对方",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "资本交易—约定交易对方→组织机构或人员。 对方角色属性适用于该集合全部成员；混合角色须扩展参与结构 counterpartyRole须适用于全部目标；多角色或逐方不同条款需要扩展参与结构。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG",
+            "OBJ-CO-PER"
+          ],
+          "relationRef": "REL-CO-TXN-counterparties"
+        },
+        {
+          "id": "ATTR-CO-TXN-targets",
+          "name": "交易标的",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "资本交易—指定交易标的→组织机构或证券或经营单元。 公司权益、证券或经营单元等具体标的；不是所有交易都必须有此类标的 目标类型为ORG时表示公司权益，限organizationKind=COMPANY；目标类型为SEC或UNIT时按对应业务身份解释。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG",
+            "OBJ-CO-SEC",
+            "OBJ-CO-UNIT"
+          ],
+          "relationRef": "REL-CO-TXN-targets"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 1090,
+        "y": 276
+      }
+    },
+    {
+      "id": "OBJ-CO-LEG",
+      "name": "法律合规事项",
+      "definition": "公司相关的独立案件、许可、监管处置、担保、质押或其他法律程序事项。",
+      "scope": "英文名：LegalMatter。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "公司相关的独立案件、许可、监管处置、担保、质押或其他法律程序事项。",
+        "excludes": "与资本交易和环境社会事件身份分开；程序参与角色明确。担保质押等非诉讼专有多方条款先写说明，完整结构按需扩展。涉及公司须为公司类别机构。"
+      },
+      "domainId": "DOMAIN-CO-D7",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-LEG-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-LEG-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-name",
+          "name": "事项名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "具体事项称谓",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-matterKind",
+          "name": "事项类型",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "事项业务类别",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "LITIGATION",
+              "meaning": "诉讼仲裁",
+              "deprecated": false
+            },
+            {
+              "code": "LICENSE",
+              "meaning": "许可",
+              "deprecated": false
+            },
+            {
+              "code": "REGULATORY",
+              "meaning": "监管",
+              "deprecated": false
+            },
+            {
+              "code": "PENALTY",
+              "meaning": "处罚",
+              "deprecated": false
+            },
+            {
+              "code": "GUARANTEE",
+              "meaning": "担保",
+              "deprecated": false
+            },
+            {
+              "code": "PLEDGE",
+              "meaning": "质押",
+              "deprecated": false
+            },
+            {
+              "code": "RESTRUCTURING",
+              "meaning": "重整",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-LEG-matterReference",
+          "name": "事项编号",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "案号、许可证号或其他外部编号",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-jurisdiction",
+          "name": "事项辖区",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "事项的法律适用地域",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-startDate",
+          "name": "开始日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "事项起始业务日；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-endDate",
+          "name": "结束日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "事项结束或失效日；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-currentStage",
+          "name": "当前阶段",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "程序当前状态",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "PROPOSED",
+              "meaning": "提出",
+              "deprecated": false
+            },
+            {
+              "code": "ACCEPTED",
+              "meaning": "受理",
+              "deprecated": false
+            },
+            {
+              "code": "IN_REVIEW",
+              "meaning": "审查或审理",
+              "deprecated": false
+            },
+            {
+              "code": "DECIDED",
+              "meaning": "决定",
+              "deprecated": false
+            },
+            {
+              "code": "EXECUTING",
+              "meaning": "执行",
+              "deprecated": false
+            },
+            {
+              "code": "CLOSED",
+              "meaning": "结束",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-LEG-description",
+          "name": "事项内容",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "内容、边界与重要事实的说明字段",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-impactSummary",
+          "name": "影响说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "事项对公司的影响",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-basisSummary",
+          "name": "依据摘要",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "相关规则及依据说明，暂不连接规则对象",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-handlingSummary",
+          "name": "处置摘要",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "履行、应对或处置情况",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-LEG-company",
+          "name": "涉及公司",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "法律合规事项—涉及→组织机构。 确定法律事项的研究公司 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG"
+          ],
+          "relationRef": "REL-CO-LEG-company"
+        },
+        {
+          "id": "ATTR-CO-LEG-claimants",
+          "name": "申请人或原告",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "法律合规事项—记录申请或起诉方→组织机构或人员。 角色确定的程序参与方",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG",
+            "OBJ-CO-PER"
+          ],
+          "relationRef": "REL-CO-LEG-claimants"
+        },
+        {
+          "id": "ATTR-CO-LEG-respondents",
+          "name": "被申请人或被告",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "法律合规事项—记录被申请或被诉方→组织机构或人员。 与申请角色分开，不用参与方数组与角色数组配对",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG",
+            "OBJ-CO-PER"
+          ],
+          "relationRef": "REL-CO-LEG-respondents"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 1090,
+        "y": 472
+      }
+    },
+    {
+      "id": "OBJ-CO-ESG",
+      "name": "环境与社会事件",
+      "definition": "以公司为视角，可独立识别影响与处置过程的环境、职业、产品或客户影响事件。",
+      "scope": "英文名：EnvironmentalSocialEvent。仅定义抽象结构，不创建实例。业务边界约束在本轮字段目录中说明。",
+      "boundary": {
+        "includes": "以公司为视角，可独立识别影响与处置过程的环境、职业、产品或客户影响事件。",
+        "excludes": "不等同后续行政处罚或司法案件，也不替代日常环境指标时间序列；关联公司不自动表示已认定法律责任。"
+      },
+      "domainId": "DOMAIN-CO-D8",
+      "identitySpec": {
+        "attributes": [
+          "ATTR-CO-ESG-recordCode"
+        ],
+        "mode": "SINGLE",
+        "uniqueScope": "同一对象类型内",
+        "source": "稳定业务编码，名称不作为自动去重依据",
+        "missingMeaning": "建立实例时提供"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CO-ESG-recordCode",
+          "name": "业务标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "同类型记录中稳定唯一，不依赖可变名称或状态",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ESG-remarks",
+          "name": "补充说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "其他业务说明；不作隐式外键或JSON结构容器",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ESG-name",
+          "name": "事件名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "事件可读称谓",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ESG-eventKind",
+          "name": "事件类型",
+          "dataType": "Enumeration",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "影响事件类别",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ENVIRONMENTAL",
+              "meaning": "环境事故",
+              "deprecated": false
+            },
+            {
+              "code": "OCCUPATIONAL",
+              "meaning": "职业伤害",
+              "deprecated": false
+            },
+            {
+              "code": "PRODUCT_SAFETY",
+              "meaning": "产品安全",
+              "deprecated": false
+            },
+            {
+              "code": "RECALL",
+              "meaning": "召回",
+              "deprecated": false
+            },
+            {
+              "code": "DATA_BREACH",
+              "meaning": "数据泄露",
+              "deprecated": false
+            },
+            {
+              "code": "SERVICE_OUTAGE",
+              "meaning": "服务中断",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-ESG-eventDate",
+          "name": "发生日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "实际事件日期；日日期格式YYYY-MM-DD",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ESG-impactSummary",
+          "name": "影响范围",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "受影响对象、地域及影响性质",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ESG-handlingStatus",
+          "name": "处理状态",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "当前处理状态",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "OPEN",
+              "meaning": "待处理",
+              "deprecated": false
+            },
+            {
+              "code": "IN_PROGRESS",
+              "meaning": "处理中",
+              "deprecated": false
+            },
+            {
+              "code": "CLOSED",
+              "meaning": "已结束",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER",
+              "meaning": "其他",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CO-ESG-responseSummary",
+          "name": "响应说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "修复、召回、治理或其他响应情况",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CO-ESG-company",
+          "name": "涉及公司",
+          "dataType": "Reference",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "环境与社会事件—涉及→组织机构。 公司视角下独立影响事件；不据此直接认定法律责任 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-ORG"
+          ],
+          "relationRef": "REL-CO-ESG-company"
+        },
+        {
+          "id": "ATTR-CO-ESG-units",
+          "name": "涉及经营单元",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "环境与社会事件—涉及→经营单元。 明确发生或影响的设施范围",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-UNIT"
+          ],
+          "relationRef": "REL-CO-ESG-units"
+        },
+        {
+          "id": "ATTR-CO-ESG-offerings",
+          "name": "涉及产品服务",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "环境与社会事件—涉及→产品服务。 明确召回、安全或服务影响的产品范围",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-OFF"
+          ],
+          "relationRef": "REL-CO-ESG-offerings"
+        },
+        {
+          "id": "ATTR-CO-ESG-legalMatters",
+          "name": "关联法律事项",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "环境与社会事件—关联→法律合规事项。 一起事故与后续处罚或案件身份不同，通过关系连接",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-CO-LEG"
+          ],
+          "relationRef": "REL-CO-ESG-legalMatters"
+        }
+      ],
+      "completeness": "draft",
+      "status": "active",
+      "termRefs": [],
+      "actions": [],
+      "owner": "公司本体建模",
+      "source": [
+        "公司本体建模/ontology-scoped-v0.5-proposal.md",
+        "company-abstract/v0.5",
+        "sha256:1ba9b25ed0e0b405c051208546a04632817982ff7cfdbe5dbdf9818cae54f686"
+      ],
+      "graph": {
+        "x": 760,
+        "y": 472
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "REL-CO-OWN-holder",
+      "name": "记录持有人",
+      "definition": "持股安排—记录持有人→组织机构或人员。",
+      "sourceType": "OBJ-CO-OWN",
+      "targetType": [
+        "OBJ-CO-ORG",
+        "OBJ-CO-PER"
+      ],
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "持股安排—记录持有人→组织机构或人员。 绑定实际持有人身份",
+      "direction": "OBJ-CO-OWN→OBJ-CO-ORG|OBJ-CO-PER",
+      "domainId": "DOMAIN-CO-D2",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "记录持有人",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-OWN-holdingTarget",
+      "name": "指定持有标的",
+      "definition": "持股安排—指定持有标的→组织机构或证券。",
+      "sourceType": "OBJ-CO-OWN",
+      "targetType": [
+        "OBJ-CO-ORG",
+        "OBJ-CO-SEC"
+      ],
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "持股安排—指定持有标的→组织机构或证券。 绑定公司权益或证券；同一权益的两种视角不得重复汇总 目标类型为ORG时表示公司权益，限organizationKind=COMPANY；目标类型为SEC或UNIT时按对应业务身份解释。",
+      "direction": "OBJ-CO-OWN→OBJ-CO-ORG|OBJ-CO-SEC",
+      "domainId": "DOMAIN-CO-D2",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "指定持有标的",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-CTL-controller",
+      "name": "记录控制方",
+      "definition": "控制安排—记录控制方→组织机构或人员。",
+      "sourceType": "OBJ-CO-CTL",
+      "targetType": [
+        "OBJ-CO-ORG",
+        "OBJ-CO-PER"
+      ],
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "控制安排—记录控制方→组织机构或人员。 支持机构或个人控制 控制方为ORG时，不得与本安排的被控制公司指向同一机构。",
+      "direction": "OBJ-CO-CTL→OBJ-CO-ORG|OBJ-CO-PER",
+      "domainId": "DOMAIN-CO-D2",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "记录控制方",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-CTL-controlledCompany",
+      "name": "指向",
+      "definition": "控制安排—指向→组织机构。",
+      "sourceType": "OBJ-CO-CTL",
+      "targetType": "OBJ-CO-ORG",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "控制安排—指向→组织机构。 明确认定对象；须为公司 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+      "direction": "OBJ-CO-CTL→OBJ-CO-ORG",
+      "domainId": "DOMAIN-CO-D2",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "指向",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-PER-appointments",
+      "name": "承担",
+      "definition": "人员—承担→任职。",
+      "sourceType": "OBJ-CO-PER",
+      "targetType": "OBJ-CO-APT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "condition": "人员—承担→任职。 每个任职记录必须对应一名人员；人员可以有零至多项任职，不能把任职记录直接等同于职务名称。",
+      "direction": "OBJ-CO-PER→OBJ-CO-APT",
+      "domainId": "DOMAIN-CO-D0",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "承担",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-APT-company",
+      "name": "任职于",
+      "definition": "任职—任职于→组织机构。",
+      "sourceType": "OBJ-CO-APT",
+      "targetType": "OBJ-CO-ORG",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "任职—任职于→组织机构。 任期及职务属于哪家公司 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+      "direction": "OBJ-CO-APT→OBJ-CO-ORG",
+      "domainId": "DOMAIN-CO-D2",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "任职于",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ORG-businessLines",
+      "name": "包含",
+      "definition": "组织机构—包含→业务板块。",
+      "sourceType": "OBJ-CO-ORG",
+      "targetType": "OBJ-CO-BUS",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "condition": "组织机构—包含→业务板块。 源组织机构须为公司；板块是公司分析口径的组成部分，不推导它是法人或被公司直接运营。",
+      "direction": "OBJ-CO-ORG→OBJ-CO-BUS",
+      "domainId": "DOMAIN-CO-D1",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "包含",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-BUS-primaryOfferings",
+      "name": "提供",
+      "definition": "业务板块—提供→产品服务。",
+      "sourceType": "OBJ-CO-BUS",
+      "targetType": "OBJ-CO-OFF",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "condition": "业务板块—提供→产品服务。 仅记录产品服务的主要归属板块；每项产品服务恰有一个主要板块，不表示多个板块不能协作。",
+      "direction": "OBJ-CO-BUS→OBJ-CO-OFF",
+      "domainId": "DOMAIN-CO-D3",
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "提供",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ORG-operatingUnits",
+      "name": "运营",
+      "definition": "组织机构—运营→经营单元。",
+      "sourceType": "OBJ-CO-ORG",
+      "targetType": "OBJ-CO-UNIT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "组织机构—运营→经营单元。 源组织机构须为公司；经营单元允许共同运营；运营不推导所有权或控制权。",
+      "direction": "OBJ-CO-ORG→OBJ-CO-UNIT",
+      "domainId": "DOMAIN-CO-D1",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "运营",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-UNIT-businessLines",
+      "name": "支撑",
+      "definition": "经营单元—支撑→业务板块。",
+      "sourceType": "OBJ-CO-UNIT",
+      "targetType": "OBJ-CO-BUS",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "经营单元—支撑→业务板块。 经营资源可能跨业务使用，不能从公司归属推导",
+      "direction": "OBJ-CO-UNIT→OBJ-CO-BUS",
+      "domainId": "DOMAIN-CO-D4",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "支撑",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ORG-ledProjects",
+      "name": "牵头",
+      "definition": "组织机构—牵头→项目。",
+      "sourceType": "OBJ-CO-ORG",
+      "targetType": "OBJ-CO-PRJ",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "condition": "组织机构—牵头→项目。 只记录项目的牵头机构，不把所有参与机构等同于牵头机构。",
+      "direction": "OBJ-CO-ORG→OBJ-CO-PRJ",
+      "domainId": "DOMAIN-CO-D1",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "牵头",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-PRJ-offerings",
+      "name": "面向",
+      "definition": "项目—面向→产品服务。",
+      "sourceType": "OBJ-CO-PRJ",
+      "targetType": "OBJ-CO-OFF",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "项目—面向→产品服务。 产品研发、建设目标与项目关联",
+      "direction": "OBJ-CO-PRJ→OBJ-CO-OFF",
+      "domainId": "DOMAIN-CO-D4",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "面向",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-COM-company",
+      "name": "涉及",
+      "definition": "商业往来安排—涉及→组织机构。",
+      "sourceType": "OBJ-CO-COM",
+      "targetType": "OBJ-CO-ORG",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "商业往来安排—涉及→组织机构。 确定客户或供应商角色的参照主体 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+      "direction": "OBJ-CO-COM→OBJ-CO-ORG",
+      "domainId": "DOMAIN-CO-D4",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "涉及",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-COM-counterparty",
+      "name": "约定交易对方",
+      "definition": "商业往来安排—约定交易对方→组织机构。",
+      "sourceType": "OBJ-CO-COM",
+      "targetType": "OBJ-CO-ORG",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "商业往来安排—约定交易对方→组织机构。 同一对方可以参与多个不同商业安排；本轮机构间往来 对方不得与本安排的关注公司是同一机构；同集团不同公司不等同同一机构。",
+      "direction": "OBJ-CO-COM→OBJ-CO-ORG",
+      "domainId": "DOMAIN-CO-D4",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "约定交易对方",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-COM-offerings",
+      "name": "涉及",
+      "definition": "商业往来安排—涉及→产品服务。",
+      "sourceType": "OBJ-CO-COM",
+      "targetType": "OBJ-CO-OFF",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "商业往来安排—涉及→产品服务。 明确往来的产品范围，不自动视为公司全部产品",
+      "direction": "OBJ-CO-COM→OBJ-CO-OFF",
+      "domainId": "DOMAIN-CO-D4",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "涉及",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-FIN-company",
+      "name": "描述",
+      "definition": "财务快照—描述→组织机构。",
+      "sourceType": "OBJ-CO-FIN",
+      "targetType": "OBJ-CO-ORG",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "财务快照—描述→组织机构。 将期间与口径绑定到明确公司 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+      "direction": "OBJ-CO-FIN→OBJ-CO-ORG",
+      "domainId": "DOMAIN-CO-D5",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "描述",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ORG-issuedSecurities",
+      "name": "发行",
+      "definition": "组织机构—发行→证券。",
+      "sourceType": "OBJ-CO-ORG",
+      "targetType": "OBJ-CO-SEC",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "condition": "组织机构—发行→证券。 源组织机构须为公司；每项证券恰有一个发行公司。",
+      "direction": "OBJ-CO-ORG→OBJ-CO-SEC",
+      "domainId": "DOMAIN-CO-D1",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "发行",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-TRD-security",
+      "name": "适用于",
+      "definition": "证券交易安排—适用于→证券。",
+      "sourceType": "OBJ-CO-TRD",
+      "targetType": "OBJ-CO-SEC",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "证券交易安排—适用于→证券。 一套交易上下文归属一项证券",
+      "direction": "OBJ-CO-TRD→OBJ-CO-SEC",
+      "domainId": "DOMAIN-CO-D6",
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "适用于",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ORG-tradingArrangements",
+      "name": "承载",
+      "definition": "组织机构—承载→证券交易安排。",
+      "sourceType": "OBJ-CO-ORG",
+      "targetType": "OBJ-CO-TRD",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "condition": "组织机构—承载→证券交易安排。 源组织机构须实际承担交易场所角色；机构性质与交易场所业务角色分开。",
+      "direction": "OBJ-CO-ORG→OBJ-CO-TRD",
+      "domainId": "DOMAIN-CO-D1",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "承载",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-AGR-borrowers",
+      "name": "约定融资方",
+      "definition": "融资协议—约定融资方→组织机构。",
+      "sourceType": "OBJ-CO-AGR",
+      "targetType": "OBJ-CO-ORG",
+      "sourceCardinality": {
+        "min": 1,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "融资协议—约定融资方→组织机构。 一项协议可以有同角色共同借款方",
+      "direction": "OBJ-CO-AGR→OBJ-CO-ORG",
+      "domainId": "DOMAIN-CO-D6",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "约定融资方",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-AGR-funders",
+      "name": "约定出资方",
+      "definition": "融资协议—约定出资方→组织机构或人员。",
+      "sourceType": "OBJ-CO-AGR",
+      "targetType": [
+        "OBJ-CO-ORG",
+        "OBJ-CO-PER"
+      ],
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "融资协议—约定出资方→组织机构或人员。 银行等机构或个人出资者；个人可用于股东借款等",
+      "direction": "OBJ-CO-AGR→OBJ-CO-ORG|OBJ-CO-PER",
+      "domainId": "DOMAIN-CO-D6",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "约定出资方",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-AGR-securities",
+      "name": "涉及",
+      "definition": "融资协议—涉及→证券。",
+      "sourceType": "OBJ-CO-AGR",
+      "targetType": "OBJ-CO-SEC",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "融资协议—涉及→证券。 债券融资涉及的工具不能仅从融资方推断",
+      "direction": "OBJ-CO-AGR→OBJ-CO-SEC",
+      "domainId": "DOMAIN-CO-D6",
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "涉及",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-TXN-company",
+      "name": "涉及",
+      "definition": "资本交易—涉及→组织机构。",
+      "sourceType": "OBJ-CO-TXN",
+      "targetType": "OBJ-CO-ORG",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "资本交易—涉及→组织机构。 一条交易记录以一家研究公司为分析视角 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+      "direction": "OBJ-CO-TXN→OBJ-CO-ORG",
+      "domainId": "DOMAIN-CO-D6",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "涉及",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-TXN-counterparties",
+      "name": "约定交易对方",
+      "definition": "资本交易—约定交易对方→组织机构或人员。",
+      "sourceType": "OBJ-CO-TXN",
+      "targetType": [
+        "OBJ-CO-ORG",
+        "OBJ-CO-PER"
+      ],
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "资本交易—约定交易对方→组织机构或人员。 对方角色属性适用于该集合全部成员；混合角色须扩展参与结构 counterpartyRole须适用于全部目标；多角色或逐方不同条款需要扩展参与结构。",
+      "direction": "OBJ-CO-TXN→OBJ-CO-ORG|OBJ-CO-PER",
+      "domainId": "DOMAIN-CO-D6",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "约定交易对方",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-TXN-targets",
+      "name": "指定交易标的",
+      "definition": "资本交易—指定交易标的→组织机构或证券或经营单元。",
+      "sourceType": "OBJ-CO-TXN",
+      "targetType": [
+        "OBJ-CO-ORG",
+        "OBJ-CO-SEC",
+        "OBJ-CO-UNIT"
+      ],
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "资本交易—指定交易标的→组织机构或证券或经营单元。 公司权益、证券或经营单元等具体标的；不是所有交易都必须有此类标的 目标类型为ORG时表示公司权益，限organizationKind=COMPANY；目标类型为SEC或UNIT时按对应业务身份解释。",
+      "direction": "OBJ-CO-TXN→OBJ-CO-ORG|OBJ-CO-SEC|OBJ-CO-UNIT",
+      "domainId": "DOMAIN-CO-D6",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "指定交易标的",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-LEG-company",
+      "name": "涉及",
+      "definition": "法律合规事项—涉及→组织机构。",
+      "sourceType": "OBJ-CO-LEG",
+      "targetType": "OBJ-CO-ORG",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "法律合规事项—涉及→组织机构。 确定法律事项的研究公司 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+      "direction": "OBJ-CO-LEG→OBJ-CO-ORG",
+      "domainId": "DOMAIN-CO-D7",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "涉及",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-LEG-claimants",
+      "name": "记录申请或起诉方",
+      "definition": "法律合规事项—记录申请或起诉方→组织机构或人员。",
+      "sourceType": "OBJ-CO-LEG",
+      "targetType": [
+        "OBJ-CO-ORG",
+        "OBJ-CO-PER"
+      ],
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "法律合规事项—记录申请或起诉方→组织机构或人员。 角色确定的程序参与方",
+      "direction": "OBJ-CO-LEG→OBJ-CO-ORG|OBJ-CO-PER",
+      "domainId": "DOMAIN-CO-D7",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "记录申请或起诉方",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-LEG-respondents",
+      "name": "记录被申请或被诉方",
+      "definition": "法律合规事项—记录被申请或被诉方→组织机构或人员。",
+      "sourceType": "OBJ-CO-LEG",
+      "targetType": [
+        "OBJ-CO-ORG",
+        "OBJ-CO-PER"
+      ],
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "法律合规事项—记录被申请或被诉方→组织机构或人员。 与申请角色分开，不用参与方数组与角色数组配对",
+      "direction": "OBJ-CO-LEG→OBJ-CO-ORG|OBJ-CO-PER",
+      "domainId": "DOMAIN-CO-D7",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "记录被申请或被诉方",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ORG-handledLegalMatters",
+      "name": "处理",
+      "definition": "组织机构—处理→法律合规事项。",
+      "sourceType": "OBJ-CO-ORG",
+      "targetType": "OBJ-CO-LEG",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "组织机构—处理→法律合规事项。 源组织机构须实际承担该事项的法院、监管或其他处理机构角色，不推导处理结果。",
+      "direction": "OBJ-CO-ORG→OBJ-CO-LEG",
+      "domainId": "DOMAIN-CO-D1",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "处理",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ESG-company",
+      "name": "涉及",
+      "definition": "环境与社会事件—涉及→组织机构。",
+      "sourceType": "OBJ-CO-ESG",
+      "targetType": "OBJ-CO-ORG",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "环境与社会事件—涉及→组织机构。 公司视角下独立影响事件；不据此直接认定法律责任 目标组织机构须满足organizationKind=COMPANY；这是业务边界说明，不表示平台已自动执行类别限制。",
+      "direction": "OBJ-CO-ESG→OBJ-CO-ORG",
+      "domainId": "DOMAIN-CO-D8",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "涉及",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ESG-units",
+      "name": "涉及",
+      "definition": "环境与社会事件—涉及→经营单元。",
+      "sourceType": "OBJ-CO-ESG",
+      "targetType": "OBJ-CO-UNIT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "环境与社会事件—涉及→经营单元。 明确发生或影响的设施范围",
+      "direction": "OBJ-CO-ESG→OBJ-CO-UNIT",
+      "domainId": "DOMAIN-CO-D8",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "涉及",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ESG-offerings",
+      "name": "涉及",
+      "definition": "环境与社会事件—涉及→产品服务。",
+      "sourceType": "OBJ-CO-ESG",
+      "targetType": "OBJ-CO-OFF",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "环境与社会事件—涉及→产品服务。 明确召回、安全或服务影响的产品范围",
+      "direction": "OBJ-CO-ESG→OBJ-CO-OFF",
+      "domainId": "DOMAIN-CO-D8",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "涉及",
+        "showLabel": true
+      },
+      "termRefs": []
+    },
+    {
+      "id": "REL-CO-ESG-legalMatters",
+      "name": "关联",
+      "definition": "环境与社会事件—关联→法律合规事项。",
+      "sourceType": "OBJ-CO-ESG",
+      "targetType": "OBJ-CO-LEG",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "condition": "环境与社会事件—关联→法律合规事项。 一起事故与后续处罚或案件身份不同，通过关系连接",
+      "direction": "OBJ-CO-ESG→OBJ-CO-LEG",
+      "domainId": "DOMAIN-CO-D8",
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "关联",
+        "showLabel": true
+      },
+      "termRefs": []
+    }
+  ]
+}

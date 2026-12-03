@@ -32,6 +32,8 @@ Controller / ModelingService
 
 ## JSON 提交与查看
 
+领域的名称、编码和说明只保存在术语管理 `terminology/current.json` 中。模型事务中的领域条目是ID引用，仅含 `domainId` 与 `terminologyDomainId`；两者使用同一术语目录稳定ID。模型API读取时投影当前目录内容，不能将API导出的领域展示字段当成第二份存储主数据。启动时将旧领域定义转换为引用，并在同一模型提交中迁移对象和关系归属、记录修订；历史快照保留原内容。目录删除与模型写入按“术语目录锁→模型存储锁”顺序协调，避免边删除边新增引用。
+
 默认数据目录为 `services/workspace-data/`，与后端 `services/api/` 平级。`workspaces/ENV-OM-001/` 根下可查看定义、布局、内部键、复核、修订和审计，详见 [数据目录说明](../workspace-data/README.md)。
 
 每次提交先在 `.store/staging-<uuid>/` 写完整定义、布局、内部键、复核数据，以及本次新增修订/审计批次；文件强制刷新后生成带 SHA-256 的清单。目录通过原子重命名进入 `.store/commits/<uuid>/`，最后原子替换 `.store/current.json` 指向新提交，才更新内存并返回成功。文件系统不支持原子重命名时拒绝提交，不回退到非原子覆盖。

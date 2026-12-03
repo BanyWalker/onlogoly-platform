@@ -48,6 +48,10 @@ export default defineConfig(({ mode }) => {
 			strictPort: true,
 			open: false,
 			proxy: {
+				"^/(?:swagger-ui(?:[/.]|$)|v3/api-docs(?:[/.]|$))": {
+					target: env.VITE_API_PROXY_TARGET || "http://127.0.0.1:8080",
+					changeOrigin: true
+				},
 				// 后端建模 API（services/api，默认 127.0.0.1:8080）
 				"^/api(?:/|$)": {
 					target: env.VITE_API_PROXY_TARGET || "http://127.0.0.1:8080",

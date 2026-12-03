@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="ontology-blue" x1="4" y1="2" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#62C5FF"/>
+      <stop offset="1" stop-color="#2466E8"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="12" fill="url(#ontology-blue)"/>
+  <path d="m24 10 12 7v14l-12 7-12-7V17Z" stroke="white" stroke-opacity=".8" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 10v14m12-7-12 7m12 7-12-7m0 14V24m-12 7 12-7m-12-7 12 7" stroke="white" stroke-opacity=".55" stroke-width="2"/>
+  <g fill="white">
+    <circle cx="24" cy="10" r="3"/>
+    <circle cx="36" cy="17" r="3"/>
+    <circle cx="36" cy="31" r="3"/>
+    <circle cx="24" cy="38" r="3"/>
+    <circle cx="12" cy="31" r="3"/>
+    <circle cx="12" cy="17" r="3"/>
+    <circle cx="24" cy="24" r="4"/>
+  </g>
+</svg>

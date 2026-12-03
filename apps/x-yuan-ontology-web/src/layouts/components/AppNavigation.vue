@@ -12,14 +12,17 @@
 	>
 		<template v-if="staticCategories">
 			<template v-for="item in items" :key="item.name">
-				<div class="ctff-nav-category" role="heading" aria-level="1">{{ item.label }}</div>
-				<AppNavigationItem
-					v-for="child in item.children"
-					:key="child.name"
-					:item="child"
-					:show-children="false"
-					:show-badge="false"
-				/>
+				<template v-if="item.children.length > 0">
+					<div class="ctff-nav-category" role="heading" aria-level="1">{{ item.label }}</div>
+					<AppNavigationItem
+						v-for="child in item.children"
+						:key="child.name"
+						:item="child"
+						:show-children="false"
+						:show-badge="false"
+					/>
+				</template>
+				<AppNavigationItem v-else :item="item" :show-children="false" :show-badge="false" />
 			</template>
 		</template>
 		<template v-else>

@@ -44,3 +44,29 @@ test("adopted directory identities survive renames and deleted links never map b
 		undefined
 	);
 });
+
+test("object canvas uses current directory names instead of cached graph text", async () => {
+	const { useObjectModelStore } = await server.ssrLoadModule("/src/modules/object-model/store.ts");
+	const { objectModelApi } = await server.ssrLoadModule("/src/modules/object-model/api.ts");
+	const { terminologyApi } = await server.ssrLoadModule("/src/modules/terminology/api.ts");
+	const { createPinia } = await server.ssrLoadModule("pinia");
+	const previousGraph = objectModelApi.fetchGraph;
+	const previousDomains = terminologyApi.domains;
+	try {
+		objectModelApi.fetchGraph = async () => ({ layoutRevision: 1, objects: [], relations: [], domains: [{ domainId: "tm-ops", terminologyDomainId: "tm-ops", name: "过期副本", objectCount: 3 }] });
+		terminologyApi.domains = async () => ({ items: domains });
+		const store = useObjectModelStore(createPinia());
+		await store.loadGraph();
+		assert.equal(store.domainNameMap.get("tm-ops"), "智能运维");
+		assert.equal(store.domains[0].objectCount, 3);
+		assert.equal(store.domainNameMap.get("tm-data"), "数据治理");
+		terminologyApi.domains = async () => ({ items: [{ ...domains[0], name: "目录已更名", code: "NEW_OPS" }] });
+		await store.loadGraph();
+		assert.equal(store.domainNameMap.get("tm-ops"), "目录已更名");
+		assert.equal(store.domains[0].code, "NEW_OPS");
+		assert.equal(store.domainNameMap.has("tm-data"), false);
+	} finally {
+		objectModelApi.fetchGraph = previousGraph;
+		terminologyApi.domains = previousDomains;
+	}
+});

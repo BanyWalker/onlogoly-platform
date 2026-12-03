@@ -2,6 +2,7 @@ import { ElMessage } from "element-plus";
 import { defineStore } from "pinia";
 
 import { objectModelApi } from "./api";
+import { terminologyApi } from "@/modules/terminology/api";
 import { changedPositions, type LayoutCommand, type Positions } from "./canvas-layout";
 import type { ApiError, DomainDef, GraphData, ObjectTypeDetail, RelationDetail } from "./types";
 
@@ -139,26 +140,42 @@ export const useObjectModelStore = defineStore("objectModel", {
 	},
 
 	actions: {
-		async loadGraph() {
-			this.loading = true;
-			this.loadError = "";
+		async loadGraph({ background = false }: { background?: boolean } = {}) {
+			if (!background) {
+				this.loading = true;
+				this.loadError = "";
+			}
 			try {
-				const data = await objectModelApi.fetchGraph();
+				const [data, directory] = await Promise.all([objectModelApi.fetchGraph(), terminologyApi.domains()]);
 				if (layoutSignature(this.objects) !== layoutSignature(data.objects)) {
 					this.layoutUndoStack = [];
 					this.layoutRedoStack = [];
 				}
 				this.layoutRevision = data.layoutRevision;
-				this.domains = data.domains;
-				this.objects = data.objects;
-				this.relations = data.relations;
+				// The graph carries reference IDs and object counts, never authoritative domain text.
+				const domains = directory.items.flatMap(domain => {
+					const bindings = data.domains.filter(item => (item.terminologyDomainId ?? item.domainId) === domain.id);
+					return (bindings.length ? bindings : [{ domainId: domain.id }]).map(binding => ({
+						...binding,
+						terminologyDomainId: domain.id,
+						name: domain.name,
+						code: domain.code,
+						description: domain.description
+					}));
+				});
+				// Unchanged background reads must not rebuild SVG views or reset navigation.
+				if (JSON.stringify(this.domains) !== JSON.stringify(domains)) this.domains = domains;
+				if (JSON.stringify(this.objects) !== JSON.stringify(data.objects)) this.objects = data.objects;
+				if (JSON.stringify(this.relations) !== JSON.stringify(data.relations)) this.relations = data.relations;
 			}
 			catch (error) {
-				this.loadError = (error as ApiError).message || "画布加载失败";
-				showApiError(error, "画布加载失败");
+				if (!background) {
+					this.loadError = (error as ApiError).message || "画布加载失败";
+					showApiError(error, "画布加载失败");
+				}
 			}
 			finally {
-				this.loading = false;
+				if (!background) this.loading = false;
 			}
 		},
 

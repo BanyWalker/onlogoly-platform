@@ -199,6 +199,11 @@ export function cardinalityText(cardinality: Cardinality | undefined): string {
 	return `${cardinality.min}..${cardinality.max}`;
 }
 
+/** How many targets a single source may reference along this forward relation. */
+export function relationCardinalityText(relation: Pick<RelationDetail, "sourceCardinality">): string {
+	return cardinalityText(relation.sourceCardinality);
+}
+
 export function cardinalityQuantity(cardinality: Cardinality | undefined): string {
 	if (!cardinality) return "数量未设置";
 	const { min, max } = cardinality;

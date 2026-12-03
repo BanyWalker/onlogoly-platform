@@ -26,7 +26,11 @@ class FactModuleIsolationTests {
 	@Test void failedObjectFactSelfCheckLeavesModelingAndIntegrationReadableAndWritable() throws Exception {
 		http.perform(get("/api/v1/facts/instances")).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("OF_MODULE_DISABLED"));
 		http.perform(get("/api/v1/object-model/graph")).andExpect(status().isOk());
-		http.perform(post("/api/v1/domains").contentType(APPLICATION_JSON).content("{\"name\":\"Isolation test\"}")).andExpect(status().isOk());
+		String base = "/api/v1/workspaces/ENV-OM-001/terminology";
+		var mapper = tools.jackson.databind.json.JsonMapper.builder().build();
+		var catalog = mapper.readTree(http.perform(get(base)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+		http.perform(post(base + "/domains").header("If-Match", catalog.path("revision").asLong()).contentType(APPLICATION_JSON)
+			.content("{\"name\":\"Isolation test\",\"code\":\"ISOLATION_TEST\"}")).andExpect(status().isOk());
 		http.perform(get("/api/v1/integrations/api-services")).andExpect(status().isOk());
 		http.perform(post("/api/v1/integrations/api-services").contentType(APPLICATION_JSON).content("{\"id\":\"API-FACT-ISOLATION\"}")).andExpect(status().isOk());
 	}

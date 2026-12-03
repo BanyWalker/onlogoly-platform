@@ -1,20 +1,38 @@
 <template>
-	<div ref="viewportRef" class="object-canvas">
+	<div ref="viewportRef" class="object-canvas" :class="{ 'is-read-only': readOnly }">
 		<div ref="containerRef" class="object-canvas-graph" />
+		<section v-if="activeRelationGroup" ref="relationPanelRef" class="relation-group-panel" role="region" aria-label="对象间关系列表" tabindex="-1" @pointerdown.stop @click.stop @keydown.esc.stop="activeGroupId = null">
+			<div class="relation-group-header">
+				<strong>{{ objectIndex.get(activeRelationGroup.sourceType)?.name }} → {{ objectIndex.get(activeRelationGroup.targetType)?.name }}</strong>
+				<button type="button" class="relation-group-close" aria-label="关闭关系列表" @click="activeGroupId = null">×</button>
+			</div>
+			<div class="relation-group-actions">
+				<span>{{ activeRelationGroup.relations.length }} 种关系</span>
+				<ElButton size="small" text type="primary" @click="toggleRelationGroup">{{ activeGroupCollapsed ? "展开此组连线" : "折叠此组连线" }}</ElButton>
+			</div>
+			<div class="relation-group-list">
+				<button v-for="relation in activeRelationGroup.relations" :key="relation.id" type="button" class="relation-group-item" :class="{ 'is-selected': relation.id === selectedRelationId }" @click="selectGroupedRelation(relation.id)">
+					<span class="relation-group-name">{{ relation.name }}</span>
+					<span class="relation-group-detail">{{ relationCardinalityText(relation) }} · {{ compositionLabels[relation.compositionKind] }} · {{ relation.id }}</span>
+				</button>
+			</div>
+		</section>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { Graph } from "@antv/x6";
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
-import { cardinalityText, relationTargetIds, type GraphObject, type GraphRelation } from "../types";
+import { relationCardinalityText, relationTargetIds, type GraphObject, type GraphRelation } from "../types";
 import { searchTextParts } from "../search-text";
+import { NODE_WIDTH, NODE_HEIGHT, relationshipFocusId } from "../canvas-layout";
+import { alignConnectionPorts, balanceConnectionSides, routeConnections, placeRouteLabels, type ConnectionRoute } from "../canvas-routing";
+import { displayCanvasRelations, groupCanvasRelations, relationGroupCollapsed, type DisplayConnection, type RelationDisplayMode } from "../canvas-relations";
 
-const NODE_WIDTH = 250;
-const NODE_HEIGHT = 112;
 const MIN_ROUTE_GAP = 24;
 const GRAPH_PADDING = { top: 56, right: 56, bottom: 56, left: 56 };
+const compositionLabels = { Association: "关联", Aggregation: "聚合", Composition: "组合" };
 
 const props = defineProps<{
 	objects: GraphObject[];
@@ -29,6 +47,7 @@ const props = defineProps<{
 	readOnly?: boolean;
 	allowParallel?: boolean;
 	edgeColor?: string;
+	relationDisplay?: RelationDisplayMode;
 }>();
 
 const emit = defineEmits<{
@@ -43,6 +62,9 @@ const emit = defineEmits<{
 
 const containerRef = ref<HTMLDivElement>();
 const viewportRef = ref<HTMLDivElement>();
+const relationPanelRef = ref<HTMLElement>();
+const activeGroupId = ref<string | null>(null);
+const groupExpansion = ref<Record<string, boolean>>({});
 let graph: Graph | null = null;
 let resizeObserver: ResizeObserver | null = null;
 let centeredOnce = false;
@@ -55,15 +77,29 @@ let dragState: {
 	moved: boolean;
 } | null = null;
 let applyingGroupMove = false;
+let hoveredEdgeId: string | null = null;
 
-function uniqueObjects() {
-	const byId = new Map<string, GraphObject>();
-	for (const object of props.objects) {
-		if (!byId.has(object.id)) {
-			byId.set(object.id, object);
-		}
-	}
-	return [...byId.values()];
+const objectIndex = computed(() => {
+	const result = new Map<string, GraphObject>();
+	for (const object of props.objects) if (!result.has(object.id)) result.set(object.id, object);
+	return result;
+});
+
+function uniqueObjects() { return [...objectIndex.value.values()]; }
+
+const relationGroups = computed(() => groupCanvasRelations(props.relations, new Set(objectIndex.value.keys())));
+const activeRelationGroup = computed(() => relationGroups.value.find(group => group.id === activeGroupId.value && group.relations.length > 1));
+const activeGroupCollapsed = computed(() => !!activeRelationGroup.value && relationGroupCollapsed(activeRelationGroup.value, props.relationDisplay ?? "expanded", groupExpansion.value));
+
+function toggleRelationGroup() {
+	if (!activeRelationGroup.value) return;
+	groupExpansion.value = { ...groupExpansion.value, [activeRelationGroup.value.id]: activeGroupCollapsed.value };
+}
+
+function selectGroupedRelation(id: string) {
+	activeGroupId.value = null;
+	emit("selection-change", []);
+	emit("select-relation", id);
 }
 
 function domainColor(domainId: string) {
@@ -75,7 +111,7 @@ function objectColor(object: GraphObject) {
 }
 
 function objectColorOf(objectId: string) {
-	const object = uniqueObjects().find(item => item.id === objectId);
+	const object = objectIndex.value.get(objectId);
 	return object ? objectColor(object) : "#4f7df3";
 }
 
@@ -86,6 +122,13 @@ function nodeBorderColor(object: GraphObject, highlighted: boolean) {
 function edgeLabelColor(selected: boolean, dimmed = false) {
 	if (props.edgeColor) return selected ? "#4E5969" : dimmed ? "#A9B2C0" : "#86909C";
 	return selected ? "#183D5D" : dimmed ? "#9AAABC" : "#2B5170";
+}
+
+function edgeAppearance(selected: boolean, focused: boolean, dimmed: boolean) {
+	return {
+		strokeOpacity: dimmed ? 0.08 : selected || focused ? 0.95 : 0.6,
+		strokeWidth: selected ? 2.4 : focused ? 1.9 : 1.2
+	};
 }
 
 function rgba(color: string, alpha: number) {
@@ -106,7 +149,7 @@ function positionOf(objectId: string): Point {
 	if (!readingModelPositions && cell?.isNode()) {
 		return cell.getPosition();
 	}
-	return uniqueObjects().find(object => object.id === objectId)?.layout ?? { x: 100, y: 100 };
+	return objectIndex.value.get(objectId)?.layout ?? { x: 100, y: 100 };
 }
 
 function portPair(sourceId: string, targetId: string) {
@@ -130,19 +173,6 @@ function portPair(sourceId: string, targetId: string) {
 	return dy >= 0
 		? { source: "p-bottom", target: "p-top" }
 		: { source: "p-top", target: "p-bottom" };
-}
-
-function directionOfPort(port: string) {
-	switch (port) {
-		case "p-left":
-			return "left";
-		case "p-top":
-			return "top";
-		case "p-bottom":
-			return "bottom";
-		default:
-			return "right";
-	}
 }
 
 function selfLoopVertices(objectId: string, sourceY: number, targetX: number) {
@@ -180,7 +210,7 @@ function relationTouches(ids: Set<string>, relation: GraphRelation) {
 function nodeIsFocused(objectId: string) {
 	if (props.highlightedIds.has(objectId)) return true;
 	if (selectedRelationObjectIds().has(objectId)) return true;
-	const selected = selectedIds();
+	const selected = new Set([...selectedIds(), ...props.highlightedIds]);
 	if (selected.has(objectId)) return true;
 	return selected.size > 0 && props.relations.some(relation =>
 		relationTouches(selected, relation) && (relation.sourceType === objectId || relationTargetIds(relation).includes(objectId))
@@ -223,7 +253,7 @@ function buildNode(object: GraphObject, connections: ConnectionPlan[]) {
 		y: object.layout?.y ?? 100,
 		width: NODE_WIDTH,
 		height: NODE_HEIGHT,
-		z: 10,
+		zIndex: 10,
 		attrs: {
 			body: {
 				stroke: nodeBorderColor(object, highlighted),
@@ -242,8 +272,8 @@ function buildNode(object: GraphObject, connections: ConnectionPlan[]) {
 				link: {
 					position: { name: "absolute" },
 					markup: [
-						{ tagName: "circle", selector: "hitArea" },
-						{ tagName: "circle", selector: "circle" }
+						{ tagName: "circle", selector: "hitArea", className: "object-port-hit" },
+						{ tagName: "circle", selector: "circle", className: "object-port-circle" }
 					],
 					attrs: {
 						hitArea: {
@@ -265,10 +295,10 @@ function buildNode(object: GraphObject, connections: ConnectionPlan[]) {
 				}
 			},
 			items: [
-				{ group: "link", id: "p-left", args: { x: 0, y: NODE_HEIGHT / 2 } },
-				{ group: "link", id: "p-right", args: { x: NODE_WIDTH, y: NODE_HEIGHT / 2 } },
-				{ group: "link", id: "p-top", args: { x: NODE_WIDTH / 2, y: 0 } },
-				{ group: "link", id: "p-bottom", args: { x: NODE_WIDTH / 2, y: NODE_HEIGHT } },
+				{ group: "link", id: "p-left", args: { x: 0, y: NODE_HEIGHT / 2 }, attrs: { hitArea: { class: "object-link-hit" }, circle: { class: "object-link-circle" } } },
+				{ group: "link", id: "p-right", args: { x: NODE_WIDTH, y: NODE_HEIGHT / 2 }, attrs: { hitArea: { class: "object-link-hit" }, circle: { class: "object-link-circle" } } },
+				{ group: "link", id: "p-top", args: { x: NODE_WIDTH / 2, y: 0 }, attrs: { hitArea: { class: "object-link-hit" }, circle: { class: "object-link-circle" } } },
+				{ group: "link", id: "p-bottom", args: { x: NODE_WIDTH / 2, y: NODE_HEIGHT }, attrs: { hitArea: { class: "object-link-hit" }, circle: { class: "object-link-circle" } } },
 				...connectionPorts(object.id, connections)
 			]
 		}
@@ -276,88 +306,91 @@ function buildNode(object: GraphObject, connections: ConnectionPlan[]) {
 }
 
 function connectionPlans() {
-	const groups = new Map<string, GraphRelation[]>();
-	const singles: ConnectionPlan[] = [];
-	const visibleIds = new Set(uniqueObjects().map(object => object.id));
-	for (const relation of props.relations.filter(item => item.status !== "deprecated")) {
-		for (const target of relationTargetIds(relation)) {
-			if (!visibleIds.has(relation.sourceType) || !visibleIds.has(target)) {
-				continue;
-			}
-			if (props.allowParallel) {
-				singles.push({ id: `fact-relation:${relation.id}`, sourceType: relation.sourceType, targetType: target, group: [relation], ports: portPair(relation.sourceType, target) });
-				continue;
-			}
-			const key = `${relation.sourceType}\u0000${target}`;
-			const list = groups.get(key) ?? [];
-			list.push(relation);
-			groups.set(key, list);
-		}
-	}
-
-	const plans: ConnectionPlan[] = [];
-	for (const [key, group] of groups) {
-		const separator = key.indexOf("\u0000");
-		const sourceType = key.slice(0, separator);
-		const targetType = key.slice(separator + 1);
-		const ports = portPair(sourceType, targetType);
-		plans.push({ id: `relation:${encodeURIComponent(sourceType)}:${encodeURIComponent(targetType)}`, sourceType, targetType, group, ports });
-	}
-	return [...singles, ...plans];
+	const all: ConnectionPlan[] = displayCanvasRelations(relationGroups.value, props.relationDisplay ?? "expanded", groupExpansion.value).map(connection => ({
+		...connection, ports: portPair(connection.sourceType, connection.targetType)
+	}));
+	const positions = Object.fromEntries(uniqueObjects().map(object => [object.id, positionOf(object.id)]));
+	const sides = balanceConnectionSides(positions, all.map(plan => ({
+		id: plan.id, sourceId: plan.sourceType, targetId: plan.targetType,
+		sourceSide: plan.ports.source, targetSide: plan.ports.target
+	})));
+	all.forEach((plan, index) => { plan.ports = { source: sides[index].sourceSide, target: sides[index].targetSide }; });
+	const ports = new Map(uniqueObjects().map(object => [object.id, new Map(connectionPorts(object.id, all).map(port => [port.id, port.args]))]));
+	const endpoint = (objectId: string, portId: string) => {
+		const port = ports.get(objectId)!.get(portId)!;
+		return { x: positions[objectId].x + port.x, y: positions[objectId].y + port.y };
+	};
+	const requests = alignConnectionPorts(positions, all.map(plan => ({
+		id: plan.id,
+		sourceId: plan.sourceType, targetId: plan.targetType,
+		source: endpoint(plan.sourceType, `${plan.id}:source`), target: endpoint(plan.targetType, `${plan.id}:target`),
+		sourceSide: plan.ports.source, targetSide: plan.ports.target
+	})));
+	const routes = routeConnections(positions, requests);
+	all.forEach((plan, index) => {
+		const request = requests[index];
+		plan.portPositions = {
+			source: { x: request.source.x - positions[plan.sourceType].x, y: request.source.y - positions[plan.sourceType].y },
+			target: { x: request.target.x - positions[plan.targetType].x, y: request.target.y - positions[plan.targetType].y }
+		};
+		plan.route = routes.get(plan.id);
+	});
+	return all;
 }
 
-type ConnectionPlan = {
-	id: string;
-	sourceType: string;
-	targetType: string;
-	group: GraphRelation[];
+type ConnectionPlan = DisplayConnection & {
 	ports: { source: string; target: string };
+	portPositions?: { source: Point; target: Point };
+	route?: ConnectionRoute;
 };
 
 // Each relationship owns a port. Distribute shared endpoints along the same
 // side so arrows, cardinalities and separate relationships remain distinguishable.
 function connectionPorts(objectId: string, plans: ConnectionPlan[]) {
-	const endpoints: { id: string; side: string; otherId: string }[] = [];
+	const endpoints: { id: string; side: string; otherId: string; position?: Point }[] = [];
 	for (const plan of plans) {
-		if (plan.sourceType === objectId) endpoints.push({ id: `${plan.id}:source`, side: plan.ports.source, otherId: plan.targetType });
-		if (plan.targetType === objectId) endpoints.push({ id: `${plan.id}:target`, side: plan.ports.target, otherId: plan.sourceType });
+		if (plan.sourceType === objectId) endpoints.push({ id: `${plan.id}:source`, side: plan.ports.source, otherId: plan.targetType, position: plan.portPositions?.source });
+		if (plan.targetType === objectId) endpoints.push({ id: `${plan.id}:target`, side: plan.ports.target, otherId: plan.sourceType, position: plan.portPositions?.target });
 	}
-	return endpoints.map(endpoint => {
-		const verticalSide = endpoint.side === "p-left" || endpoint.side === "p-right";
-		const siblings = endpoints.filter(item => item.side === endpoint.side).sort((a, b) => {
+	const result: { group: string; id: string; args: Point }[] = [];
+	for (const side of ["p-left", "p-right", "p-top", "p-bottom"]) {
+		const verticalSide = side === "p-left" || side === "p-right";
+		const siblings = endpoints.filter(item => item.side === side).sort((a, b) => {
 			const aPosition = positionOf(a.otherId);
 			const bPosition = positionOf(b.otherId);
 			return (verticalSide ? aPosition.y - bPosition.y : aPosition.x - bPosition.x) || a.id.localeCompare(b.id);
 		});
-		const offset = (siblings.indexOf(endpoint) - (siblings.length - 1) / 2) * Math.min(28, 72 / Math.max(1, siblings.length - 1));
-		return {
-			group: "link", id: endpoint.id,
-			args: {
-				x: verticalSide ? (endpoint.side === "p-left" ? 0 : NODE_WIDTH) : NODE_WIDTH / 2 + offset,
-				y: verticalSide ? NODE_HEIGHT / 2 + offset : (endpoint.side === "p-top" ? 0 : NODE_HEIGHT)
-			}
-		};
-	});
+		siblings.forEach((endpoint, index) => {
+			const span = (verticalSide ? NODE_HEIGHT : NODE_WIDTH) - 40;
+			const offset = (index - (siblings.length - 1) / 2) * Math.min(28, span / Math.max(1, siblings.length - 1));
+			result.push({
+				group: "link", id: endpoint.id,
+				args: endpoint.position ?? {
+					x: verticalSide ? (endpoint.side === "p-left" ? 0 : NODE_WIDTH) : NODE_WIDTH / 2 + offset,
+					y: verticalSide ? NODE_HEIGHT / 2 + offset : (endpoint.side === "p-top" ? 0 : NODE_HEIGHT)
+				}
+			});
+		});
+	}
+	return result;
 }
 
 function buildEdges(plans: ConnectionPlan[]) {
 	const edges: Record<string, unknown>[] = [];
-	for (const { id, sourceType, targetType, group, ports } of plans) {
-		const first = group[0];
-		const selected = group.some(relation => relation.id === props.selectedRelationId);
-		const focused = group.some(relation =>
-			props.highlightedIds.size > 0
-				? props.highlightedIds.has(relation.sourceType) || relationTargetIds(relation).some(target => props.highlightedIds.has(target))
-				: relationTouches(selectedIds(), relation)
-		);
+	for (const { id, sourceType, targetType, relations, groupId, collapsed, route } of plans) {
+		const relation = relations[0]!;
+		const selected = relations.some(item => item.id === props.selectedRelationId);
+		const focused = props.highlightedIds.size > 0
+			? props.highlightedIds.has(relation.sourceType) || relationTargetIds(relation).some(target => props.highlightedIds.has(target))
+			: relationTouches(selectedIds(), relation);
 		const dimmed = hasFocus() && !focused && !selected;
 		const color = props.edgeColor ?? objectColorOf(sourceType);
-		const isBundle = group.length > 1;
 		const selfLoop = sourceType === targetType;
-		const relationName = isBundle ? `${first.name} +${group.length - 1}` : first.name;
-		const targetRanges = new Set(group.map(relation => cardinalityText(relation.targetCardinality)));
-		const rangeText = [...targetRanges].join(" / ");
-		const labelText = first.annotation?.showLabel === false ? "" : first.showCardinality === false ? relationName : `${relationName} · ${rangeText}`;
+		const rangeText = relationCardinalityText(relation);
+		const tooltipText = collapsed
+			? `${objectIndex.value.get(sourceType)?.name} → ${objectIndex.value.get(targetType)?.name}\n${relations.map(item => `${item.name} · ${relationCardinalityText(item)}`).join("\n")}\n点击查看或展开关系`
+			: `${relation.name} · ${rangeText}`;
+		const labelText = collapsed ? `${relations.length} 种关系` : relation.annotation?.showLabel === false ? "" : relation.showCardinality === true ? tooltipText : relation.name;
 		const loopPorts = selfLoop ? connectionPorts(sourceType, plans) : [];
 		const loopVertices = selfLoop ? selfLoopVertices(
 			sourceType,
@@ -369,22 +402,20 @@ function buildEdges(plans: ConnectionPlan[]) {
 				? [
 						{
 							markup: [
-								{ tagName: "title", textContent: labelText },
+								{ tagName: "title", textContent: tooltipText },
 								{
 									tagName: "foreignObject",
 									selector: "glass",
 									children: [{ tagName: "div", ns: "http://www.w3.org/1999/xhtml", attrs: { style: "width:100%;height:100%;border-radius:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none" } }]
 								},
 								{ tagName: "rect", selector: "body" },
-								{ tagName: "text", selector: "label" }
+								{ tagName: "text", selector: "label", className: "relationship-label-text" }
 							],
 							attrs: {
 								glass: {
-									ref: "label",
-									refWidth: "100%", refWidth2: 20,
+									ref: "label", refWidth: "100%", refWidth2: 20,
 									refHeight: "100%", refHeight2: 12,
-									refX: -10, refY: -6,
-									pointerEvents: "none"
+									refX: -10, refY: -6, pointerEvents: "none"
 								},
 								body: {
 									fill: "#ffffff",
@@ -425,36 +456,28 @@ function buildEdges(plans: ConnectionPlan[]) {
 			shape: "edge",
 			source: { cell: sourceType, port: `${id}:source` },
 			target: { cell: targetType, port: `${id}:target` },
-			z: 1,
+			zIndex: 1,
 			// Self-relations use a deliberate outside path. The default loop router can
 			// fold back through the node when a node is moved close to another one.
-			...(selfLoop ? { vertices: loopVertices } : {}),
-			...(selfLoop
-				? {}
-				: {
-						router: {
-						name: "manhattan",
-						args: {
-							step: 16,
-							padding: { top: 24, right: 24, bottom: 24, left: 24 },
-							startDirections: [directionOfPort(ports.source)],
-							endDirections: [directionOfPort(ports.target)]
-						}
-						}
-					}),
+			vertices: route?.vertices ?? loopVertices,
+			// Planned vertices already form the complete obstacle-free route.
+			// Explicitly bypass the graph's interactive `orth` router: applying it
+			// again inserts endpoint doglegs and can turn short links into loops.
+			router: route || selfLoop
+				? { name: "normal" }
+				: { name: "manhattan", args: { padding: 16, step: 12, maximumLoops: 10000 } },
 			connector: { name: "rounded", args: { radius: 10 } },
 			attrs: {
 				line: {
 					stroke: color,
-					strokeOpacity: dimmed ? 0.12 : 0.92,
-					strokeWidth: selected ? 2 : isBundle ? 1.7 : 1.3,
+					...edgeAppearance(selected, focused, dimmed),
 					strokeLinecap: "round",
 					targetMarker: { name: "block", size: 6, fill: color, stroke: color },
 					sourceMarker: null
 				}
 			},
 			labels: glassLabels,
-			data: { relationId: first.id, relationIds: group.map(relation => relation.id), bundleSize: group.length, selected, focused }
+			data: { relationId: collapsed ? undefined : relation.id, relationIds: relations.map(item => item.id), groupId, collapsed, selected, focused, labelText, routePoints: route?.points, tooltipText }
 		});
 	}
 	return edges;
@@ -510,7 +533,7 @@ function finishNodeDrag() {
 	dragState = null;
 }
 
-function fitAndCenter() {
+function fitAndCenter(minScale = 0.25) {
 	if (!graph || !viewportRef.value) {
 		return false;
 	}
@@ -523,13 +546,37 @@ function fitAndCenter() {
 	if (!nodeBounds) {
 		return false;
 	}
-	graph.zoomToRect(nodeBounds, { padding: GRAPH_PADDING, maxScale: 1 });
-	graph.centerPoint(nodeBounds.getCenter().x, nodeBounds.getCenter().y);
+	const footer = viewportRef.value.parentElement?.querySelector(".canvas-footer")?.getBoundingClientRect();
+	const padding = { ...GRAPH_PADDING, bottom: Math.max(GRAPH_PADDING.bottom, (footer?.height ?? 0) + 28) };
+	const scale = Math.max(minScale, Math.min(1, (rect.width - padding.left - padding.right) / nodeBounds.width, (rect.height - padding.top - padding.bottom) / nodeBounds.height));
+	graph.zoomTo(scale);
+	graph.centerPoint(nodeBounds.getCenter().x, nodeBounds.getCenter().y + (padding.bottom - padding.top) / (2 * scale));
+	emitZoom();
+	return true;
+}
+
+function showDefaultView() {
+	return fitAndCenter(0.75);
+}
+
+// Explicit readable navigation focuses the selected object at full size.
+function focusReadable(preferredIds?: string[]) {
+	if (!graph || !viewportRef.value) return false;
+	const rect = viewportRef.value.getBoundingClientRect();
+	if (rect.width < 1 || rect.height < 1) return false;
+	const id = relationshipFocusId(uniqueObjects(), props.relations, preferredIds ?? [...selectedIds(), ...selectedRelationObjectIds()]);
+	const node = id ? graph.getCellById(id) : null;
+	if (!node?.isNode()) return false;
+	graph.resize(Math.floor(rect.width), Math.floor(rect.height));
+	graph.zoomTo(Math.max(1, graph.zoom()));
+	graph.centerCell(node);
+	emitZoom();
 	return true;
 }
 
 function emitZoom() {
 	if (graph) emit("zoom-change", Math.round(graph.zoom() * 100));
+	updateSelection();
 }
 
 function zoomIn() {
@@ -570,67 +617,117 @@ function redraw(center = false) {
 	// avoids stale views that looked like a copied node after a drag or filter.
 	graph.fromJSON({ cells });
 	if ((center || !centeredOnce) && uniqueObjects().length > 0) {
-		centeredOnce = fitAndCenter();
+		centeredOnce = showDefaultView();
 	}
 }
 
 function updateConnectedEdges() {
 	if (!graph) return;
 	const plans = connectionPlans();
+	// Moving a card also invalidates routes that used to pass through its new
+	// position. Recompute every track, including endpoint sides and self loops.
 	for (const node of graph.getNodes()) {
-		for (const port of connectionPorts(node.id, plans)) {
-			node.portProp(port.id, "args", port.args);
+		const connections = connectionPorts(node.id, plans);
+		const existing = node.getPorts();
+		const manualPorts = existing.filter(port => port.id?.startsWith("p-"));
+		const next = [...manualPorts, ...connections];
+		if (next.length !== existing.length || next.some((port, i) => port.id !== existing[i].id || port.args?.x !== existing[i].args?.x || port.args?.y !== existing[i].args?.y)) {
+			node.setPropByPath("ports/items", next, { rewrite: true });
 		}
 	}
 	for (const metadata of buildEdges(plans)) {
 		const edge = graph.getCellById(metadata.id as string);
 		if (!edge?.isEdge()) continue;
+		edge.setVertices((metadata.vertices ?? []) as Point[]);
 		edge.setSource(metadata.source as { cell: string; port: string });
 		edge.setTarget(metadata.target as { cell: string; port: string });
-		if (metadata.router) edge.setRouter(metadata.router as { name: string; args: Record<string, unknown> });
-		edge.setVertices((metadata.vertices ?? []) as Point[]);
-		edge.setLabels(metadata.labels as never[]);
+		edge.setRouter((metadata.router ?? { name: "normal" }) as { name: string });
+		edge.setData(metadata.data, { overwrite: true });
 	}
+	if (plans.length) updateSelection();
 }
 
 function updateSelection() {
 	if (!graph) return;
+	const selectedObjects = selectedIds();
+	const focusActive = props.highlightedIds.size > 0 || selectedObjects.size > 0 || !!props.selectedRelationId;
+	const focusedNodes = new Set([...props.highlightedIds, ...selectedObjects, ...selectedRelationObjectIds()]);
+	const relationsById = new Map(props.relations.map(relation => [relation.id, relation]));
+	const focusOrigins = new Set([...selectedObjects, ...props.highlightedIds]);
+	if (focusOrigins.size) {
+		for (const relation of props.relations) {
+			if (relation.status === "deprecated" || !relationTouches(focusOrigins, relation)) continue;
+			focusedNodes.add(relation.sourceType);
+			for (const target of relationTargetIds(relation)) focusedNodes.add(target);
+		}
+	}
 	for (const node of graph.getNodes()) {
-		const object = uniqueObjects().find(item => item.id === node.id);
+		const object = objectIndex.value.get(node.id);
 		if (!object) continue;
-		const focused = nodeIsFocused(node.id);
-		const selected = selectedIds().has(node.id) || props.selectedObjectId === node.id;
-		const dimmed = hasFocus() && !focused;
+		const selected = selectedObjects.has(node.id);
+		const dimmed = focusActive && !focusedNodes.has(node.id);
 		const nodeOpacity = dimmed ? 0.24 : object.status === "deprecated" ? 0.45 : 1;
-		node.attr({
+		const attrs = {
 			body: { stroke: nodeBorderColor(object, selected || props.highlightedIds.has(node.id)), strokeWidth: selected || props.highlightedIds.has(node.id) ? 1.5 : 1, opacity: nodeOpacity },
 			domainChipBg: { opacity: dimmed ? 0.2 : 1 },
 			domainDot: { opacity: dimmed ? 0.3 : 1 },
 			domainLabel: { opacity: dimmed ? 0.3 : 1 },
 			title: { annotations: searchAnnotations(object.name), opacity: dimmed ? 0.3 : 1 },
 			codeText: { annotations: searchAnnotations(object.displayCode ?? object.id), opacity: dimmed ? 0.3 : 1 },
-		});
+			markLabel: { opacity: dimmed ? 0.3 : 1 }
+		};
+		const view = graph.findViewByCell?.(node);
+		node.attr(attrs, { silent: true });
+		if (view?.isNodeView()) view.update();
 	}
 	for (const edge of graph.getEdges()) {
-		const data = edge.getData() as { relationId?: string; relationIds?: string[]; bundleSize?: number; selected?: boolean; focused?: boolean } | undefined;
-		if (!data?.relationIds) continue;
-		const group = props.relations.filter(relation => data.relationIds!.includes(relation.id));
-		const selected = !!props.selectedRelationId && data.relationIds.includes(props.selectedRelationId);
-		const focused = group.some(relation =>
-			props.highlightedIds.size > 0
-				? props.highlightedIds.has(relation.sourceType) || relationTargetIds(relation).some(target => props.highlightedIds.has(target))
-				: relationTouches(selectedIds(), relation)
-		);
-		const dimmed = hasFocus() && !focused && !selected;
-		edge.setData({ ...data, selected, focused });
-		edge.attr("line/strokeOpacity", dimmed ? 0.12 : 0.92);
-		edge.attr("line/strokeWidth", selected ? 2 : data.bundleSize && data.bundleSize > 1 ? 1.7 : 1.3);
-		edge.getLabels().forEach((label, index) => {
-			const fill = label.attrs?.label?.fontSize === 12
-				? edgeLabelColor(selected, dimmed)
-				: selected ? "#647E98" : dimmed ? "#B7C3D0" : "#8FA3B8";
-			edge.prop(["labels", String(index), "attrs", "label", "fill"], fill);
-		});
+		const data = edge.getData() as { relationIds?: string[]; selected?: boolean; focused?: boolean; collapsed?: boolean } | undefined;
+		const relation = data?.relationIds?.length ? relationsById.get(data.relationIds[0]!) : undefined;
+		if (!data || !relation) continue;
+		const selected = !!props.selectedRelationId && !!data.relationIds?.includes(props.selectedRelationId);
+		const focused = props.highlightedIds.size > 0
+			? props.highlightedIds.has(relation.sourceType) || relationTargetIds(relation).some(target => props.highlightedIds.has(target))
+			: relationTouches(selectedObjects, relation);
+		const dimmed = focusActive && !focused && !selected;
+		edge.setData({ ...data, selected, focused }, { silent: true, overwrite: true });
+		const appearance = edgeAppearance(selected, focused || edge.id === hoveredEdgeId, dimmed && edge.id !== hoveredEdgeId);
+		edge.attr({ line: appearance }, { silent: true });
+		edge.getLabels().forEach((_, index) => edge.prop(["labels", String(index), "attrs", "label", "fill"], edgeLabelColor(selected, dimmed), { silent: true }));
+		const view = graph.findViewByCell(edge);
+		const line = view?.findOne("line");
+		line?.setAttribute("stroke-opacity", String(appearance.strokeOpacity));
+		line?.setAttribute("stroke-width", String(appearance.strokeWidth));
+		view?.container.querySelectorAll(".relationship-label-text").forEach(label => label.setAttribute("fill", edgeLabelColor(selected, dimmed)));
+	}
+	const labelRoutes = new Map<string, ConnectionRoute>();
+	const labelTexts = new Map<string, string>();
+	const edges = graph.getEdges().sort((a, b) => Number(!!b.getData()?.selected) - Number(!!a.getData()?.selected) || Number(!!b.getData()?.focused) - Number(!!a.getData()?.focused));
+	for (const edge of edges) {
+		const data = edge.getData();
+		if (!data?.labelText || !data.routePoints) continue;
+		labelRoutes.set(edge.id, { vertices: [], points: data.routePoints });
+		labelTexts.set(edge.id, data.labelText);
+	}
+	placeRouteLabels(labelRoutes, Object.fromEntries(uniqueObjects().map(object => [object.id, positionOf(object.id)])), labelTexts);
+	for (const edge of edges) {
+		const placement = labelRoutes.get(edge.id)?.label;
+		const data = edge.getData();
+		if (!data?.labelText) continue;
+		const view = graph.findViewByCell(edge);
+		const labels = view?.container.querySelector<SVGGElement>(".x6-edge-labels");
+		if (labels) labels.style.display = "";
+		if (placement && view?.isEdgeView()) {
+			const anchor = view.getPointAtRatio(placement.distance);
+			const offset = placement.center && anchor ? { x: placement.center.x - anchor.x, y: placement.center.y - anchor.y } : placement.offset;
+			edge.prop(["labels", "0", "position"], { distance: placement.distance, offset, options: { keepGradient: false, ensureLegibility: true } }, { silent: true });
+		}
+		if (placement && view?.isEdgeView()) view.updateLabelPositions();
+		if (view && !view.container.querySelector(".relationship-tooltip")) {
+			const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+			title.classList.add("relationship-tooltip");
+			title.textContent = data?.tooltipText ?? "";
+			view.container.prepend(title);
+		}
 	}
 }
 
@@ -642,7 +739,6 @@ onMounted(() => {
 		<feComposite in2="shadow" operator="in" />
 		<feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
 	</filter>`, true);
-
 	Graph.registerNode(
 		"object-node",
 		{
@@ -737,9 +833,9 @@ onMounted(() => {
 			allowNode: false,
 			allowPort: true,
 			allowEdge: false,
-			allowMulti: props.allowParallel ?? false,
+			allowMulti: props.allowParallel ?? true,
 			highlight: true,
-			router: { name: "manhattan", args: { step: 16, padding: { top: 24, right: 24, bottom: 24, left: 24 } } },
+			router: { name: "orth", args: { padding: 24 } },
 			connector: { name: "rounded", args: { radius: 10 } },
 		createEdge() {
 			return graph!.createEdge({
@@ -760,6 +856,7 @@ onMounted(() => {
 
 	graph.on("node:click", ({ node, e }) => {
 		if (dragState?.moved) return;
+		activeGroupId.value = null;
 		const additive = e.shiftKey || e.ctrlKey || e.metaKey;
 		const current = new Set(props.selectedObjectIds ?? []);
 		if (additive) {
@@ -771,44 +868,21 @@ onMounted(() => {
 		emit("selection-change", [node.id]);
 		emit("select-object", node.id);
 	});
-	graph.on("node:mouseenter", ({ node }) => {
-		node.attr("body/stroke", objectColorOf(node.id));
-		if (props.readOnly) return;
-		for (const portId of ["p-left", "p-right", "p-top", "p-bottom"]) {
-			node.portProp(portId, "attrs/circle/opacity", 0.9);
-			node.portProp(portId, "attrs/hitArea/pointerEvents", "all");
-		}
-	});
-	graph.on("node:mouseleave", ({ node }) => {
-		const object = uniqueObjects().find(item => item.id === node.id);
-		if (object) node.attr("body/stroke", nodeBorderColor(object, props.highlightedIds.has(node.id) || selectedIds().has(node.id) || props.selectedObjectId === node.id));
-		for (const portId of ["p-left", "p-right", "p-top", "p-bottom"]) {
-			node.portProp(portId, "attrs/circle/opacity", 0);
-			node.portProp(portId, "attrs/hitArea/pointerEvents", "none");
-		}
-	});
+	graph.on("edge:mouseenter", ({ edge }) => { hoveredEdgeId = edge.id; updateSelection(); });
+	graph.on("edge:mouseleave", () => { hoveredEdgeId = null; updateSelection(); });
 	graph.on("edge:click", ({ edge }) => {
-		emit("selection-change", []);
-		const relationId = (edge.getData() as { relationId?: string } | undefined)?.relationId;
-		if (relationId) {
-			emit("select-relation", relationId);
+		const data = edge.getData() as { relationId?: string; groupId?: string; collapsed?: boolean } | undefined;
+		if (data?.collapsed && data.groupId) {
+			emit("selection-change", []);
+			activeGroupId.value = data.groupId;
+			void nextTick(() => relationPanelRef.value?.focus());
 		}
-	});
-	graph.on("edge:mouseenter", ({ edge }) => {
-		const data = edge.getData() as { bundleSize?: number; selected?: boolean };
-		edge.attr("line/strokeWidth", data.selected ? 2.4 : data.bundleSize && data.bundleSize > 1 ? 2 : 1.8);
-		edge.getLabels().forEach((label, index) => {
-			if (label.attrs?.label?.fontSize === 12) edge.prop(["labels", String(index), "attrs", "label", "fill"], edgeLabelColor(true));
-		});
-	});
-	graph.on("edge:mouseleave", ({ edge }) => {
-		const data = edge.getData() as { bundleSize?: number; selected?: boolean; focused?: boolean };
-		edge.attr("line/strokeWidth", data.selected ? 2 : data.bundleSize && data.bundleSize > 1 ? 1.7 : 1.3);
-		edge.getLabels().forEach((label, index) => {
-			if (label.attrs?.label?.fontSize === 12) edge.prop(["labels", String(index), "attrs", "label", "fill"], edgeLabelColor(!!data.selected, hasFocus() && !data.focused && !data.selected));
-		});
+		else if (data?.relationId) {
+			selectGroupedRelation(data.relationId);
+		}
 	});
 	graph.on("blank:click", () => {
+		activeGroupId.value = null;
 		emit("selection-change", []);
 		emit("canvas-click");
 	});
@@ -818,16 +892,17 @@ onMounted(() => {
 	graph.on("node:moving", ({ node }) => {
 		movingNodeId = node.id;
 		moveSelectedNodes(node.id, node.getPosition());
-		updateConnectedEdges();
 	});
 	graph.on("node:moved", () => {
 		movingNodeId = null;
+		if (dragState?.moved) updateConnectedEdges();
 		finishNodeDrag();
 		if (redrawPending) {
 			redrawPending = false;
 			redraw();
 		}
 	});
+	graph.on("render:done", updateSelection);
 	graph.on("scale", emitZoom);
 	graph.on("edge:connected", ({ isNew, edge }) => {
 		if (!isNew) {
@@ -853,7 +928,7 @@ onMounted(() => {
 		}
 		graph.resize(Math.floor(rect.width), Math.floor(rect.height));
 		if (!centeredOnce && uniqueObjects().length > 0) {
-			centeredOnce = fitAndCenter();
+			centeredOnce = showDefaultView();
 		}
 	});
 	// X6 writes pixel dimensions to its container. Observe the independent layout
@@ -864,7 +939,7 @@ onMounted(() => {
 });
 
 watch(
-	() => [props.objects, props.relations, props.domainColorMap, props.domainNameMap, props.edgeColor],
+	() => [props.objects.map(object => [object.id, object.name, object.displayCode, object.color, object.badgeLabel, object.markLabel, object.domainId, object.status]), props.relations, props.domainColorMap, props.domainNameMap, props.edgeColor, props.allowParallel, groupExpansion.value],
 	() => {
 		if (movingNodeId) {
 			redrawPending = true;
@@ -874,6 +949,26 @@ watch(
 	},
 	{ deep: true }
 );
+
+watch(() => props.relationDisplay, () => {
+	groupExpansion.value = {};
+	activeGroupId.value = null;
+});
+
+watch(() => props.objects.map(object => [object.id, object.layout.x, object.layout.y] as const), () => {
+	if (!graph || movingNodeId) return;
+	const moved = new Set<string>();
+	for (const object of uniqueObjects()) {
+		const node = graph.getCellById(object.id);
+		if (!node?.isNode()) continue;
+		const position = node.getPosition();
+		if (position.x !== object.layout.x || position.y !== object.layout.y) {
+			node.setPosition(object.layout.x, object.layout.y);
+			moved.add(object.id);
+		}
+	}
+	if (moved.size) updateConnectedEdges();
+}, { deep: true });
 
 // Selection and drawer changes update existing SVG attributes; they do not rebuild
 // the graph, which keeps blank-canvas clicks free of visible flicker.
@@ -890,7 +985,7 @@ function zoomToFit() {
 	fitAndCenter();
 }
 
-defineExpose({ zoomToFit, zoomIn, zoomOut, resetZoom, setZoomPercent, centerOn });
+defineExpose({ focusReadable, showDefaultView, zoomToFit, zoomIn, zoomOut, resetZoom, setZoomPercent, centerOn });
 </script>
 
 <style scoped>
@@ -913,13 +1008,107 @@ defineExpose({ zoomToFit, zoomIn, zoomOut, resetZoom, setZoomPercent, centerOn }
 	inset: 0;
 }
 
-:deep(.x6-node) {
-	filter: drop-shadow(0 5px 14px rgb(33 51 79 / 8%));
-	transition: filter 0.2s ease;
+.relation-group-panel {
+	position: absolute;
+	top: 16px;
+	right: 16px;
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	width: min(320px, calc(100% - 32px));
+	max-height: calc(100% - 110px);
+	padding: 14px;
+	overflow: hidden;
+	color: #2b5170;
+	background: #fff;
+	border: 1px solid #e5eaf2;
+	border-radius: 14px;
+	outline: none;
+	box-shadow: 0 8px 28px rgb(33 51 79 / 12%);
 }
 
-:deep(.x6-node:hover) {
-	filter: drop-shadow(0 7px 18px rgb(33 51 79 / 13%));
+.relation-group-header, .relation-group-actions {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.relation-group-header strong {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-size: 14px;
+}
+
+.relation-group-close {
+	flex-shrink: 0;
+	width: 26px;
+	height: 26px;
+	font-size: 20px;
+	color: #8290a6;
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+}
+
+.relation-group-actions {
+	margin: 8px 0;
+	font-size: 12px;
+	color: #8290a6;
+}
+
+.relation-group-list {
+	display: grid;
+	gap: 4px;
+	overflow: auto;
+}
+
+.relation-group-item {
+	display: grid;
+	gap: 4px;
+	width: 100%;
+	padding: 10px;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 8px;
+}
+
+.relation-group-item:hover, .relation-group-item.is-selected, .relation-group-close:hover {
+	background: #edf6fd;
+}
+
+.relation-group-item:focus-visible, .relation-group-close:focus-visible {
+	outline: 2px solid #38a6f2;
+	outline-offset: -2px;
+}
+
+.relation-group-name {
+	overflow-wrap: anywhere;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.relation-group-detail {
+	overflow-wrap: anywhere;
+	font-size: 11px;
+	color: #8290a6;
+}
+
+:deep(.x6-node) {
+	filter: drop-shadow(0 2px 4px rgb(33 51 79 / 8%));
+}
+
+:not(.is-read-only) :deep(.x6-node:hover .object-link-circle) {
+	opacity: 0.9;
+}
+
+:not(.is-read-only) :deep(.x6-node:hover .object-link-hit) {
+	pointer-events: all;
 }
 
 </style>

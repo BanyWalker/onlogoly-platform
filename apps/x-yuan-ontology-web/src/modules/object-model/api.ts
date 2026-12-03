@@ -116,13 +116,5 @@ export const objectModelApi = {
 
 	listDomains() {
 		return request<DomainDef[]>(() => http.get("/domains"));
-	},
-
-	createDomain(body: { name: string; description?: string; domainId?: string }) {
-		return request<DomainDef>(() => http.post("/domains", body));
-	},
-
-	deleteDomain(id: string) {
-		return request<DomainDef>(() => http.delete(`/domains/${encodeURIComponent(id)}`));
 	}
 };

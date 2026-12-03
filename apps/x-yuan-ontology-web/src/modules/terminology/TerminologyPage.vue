@@ -71,7 +71,7 @@
 					scrollbar-always-on
 					:scrollbar-tabindex="0"
 				>
-					<ElTableColumn label="名称" min-width="150"
+					<ElTableColumn label="名称" :width="active === 'terms' ? undefined : 160" min-width="150"
 						><template #default="{ row }"
 							><ElButton link type="primary" class="tm-name" @click="showDetail(row.id)">{{ row.name }}</ElButton></template
 						></ElTableColumn
@@ -95,7 +95,7 @@
 						>
 					</template>
 					<template v-else>
-						<ElTableColumn v-if="active === 'domains'" prop="code" label="编码" min-width="150" />
+						<ElTableColumn v-if="active === 'domains'" prop="code" label="编码" width="140" />
 						<ElTableColumn label="说明" min-width="320"
 							><template #default="{ row }"
 								><span class="tm-text">{{ row.description }}</span></template

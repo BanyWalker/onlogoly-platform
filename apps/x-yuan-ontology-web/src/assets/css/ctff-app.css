@@ -137,16 +137,11 @@ html[data-ctff-theme="dark"] .ctff-element-plus-theme {
 }
 
 .ctff-brand-mark {
-	display: grid;
-	place-items: center;
+	display: block;
+	flex: 0 0 auto;
 	width: 30px;
 	height: 30px;
-	font-family: var(--ctff-font-family-numeric);
-	font-size: 10px;
-	font-weight: 700;
-	color: var(--ctff-brand-mark-color);
-	letter-spacing: 0.08em;
-	background: var(--ctff-brand-mark-bg);
+	object-fit: contain;
 	border-radius: 8px;
 	box-shadow: var(--ctff-brand-mark-shadow);
 }

@@ -67,5 +67,19 @@ export const workbenchRoutes: RouteRecordRaw[] = [
 				meta: { title: "运行记录", icon: "audit", menu: false, activeMenu: "scenario-management" }
 			}
 		]
+	},
+	{
+		path: "open-sdk",
+		name: "open-sdk",
+		redirect: { name: "api-docs" },
+		meta: { title: "开放 SDK", icon: "apiService", menu: true, order: 5 },
+		children: [
+			{
+				path: "/api-docs",
+				name: "api-docs",
+				component: () => import("@/pages/api-docs/ApiDocsPage.vue"),
+				meta: { title: "API 文档", icon: "apiService", menu: true, order: 1 }
+			}
+		]
 	}
 ];

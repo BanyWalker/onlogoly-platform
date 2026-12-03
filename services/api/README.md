@@ -1,4 +1,34 @@
-# 曦元本体平台 Java 后端基础工程
+# 本体平台 Java 后端基础工程
+
+对象建模的领域统一来自术语管理。画布、领域查询、模型导出和对象事实目录均实时读取术语目录名称、编码及说明；模型仅保存领域稳定ID引用。启动时幂等迁移旧模型领域和对象/关系引用，保留历史、内部键及布局。领域维护使用 `/api/v1/workspaces/{workspaceId}/terminology/domains`；旧 `/api/v1/domains` 仅保留查询，写方法返回 `409 DOMAIN_MANAGED_BY_TERMINOLOGY`。删除仍被对象或关系引用的目录领域会返回 `409 TM_DOMAIN_IN_USE`。详情见[公司模型录入说明](../../tools/company-modeling/README.md)。
+
+## 平台 API 文档与在线调试
+
+已接入 `springdoc-openapi 3.2.1` / Swagger UI。前端菜单 **API 文档**（`http://127.0.0.1:5174/api-docs`）内可查看，或直接打开 `http://127.0.0.1:8080/swagger-ui/index.html`。页面右上角可选择全部接口或单个模块，展开接口查看中文说明、参数、请求 Schema、示例和响应格式，点击 **Try it out → Execute** 调用当前服务。
+
+| 分组 | 模块 | OpenAPI JSON |
+| --- | --- | --- |
+| `00-all` | 全部模块 | `/v3/api-docs/00-all` |
+| `01-modeling` | 对象、属性、关系、模型领域与画布 | `/v3/api-docs/01-modeling` |
+| `02-rules` | 规则与规则集 | `/v3/api-docs/02-rules` |
+| `03-events` | 事件、状态机与联调沙盘 | `/v3/api-docs/03-events` |
+| `04-terminology` | 术语、词表与术语领域 | `/v3/api-docs/04-terminology` |
+| `05-integrations` | API 与 MCP 服务接入 | `/v3/api-docs/05-integrations` |
+| `06-functions` | 函数草稿、候选与用例 | `/v3/api-docs/06-functions` |
+| `07-facts` | 对象实例、事实图与导入 | `/v3/api-docs/07-facts` |
+| `08-scenarios` | 场景定义、发布与试运行 | `/v3/api-docs/08-scenarios` |
+
+调用前先选择工作空间，默认 `ENV-OM-001`。推荐顺序：创建模型领域 → 创建对象与属性 → 定义关系 → 创建或导入实例。示例中的资源 ID、签认令牌和发布令牌需要替换为实际查询结果。空工作空间不会因为打开文档而填入业务数据。
+
+- `If-Match` 的版本来源在各接口中单独说明：对象/关系用各自 `revision`，画布用 `layoutRevision`，实例用事实集合 `revision`，术语用目录 `revision`，规则用 `generation`，事件和函数用对应资源 `revision`，场景用 `generation`；案例、依据和沙盘有各自版本。
+- `Idempotency-Key` 每个新业务请求生成一个新值，网络重试复用原值。规则发布返回 `202` 后须查询回执；事件发布、实例导入和外部调试返回 `200` 时仍需检查 `data.state` / `data.result` / `data.outcome`。
+- 对象事实写接口还要求 `X-Xiyuan-Role: MODELER`，Swagger 已显示该必填请求头；此约定与 JWT 身份校验是不同层面的检查。
+- 默认开发模式沿用当前权限约定；`oidc` 模式通过 Swagger 的 **Authorize** 填入 Bearer 访问令牌。文档资源可查看，业务接口继续要求有效 JWT 及原有模块权限。
+- 函数执行与发布接口当前返回 `501`，事件沙盘仅操作合成数据。这些能力边界在接口说明中明确标注。
+
+接口路径和参数由实际 MVC 路由生成；`src/main/resources/openapi/catalog.json` 补充动态 JSON 的业务结构和调用说明，键为 `Controller.方法.HTTP方法`。新增或调整接口时同步更新目录；`ApiDocumentationTests` 核对实时路由覆盖、Schema 引用、分组及示例调用，`ApiDocumentationOidcTests` 核对登录模式访问。
+
+文档由当前服务提供，相对服务地址 `/` 同时支持后端直连和前端同源代理。部署前端时，除 `/api` 外须转发 `/swagger-ui*` 与 `/v3/api-docs*` 至后端。可通过 Spring 配置 `springdoc.swagger-ui.enabled=false`、`springdoc.api-docs.enabled=false` 关闭文档。
 
 2026-10-26 新增事件与状态首个实现增量：`eventmodel` 提供定义草稿、案例签认、发布快照、冲突与幂等保护及独立联调沙盘，接口前缀 `/api/v1/event-model`。功能、运行与验证方式见[事件与状态说明](../../tools/event-modeling/README.md)。真实实例 R1 运行尚未接入，沙盘不写入对象事实。
 
@@ -111,7 +141,7 @@ java -jar .\target\ontology-api-0.0.1-SNAPSHOT.jar
 
 下载日期：2026-10-09。原始 ZIP、请求参数、SHA-256 和 Maven 原包位于 [backend-bootstrap](../../tools/backend-bootstrap/README.md)。框架、Modulith 与 Maven 使用 Apache-2.0，原始许可证和组件说明也保存在该目录。
 
-工程声明 Spring Boot 4.1.1 / Spring Modulith 2.1.1 / Java 21，TDD v1.3.0 §1.5 引用的是工程事实，兼容性仍须实施验证。拟新增本地预置账号、会话 Cookie/CSRF 和 Spring Session JDBC，与 bootstrap/OIDC 互斥；当前代码尚未提供 local 模式，启动示例不代表本地账号已实现。OpenAPI/schema、迁移和授权仍需按批准设计实施。
+工程声明 Spring Boot 4.1.1 / Spring Modulith 2.1.1 / Java 21，TDD v1.3.0 §1.5 引用的是工程事实，兼容性仍须实施验证。拟新增本地预置账号、会话 Cookie/CSRF 和 Spring Session JDBC，与 bootstrap/OIDC 互斥；当前代码尚未提供 local 模式，启动示例不代表本地账号已实现。现已提供 OpenAPI/Swagger 文档；迁移和授权仍需按批准设计实施。
 
 ## 术语管理
 

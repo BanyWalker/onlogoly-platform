@@ -18,6 +18,11 @@ public class ApiExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
+	@ExceptionHandler(com.xiyuan.ontology.terminology.TerminologyFailure.class)
+	ResponseEntity<Map<String, Object>> handleDirectoryFailure(com.xiyuan.ontology.terminology.TerminologyFailure ex) {
+		return ResponseEntity.status(ex.status).body(ApiResponses.error(ex.code, ex.getMessage(), List.of(), ex.status == 503));
+	}
+
 	@ExceptionHandler(ApiException.class)
 	ResponseEntity<Map<String, Object>> handleApiException(ApiException ex) {
 		return ResponseEntity.status(ex.getStatus())

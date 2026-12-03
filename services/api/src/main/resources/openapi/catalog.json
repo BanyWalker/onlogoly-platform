@@ -1,0 +1,6138 @@
+{
+  "info": {
+    "title": "本体平台 API",
+    "version": "1.0",
+    "description": "按当前业务模块分组的实时接口文档。\n\n本地开发模式沿用平台免登录约定；oidc模式请先通过Authorize填写Bearer访问令牌。工作空间默认ENV-OM-001，以实际部署为准。\n\n推荐调用顺序：创建领域 → 创建对象及属性 → 定义关系 → 创建或导入实例 → 建模规则/事件 → 签认与发布。示例中的标识和令牌需替换为当前查询结果。\n\n并发控制：If-Match使用相应资源的版本，不能跨模块混用；幂等操作每次新业务请求使用新的Idempotency-Key，同一次请求的重试复用原键。\n\n所有成功响应包含requestId与data；发布、导入、调试的业务拒绝可能仍返回2xx，请检查data中的result、state或outcome。函数执行/发布暂未实现，事件沙盘仅使用合成数据。"
+  },
+  "parameters": {
+    "workspaceId": {
+      "description": "活动工作空间标识，必须与服务端配置一致。",
+      "example": "ENV-OM-001"
+    },
+    "id": {
+      "description": "从当前模块列表或创建响应取得的资源标识；不同模块标识不可混用。"
+    },
+    "key": {
+      "description": "规则/事件内部resourceKey；幂等查询时为创建或发布使用的请求键。"
+    },
+    "attrId": {
+      "description": "对象属性业务标识。"
+    },
+    "domainId": {
+      "description": "已有领域标识。"
+    },
+    "domain": {
+      "description": "按领域标识筛选。"
+    },
+    "domains": {
+      "description": "逗号分隔的领域标识。"
+    },
+    "type": {
+      "description": "按对象类型标识筛选。"
+    },
+    "types": {
+      "description": "逗号分隔的对象类型标识。"
+    },
+    "q": {
+      "description": "名称或业务代码的搜索关键词。"
+    },
+    "kind": {
+      "description": "资源种类筛选，取值由当前模块决定。"
+    },
+    "category": {
+      "description": "业务类别筛选。"
+    },
+    "status": {
+      "description": "当前模块的状态筛选。"
+    },
+    "state": {
+      "description": "DRAFT、CHANGED或PUBLISHED等资源状态。"
+    },
+    "page": {
+      "description": "页码，从1开始。"
+    },
+    "pageSize": {
+      "description": "每页返回数量。"
+    },
+    "offset": {
+      "description": "从0开始的分页偏移。"
+    },
+    "limit": {
+      "description": "返回数量上限。"
+    },
+    "focus": {
+      "description": "子图中心实例标识。"
+    },
+    "hops": {
+      "description": "从中心扩展的跳数。"
+    },
+    "mark": {
+      "description": "一致性标记筛选。"
+    },
+    "serviceId": {
+      "description": "API服务标识。"
+    },
+    "serverId": {
+      "description": "MCP服务标识。"
+    },
+    "endpointId": {
+      "description": "服务内API标识。"
+    },
+    "mappingId": {
+      "description": "映射标识。"
+    },
+    "targetRef": {
+      "description": "模型目标标识，例如OBJ-DEMO。"
+    },
+    "toolKey": {
+      "description": "发现接口返回的MCP工具稳定键。"
+    },
+    "candidateId": {
+      "description": "函数候选标识。"
+    },
+    "caseId": {
+      "description": "函数用例标识。"
+    },
+    "caseKey": {
+      "description": "规则案例键。"
+    },
+    "entityKey": {
+      "description": "案例或依据的内部键。"
+    },
+    "collection": {
+      "description": "cases或evidence。"
+    },
+    "requestKey": {
+      "description": "原创建/发布请求的幂等键。"
+    },
+    "revision": {
+      "description": "发布修订号。"
+    },
+    "launchType": {
+      "description": "启动器类型筛选。"
+    },
+    "resultStatus": {
+      "description": "调用结果状态筛选。"
+    },
+    "If-Match": {
+      "description": "可选的并发检查版本；传入时须与当前查询结果一致。是否必填以当前接口为准。"
+    },
+    "Idempotency-Key": {
+      "description": "每次独立业务请求生成一个新的8至100位字母、数字、下划线或连字符；网络重试复用原值，不得用于不同请求。"
+    },
+    "X-Xiyuan-Actor": {
+      "description": "对象事实操作的审计来源标识，默认modeler-local；不代表授权凭据。"
+    }
+  },
+  "statusDescriptions": {
+    "400": "请求JSON、字段类型、参数或必要版本信息不合法。",
+    "401": "缺少有效访问身份。",
+    "403": "当前身份缺少操作权限。",
+    "404": "资源不存在或工作空间不可见。",
+    "409": "业务引用保护、版本或幂等请求内容冲突。",
+    "412": "资源已更新；重新查询版本或签认令牌后比较重试。",
+    "422": "业务字段、实例约束或发布条件校验失败。",
+    "428": "缺少必需的If-Match版本。",
+    "501": "该运行或发布能力尚未实现。",
+    "503": "模块存储或依赖不可用。"
+  },
+  "components": {
+    "schemas": {
+      "JsonObject": {
+        "type": "object",
+        "description": "扩展 JSON 对象；具体业务字段见当前接口说明。允许保留扩展字段。",
+        "properties": {},
+        "additionalProperties": true,
+        "example": {}
+      },
+      "ApiError": {
+        "type": "object",
+        "description": "失败响应。HTTP 状态码与业务 code 共同定位问题。",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "请求跟踪标识",
+            "example": "req_example"
+          },
+          "code": {
+            "type": "string",
+            "description": "业务错误代码",
+            "example": "REVISION_CONFLICT"
+          },
+          "message": {
+            "type": "string",
+            "description": "可读错误说明",
+            "example": "内容已更新，请重新查询后重试"
+          },
+          "details": {
+            "type": "array",
+            "items": {},
+            "description": "模块相关的字段错误或冲突明细"
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "是否建议稍后重试",
+            "example": false
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "requestId",
+          "code",
+          "message"
+        ]
+      },
+      "Domain": {
+        "type": "object",
+        "description": "模型领域；与术语领域目录通过稳定标识关联。",
+        "properties": {
+          "domainId": {
+            "type": "string",
+            "description": "领域业务标识；创建时可省略，由服务端生成",
+            "example": "DOMAIN-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "领域名称",
+            "example": "业务领域"
+          },
+          "description": {
+            "type": "string",
+            "description": "领域边界与说明",
+            "example": "正式建模的业务范围"
+          },
+          "ownerRole": {
+            "type": "string",
+            "description": "负责角色"
+          },
+          "color": {
+            "type": "string",
+            "description": "展示颜色",
+            "example": "#38A6F2"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name"
+        ],
+        "example": {
+          "name": "业务领域",
+          "description": "正式建模的业务范围"
+        }
+      },
+      "Attribute": {
+        "type": "object",
+        "description": "对象属性定义。新增至少提供 name、dataType；修改仅提交要变更的字段。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "属性标识，创建时可自动生成",
+            "example": "ATTR-CODE"
+          },
+          "name": {
+            "type": "string",
+            "description": "属性名；实例 propertyValues 使用此名称作为键",
+            "example": "code"
+          },
+          "dataType": {
+            "type": "string",
+            "description": "属性数据类型",
+            "example": "String",
+            "enum": [
+              "String",
+              "Integer",
+              "Decimal",
+              "Boolean",
+              "Date",
+              "DateTime",
+              "Enumeration"
+            ]
+          },
+          "required": {
+            "type": "boolean",
+            "description": "是否必填",
+            "example": true
+          },
+          "nullable": {
+            "type": "boolean",
+            "description": "是否允许 null",
+            "example": false
+          },
+          "cardinality": {
+            "type": "object",
+            "description": "取值数量范围",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "description": "最小数量",
+                "example": 1
+              },
+              "max": {
+                "type": "integer",
+                "description": "最大数量；不限时按业务模型填写",
+                "example": 1
+              }
+            },
+            "additionalProperties": true
+          },
+          "allowedValues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "枚举值",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "枚举编码"
+                },
+                "meaning": {
+                  "type": "string",
+                  "description": "业务含义"
+                },
+                "deprecated": {
+                  "type": "boolean",
+                  "description": "是否停用",
+                  "example": false
+                }
+              },
+              "additionalProperties": true
+            },
+            "description": "Enumeration 类型的取值目录"
+          },
+          "nullMeaning": {
+            "type": "string",
+            "description": "空值含义，按模型允许的枚举填写"
+          },
+          "valueSemantics": {
+            "type": "string",
+            "description": "业务含义"
+          },
+          "unit": {
+            "type": "string",
+            "description": "计量单位"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "dataType"
+        ],
+        "example": {
+          "id": "ATTR-CODE",
+          "name": "code",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      },
+      "ObjectCreate": {
+        "type": "object",
+        "description": "创建对象类型；先创建领域，再填写返回的 domainId。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "对象类型业务标识；创建可省略",
+            "example": "OBJ-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "对象名称",
+            "example": "业务对象"
+          },
+          "definition": {
+            "type": "string",
+            "description": "对象业务定义",
+            "example": "有唯一业务编码的业务实体"
+          },
+          "domainId": {
+            "type": "string",
+            "description": "已存在的模型领域标识",
+            "example": "DOMAIN-DEMO"
+          },
+          "scope": {
+            "type": "string",
+            "description": "适用范围"
+          },
+          "boundary": {
+            "type": "object",
+            "description": "业务边界",
+            "properties": {
+              "includes": {
+                "type": "string",
+                "description": "包含的范围"
+              },
+              "excludes": {
+                "type": "string",
+                "description": "排除的范围"
+              }
+            },
+            "additionalProperties": true
+          },
+          "identitySpec": {
+            "type": "object",
+            "description": "业务标识规则",
+            "properties": {
+              "attributes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "参与标识的属性 ID"
+                },
+                "description": "列表"
+              },
+              "mode": {
+                "type": "string",
+                "description": "标识方式",
+                "example": "SINGLE",
+                "enum": [
+                  "SINGLE",
+                  "COMPOSITE"
+                ]
+              },
+              "uniqueScope": {
+                "type": "string",
+                "description": "唯一性范围"
+              }
+            },
+            "additionalProperties": true
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "description": "列表"
+          },
+          "staticConstraints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "termRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "graph": {
+            "type": "object",
+            "description": "初始画布位置",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "description": "横坐标",
+                "example": 100
+              },
+              "y": {
+                "type": "integer",
+                "description": "纵坐标",
+                "example": 100
+              }
+            },
+            "additionalProperties": true
+          },
+          "changeReason": {
+            "type": "string",
+            "description": "本次变更原因",
+            "example": "开始正式建模"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "当前对象定义修订号；更新请求 If-Match 使用此值",
+            "example": 1
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "definition",
+          "domainId"
+        ],
+        "example": {
+          "id": "OBJ-DEMO",
+          "name": "业务对象",
+          "definition": "有唯一业务编码的业务实体",
+          "domainId": "DOMAIN-DEMO",
+          "changeReason": "开始正式建模",
+          "attributes": [
+            {
+              "id": "ATTR-CODE",
+              "name": "code",
+              "dataType": "String",
+              "required": true,
+              "nullable": false,
+              "cardinality": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "identitySpec": {
+            "mode": "SINGLE",
+            "attributes": [
+              "ATTR-CODE"
+            ],
+            "uniqueScope": "同类型内唯一"
+          }
+        }
+      },
+      "ObjectPatch": {
+        "type": "object",
+        "description": "部分更新对象定义；未提交的字段保留。If-Match 使用对象 revision。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "对象类型业务标识；创建可省略",
+            "example": "OBJ-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "对象名称",
+            "example": "业务对象"
+          },
+          "definition": {
+            "type": "string",
+            "description": "对象业务定义",
+            "example": "有唯一业务编码的业务实体"
+          },
+          "domainId": {
+            "type": "string",
+            "description": "已存在的模型领域标识",
+            "example": "DOMAIN-DEMO"
+          },
+          "scope": {
+            "type": "string",
+            "description": "适用范围"
+          },
+          "boundary": {
+            "type": "object",
+            "description": "业务边界",
+            "properties": {
+              "includes": {
+                "type": "string",
+                "description": "包含的范围"
+              },
+              "excludes": {
+                "type": "string",
+                "description": "排除的范围"
+              }
+            },
+            "additionalProperties": true
+          },
+          "identitySpec": {
+            "type": "object",
+            "description": "业务标识规则",
+            "properties": {
+              "attributes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "参与标识的属性 ID"
+                },
+                "description": "列表"
+              },
+              "mode": {
+                "type": "string",
+                "description": "标识方式",
+                "example": "SINGLE",
+                "enum": [
+                  "SINGLE",
+                  "COMPOSITE"
+                ]
+              },
+              "uniqueScope": {
+                "type": "string",
+                "description": "唯一性范围"
+              }
+            },
+            "additionalProperties": true
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "description": "列表"
+          },
+          "staticConstraints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "termRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "graph": {
+            "type": "object",
+            "description": "初始画布位置",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "description": "横坐标",
+                "example": 100
+              },
+              "y": {
+                "type": "integer",
+                "description": "纵坐标",
+                "example": 100
+              }
+            },
+            "additionalProperties": true
+          },
+          "changeReason": {
+            "type": "string",
+            "description": "本次变更原因",
+            "example": "开始正式建模"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "当前对象定义修订号；更新请求 If-Match 使用此值",
+            "example": 1
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "definition": "更新后的业务定义",
+          "changeReason": "补充业务边界"
+        }
+      },
+      "ObjectDefinition": {
+        "type": "object",
+        "description": "对象详情，包含属性、关系引用与当前 revision。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "对象类型业务标识；创建可省略",
+            "example": "OBJ-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "对象名称",
+            "example": "业务对象"
+          },
+          "definition": {
+            "type": "string",
+            "description": "对象业务定义",
+            "example": "有唯一业务编码的业务实体"
+          },
+          "domainId": {
+            "type": "string",
+            "description": "已存在的模型领域标识",
+            "example": "DOMAIN-DEMO"
+          },
+          "scope": {
+            "type": "string",
+            "description": "适用范围"
+          },
+          "boundary": {
+            "type": "object",
+            "description": "业务边界",
+            "properties": {
+              "includes": {
+                "type": "string",
+                "description": "包含的范围"
+              },
+              "excludes": {
+                "type": "string",
+                "description": "排除的范围"
+              }
+            },
+            "additionalProperties": true
+          },
+          "identitySpec": {
+            "type": "object",
+            "description": "业务标识规则",
+            "properties": {
+              "attributes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "参与标识的属性 ID"
+                },
+                "description": "列表"
+              },
+              "mode": {
+                "type": "string",
+                "description": "标识方式",
+                "example": "SINGLE",
+                "enum": [
+                  "SINGLE",
+                  "COMPOSITE"
+                ]
+              },
+              "uniqueScope": {
+                "type": "string",
+                "description": "唯一性范围"
+              }
+            },
+            "additionalProperties": true
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            },
+            "description": "列表"
+          },
+          "staticConstraints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "termRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "graph": {
+            "type": "object",
+            "description": "初始画布位置",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "description": "横坐标",
+                "example": 100
+              },
+              "y": {
+                "type": "integer",
+                "description": "纵坐标",
+                "example": 100
+              }
+            },
+            "additionalProperties": true
+          },
+          "changeReason": {
+            "type": "string",
+            "description": "本次变更原因",
+            "example": "开始正式建模"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "当前对象定义修订号；更新请求 If-Match 使用此值",
+            "example": 1
+          }
+        },
+        "additionalProperties": true
+      },
+      "Relation": {
+        "type": "object",
+        "description": "对象间的业务关系定义；两端对象与领域必须先存在。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "关系业务标识",
+            "example": "REL-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "关系名称",
+            "example": "关联对象"
+          },
+          "definition": {
+            "type": "string",
+            "description": "业务关系含义",
+            "example": "业务对象间的关联"
+          },
+          "sourceType": {
+            "type": "string",
+            "description": "源对象类型标识",
+            "example": "OBJ-DEMO"
+          },
+          "targetType": {
+            "type": "string",
+            "description": "目标对象类型标识",
+            "example": "OBJ-OTHER"
+          },
+          "sourceCardinality": {
+            "type": "object",
+            "description": "源端基数",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "description": "最小数量",
+                "example": 0
+              },
+              "max": {
+                "type": "integer",
+                "description": "最大数量",
+                "example": 1
+              }
+            },
+            "additionalProperties": true
+          },
+          "targetCardinality": {
+            "type": "object",
+            "description": "目标端基数",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "description": "最小数量",
+                "example": 0
+              },
+              "max": {
+                "type": "integer",
+                "description": "最大数量",
+                "example": 1
+              }
+            },
+            "additionalProperties": true
+          },
+          "domainId": {
+            "type": "string",
+            "description": "所属领域",
+            "example": "DOMAIN-DEMO"
+          },
+          "changeReason": {
+            "type": "string",
+            "description": "变更原因"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "关系定义修订号",
+            "example": 1
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "name": "关联对象",
+          "definition": "业务对象间的关联",
+          "sourceType": "OBJ-DEMO",
+          "targetType": "OBJ-OTHER",
+          "domainId": "DOMAIN-DEMO",
+          "sourceCardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "targetCardinality": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "required": [
+          "name",
+          "definition",
+          "sourceType",
+          "targetType"
+        ]
+      },
+      "Layout": {
+        "type": "object",
+        "description": "独立的画布布局。版本号取 graph 返回的 layoutRevision。",
+        "properties": {
+          "positions": {
+            "type": "object",
+            "description": "对象 ID 到坐标的映射",
+            "properties": {},
+            "additionalProperties": true,
+            "example": {
+              "OBJ-DEMO": {
+                "x": 100,
+                "y": 120
+              }
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "positions"
+        ],
+        "example": {
+          "positions": {
+            "OBJ-DEMO": {
+              "x": 100,
+              "y": 120
+            }
+          }
+        }
+      },
+      "ModelGraph": {
+        "type": "object",
+        "description": "画布快照，布局修订号与对象定义修订号独立。",
+        "properties": {
+          "layoutRevision": {
+            "type": "integer",
+            "description": "布局版本",
+            "example": 1
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObjectDefinition"
+            },
+            "description": "列表"
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Relation"
+            },
+            "description": "列表"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Domain"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ObjectModel": {
+        "type": "object",
+        "description": "完整模型导出；坐标组装到对象 graph。",
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "description": "文档格式版本",
+            "example": "1.0"
+          },
+          "kind": {
+            "type": "string",
+            "description": "文档种类",
+            "example": "object-model"
+          },
+          "workspace": {
+            "type": "object",
+            "description": "工作空间",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "工作空间标识",
+                "example": "ENV-OM-001"
+              },
+              "name": {
+                "type": "string",
+                "description": "工作空间名称"
+              }
+            },
+            "additionalProperties": true
+          },
+          "meta": {
+            "type": "object",
+            "description": "生成信息与元素数量",
+            "properties": {},
+            "additionalProperties": true
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObjectDefinition"
+            },
+            "description": "列表"
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Relation"
+            },
+            "description": "列表"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Domain"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Deleted": {
+        "type": "object",
+        "description": "删除或停用结果；对象类型删除为停用，具体结果以业务字段为准。",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "description": "是否已删除",
+            "example": true
+          },
+          "id": {
+            "type": "string",
+            "description": "资源标识"
+          },
+          "status": {
+            "type": "string",
+            "description": "资源状态"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Capabilities": {
+        "type": "object",
+        "description": "当前调用者权限、存储可用性与运行能力。",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "description": "活动工作空间",
+            "example": "ENV-OM-001"
+          },
+          "canModel": {
+            "type": "boolean",
+            "description": "是否可建模",
+            "example": true
+          },
+          "canReview": {
+            "type": "boolean",
+            "description": "是否可签认",
+            "example": true
+          },
+          "storageAvailable": {
+            "type": "boolean",
+            "description": "存储是否可用",
+            "example": true
+          },
+          "storageMessage": {
+            "type": "string",
+            "description": "存储异常说明"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeStatus"
+          }
+        },
+        "additionalProperties": true
+      },
+      "RuntimeStatus": {
+        "type": "object",
+        "description": "函数运行沙箱尚未实现；文档入口不会启用该能力。",
+        "properties": {
+          "implemented": {
+            "type": "boolean",
+            "description": "是否已实现",
+            "example": false
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "是否可执行",
+            "example": false
+          },
+          "code": {
+            "type": "string",
+            "description": "能力状态代码",
+            "example": "FS_SANDBOX_NOT_IMPLEMENTED"
+          },
+          "message": {
+            "type": "string",
+            "description": "能力边界说明"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Reference": {
+        "type": "object",
+        "description": "资源被引用的来源、位置和说明。",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "引用类型"
+          },
+          "id": {
+            "type": "string",
+            "description": "引用来源标识"
+          },
+          "description": {
+            "type": "string",
+            "description": "引用说明"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Catalog": {
+        "type": "object",
+        "description": "建模依赖目录；字段随模块包含对象、关系、领域、属性或固定发布引用。",
+        "properties": {
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObjectDefinition"
+            },
+            "description": "列表"
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Relation"
+            },
+            "description": "列表"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Domain"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "FactInstance": {
+        "type": "object",
+        "description": "当前实例事实；事实集合有独立 revision。",
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "description": "服务端实例标识",
+            "example": "INST-000001"
+          },
+          "objectTypeRef": {
+            "type": "string",
+            "description": "实例所属对象类型",
+            "example": "OBJ-DEMO"
+          },
+          "propertyValues": {
+            "type": "object",
+            "description": "属性名到业务值；类型、必填和业务标识规则来自模型",
+            "properties": {},
+            "additionalProperties": true,
+            "example": {
+              "code": "DEMO-001"
+            }
+          },
+          "businessIdentity": {
+            "type": "object",
+            "description": "按模型标识规则计算的业务标识",
+            "properties": {},
+            "additionalProperties": true
+          },
+          "revision": {
+            "type": "integer",
+            "description": "实例数据集合版本，来自事实查询；不是对象模型 revision",
+            "example": 1
+          }
+        },
+        "additionalProperties": true
+      },
+      "FactCreate": {
+        "type": "object",
+        "description": "创建单个实例，业务值必须符合对象模型。",
+        "properties": {
+          "objectTypeRef": {
+            "type": "string",
+            "description": "实例所属对象类型",
+            "example": "OBJ-DEMO"
+          },
+          "propertyValues": {
+            "type": "object",
+            "description": "属性名到业务值；类型、必填和业务标识规则来自模型",
+            "properties": {},
+            "additionalProperties": true,
+            "example": {
+              "code": "DEMO-001"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "objectTypeRef",
+          "propertyValues"
+        ],
+        "example": {
+          "objectTypeRef": "OBJ-DEMO",
+          "propertyValues": {
+            "code": "DEMO-001"
+          }
+        }
+      },
+      "FactPatch": {
+        "type": "object",
+        "description": "部分更新属性及关联；unsetProperties 显式删除属性，传 null 表示显式空值。",
+        "properties": {
+          "propertyValues": {
+            "type": "object",
+            "description": "属性名到业务值；类型、必填和业务标识规则来自模型",
+            "properties": {},
+            "additionalProperties": true,
+            "example": {
+              "code": "DEMO-001"
+            }
+          },
+          "unsetProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "需移除的属性名"
+            },
+            "description": "列表"
+          },
+          "relationOps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "新增或移除当前实例的关联",
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "description": "关联操作",
+                  "example": "add",
+                  "enum": [
+                    "add",
+                    "remove"
+                  ]
+                },
+                "relationTypeRef": {
+                  "type": "string",
+                  "description": "新增时的关系模型ID"
+                },
+                "sourceInstanceId": {
+                  "type": "string",
+                  "description": "新增时源实例ID，省略表示当前实例"
+                },
+                "targetInstanceId": {
+                  "type": "string",
+                  "description": "新增时目标实例ID"
+                },
+                "relationId": {
+                  "type": "string",
+                  "description": "移除时的关系实例ID"
+                }
+              },
+              "additionalProperties": true
+            },
+            "description": "add至少填写relationTypeRef和targetInstanceId；remove填写relationId"
+          },
+          "deleteInstance": {
+            "type": "boolean",
+            "description": "关联编辑完成后是否一并删除当前实例",
+            "example": false
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "propertyValues": {
+            "code": "DEMO-002"
+          },
+          "unsetProperties": []
+        }
+      },
+      "TopologyInstance": {
+        "type": "object",
+        "description": "拓扑文件内的实例。instanceKey 在本文件内唯一。",
+        "properties": {
+          "instanceKey": {
+            "type": "string",
+            "description": "文件内实例键",
+            "example": "demo-1"
+          },
+          "objectTypeRef": {
+            "type": "string",
+            "description": "实例所属对象类型",
+            "example": "OBJ-DEMO"
+          },
+          "propertyValues": {
+            "type": "object",
+            "description": "属性名到业务值；类型、必填和业务标识规则来自模型",
+            "properties": {},
+            "additionalProperties": true,
+            "example": {
+              "code": "DEMO-001"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "instanceKey",
+          "objectTypeRef",
+          "propertyValues"
+        ]
+      },
+      "TopologyRelation": {
+        "type": "object",
+        "description": "拓扑文件内的关系；两端必须引用同文件 instanceKey。",
+        "properties": {
+          "relationTypeRef": {
+            "type": "string",
+            "description": "关系模型标识",
+            "example": "REL-DEMO"
+          },
+          "sourceKey": {
+            "type": "string",
+            "description": "源实例键",
+            "example": "demo-1"
+          },
+          "targetKey": {
+            "type": "string",
+            "description": "目标实例键",
+            "example": "demo-2"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "relationTypeRef",
+          "sourceKey",
+          "targetKey"
+        ]
+      },
+      "TopologyImport": {
+        "type": "object",
+        "description": "原子导入实例与关系；模型必须已存在。最多5000个实例、10000条关系。",
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "description": "固定为1.0",
+            "example": "1.0"
+          },
+          "kind": {
+            "type": "string",
+            "description": "固定为instance-topology",
+            "example": "instance-topology"
+          },
+          "sourceRef": {
+            "type": "string",
+            "description": "数据来源标识",
+            "example": "manual-import"
+          },
+          "instances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopologyInstance"
+            },
+            "description": "列表"
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopologyRelation"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "schemaVersion",
+          "kind",
+          "sourceRef",
+          "instances",
+          "relations"
+        ],
+        "example": {
+          "schemaVersion": "1.0",
+          "kind": "instance-topology",
+          "sourceRef": "manual-import",
+          "instances": [
+            {
+              "instanceKey": "demo-1",
+              "objectTypeRef": "OBJ-DEMO",
+              "propertyValues": {
+                "code": "DEMO-001"
+              }
+            }
+          ],
+          "relations": []
+        }
+      },
+      "Confirm": {
+        "type": "object",
+        "description": "显式确认清除当前实例和关系；保留操作流水及序列。",
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "description": "必须显式传 true 才执行清除",
+            "example": false
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "confirm"
+        ],
+        "example": {
+          "confirm": false
+        }
+      },
+      "FactPage": {
+        "type": "object",
+        "description": "分页列表；total 是匹配总数，items 是本页数据。",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "匹配总数",
+            "example": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactInstance"
+            },
+            "description": "列表"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "事实集合版本",
+            "example": 0
+          },
+          "instanceCount": {
+            "type": "integer",
+            "description": "实例总数",
+            "example": 0
+          },
+          "relationCount": {
+            "type": "integer",
+            "description": "关系总数",
+            "example": 0
+          },
+          "page": {
+            "type": "integer",
+            "description": "页码，从1开始",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "每页数量",
+            "example": 50
+          }
+        },
+        "additionalProperties": true
+      },
+      "FactGraph": {
+        "type": "object",
+        "description": "当前事实子图；筛选后再截断。",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "description": "事实集合版本",
+            "example": 0
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactInstance"
+            },
+            "description": "列表"
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "total": {
+            "type": "integer",
+            "description": "匹配节点数",
+            "example": 0
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "结果是否截断",
+            "example": false
+          }
+        },
+        "additionalProperties": true
+      },
+      "FactCatalog": {
+        "type": "object",
+        "description": "对象事实可用类型、领域与独立事实集合 revision。",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "description": "事实集合版本",
+            "example": 0
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Relation"
+            },
+            "description": "列表"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Domain"
+            },
+            "description": "列表"
+          },
+          "instanceCount": {
+            "type": "integer",
+            "description": "当前实例数量",
+            "example": 0
+          },
+          "relationCount": {
+            "type": "integer",
+            "description": "当前关系数量",
+            "example": 0
+          },
+          "lastCheck": {}
+        },
+        "additionalProperties": true
+      },
+      "FactBatch": {
+        "type": "object",
+        "description": "实例操作流水或导入结果。业务拒绝也可能以 HTTP 200 返回。",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "description": "事实集合版本",
+            "example": 1
+          },
+          "result": {
+            "type": "string",
+            "description": "导入业务结果",
+            "example": "ACCEPTED",
+            "enum": [
+              "ACCEPTED",
+              "REJECTED"
+            ]
+          },
+          "batchId": {
+            "type": "string",
+            "description": "批次标识"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "完整字段校验错误"
+          },
+          "errorCount": {
+            "type": "integer",
+            "description": "错误数量",
+            "example": 0
+          }
+        },
+        "additionalProperties": true
+      },
+      "FactBatches": {
+        "type": "object",
+        "description": "分页列表；total 是匹配总数，items 是本页数据。",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "匹配总数",
+            "example": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactBatch"
+            },
+            "description": "列表"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "事实集合版本",
+            "example": 0
+          }
+        },
+        "additionalProperties": true
+      },
+      "ValidationReport": {
+        "type": "object",
+        "description": "业务检查报告；HTTP 成功不等于业务检查通过。",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "description": "检查报告标识"
+          },
+          "status": {
+            "type": "string",
+            "description": "检查结果"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "当前版本",
+            "example": 1
+          }
+        },
+        "additionalProperties": true
+      },
+      "Term": {
+        "type": "object",
+        "description": "术语条目；术语领域和词表归属必须引用同目录中已有条目。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "中文名称",
+            "example": "业务编码"
+          },
+          "definition": {
+            "type": "string",
+            "description": "业务定义",
+            "example": "标识业务实体的编码"
+          },
+          "domainIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "术语领域标识"
+            },
+            "description": "列表",
+            "minItems": 1
+          },
+          "vocabularyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "词表标识"
+            },
+            "description": "列表"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "术语别名"
+            },
+            "description": "最多50个别名"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "definition",
+          "aliases",
+          "domainIds",
+          "vocabularyIds"
+        ],
+        "example": {
+          "name": "业务编码",
+          "definition": "标识业务实体的编码",
+          "aliases": [],
+          "domainIds": [
+            "替换为术语领域id"
+          ],
+          "vocabularyIds": []
+        }
+      },
+      "TermDirectory": {
+        "type": "object",
+        "description": "词表或术语领域的目录条目。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "目录名称",
+            "example": "业务词表"
+          },
+          "description": {
+            "type": "string",
+            "description": "目录用途"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name"
+        ],
+        "example": {
+          "name": "业务词表",
+          "description": "正式建模术语"
+        }
+      },
+      "TerminologyEntry": {
+        "description": "kind=terms 使用 Term；kind=vocabularies 或 domains 使用 TermDirectory。",
+        "example": {
+          "name": "业务编码",
+          "definition": "标识业务实体的编码",
+          "aliases": [],
+          "domainIds": [
+            "替换为术语领域id"
+          ],
+          "vocabularyIds": []
+        },
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Term"
+          },
+          {
+            "$ref": "#/components/schemas/TermDirectory"
+          },
+          {
+            "$ref": "#/components/schemas/TerminologyDomain"
+          }
+        ]
+      },
+      "TerminologyCatalog": {
+        "type": "object",
+        "description": "术语、词表和术语领域的一致快照；所有写操作共享目录 revision/ETag。",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "description": "目录版本",
+            "example": 0
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Term"
+            },
+            "description": "列表"
+          },
+          "vocabularies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TermDirectory"
+            },
+            "description": "列表"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TerminologyDomain"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "RulePayload": {
+        "type": "object",
+        "description": "规则或规则集的业务草稿。允许保存不完整内容；发布执行完整校验。",
+        "properties": {
+          "meta": {
+            "type": "object",
+            "description": "规则标识与归属",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "规则业务代码",
+                "example": "RULE-DEMO"
+              },
+              "name": {
+                "type": "string",
+                "description": "规则名称",
+                "example": "业务规则"
+              },
+              "domainId": {
+                "type": "string",
+                "description": "已有领域标识",
+                "example": "DOMAIN-DEMO"
+              }
+            },
+            "additionalProperties": true
+          },
+          "category": {
+            "type": "string",
+            "description": "规则类别"
+          },
+          "common": {
+            "type": "object",
+            "description": "作用对象、参数和共同约束",
+            "properties": {},
+            "additionalProperties": true
+          },
+          "expression": {
+            "type": "object",
+            "description": "规则表达式",
+            "properties": {},
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "meta": {
+            "id": "RULE-DEMO",
+            "name": "业务规则",
+            "domainId": "DOMAIN-DEMO"
+          }
+        }
+      },
+      "RuleCreate": {
+        "type": "object",
+        "description": "创建规则草稿；新请求需使用新的幂等键。",
+        "properties": {
+          "resourceKind": {
+            "type": "string",
+            "description": "资源类型",
+            "example": "RULE",
+            "enum": [
+              "RULE",
+              "RULESET"
+            ]
+          },
+          "payload": {
+            "$ref": "#/components/schemas/RulePayload"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "resourceKind",
+          "payload"
+        ],
+        "example": {
+          "resourceKind": "RULE",
+          "payload": {
+            "meta": {
+              "id": "RULE-DEMO",
+              "name": "业务规则",
+              "domainId": "DOMAIN-DEMO"
+            }
+          }
+        }
+      },
+      "RuleDraft": {
+        "type": "object",
+        "description": "替换 payload，字段必须存在但允许为 null；不会自动发布。",
+        "properties": {
+          "payload": {}
+        },
+        "additionalProperties": true,
+        "required": [
+          "payload"
+        ],
+        "example": {
+          "payload": {
+            "meta": {
+              "id": "RULE-DEMO",
+              "name": "业务规则",
+              "domainId": "DOMAIN-DEMO"
+            }
+          }
+        }
+      },
+      "RuleEntity": {
+        "type": "object",
+        "description": "案例或依据；业务内容位于 payload，案例分类需满足发布检查。",
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "selected": {
+            "type": "boolean",
+            "description": "案例是否纳入发布候选",
+            "example": true
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "payload": {
+            "name": "业务案例"
+          },
+          "selected": true
+        }
+      },
+      "Selection": {
+        "type": "object",
+        "description": "选择或排除案例，If-Match 使用案例 selectionRevision。",
+        "properties": {
+          "selected": {
+            "type": "boolean",
+            "description": "是否纳入发布候选",
+            "example": true
+          },
+          "reason": {
+            "type": "string",
+            "description": "选择或排除原因"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "selected"
+        ],
+        "example": {
+          "selected": true,
+          "reason": "纳入发布验证"
+        }
+      },
+      "RuleReview": {
+        "type": "object",
+        "description": "签认绑定当前 reviewTargetVersion，不接受过期版本。",
+        "properties": {
+          "targetVersion": {
+            "type": "string",
+            "description": "从编辑包或案例获取 reviewTargetVersion"
+          },
+          "verdict": {
+            "type": "string",
+            "description": "签认结论",
+            "example": "CONFIRMED",
+            "enum": [
+              "CONFIRMED",
+              "REJECTED",
+              "NOTE"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "description": "签认说明"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "targetVersion",
+          "verdict"
+        ],
+        "example": {
+          "targetVersion": "替换为当前 reviewTargetVersion",
+          "verdict": "CONFIRMED",
+          "comment": "已核对业务语义"
+        }
+      },
+      "RulePublish": {
+        "type": "object",
+        "description": "发布当前不可变候选，返回202后轮询请求回执。",
+        "properties": {
+          "candidateToken": {
+            "type": "string",
+            "description": "当前编辑包 candidateToken"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "candidateToken"
+        ],
+        "example": {
+          "candidateToken": "替换为当前 candidateToken"
+        }
+      },
+      "RuleResource": {
+        "type": "object",
+        "description": "规则编辑包；草稿、案例、依据、签认与发布历史。",
+        "properties": {
+          "resourceKey": {
+            "type": "string",
+            "description": "内部资源键"
+          },
+          "resourceKind": {
+            "type": "string",
+            "description": "RULE 或 RULESET"
+          },
+          "generation": {
+            "type": "integer",
+            "description": "ETag/If-Match 使用此值",
+            "example": 1
+          },
+          "draftRevision": {
+            "type": "integer",
+            "description": "草稿修订号",
+            "example": 1
+          },
+          "payload": {
+            "$ref": "#/components/schemas/RulePayload"
+          },
+          "candidateToken": {
+            "type": "string",
+            "description": "当前发布候选令牌"
+          },
+          "reviewTargetVersion": {
+            "type": "string",
+            "description": "当前定义签认令牌"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleEntity"
+            },
+            "description": "列表"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleEntity"
+            },
+            "description": "列表"
+          },
+          "publications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "RulePage": {
+        "type": "object",
+        "description": "分页列表；total 是匹配总数，items 是本页数据。",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "匹配总数",
+            "example": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleResource"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "OperationReceipt": {
+        "type": "object",
+        "description": "幂等创建、发布或调用的回执；结合 state 判断最终业务结果。",
+        "properties": {
+          "requestKey": {
+            "type": "string",
+            "description": "请求幂等键"
+          },
+          "resourceKey": {
+            "type": "string",
+            "description": "对应资源键"
+          },
+          "state": {
+            "type": "string",
+            "description": "请求状态，如PENDING、PUBLISHED、REJECTED、INTERRUPTED"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ValidationReport"
+          }
+        },
+        "additionalProperties": true
+      },
+      "EventPayload": {
+        "type": "object",
+        "description": "事件类型或状态机的业务定义。状态机依赖已有对象的单值枚举状态属性。",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "业务定义代码",
+            "example": "EVENT-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "定义名称",
+            "example": "业务事件"
+          },
+          "definition": {
+            "type": "string",
+            "description": "定义说明"
+          },
+          "objectType": {
+            "type": "string",
+            "description": "已有对象类型标识",
+            "example": "OBJ-DEMO"
+          },
+          "source": {
+            "type": "string",
+            "description": "事件来源"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "code": "EVENT-DEMO",
+          "name": "业务事件",
+          "objectType": "OBJ-DEMO",
+          "definition": "业务变化事件"
+        }
+      },
+      "EventCreate": {
+        "type": "object",
+        "description": "创建事件类型或状态机草稿；资源标识由服务端生成。",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "定义类型",
+            "example": "EVENT_TYPE",
+            "enum": [
+              "EVENT_TYPE",
+              "STATE_MACHINE"
+            ]
+          },
+          "payload": {
+            "$ref": "#/components/schemas/EventPayload"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "kind"
+        ],
+        "example": {
+          "kind": "EVENT_TYPE",
+          "payload": {
+            "code": "EVENT-DEMO",
+            "name": "业务事件",
+            "objectType": "OBJ-DEMO"
+          }
+        }
+      },
+      "EventDraft": {
+        "type": "object",
+        "description": "替换完整草稿与案例数组；修改定义或依赖后原签认失效。",
+        "properties": {
+          "payload": {},
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "正常与拒绝两类案例；发布前需填写"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "payload",
+          "cases"
+        ],
+        "example": {
+          "payload": {
+            "code": "EVENT-DEMO",
+            "name": "业务事件",
+            "objectType": "OBJ-DEMO"
+          },
+          "cases": []
+        }
+      },
+      "EventReview": {
+        "type": "object",
+        "description": "签认当前定义、案例及依赖，token 取资源包 reviewToken。",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "当前 reviewToken"
+          },
+          "comment": {
+            "type": "string",
+            "description": "签认意见"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "token"
+        ],
+        "example": {
+          "token": "替换为当前 reviewToken",
+          "comment": "已核对定义和案例"
+        }
+      },
+      "EventResource": {
+        "type": "object",
+        "description": "事件/状态机编辑包及发布快照。",
+        "properties": {
+          "resourceKey": {
+            "type": "string",
+            "description": "内部资源键"
+          },
+          "kind": {
+            "type": "string",
+            "description": "EVENT_TYPE 或 STATE_MACHINE"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "当前ETag修订号",
+            "example": 1
+          },
+          "payload": {
+            "$ref": "#/components/schemas/EventPayload"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "publications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "reviewToken": {
+            "type": "string",
+            "description": "当前签认令牌"
+          },
+          "reviewCurrent": {
+            "type": "boolean",
+            "description": "签认是否仍有效",
+            "example": false
+          }
+        },
+        "additionalProperties": true
+      },
+      "EventPage": {
+        "type": "object",
+        "description": "分页列表；total 是匹配总数，items 是本页数据。",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "匹配总数",
+            "example": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventResource"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "SandboxCreate": {
+        "type": "object",
+        "description": "显式创建独立合成沙盘，不写入真实实例事实。",
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "description": "沙盘类型",
+            "example": "ALERT",
+            "enum": [
+              "ALERT",
+              "TICKET"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "scenario": "ALERT"
+        }
+      },
+      "SandboxCommand": {
+        "type": "object",
+        "description": "沙盘命令；preview=true 只预演，事件登记与应用是独立步骤。",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "命令",
+            "example": "ACK",
+            "enum": [
+              "ACK",
+              "CLOSE",
+              "START",
+              "RESUME",
+              "REOPEN",
+              "SUSPEND",
+              "RESOLVE",
+              "ACCEPT",
+              "PAUSE_BINDING",
+              "RESUME_BINDING",
+              "STOP_BINDING",
+              "TOGGLE_SOURCE",
+              "REGISTER_RECOVERY",
+              "APPLY_EVENT",
+              "CLOSE_UNAPPLIED"
+            ]
+          },
+          "preview": {
+            "type": "boolean",
+            "description": "是否只预演",
+            "example": true
+          },
+          "eventId": {
+            "type": "string",
+            "description": "登记/应用事件时填写事件标识",
+            "example": "E-DEMO"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "command"
+        ],
+        "example": {
+          "command": "ACK",
+          "preview": true
+        }
+      },
+      "Sandbox": {
+        "type": "object",
+        "description": "独立合成沙盘；当前版本不支持真实实例R1运行。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "沙盘标识"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "沙盘独立版本",
+            "example": 1
+          },
+          "state": {
+            "type": "string",
+            "description": "当前协作状态"
+          },
+          "observation": {
+            "type": "string",
+            "description": "观测事实状态"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "SandboxResult": {
+        "type": "object",
+        "description": "沙盘命令结果；被业务拒绝仍可能返回HTTP200。",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "description": "业务结果，如ALLOWED/REJECTED/APPLIED"
+          },
+          "message": {
+            "type": "string",
+            "description": "结果说明"
+          },
+          "session": {
+            "$ref": "#/components/schemas/Sandbox"
+          }
+        },
+        "additionalProperties": true
+      },
+      "FunctionDraft": {
+        "type": "object",
+        "description": "替换整个草稿。仅接受列出的字段；源码上限256KiB，草稿上限2MiB。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "函数名称",
+            "example": "业务函数"
+          },
+          "definition": {
+            "type": "string",
+            "description": "业务用途",
+            "example": "处理业务输入"
+          },
+          "domainId": {
+            "type": "string",
+            "description": "已存在领域标识",
+            "example": "DOMAIN-DEMO"
+          },
+          "ownerId": {
+            "type": "string",
+            "description": "责任人标识",
+            "example": "modeler-local"
+          },
+          "source": {
+            "type": "string",
+            "description": "来源说明",
+            "example": "人工建模"
+          },
+          "changeReason": {
+            "type": "string",
+            "description": "变更原因",
+            "example": "初始草稿"
+          },
+          "language": {
+            "type": "string",
+            "description": "JAVASCRIPT 或 PYTHON",
+            "example": "JAVASCRIPT"
+          },
+          "sourceText": {
+            "type": "string",
+            "description": "源代码文本",
+            "example": "export default (input) => input;"
+          },
+          "inputSchemaText": {
+            "type": "string",
+            "description": "输入JSON Schema的文本",
+            "example": "{\"type\":\"object\"}"
+          },
+          "outputSchemaText": {
+            "type": "string",
+            "description": "输出JSON Schema的文本",
+            "example": "{\"type\":\"object\"}"
+          },
+          "effect": {
+            "type": "string",
+            "description": "PURE、READ 或 WRITE",
+            "example": "PURE"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "resourcePolicy": {
+            "type": "object",
+            "description": "资源限制",
+            "properties": {
+              "timeoutSeconds": {
+                "type": "integer",
+                "description": "超时秒数，上限60",
+                "example": 10
+              },
+              "memoryMiB": {
+                "type": "integer",
+                "description": "内存MiB，上限512",
+                "example": 128
+              },
+              "tmpMiB": {
+                "type": "integer",
+                "description": "临时目录MiB，上限64",
+                "example": 16
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "name": "业务函数",
+          "language": "JAVASCRIPT",
+          "effect": "PURE",
+          "sourceText": "export default (input) => input;"
+        }
+      },
+      "FunctionCreate": {
+        "type": "object",
+        "description": "创建空函数或指定 initialDraft。",
+        "properties": {
+          "initialDraft": {
+            "$ref": "#/components/schemas/FunctionDraft"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "initialDraft": {
+            "name": "业务函数",
+            "language": "JAVASCRIPT",
+            "effect": "PURE"
+          }
+        }
+      },
+      "FunctionCandidateCreate": {
+        "type": "object",
+        "description": "冻结指定草稿版本；这里使用JSON字段draftRevision，不使用If-Match。",
+        "properties": {
+          "draftRevision": {
+            "type": "integer",
+            "description": "当前函数 revision",
+            "example": 1
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "draftRevision"
+        ],
+        "example": {
+          "draftRevision": 1
+        }
+      },
+      "FunctionCase": {
+        "type": "object",
+        "description": "隔离测试用例；当前仅持久化用例，不执行。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "用例名称",
+            "example": "正常输入"
+          },
+          "category": {
+            "type": "string",
+            "description": "用例类别",
+            "example": "SUCCESS",
+            "enum": [
+              "SUCCESS",
+              "EXPECTED_ERROR",
+              "BOUNDARY_PERMISSION"
+            ]
+          },
+          "input": {},
+          "expected": {
+            "type": "object",
+            "description": "预期JSON或错误",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "description": "预期类型",
+                "example": "JSON",
+                "enum": [
+                  "JSON",
+                  "ERROR"
+                ]
+              },
+              "value": {},
+              "errorType": {
+                "type": "string",
+                "description": "预期错误类型"
+              }
+            },
+            "additionalProperties": true
+          },
+          "dataScope": {
+            "type": "string",
+            "description": "固定为ISOLATED",
+            "example": "ISOLATED"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "category",
+          "input",
+          "expected",
+          "dataScope"
+        ],
+        "example": {
+          "name": "正常输入",
+          "category": "SUCCESS",
+          "input": {},
+          "expected": {
+            "kind": "JSON",
+            "value": {}
+          },
+          "dataScope": "ISOLATED"
+        }
+      },
+      "Function": {
+        "type": "object",
+        "description": "函数草稿及关联候选、用例和运行能力状态。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "服务端生成的fn_标识"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "函数当前版本",
+            "example": 1
+          },
+          "lifecycle": {
+            "type": "string",
+            "description": "ACTIVE或ARCHIVED"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/FunctionDraft"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeStatus"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FunctionCase"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "FunctionPage": {
+        "type": "object",
+        "description": "分页列表；total 是匹配总数，items 是本页数据。",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "匹配总数",
+            "example": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Function"
+            },
+            "description": "列表"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "偏移",
+            "example": 0
+          },
+          "limit": {
+            "type": "integer",
+            "description": "返回条数，1到100",
+            "example": 20
+          }
+        },
+        "additionalProperties": true
+      },
+      "FunctionCandidate": {
+        "type": "object",
+        "description": "冻结候选及静态检查结果；运行与发布验证尚未实现。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "候选标识"
+          },
+          "functionId": {
+            "type": "string",
+            "description": "所属函数"
+          },
+          "draftRevision": {
+            "type": "integer",
+            "description": "冻结的草稿版本",
+            "example": 1
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/FunctionDraft"
+          },
+          "status": {
+            "type": "string",
+            "description": "候选状态"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ValidationReport"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ScenarioDraft": {
+        "type": "object",
+        "description": "场景定义与启动器；定义内容由场景编辑器组织，允许保存不完整草稿。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "场景名称",
+            "example": "业务场景"
+          },
+          "definition": {
+            "type": "object",
+            "description": "场景业务定义",
+            "properties": {
+              "goal": {
+                "type": "string",
+                "description": "场景目标",
+                "example": "验证业务流程"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/JsonObject"
+                },
+                "description": "列表"
+              }
+            },
+            "additionalProperties": true
+          },
+          "launchers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "scenarioId": {
+            "type": "string",
+            "description": "创建时可指定，否则自动生成"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "definition"
+        ],
+        "example": {
+          "name": "业务场景",
+          "definition": {
+            "goal": "验证业务流程",
+            "steps": []
+          },
+          "launchers": []
+        }
+      },
+      "ScenarioSave": {
+        "type": "object",
+        "description": "替换场景定义；name和launchers可选。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "场景名称"
+          },
+          "definition": {
+            "type": "object",
+            "description": "完整场景定义",
+            "properties": {},
+            "additionalProperties": true
+          },
+          "launchers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "definition"
+        ],
+        "example": {
+          "definition": {
+            "goal": "验证业务流程",
+            "steps": []
+          }
+        }
+      },
+      "ScenarioPublish": {
+        "type": "object",
+        "description": "使用当前验证报告发布。",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "description": "从validate结果获取的报告标识"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "reportId": "替换为当前 reportId"
+        }
+      },
+      "ScenarioTrial": {
+        "type": "object",
+        "description": "执行场景试运行。input为业务输入；operationKey用于识别同一次操作。",
+        "properties": {
+          "input": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "operationKey": {
+            "type": "string",
+            "description": "本次操作标识"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "input": {},
+          "operationKey": "trial-demo-001"
+        }
+      },
+      "Scenario": {
+        "type": "object",
+        "description": "场景编辑包、定义、启动器与发布历史。",
+        "properties": {
+          "scenarioId": {
+            "type": "string",
+            "description": "场景标识"
+          },
+          "generation": {
+            "type": "integer",
+            "description": "ETag版本；If-Match使用此值",
+            "example": 1
+          },
+          "draftRevision": {
+            "type": "integer",
+            "description": "草稿修订号",
+            "example": 1
+          },
+          "definition": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "launchers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ScenarioPage": {
+        "type": "object",
+        "description": "分页列表；total 是匹配总数，items 是本页数据。",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "匹配总数",
+            "example": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scenario"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ApiService": {
+        "type": "object",
+        "description": "API服务登记。草稿允许不完整；发布检查业务必填信息。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "服务业务标识",
+            "example": "API-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "服务名称",
+            "example": "业务服务"
+          },
+          "definition": {
+            "type": "string",
+            "description": "服务用途",
+            "example": "提供业务查询"
+          },
+          "domainId": {
+            "type": "string",
+            "description": "所属领域",
+            "example": "DOMAIN-DEMO"
+          },
+          "owner": {
+            "type": "string",
+            "description": "责任方",
+            "example": "业务团队"
+          },
+          "version": {
+            "type": "string",
+            "description": "服务版本",
+            "example": "v1"
+          },
+          "baseUrl": {
+            "type": "string",
+            "description": "基础地址",
+            "example": "http://127.0.0.1:8080"
+          },
+          "environment": {
+            "type": "string",
+            "description": "运行环境",
+            "example": "测试"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "description": "超时毫秒",
+            "example": 5000
+          },
+          "auth": {
+            "type": "object",
+            "description": "认证配置；敏感值按服务模块契约处理",
+            "properties": {
+              "authType": {
+                "type": "string",
+                "description": "认证类型",
+                "example": "NONE",
+                "enum": [
+                  "NONE",
+                  "API_KEY",
+                  "BEARER",
+                  "BASIC",
+                  "CUSTOM_HEADER"
+                ]
+              },
+              "configured": {
+                "type": "boolean",
+                "description": "认证是否配置",
+                "example": false
+              },
+              "masked": {
+                "type": "string",
+                "description": "脱敏展示"
+              }
+            },
+            "additionalProperties": true
+          },
+          "revision": {
+            "type": "integer",
+            "description": "服务当前修订号",
+            "example": 1
+          },
+          "status": {
+            "type": "string",
+            "description": "DRAFT或PUBLISHED"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "是否启用",
+            "example": false
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "id": "API-DEMO",
+          "name": "业务服务",
+          "definition": "提供业务查询",
+          "baseUrl": "http://127.0.0.1:8080",
+          "domainId": "DOMAIN-DEMO",
+          "owner": "业务团队",
+          "version": "v1",
+          "environment": "测试"
+        }
+      },
+      "ApiEndpoint": {
+        "type": "object",
+        "description": "接入服务中的API定义；不是平台Swagger目录登记。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "API标识",
+            "example": "EP-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "API名称",
+            "example": "查询模型"
+          },
+          "definition": {
+            "type": "string",
+            "description": "接口用途",
+            "example": "读取当前模型"
+          },
+          "method": {
+            "type": "string",
+            "description": "HTTP方法",
+            "example": "GET",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE",
+              "HEAD",
+              "OPTIONS"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "相对路径；查询参数单独配置",
+            "example": "/api/v1/object-model/export"
+          },
+          "operationNature": {
+            "type": "string",
+            "description": "操作性质",
+            "example": "READ",
+            "enum": [
+              "READ",
+              "WRITE"
+            ]
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "description": "超时毫秒",
+            "example": 5000
+          },
+          "contract": {
+            "type": "object",
+            "description": "parameters、requestBody、responses及可选x-auth组成的契约",
+            "properties": {},
+            "additionalProperties": true
+          },
+          "revision": {
+            "type": "integer",
+            "description": "API当前修订号",
+            "example": 1
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "id": "EP-DEMO",
+          "name": "查询模型",
+          "definition": "读取当前模型",
+          "method": "GET",
+          "path": "/api/v1/object-model/export",
+          "operationNature": "READ",
+          "contract": {
+            "parameters": [],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功"
+              }
+            }
+          }
+        }
+      },
+      "ServiceRevision": {
+        "type": "object",
+        "description": "服务生命周期操作。传revision时执行服务版本检查；省略时沿用当前业务契约。",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "description": "服务当前revision",
+            "example": 1
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "revision": 1
+        }
+      },
+      "ApiDebug": {
+        "type": "object",
+        "description": "临时调试；draft只对本次请求生效，产生调用记录但不保存API定义。",
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/ApiEndpoint"
+          },
+          "query": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "headers": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "body": {},
+          "variables": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "auth": {
+            "type": "object",
+            "description": "认证配置；敏感值按服务模块契约处理",
+            "properties": {
+              "authType": {
+                "type": "string",
+                "description": "认证类型",
+                "example": "NONE",
+                "enum": [
+                  "NONE",
+                  "API_KEY",
+                  "BEARER",
+                  "BASIC",
+                  "CUSTOM_HEADER"
+                ]
+              },
+              "configured": {
+                "type": "boolean",
+                "description": "认证是否配置",
+                "example": false
+              },
+              "masked": {
+                "type": "string",
+                "description": "脱敏展示"
+              }
+            },
+            "additionalProperties": true
+          },
+          "path": {
+            "$ref": "#/components/schemas/JsonObject"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "query": {},
+          "headers": {},
+          "variables": {}
+        }
+      },
+      "CallResult": {
+        "type": "object",
+        "description": "外部调用或发现结果；HTTP200时仍需检查outcome/status与normalizedError。",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "description": "调用业务结果"
+          },
+          "status": {
+            "type": "string",
+            "description": "调用状态"
+          },
+          "normalizedError": {
+            "type": "string",
+            "description": "归一化错误类型"
+          },
+          "durationMs": {
+            "type": "integer",
+            "description": "耗时毫秒",
+            "example": 0
+          },
+          "request": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "response": {
+            "$ref": "#/components/schemas/JsonObject"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ApiMapping": {
+        "type": "object",
+        "description": "API到模型元素的映射。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "映射标识",
+            "example": "MAP-DEMO"
+          },
+          "serviceId": {
+            "type": "string",
+            "description": "API服务标识",
+            "example": "API-DEMO"
+          },
+          "targetRef": {
+            "type": "string",
+            "description": "已有模型目标",
+            "example": "OBJ-DEMO"
+          },
+          "mappingKind": {
+            "type": "string",
+            "description": "映射类型"
+          },
+          "description": {
+            "type": "string",
+            "description": "映射说明"
+          },
+          "apiId": {
+            "type": "string",
+            "description": "服务内API标识",
+            "example": "EP-DEMO"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "id": "MAP-DEMO",
+          "serviceId": "API-DEMO",
+          "targetRef": "OBJ-DEMO",
+          "apiId": "EP-DEMO"
+        },
+        "required": [
+          "id",
+          "serviceId",
+          "apiId",
+          "targetRef"
+        ]
+      },
+      "OpenApiImport": {
+        "type": "object",
+        "description": "导入OpenAPI3.0.x JSON，不支持直接传文档URL或YAML字符串。",
+        "properties": {
+          "openapi": {
+            "type": "string",
+            "description": "仅3.0.x格式",
+            "example": "3.0.3"
+          },
+          "info": {
+            "type": "object",
+            "description": "服务说明",
+            "properties": {},
+            "additionalProperties": true
+          },
+          "servers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "列表"
+          },
+          "paths": {
+            "type": "object",
+            "description": "API路径和operation定义",
+            "properties": {},
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "openapi",
+          "paths"
+        ],
+        "example": {
+          "openapi": "3.0.3",
+          "info": {
+            "title": "业务服务",
+            "version": "v1"
+          },
+          "servers": [
+            {
+              "url": "http://127.0.0.1:8080"
+            }
+          ],
+          "paths": {
+            "/api/v1/object-model/export": {
+              "get": {
+                "summary": "查询模型",
+                "responses": {
+                  "200": {
+                    "description": "成功"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ServiceImport": {
+        "type": "object",
+        "description": "从OpenAPI文档创建服务及API草稿。service字段可覆盖文档的服务信息。",
+        "properties": {
+          "service": {
+            "$ref": "#/components/schemas/ApiService"
+          },
+          "document": {
+            "$ref": "#/components/schemas/OpenApiImport"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "document"
+        ],
+        "example": {
+          "service": {
+            "id": "API-IMPORTED",
+            "domainId": "DOMAIN-DEMO",
+            "owner": "业务团队",
+            "environment": "测试"
+          },
+          "document": {
+            "openapi": "3.0.3",
+            "info": {
+              "title": "业务服务",
+              "version": "v1"
+            },
+            "servers": [
+              {
+                "url": "http://127.0.0.1:8080"
+              }
+            ],
+            "paths": {
+              "/api/v1/object-model/export": {
+                "get": {
+                  "summary": "查询模型",
+                  "responses": {
+                    "200": {
+                      "description": "成功"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "McpServer": {
+        "type": "object",
+        "description": "MCP服务登记；发现与刷新会访问该远端服务。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "服务业务标识",
+            "example": "API-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "服务名称",
+            "example": "业务服务"
+          },
+          "definition": {
+            "type": "string",
+            "description": "服务用途",
+            "example": "提供业务查询"
+          },
+          "domainId": {
+            "type": "string",
+            "description": "所属领域",
+            "example": "DOMAIN-DEMO"
+          },
+          "owner": {
+            "type": "string",
+            "description": "责任方",
+            "example": "业务团队"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "description": "超时毫秒",
+            "example": 5000
+          },
+          "auth": {
+            "type": "object",
+            "description": "认证配置；敏感值按服务模块契约处理",
+            "properties": {
+              "authType": {
+                "type": "string",
+                "description": "认证类型",
+                "example": "NONE",
+                "enum": [
+                  "NONE",
+                  "API_KEY",
+                  "BEARER",
+                  "BASIC",
+                  "CUSTOM_HEADER"
+                ]
+              },
+              "configured": {
+                "type": "boolean",
+                "description": "认证是否配置",
+                "example": false
+              },
+              "masked": {
+                "type": "string",
+                "description": "脱敏展示"
+              }
+            },
+            "additionalProperties": true
+          },
+          "revision": {
+            "type": "integer",
+            "description": "服务当前修订号",
+            "example": 1
+          },
+          "status": {
+            "type": "string",
+            "description": "DRAFT或PUBLISHED"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "是否启用",
+            "example": false
+          },
+          "endpointUrl": {
+            "type": "string",
+            "description": "MCP地址",
+            "example": "https://example.invalid/mcp"
+          },
+          "transport": {
+            "type": "string",
+            "description": "传输方式",
+            "example": "HTTP"
+          },
+          "protocolVersion": {
+            "type": "string",
+            "description": "MCP协议版本",
+            "example": "2025-06-18"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpTool"
+            },
+            "description": "列表"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "id": "MCP-DEMO",
+          "name": "业务MCP服务",
+          "definition": "提供业务工具",
+          "domainId": "DOMAIN-DEMO",
+          "owner": "业务团队",
+          "endpointUrl": "https://example.invalid/mcp",
+          "transport": "HTTP"
+        }
+      },
+      "McpTool": {
+        "type": "object",
+        "description": "远端工具快照及本地治理字段。",
+        "properties": {
+          "toolKey": {
+            "type": "string",
+            "description": "工具稳定键"
+          },
+          "name": {
+            "type": "string",
+            "description": "工具名称"
+          },
+          "description": {
+            "type": "string",
+            "description": "工具说明"
+          },
+          "operationNature": {
+            "type": "string",
+            "description": "操作性质",
+            "example": "READ",
+            "enum": [
+              "READ",
+              "WRITE"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "是否启用",
+            "example": false
+          },
+          "inputSchema": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "outputSchema": {
+            "$ref": "#/components/schemas/JsonObject"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "operationNature": "READ",
+          "enabled": false
+        }
+      },
+      "McpInvoke": {
+        "type": "object",
+        "description": "调用工具；WRITE工具必须confirm=true，且服务/工具均已启用。",
+        "properties": {
+          "arguments": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "写操作显式确认",
+            "example": false
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "arguments": {},
+          "confirm": false
+        }
+      },
+      "McpMapping": {
+        "type": "object",
+        "description": "MCP工具到模型元素的映射。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "映射标识",
+            "example": "MAP-DEMO"
+          },
+          "serverId": {
+            "type": "string",
+            "description": "MCP服务标识",
+            "example": "MCP-DEMO"
+          },
+          "toolKey": {
+            "type": "string",
+            "description": "已发现的工具键"
+          },
+          "targetRef": {
+            "type": "string",
+            "description": "已有模型目标",
+            "example": "OBJ-DEMO"
+          },
+          "mappingKind": {
+            "type": "string",
+            "description": "映射类型"
+          },
+          "description": {
+            "type": "string",
+            "description": "说明"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "id": "MAP-DEMO",
+          "serverId": "MCP-DEMO",
+          "toolKey": "替换为已发现的工具键",
+          "targetRef": "OBJ-DEMO"
+        },
+        "required": [
+          "id",
+          "serverId",
+          "toolKey",
+          "targetRef"
+        ]
+      },
+      "Snapshot": {
+        "type": "object",
+        "description": "服务契约快照及其版本信息。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "快照标识"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "快照修订号",
+            "example": 1
+          }
+        },
+        "additionalProperties": true
+      },
+      "AttributePatch": {
+        "type": "object",
+        "description": "对象属性定义。新增至少提供 name、dataType；修改仅提交要变更的字段。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "属性标识，创建时可自动生成",
+            "example": "ATTR-CODE"
+          },
+          "name": {
+            "type": "string",
+            "description": "属性名；实例 propertyValues 使用此名称作为键",
+            "example": "code"
+          },
+          "dataType": {
+            "type": "string",
+            "description": "属性数据类型",
+            "example": "String",
+            "enum": [
+              "String",
+              "Integer",
+              "Decimal",
+              "Boolean",
+              "Date",
+              "DateTime",
+              "Enumeration"
+            ]
+          },
+          "required": {
+            "type": "boolean",
+            "description": "是否必填",
+            "example": true
+          },
+          "nullable": {
+            "type": "boolean",
+            "description": "是否允许 null",
+            "example": false
+          },
+          "cardinality": {
+            "type": "object",
+            "description": "取值数量范围",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "description": "最小数量",
+                "example": 1
+              },
+              "max": {
+                "type": "integer",
+                "description": "最大数量；不限时按业务模型填写",
+                "example": 1
+              }
+            },
+            "additionalProperties": true
+          },
+          "allowedValues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "枚举值",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "枚举编码"
+                },
+                "meaning": {
+                  "type": "string",
+                  "description": "业务含义"
+                },
+                "deprecated": {
+                  "type": "boolean",
+                  "description": "是否停用",
+                  "example": false
+                }
+              },
+              "additionalProperties": true
+            },
+            "description": "Enumeration 类型的取值目录"
+          },
+          "nullMeaning": {
+            "type": "string",
+            "description": "空值含义，按模型允许的枚举填写"
+          },
+          "valueSemantics": {
+            "type": "string",
+            "description": "业务含义"
+          },
+          "unit": {
+            "type": "string",
+            "description": "计量单位"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "valueSemantics": "更新属性的业务说明"
+        }
+      },
+      "DomainPatch": {
+        "type": "object",
+        "description": "模型领域；与术语领域目录通过稳定标识关联。",
+        "properties": {
+          "domainId": {
+            "type": "string",
+            "description": "领域业务标识；创建时可省略，由服务端生成",
+            "example": "DOMAIN-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "领域名称",
+            "example": "业务领域"
+          },
+          "description": {
+            "type": "string",
+            "description": "领域边界与说明",
+            "example": "正式建模的业务范围"
+          },
+          "ownerRole": {
+            "type": "string",
+            "description": "负责角色"
+          },
+          "color": {
+            "type": "string",
+            "description": "展示颜色",
+            "example": "#38A6F2"
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "description": "更新领域边界"
+        }
+      },
+      "RelationPatch": {
+        "type": "object",
+        "description": "对象间的业务关系定义；两端对象与领域必须先存在。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "关系业务标识",
+            "example": "REL-DEMO"
+          },
+          "name": {
+            "type": "string",
+            "description": "关系名称",
+            "example": "关联对象"
+          },
+          "definition": {
+            "type": "string",
+            "description": "业务关系含义",
+            "example": "业务对象间的关联"
+          },
+          "sourceType": {
+            "type": "string",
+            "description": "源对象类型标识",
+            "example": "OBJ-DEMO"
+          },
+          "targetType": {
+            "type": "string",
+            "description": "目标对象类型标识",
+            "example": "OBJ-OTHER"
+          },
+          "sourceCardinality": {
+            "type": "object",
+            "description": "源端基数",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "description": "最小数量",
+                "example": 0
+              },
+              "max": {
+                "type": "integer",
+                "description": "最大数量",
+                "example": 1
+              }
+            },
+            "additionalProperties": true
+          },
+          "targetCardinality": {
+            "type": "object",
+            "description": "目标端基数",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "description": "最小数量",
+                "example": 0
+              },
+              "max": {
+                "type": "integer",
+                "description": "最大数量",
+                "example": 1
+              }
+            },
+            "additionalProperties": true
+          },
+          "domainId": {
+            "type": "string",
+            "description": "所属领域",
+            "example": "DOMAIN-DEMO"
+          },
+          "changeReason": {
+            "type": "string",
+            "description": "变更原因"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "关系定义修订号",
+            "example": 1
+          }
+        },
+        "additionalProperties": true,
+        "example": {
+          "definition": "更新关系的业务含义"
+        }
+      },
+      "TerminologyDomain": {
+        "type": "object",
+        "description": "术语领域；code必填，2至32位大写字母、数字、下划线或短横线，以字母开头。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "领域名称",
+            "example": "业务领域"
+          },
+          "code": {
+            "type": "string",
+            "description": "领域稳定编码",
+            "example": "BUSINESS"
+          },
+          "description": {
+            "type": "string",
+            "description": "业务边界"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "code"
+        ],
+        "example": {
+          "name": "业务领域",
+          "code": "BUSINESS",
+          "description": "正式建模的业务范围"
+        }
+      },
+      "FactReferences": {
+        "type": "object",
+        "description": "实例的出入向关系引用。",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "description": "事实集合版本",
+            "example": 1
+          },
+          "outbound": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "出向关系及对端实例"
+          },
+          "inbound": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            },
+            "description": "入向关系及对端实例"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "operations": {
+    "DomainController.list.GET": {
+      "tag": "01 对象建模 · 领域",
+      "summary": "查询模型领域",
+      "description": "直接读取术语管理领域目录，并附加对象数量。名称、编码、说明均来自统一目录；模型只保存稳定领域ID引用。",
+      "responseSchema": "Domain",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "DomainController.create.POST": {
+      "tag": "01 对象建模 · 领域",
+      "summary": "创建模型领域",
+      "description": "旧接口停止独立写入，返回409 DOMAIN_MANAGED_BY_TERMINOLOGY。请使用术语管理领域接口创建，并将返回的稳定id作为对象domainId。",
+      "deprecated": true,
+      "successStatus": "409",
+      "responseSchema": "Domain",
+      "requestSchema": "Domain",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "DomainController.update.PATCH": {
+      "tag": "01 对象建模 · 领域",
+      "summary": "修改模型领域",
+      "description": "旧接口停止独立写入，返回409 DOMAIN_MANAGED_BY_TERMINOLOGY。领域名称、编码与说明统一通过术语管理领域接口修改。",
+      "deprecated": true,
+      "successStatus": "409",
+      "responseSchema": "Domain",
+      "requestSchema": "DomainPatch",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "DomainController.delete.DELETE": {
+      "tag": "01 对象建模 · 领域",
+      "summary": "删除模型领域",
+      "description": "旧接口停止独立写入，返回409 DOMAIN_MANAGED_BY_TERMINOLOGY。请通过术语管理删除领域；仍被术语、对象或关系引用时拒绝删除。",
+      "deprecated": true,
+      "successStatus": "409",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ObjectModelController.graph.GET": {
+      "tag": "01 对象建模 · 模型与画布",
+      "summary": "查询模型画布",
+      "description": "加载对象、关系、领域及独立layoutRevision。可按domainId筛选。",
+      "responseSchema": "ModelGraph",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ObjectModelController.exportModel.GET": {
+      "tag": "01 对象建模 · 模型与画布",
+      "summary": "导出完整对象模型",
+      "description": "只读导出当前完整模型；图坐标组装到对象graph字段。",
+      "responseSchema": "ObjectModel",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ObjectModelController.saveLayout.PUT": {
+      "tag": "01 对象建模 · 模型与画布",
+      "summary": "保存画布位置",
+      "description": "只改变布局版本，不改变对象定义revision。",
+      "responseSchema": "ModelGraph",
+      "requestSchema": "Layout",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "必填；使用graph返回的layoutRevision，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "ObjectTypeController.create.POST": {
+      "tag": "01 对象建模 · 对象与属性",
+      "summary": "创建对象类型",
+      "description": "先创建领域。名称、业务定义和domainId必填；对象ID可由服务端生成。",
+      "responseSchema": "ObjectDefinition",
+      "requestSchema": "ObjectCreate",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ObjectTypeController.get.GET": {
+      "tag": "01 对象建模 · 对象与属性",
+      "summary": "查询对象详情",
+      "description": "返回定义、属性及revision，更新前先读取当前版本。",
+      "responseSchema": "ObjectDefinition",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ObjectTypeController.update.PATCH": {
+      "tag": "01 对象建模 · 对象与属性",
+      "summary": "更新对象定义",
+      "description": "只修改提交的字段；业务标识变化会同步引用与布局。",
+      "responseSchema": "ObjectDefinition",
+      "requestSchema": "ObjectPatch",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "必填；使用对象详情revision，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "ObjectTypeController.deprecate.DELETE": {
+      "tag": "01 对象建模 · 对象与属性",
+      "summary": "停用对象类型",
+      "description": "执行对象停用并保留历史，不是物理清除对象模型。",
+      "responseSchema": "ObjectDefinition",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "必填；使用对象详情revision，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "ObjectTypeController.listAttributes.GET": {
+      "tag": "01 对象建模 · 对象与属性",
+      "summary": "查询对象属性",
+      "description": "查询对象属性。",
+      "responseSchema": "Attribute",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ObjectTypeController.createAttribute.POST": {
+      "tag": "01 对象建模 · 对象与属性",
+      "summary": "新增对象属性",
+      "description": "至少提供name、dataType；实例propertyValues按属性name填写。",
+      "responseSchema": "Attribute",
+      "requestSchema": "Attribute",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ObjectTypeController.updateAttribute.PATCH": {
+      "tag": "01 对象建模 · 对象与属性",
+      "summary": "修改对象属性",
+      "description": "部分更新属性；未提交字段保留。属性版本由所属对象聚合管理。",
+      "responseSchema": "Attribute",
+      "requestSchema": "AttributePatch",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ObjectTypeController.deleteAttribute.DELETE": {
+      "tag": "01 对象建模 · 对象与属性",
+      "summary": "删除对象属性",
+      "description": "删除前执行模型内部引用保护检查。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "RelationshipController.create.POST": {
+      "tag": "01 对象建模 · 关系",
+      "summary": "创建关系模型",
+      "description": "源对象、目标对象及所属领域必须存在；填写两端基数。",
+      "responseSchema": "Relation",
+      "requestSchema": "Relation",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "RelationshipController.get.GET": {
+      "tag": "01 对象建模 · 关系",
+      "summary": "查询关系详情",
+      "description": "查询关系详情。",
+      "responseSchema": "Relation",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "RelationshipController.update.PATCH": {
+      "tag": "01 对象建模 · 关系",
+      "summary": "更新关系模型",
+      "description": "使用当前关系revision作并发检查。",
+      "responseSchema": "Relation",
+      "requestSchema": "RelationPatch",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "必填；使用关系详情revision，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "RelationshipController.delete.DELETE": {
+      "tag": "01 对象建模 · 关系",
+      "summary": "删除关系模型",
+      "description": "保留内部键和修订历史。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "FactController.catalog.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "查询实例可用类型",
+      "description": "从当前模型提供对象类型、属性、领域和关系目录，同时返回事实集合revision。",
+      "responseSchema": "FactCatalog",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "FactController.instances.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "分页查询实例",
+      "description": "按对象类型、领域、业务标识/名称和一致性标记筛选。",
+      "responseSchema": "FactPage",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "FactController.detail.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "查询实例详情",
+      "description": "返回实例及当前事实集合revision；编辑和删除使用此版本。",
+      "responseSchema": "FactInstance",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "FactController.references.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "查询实例引用",
+      "description": "删除前查看引用保护；实际返回模块组织的引用信息。",
+      "responseSchema": "FactReferences",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "FactController.graph.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "查询实例事实图",
+      "description": "types/domains用逗号分隔；先筛选再截断，total是筛选匹配节点数。",
+      "responseSchema": "FactGraph",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "FactController.batches.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "查询事实操作流水",
+      "description": "导入、创建、编辑、删除、检查和清除的操作留痕。",
+      "responseSchema": "FactBatches",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "FactController.importTopology.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "导入实例拓扑",
+      "description": "拓扑引用当前已存在的模型。HTTP200时仍需检查data.result；REJECTED不会部分写入实例与关系。",
+      "responseSchema": "FactBatch",
+      "requestSchema": "TopologyImport",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "403"
+      ],
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ]
+    },
+    "FactController.create.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "创建单个实例",
+      "description": "先建立对象属性及业务标识。属性校验失败返回422；标识冲突拒绝创建。",
+      "responseSchema": "FactInstance",
+      "requestSchema": "FactCreate",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "403"
+      ],
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ]
+    },
+    "FactController.edit.PATCH": {
+      "tag": "07 对象实例与事实",
+      "summary": "编辑实例属性与关联",
+      "description": "属性按name传值；只读属性和引用关系接受模型约束检查。",
+      "responseSchema": "FactInstance",
+      "requestSchema": "FactPatch",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "403"
+      ],
+      "ifMatch": "必填；使用任一事实查询返回的集合revision，重新查询后比较修改，不能复用其他模块的版本。",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ]
+    },
+    "FactController.delete.DELETE": {
+      "tag": "07 对象实例与事实",
+      "summary": "删除实例",
+      "description": "存在受保护引用时返回409，不会隐式级联删除引用方。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "403"
+      ],
+      "ifMatch": "必填；使用任一事实查询返回的集合revision，重新查询后比较修改，不能复用其他模块的版本。",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ]
+    },
+    "FactController.purge.DELETE": {
+      "tag": "07 对象实例与事实",
+      "summary": "清除当前实例与关系",
+      "description": "必须显式confirm=true且携带事实集合revision；保留操作流水和标识序列。",
+      "responseSchema": "FactBatch",
+      "requestSchema": "Confirm",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "403"
+      ],
+      "ifMatch": "必填；使用任一事实查询返回的集合revision，重新查询后比较修改，不能复用其他模块的版本。",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ]
+    },
+    "FactController.check.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "检查实例一致性",
+      "description": "检查业务标识、属性和关系约束，并保存检查结果与操作流水。",
+      "responseSchema": "ValidationReport",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "403"
+      ],
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ]
+    },
+    "TerminologyController.session.GET": {
+      "tag": "04 术语管理",
+      "summary": "查询术语访问能力",
+      "description": "查询术语访问能力。",
+      "responseSchema": "Capabilities",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "TerminologyController.get.GET": {
+      "tag": "04 术语管理",
+      "summary": "查询术语完整目录",
+      "description": "一次返回术语、词表及术语领域；HTTP ETag与data.revision一致。",
+      "responseSchema": "TerminologyCatalog",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "TerminologyController.domains.GET": {
+      "tag": "04 术语管理",
+      "summary": "查询共享术语领域",
+      "description": "其他建模模块可使用此只读领域目录。",
+      "responseSchema": "JsonObject",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "TerminologyController.create.POST": {
+      "tag": "04 术语管理",
+      "summary": "新增术语或目录条目",
+      "description": "kind=terms/vocabularies/domains。所有种类共享目录revision，修改前先GET完整目录。",
+      "responseSchema": "TerminologyCatalog",
+      "requestSchema": "TerminologyEntry",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "428"
+      ],
+      "ifMatch": "必填；使用术语目录revision或GET响应ETag，重新查询后比较修改，不能复用其他模块的版本。",
+      "parameters": {
+        "kind": {
+          "description": "terms为术语，vocabularies为词表，domains为术语领域。",
+          "example": "terms"
+        }
+      },
+      "requestDescription": "kind=terms使用Term（aliases、domainIds、vocabularyIds均必传，domainIds至少一个）；vocabularies使用TermDirectory；domains使用TerminologyDomain（name和code必填）。先创建领域，再用其id创建术语。"
+    },
+    "TerminologyController.update.PUT": {
+      "tag": "04 术语管理",
+      "summary": "更新术语或目录条目",
+      "description": "按kind选择业务字段；写入成功返回整个最新目录及ETag。",
+      "responseSchema": "TerminologyCatalog",
+      "requestSchema": "TerminologyEntry",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "428"
+      ],
+      "ifMatch": "必填；使用术语目录revision或GET响应ETag，重新查询后比较修改，不能复用其他模块的版本。",
+      "parameters": {
+        "kind": {
+          "description": "terms为术语，vocabularies为词表，domains为术语领域。",
+          "example": "terms"
+        }
+      },
+      "requestDescription": "kind=terms使用Term（aliases、domainIds、vocabularyIds均必传，domainIds至少一个）；vocabularies使用TermDirectory；domains使用TerminologyDomain（name和code必填）。先创建领域，再用其id创建术语。"
+    },
+    "TerminologyController.delete.DELETE": {
+      "tag": "04 术语管理",
+      "summary": "删除术语或目录条目",
+      "description": "删除词表保留术语并移除归属；领域仍被术语使用时返回409。",
+      "responseSchema": "TerminologyCatalog",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "428"
+      ],
+      "ifMatch": "必填；使用术语目录revision或GET响应ETag，重新查询后比较修改，不能复用其他模块的版本。",
+      "parameters": {
+        "kind": {
+          "description": "terms为术语，vocabularies为词表，domains为术语领域。",
+          "example": "terms"
+        }
+      }
+    },
+    "RuleController.capabilities.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则权限和存储状态",
+      "description": "查询规则权限和存储状态。",
+      "responseSchema": "Capabilities",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.catalog.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则建模依赖目录",
+      "description": "提供可引用的对象、关系与领域等目录。",
+      "responseSchema": "Catalog",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.list.GET": {
+      "tag": "02 规则建模",
+      "summary": "分页查询规则与规则集",
+      "description": "支持kind、q、category、domainId、state、offset和limit筛选。",
+      "responseSchema": "RulePage",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ],
+      "parameters": {
+        "kind": {
+          "description": "RULE或RULESET；留空查询全部。"
+        }
+      }
+    },
+    "RuleController.create.POST": {
+      "tag": "02 规则建模",
+      "summary": "创建规则或规则集草稿",
+      "description": "允许不完整草稿；服务端生成resourceKey，新业务请求使用新的幂等键。",
+      "responseSchema": "RuleResource",
+      "requestSchema": "RuleCreate",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "successStatus": "201"
+    },
+    "RuleController.bundle.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则完整编辑包",
+      "description": "含草稿、案例、依据、签认令牌、发布候选令牌和generation。",
+      "responseSchema": "RuleResource",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.draft.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则草稿编辑包",
+      "description": "与edit-bundle返回同一份编辑包。",
+      "responseSchema": "RuleResource",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.save.PUT": {
+      "tag": "02 规则建模",
+      "summary": "保存规则草稿",
+      "description": "请求必须有payload字段，可为null。If-Match使用编辑包generation。",
+      "responseSchema": "RuleResource",
+      "requestSchema": "RuleDraft",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用编辑包generation或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "RuleController.discard.DELETE": {
+      "tag": "02 规则建模",
+      "summary": "丢弃规则草稿修改",
+      "description": "恢复到当前业务契约允许的发布状态，历史留痕保留。",
+      "responseSchema": "RuleResource",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用编辑包generation或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "RuleController.remove.DELETE": {
+      "tag": "02 规则建模",
+      "summary": "删除未发布规则资源",
+      "description": "已有发布版本或受引用保护时拒绝删除。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用编辑包generation或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "RuleController.cases.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则业务案例",
+      "description": "查询规则业务案例。",
+      "responseSchema": "RuleEntity",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.evidence.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则依据",
+      "description": "查询规则依据。",
+      "responseSchema": "RuleEntity",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.createEntity.POST": {
+      "tag": "02 规则建模",
+      "summary": "新增规则案例或依据",
+      "description": "collection为cases或evidence；业务内容放在payload字段。",
+      "responseSchema": "RuleEntity",
+      "requestSchema": "RuleEntity",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "successStatus": "201"
+    },
+    "RuleController.saveEntity.PUT": {
+      "tag": "02 规则建模",
+      "summary": "更新规则案例或依据",
+      "description": "If-Match使用该案例或依据自身revision。",
+      "responseSchema": "RuleEntity",
+      "requestSchema": "RuleEntity",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用案例/依据自身revision，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "RuleController.select.PUT": {
+      "tag": "02 规则建模",
+      "summary": "选择发布验证案例",
+      "description": "If-Match使用案例selectionRevision，不使用资源generation或案例内容revision。",
+      "responseSchema": "RuleEntity",
+      "requestSchema": "Selection",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用案例selectionRevision，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "RuleController.review.POST": {
+      "tag": "02 规则建模",
+      "summary": "签认规则业务定义",
+      "description": "targetVersion来自当前编辑包reviewTargetVersion；签认权限为DOMAIN_EXPERT。",
+      "responseSchema": "JsonObject",
+      "requestSchema": "RuleReview",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ]
+    },
+    "RuleController.reviewCase.POST": {
+      "tag": "02 规则建模",
+      "summary": "签认规则业务案例",
+      "description": "targetVersion来自当前案例的reviewTargetVersion；案例变化后须重新签认。",
+      "responseSchema": "JsonObject",
+      "requestSchema": "RuleReview",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ]
+    },
+    "RuleController.publish.POST": {
+      "tag": "02 规则建模",
+      "summary": "异步发布规则候选",
+      "description": "If-Match使用generation，candidateToken来自编辑包；HTTP202仅表示已受理，轮询publication-requests直到结束。",
+      "responseSchema": "OperationReceipt",
+      "requestSchema": "RulePublish",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "successStatus": "202",
+      "ifMatch": "必填；使用编辑包generation或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "RuleController.request.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询创建或发布请求回执",
+      "description": "requestKey与原请求Idempotency-Key相同；创建与发布回执查询地址均保留。",
+      "responseSchema": "OperationReceipt",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.reports.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则检查报告",
+      "description": "查询规则检查报告。",
+      "responseSchema": "ValidationReport",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.references.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则资源引用",
+      "description": "查询规则资源引用。",
+      "responseSchema": "Reference",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.publication.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则发布版本",
+      "description": "/publication返回state及最新publication；/publications/{revision}返回指定不可变发布快照。",
+      "responseSchema": "JsonObject",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "RuleController.revisions.GET": {
+      "tag": "02 规则建模",
+      "summary": "查询规则修订历史",
+      "description": "kind=DRAFT返回草稿历史；kind=PUBLICATION返回发布历史。",
+      "responseSchema": "JsonObject",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ],
+      "parameters": {
+        "kind": {
+          "description": "DRAFT为草稿历史，PUBLICATION为发布历史。",
+          "example": "DRAFT"
+        }
+      }
+    },
+    "EventModelController.capabilities.GET": {
+      "tag": "03 事件与状态",
+      "summary": "查询事件建模与运行能力",
+      "description": "当前支持定义建模与合成沙盘；真实实例R1运行不可用。",
+      "responseSchema": "Capabilities",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "EventModelController.catalog.GET": {
+      "tag": "03 事件与状态",
+      "summary": "查询事件与状态建模依赖",
+      "description": "查询事件与状态建模依赖。",
+      "responseSchema": "Catalog",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "EventModelController.list.GET": {
+      "tag": "03 事件与状态",
+      "summary": "查询事件类型与状态机",
+      "description": "kind为EVENT_TYPE或STATE_MACHINE；q按名称或代码搜索。",
+      "responseSchema": "EventPage",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ],
+      "parameters": {
+        "kind": {
+          "description": "EVENT_TYPE或STATE_MACHINE；留空查询全部。"
+        }
+      }
+    },
+    "EventModelController.bundle.GET": {
+      "tag": "03 事件与状态",
+      "summary": "查询事件定义编辑包",
+      "description": "返回当前revision与reviewToken，更新、签认和发布前先查询。",
+      "responseSchema": "EventResource",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "EventModelController.create.POST": {
+      "tag": "03 事件与状态",
+      "summary": "创建事件类型或状态机",
+      "description": "允许保存不完整业务定义；创建不会自动发布或执行事件。",
+      "responseSchema": "EventResource",
+      "requestSchema": "EventCreate",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "successStatus": "201"
+    },
+    "EventModelController.save.PUT": {
+      "tag": "03 事件与状态",
+      "summary": "保存事件与状态机草稿",
+      "description": "必须同时提交payload和cases数组。修改内容或模型依赖后原签认失效。",
+      "responseSchema": "EventResource",
+      "requestSchema": "EventDraft",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用事件资源revision或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "EventModelController.remove.DELETE": {
+      "tag": "03 事件与状态",
+      "summary": "删除未发布事件定义",
+      "description": "已发布资源不可删除；既有发布快照不可变。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用事件资源revision或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "EventModelController.review.POST": {
+      "tag": "03 事件与状态",
+      "summary": "签认事件定义及业务案例",
+      "description": "token使用编辑包reviewToken；需先填写正常、拒绝案例，使用DOMAIN_EXPERT权限签认。",
+      "responseSchema": "EventResource",
+      "requestSchema": "EventReview",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用事件资源revision或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "EventModelController.publish.POST": {
+      "tag": "03 事件与状态",
+      "summary": "发布事件或状态机快照",
+      "description": "HTTP200仍需检查state=PUBLISHED或REJECTED；拒绝时查看report.issues。",
+      "responseSchema": "OperationReceipt",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用事件资源revision或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "EventModelController.operation.GET": {
+      "tag": "03 事件与状态",
+      "summary": "查询事件幂等操作回执",
+      "description": "key为原请求Idempotency-Key，按当前调用者查询。",
+      "responseSchema": "OperationReceipt",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "EventModelController.createSandbox.POST": {
+      "tag": "03 事件与状态",
+      "summary": "创建独立合成沙盘",
+      "description": "只创建ALERT/TICKET合成实例，不写真实对象事实，不调用外部服务。",
+      "responseSchema": "Sandbox",
+      "requestSchema": "SandboxCreate",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "successStatus": "201"
+    },
+    "EventModelController.sandbox.GET": {
+      "tag": "03 事件与状态",
+      "summary": "查询独立沙盘状态",
+      "description": "查询独立沙盘状态。",
+      "responseSchema": "Sandbox",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "EventModelController.command.POST": {
+      "tag": "03 事件与状态",
+      "summary": "预演或执行沙盘命令",
+      "description": "preview=true仅预演。REGISTER_RECOVERY登记事件，APPLY_EVENT显式应用。业务拒绝可能返回HTTP200及outcome=REJECTED。",
+      "responseSchema": "SandboxResult",
+      "requestSchema": "SandboxCommand",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用沙盘自身revision或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "FunctionSessionController.session.GET": {
+      "tag": "06 函数服务",
+      "summary": "查询函数服务身份与运行能力",
+      "description": "本地回环访问可进行建模；运行沙箱、正式调用和发布尚未实现。",
+      "responseSchema": "Capabilities",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "FunctionController.list.GET": {
+      "tag": "06 函数服务",
+      "summary": "分页查询函数",
+      "description": "支持q、language、domainId、effect、lifecycle、offset、limit。limit为1到100。",
+      "responseSchema": "FunctionPage",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ],
+      "queryParameters": [
+        {
+          "name": "q",
+          "in": "query",
+          "description": "函数名称或标识关键词",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "language",
+          "in": "query",
+          "description": "JAVASCRIPT或PYTHON",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "domainId",
+          "in": "query",
+          "description": "已有领域标识",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "effect",
+          "in": "query",
+          "description": "PURE、READ或WRITE",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "lifecycle",
+          "in": "query",
+          "description": "ACTIVE或ARCHIVED",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "description": "从0开始的偏移",
+          "schema": {
+            "type": "integer",
+            "default": 0
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "description": "每页数量1至100",
+          "schema": {
+            "type": "integer",
+            "default": 20
+          }
+        }
+      ]
+    },
+    "FunctionController.create.POST": {
+      "tag": "06 函数服务",
+      "summary": "创建函数草稿",
+      "description": "可创建空草稿；如提供内容，业务字段须放initialDraft对象。",
+      "responseSchema": "Function",
+      "requestSchema": "FunctionCreate",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "successStatus": "201"
+    },
+    "FunctionController.get.GET": {
+      "tag": "06 函数服务",
+      "summary": "查询函数详情",
+      "description": "源码可见性依调用者权限；runtime明确表示当前不可执行。",
+      "responseSchema": "Function",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "FunctionController.save.PUT": {
+      "tag": "06 函数服务",
+      "summary": "替换函数草稿",
+      "description": "替换整份草稿，禁止未知字段。只保存内容，不执行函数。",
+      "responseSchema": "Function",
+      "requestSchema": "FunctionDraft",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用函数revision或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "FunctionController.copy.POST": {
+      "tag": "06 函数服务",
+      "summary": "复制函数草稿",
+      "description": "复制创建新函数标识，源函数版本须匹配。",
+      "responseSchema": "Function",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "successStatus": "201",
+      "ifMatch": "必填；使用源函数revision或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "FunctionController.revisions.GET": {
+      "tag": "06 函数服务",
+      "summary": "查询函数修订历史",
+      "description": "查询函数修订历史。",
+      "responseSchema": "JsonObject",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "FunctionController.candidate.POST": {
+      "tag": "06 函数服务",
+      "summary": "冻结函数发布候选",
+      "description": "draftRevision必须等于当前函数revision；冻结后候选快照不可变。",
+      "responseSchema": "FunctionCandidate",
+      "requestSchema": "FunctionCandidateCreate",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "successStatus": "201"
+    },
+    "FunctionController.check.POST": {
+      "tag": "06 函数服务",
+      "summary": "检查函数候选元数据与契约",
+      "description": "只检查元数据、JSONSchema和资源限制；不会编译或执行源码，当前候选状态为BLOCKED。",
+      "responseSchema": "FunctionCandidate",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ]
+    },
+    "FunctionController.candidate.GET": {
+      "tag": "06 函数服务",
+      "summary": "查询函数候选快照",
+      "description": "查询函数候选快照。",
+      "responseSchema": "FunctionCandidate",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "FunctionController.cases.GET": {
+      "tag": "06 函数服务",
+      "summary": "查询函数业务用例",
+      "description": "查询函数业务用例。",
+      "responseSchema": "FunctionCase",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "FunctionController.createCase.POST": {
+      "tag": "06 函数服务",
+      "summary": "新增隔离函数用例",
+      "description": "只保存用例；category和expected必须合法，dataScope固定ISOLATED。",
+      "responseSchema": "FunctionCase",
+      "requestSchema": "FunctionCase",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "successStatus": "201"
+    },
+    "FunctionController.saveCase.PUT": {
+      "tag": "06 函数服务",
+      "summary": "修改函数用例",
+      "description": "If-Match使用用例自身revision。",
+      "responseSchema": "FunctionCase",
+      "requestSchema": "FunctionCase",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用用例自身revision，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "FunctionController.deleteCase.DELETE": {
+      "tag": "06 函数服务",
+      "summary": "删除函数用例",
+      "description": "删除函数用例。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用用例自身revision，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "FunctionController.references.GET": {
+      "tag": "06 函数服务",
+      "summary": "查询函数被模型引用情况",
+      "description": "查询函数被模型引用情况。",
+      "responseSchema": "Reference",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "FunctionController.archive.POST": {
+      "tag": "06 函数服务",
+      "summary": "归档函数",
+      "description": "使用当前函数revision归档；归档后不再接受草稿修改。",
+      "responseSchema": "Function",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用函数revision或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "FunctionController.delete.DELETE": {
+      "tag": "06 函数服务",
+      "summary": "删除函数",
+      "description": "有模型引用时拒绝删除；使用当前函数revision。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503",
+        "401",
+        "403",
+        "412",
+        "428"
+      ],
+      "ifMatch": "必填；使用函数revision或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "FunctionController.release.POST": {
+      "tag": "06 函数服务",
+      "summary": "发布函数（当前未实现）",
+      "description": "当前始终返回501，不生成虚构的发布版本或执行证据。",
+      "responseSchema": "ApiError",
+      "requestSchema": "JsonObject",
+      "errors": [
+        "401",
+        "403",
+        "404",
+        "501",
+        "503"
+      ],
+      "unavailable": true,
+      "successStatus": "501"
+    },
+    "FunctionController.releases.GET": {
+      "tag": "06 函数服务",
+      "summary": "查询函数发布版本",
+      "description": "当前未实现发布，因此返回空数组。",
+      "responseSchema": "JsonObject",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "FunctionController.runs.GET": {
+      "tag": "06 函数服务",
+      "summary": "查询函数运行记录",
+      "description": "当前返回implemented=false、total=0、items=[]。",
+      "responseSchema": "JsonObject",
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "FunctionController.capabilities.GET": {
+      "tag": "06 函数服务",
+      "summary": "查询函数可调用能力目录",
+      "description": "可信能力代理尚未实现，当前返回空目录。",
+      "responseSchema": "JsonObject",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503",
+        "401",
+        "403"
+      ]
+    },
+    "FunctionController.execute.POST": {
+      "tag": "06 函数服务",
+      "summary": "调用或调试函数（当前未实现）",
+      "description": "tests、invocations、invocation-previews、test-previews均为能力占位，当前始终返回501。",
+      "responseSchema": "ApiError",
+      "errors": [
+        "401",
+        "403",
+        "404",
+        "501",
+        "503"
+      ],
+      "unavailable": true,
+      "successStatus": "501"
+    },
+    "ScenarioController.list.GET": {
+      "tag": "08 场景编排",
+      "summary": "查询场景目录",
+      "description": "按关键词、状态和启动器类型筛选。",
+      "responseSchema": "ScenarioPage",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ScenarioController.capabilities.GET": {
+      "tag": "08 场景编排",
+      "summary": "查询场景编辑与试运行能力",
+      "description": "查询场景编辑与试运行能力。",
+      "responseSchema": "Capabilities",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ScenarioController.create.POST": {
+      "tag": "08 场景编排",
+      "summary": "创建业务场景",
+      "description": "name与definition必填；启动器可后续补充，不自动发布。",
+      "responseSchema": "Scenario",
+      "requestSchema": "ScenarioDraft",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "successStatus": "201"
+    },
+    "ScenarioController.bundle.GET": {
+      "tag": "08 场景编排",
+      "summary": "查询场景完整编辑包",
+      "description": "返回generation作ETag，并包含定义、启动器和历史。",
+      "responseSchema": "Scenario",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ScenarioController.save.PUT": {
+      "tag": "08 场景编排",
+      "summary": "保存场景草稿",
+      "description": "替换definition；If-Match使用场景generation。",
+      "responseSchema": "Scenario",
+      "requestSchema": "ScenarioSave",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "必填；使用场景generation或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "ScenarioController.validate.POST": {
+      "tag": "08 场景编排",
+      "summary": "验证场景草稿",
+      "description": "检查当前定义并生成报告，校验通过后才能发布。",
+      "responseSchema": "ValidationReport",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "必填；使用场景generation或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "ScenarioController.publish.POST": {
+      "tag": "08 场景编排",
+      "summary": "发布场景版本",
+      "description": "使用当前generation和验证报告reportId发布；具体业务校验见返回结果。",
+      "responseSchema": "Scenario",
+      "requestSchema": "ScenarioPublish",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "必填；使用场景generation或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "ScenarioController.runs.GET": {
+      "tag": "08 场景编排",
+      "summary": "查询场景运行记录",
+      "description": "查询场景运行记录。",
+      "responseSchema": "JsonObject",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ScenarioController.trial.POST": {
+      "tag": "08 场景编排",
+      "summary": "启动场景试运行",
+      "description": "调用已配置场景的试运行契约，先完成定义与发布依赖。",
+      "responseSchema": "JsonObject",
+      "requestSchema": "ScenarioTrial",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "必填；使用场景generation或ETag，重新查询后比较修改，不能复用其他模块的版本。"
+    },
+    "ApiServiceController.list.GET": {
+      "tag": "05 服务接入 · API",
+      "summary": "查询API服务列表",
+      "description": "查询API服务列表。",
+      "responseSchema": "ApiService",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ApiServiceController.get.GET": {
+      "tag": "05 服务接入 · API",
+      "summary": "查询API服务及API定义",
+      "description": "查询API服务及API定义。",
+      "responseSchema": "ApiService",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ApiServiceController.create.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "登记API服务草稿",
+      "description": "id必填；草稿可不完整，发布前补齐名称、地址、领域等信息。",
+      "responseSchema": "ApiService",
+      "requestSchema": "ApiService",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.update.PATCH": {
+      "tag": "05 服务接入 · API",
+      "summary": "修改API服务登记",
+      "description": "部分更新服务信息；已发布服务的编辑遵循当前生命周期保护。",
+      "responseSchema": "ApiService",
+      "requestSchema": "ApiService",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.publish.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "发布API服务",
+      "description": "发布时检查服务和API契约，不等于立即启用。",
+      "responseSchema": "ApiService",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.unpublish.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "撤回API服务发布",
+      "description": "撤回API服务发布。",
+      "responseSchema": "ApiService",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.enable.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "启用已发布API服务",
+      "description": "需先完成发布；启用影响后续正式调用可用性。",
+      "responseSchema": "ApiService",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.disable.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "停用API服务",
+      "description": "停用API服务。",
+      "responseSchema": "ApiService",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.delete.DELETE": {
+      "tag": "05 服务接入 · API",
+      "summary": "删除API服务草稿",
+      "description": "已发布服务须先撤回发布。",
+      "responseSchema": "Deleted",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.endpoints.GET": {
+      "tag": "05 服务接入 · API",
+      "summary": "查询服务内API列表",
+      "description": "查询服务内API列表。",
+      "responseSchema": "ApiEndpoint",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ApiServiceController.createEndpoint.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "新增服务API定义",
+      "description": "新增服务API定义。",
+      "responseSchema": "ApiEndpoint",
+      "requestSchema": "ApiEndpoint",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.updateEndpoint.PATCH": {
+      "tag": "05 服务接入 · API",
+      "summary": "修改服务API定义",
+      "description": "修改服务API定义。",
+      "responseSchema": "ApiEndpoint",
+      "requestSchema": "ApiEndpoint",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.deleteEndpoint.DELETE": {
+      "tag": "05 服务接入 · API",
+      "summary": "删除服务API定义",
+      "description": "删除服务API定义。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.test.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "在线调试接入API",
+      "description": "会实际访问目标地址并记录调用。提供draft时使用临时配置，不保存API定义；HTTP200时检查outcome和normalizedError。",
+      "responseSchema": "CallResult",
+      "requestSchema": "ApiDebug",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.snapshots.GET": {
+      "tag": "05 服务接入 · API",
+      "summary": "查询API服务契约快照",
+      "description": "查询API服务契约快照。",
+      "responseSchema": "Snapshot",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ApiServiceController.createSnapshot.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "创建API服务契约快照",
+      "description": "创建API服务契约快照。",
+      "responseSchema": "Snapshot",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.callLogs.GET": {
+      "tag": "05 服务接入 · API",
+      "summary": "查询指定服务调用记录",
+      "description": "查询指定服务调用记录。",
+      "responseSchema": "CallResult",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ApiServiceController.callLogsByService.GET": {
+      "tag": "05 服务接入 · API",
+      "summary": "筛选API服务调用记录",
+      "description": "筛选API服务调用记录。",
+      "responseSchema": "CallResult",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ApiServiceController.mappings.GET": {
+      "tag": "05 服务接入 · API",
+      "summary": "查询API模型映射",
+      "description": "查询API模型映射。",
+      "responseSchema": "ApiMapping",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "ApiServiceController.createMapping.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "新增API模型映射",
+      "description": "服务、API和模型目标须存在。",
+      "responseSchema": "ApiMapping",
+      "requestSchema": "ApiMapping",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.updateMapping.PATCH": {
+      "tag": "05 服务接入 · API",
+      "summary": "修改API模型映射",
+      "description": "修改API模型映射。",
+      "responseSchema": "ApiMapping",
+      "requestSchema": "ApiMapping",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.deleteMapping.DELETE": {
+      "tag": "05 服务接入 · API",
+      "summary": "删除API模型映射",
+      "description": "删除API模型映射。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.mappingsByService.GET": {
+      "tag": "05 服务接入 · API",
+      "summary": "查询API模型映射（兼容地址）",
+      "description": "与api-mappings共用实现，推荐使用api-mappings地址。",
+      "responseSchema": "ApiMapping",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ],
+      "deprecated": true
+    },
+    "ApiServiceController.createMappingAlias.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "新增API模型映射（兼容地址）",
+      "description": "新增API模型映射（兼容地址）。",
+      "responseSchema": "ApiMapping",
+      "requestSchema": "ApiMapping",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "deprecated": true
+    },
+    "ApiServiceController.updateMappingAlias.PATCH": {
+      "tag": "05 服务接入 · API",
+      "summary": "修改API模型映射（兼容地址）",
+      "description": "修改API模型映射（兼容地址）。",
+      "responseSchema": "ApiMapping",
+      "requestSchema": "ApiMapping",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "deprecated": true
+    },
+    "ApiServiceController.deleteMappingAlias.DELETE": {
+      "tag": "05 服务接入 · API",
+      "summary": "删除API模型映射（兼容地址）",
+      "description": "删除API模型映射（兼容地址）。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "deprecated": true
+    },
+    "ApiServiceController.openApiImport.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "解析OpenAPI文档为API草稿",
+      "description": "针对已登记服务解析文档；只支持OpenAPI3.0.x JSON。",
+      "responseSchema": "ApiEndpoint",
+      "responseArray": true,
+      "requestSchema": "OpenApiImport",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ApiServiceController.importService.POST": {
+      "tag": "05 服务接入 · API",
+      "summary": "从OpenAPI导入整个服务",
+      "description": "解析info、servers和paths，可使用service覆盖治理字段；只支持3.0.x JSON。",
+      "responseSchema": "ApiService",
+      "requestSchema": "ServiceImport",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.list.GET": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "查询MCP服务列表",
+      "description": "查询MCP服务列表。",
+      "responseSchema": "McpServer",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "McpServiceController.get.GET": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "查询MCP服务详情",
+      "description": "查询MCP服务详情。",
+      "responseSchema": "McpServer",
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "McpServiceController.create.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "登记MCP服务草稿",
+      "description": "登记MCP服务草稿。",
+      "responseSchema": "McpServer",
+      "requestSchema": "McpServer",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.update.PATCH": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "修改MCP服务登记",
+      "description": "修改MCP服务登记。",
+      "responseSchema": "McpServer",
+      "requestSchema": "McpServer",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.publish.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "发布MCP服务",
+      "description": "发布MCP服务。",
+      "responseSchema": "McpServer",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.unpublish.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "撤回MCP服务发布",
+      "description": "撤回MCP服务发布。",
+      "responseSchema": "McpServer",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.enable.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "启用已发布MCP服务",
+      "description": "启用已发布MCP服务。",
+      "responseSchema": "McpServer",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.disable.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "停用MCP服务",
+      "description": "停用MCP服务。",
+      "responseSchema": "McpServer",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.delete.DELETE": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "删除MCP服务草稿",
+      "description": "已发布服务须先撤回发布。",
+      "responseSchema": "Deleted",
+      "requestSchema": "ServiceRevision",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.discover.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "发现远端MCP工具",
+      "description": "实际访问远端服务并保存工具快照；检查返回的业务结果和归一化错误。",
+      "responseSchema": "CallResult",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.refresh.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "刷新MCP工具及差异",
+      "description": "刷新失败保留原工具及快照，并记录失败原因。",
+      "responseSchema": "CallResult",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.tools.GET": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "查询已发现MCP工具",
+      "description": "查询已发现MCP工具。",
+      "responseSchema": "McpTool",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "McpServiceController.updateTool.PATCH": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "修改MCP工具治理字段",
+      "description": "修改MCP工具治理字段。",
+      "responseSchema": "McpTool",
+      "requestSchema": "McpTool",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.reviewTool.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "复核MCP工具变更",
+      "description": "复核MCP工具变更。",
+      "responseSchema": "McpTool",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.invoke.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "调用MCP工具",
+      "description": "实际远端调用。要求服务已发布启用、工具启用；WRITE工具需confirm=true。HTTP200时仍需检查status。",
+      "responseSchema": "CallResult",
+      "requestSchema": "McpInvoke",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.snapshots.GET": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "查询MCP工具快照",
+      "description": "查询MCP工具快照。",
+      "responseSchema": "Snapshot",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "McpServiceController.logs.GET": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "查询MCP调用记录",
+      "description": "查询MCP调用记录。",
+      "responseSchema": "CallResult",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "McpServiceController.mappings.GET": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "查询MCP模型映射",
+      "description": "查询MCP模型映射。",
+      "responseSchema": "McpMapping",
+      "responseArray": true,
+      "errors": [
+        "400",
+        "404",
+        "503"
+      ]
+    },
+    "McpServiceController.createMapping.POST": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "新增MCP模型映射",
+      "description": "serverId、toolKey与targetRef须对应已有资源。",
+      "responseSchema": "McpMapping",
+      "requestSchema": "McpMapping",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.updateMapping.PATCH": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "修改MCP模型映射",
+      "description": "修改MCP模型映射。",
+      "responseSchema": "McpMapping",
+      "requestSchema": "McpMapping",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "McpServiceController.deleteMapping.DELETE": {
+      "tag": "05 服务接入 · MCP",
+      "summary": "删除MCP模型映射",
+      "description": "删除MCP模型映射。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    }
+  }
+}

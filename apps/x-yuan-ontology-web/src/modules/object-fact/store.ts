@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import type { GraphObject, GraphRelation } from "@/modules/object-model/types";
-import { layeredLayout, type Positions } from "@/modules/object-model/canvas-layout";
+import { relationshipLayout, type Positions } from "@/modules/object-model/canvas-layout";
 import { factApi } from "./api";
 import { factTypeColor } from "./presentation";
 import type { FactCatalog, FactDetail, FactError, FactGraph, FactList, FactRole, FactTypeItem } from "./types";
@@ -108,7 +108,7 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 		);
 	});
 	function layout(direction: "horizontal" | "vertical") {
-		positions.value = { ...positions.value, ...layeredLayout(objects.value, relations.value, direction) };
+		positions.value = { ...positions.value, ...relationshipLayout(objects.value, relations.value, direction) };
 	}
 	async function refresh() {
 		const token = ++generation;

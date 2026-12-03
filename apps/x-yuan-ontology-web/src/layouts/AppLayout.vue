@@ -6,7 +6,7 @@
 	>
 		<aside v-if="navigationMode === 'side'" id="ctff-primary-sidebar" class="ctff-shell-sidebar">
 			<div class="ctff-sidebar-brand">
-				<div class="ctff-brand-mark">FF</div>
+				<img class="ctff-brand-mark" :src="brandLogoUrl" alt="" width="30" height="30" />
 				<strong>{{ appConfig.brandName }}</strong>
 			</div>
 			<div class="ctff-sidebar-menu">
@@ -22,7 +22,7 @@
 		<div class="ctff-shell-frame">
 			<header class="ctff-shell-topbar" :class="{ 'has-sidebar-toggle': showTopbarSidebarToggle }">
 				<div v-if="navigationMode !== 'side'" class="ctff-topbar-brand">
-					<div class="ctff-brand-mark">FF</div>
+					<img class="ctff-brand-mark" :src="brandLogoUrl" alt="" width="30" height="30" />
 					<strong>{{ appConfig.brandName }}</strong>
 				</div>
 
@@ -113,6 +113,7 @@ import { useAppTabsStore } from "@/stores/appTabs";
 
 const router = useRouter();
 const route = useRoute();
+const brandLogoUrl = `${import.meta.env.BASE_URL}ontology-logo.svg`;
 const navigationMode = appConfig.navigationMode;
 const isNarrowViewport = useMediaQuery("(width <= 960px)");
 const sidebarCollapsed = ref(isNarrowViewport.value);

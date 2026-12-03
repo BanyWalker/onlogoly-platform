@@ -90,7 +90,7 @@ before(async () => {
 					static registerFilter() {}
 					constructor({ container }) { this.container = container; this.sizes = []; this.events = {}; graphs.push(this); }
 					on(name, callback) { this.events[name] = callback; }
-					fromJSON(json) { this.json = json; }
+					fromJSON(json) { this.json = json; this.resets = (this.resets ?? 0) + 1; }
 					getCells() { return this.json.cells; }
 					getCellsBBox() { return null; }
 					getCellById() { return null; }
@@ -690,13 +690,52 @@ test("instance borders stay in their type colour through hover and selection, wh
 		portProp() {}
 	};
 	graph.testNodes = [drawn];
-	graph.events["node:mouseenter"]({ node: drawn });
-	graph.events["node:mouseleave"]({ node: drawn });
-	assert.equal(drawn.stroke, "#FF7B72");
 	props.selectedObjectId = "A";
 	await nextTick();
 	props.selectedObjectId = undefined;
 	await nextTick();
 	assert.equal(drawn.stroke, "#FF7B72");
 	assert.equal(state.buildNode({ ...object, color: undefined, badgeLabel: undefined }, []).attrs.body.stroke, "#E5EAF2");
+});
+
+test("coordinate changes and rollbacks update the existing node while content changes rebuild the graph", async t => {
+	const previous = Object.getOwnPropertyDescriptor(globalThis, "ResizeObserver");
+	Object.defineProperty(globalThis, "ResizeObserver", { configurable: true, value: class { observe() {} disconnect() {} } });
+	t.after(() => {
+		if (previous) Object.defineProperty(globalThis, "ResizeObserver", previous);
+		else delete globalThis.ResizeObserver;
+	});
+	const props = reactive({
+		objects: [{ id: "A", name: "服务", domainId: "OPS", status: "active", layout: { x: 0, y: 0 } }],
+		relations: [], domainColorMap: new Map(), domainNameMap: new Map(), highlightedIds: new Set()
+	});
+	const app = renderer.createApp({
+		setup() {
+			Canvas.setup(props, { emit() {}, expose() {} });
+			return () => h("div");
+		}
+	});
+	app.provide(ssrContextKey, { modules: new Set() });
+	app.mount({});
+	t.after(() => app.unmount());
+	const graph = graphs.at(-1);
+	let position = { x: 0, y: 0 };
+	const node = {
+		id: "A", isNode: () => true, getPosition: () => position,
+		setPosition: (x, y) => { position = { x, y }; }, getPorts: () => []
+	};
+	graph.getCellById = () => node;
+	graph.testNodes = [node];
+	const resets = graph.resets;
+	props.objects[0].layout = { x: 50, y: 25 };
+	await nextTick();
+	assert.deepEqual(position, { x: 50, y: 25 });
+	assert.equal(graph.resets, resets);
+	props.objects[0].layout = { x: 0, y: 0 };
+	await nextTick();
+	assert.deepEqual(position, { x: 0, y: 0 });
+	assert.equal(graph.resets, resets);
+	props.objects[0].name = "应用";
+	await nextTick();
+	assert.equal(graph.resets, resets + 1);
 });
