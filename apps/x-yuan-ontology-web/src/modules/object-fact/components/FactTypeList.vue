@@ -52,7 +52,6 @@
 			</div>
 			<p v-if="!types.length" class="fact-type-empty">暂无对象类型</p>
 		</nav>
-		<p v-if="types.some(type => type.isAbstract)" class="fact-type-hint">抽象类型汇总子类实例</p>
 		<button v-if="selectedTypes.length" type="button" class="fact-type-reset" @click="emit('select', [])">清除筛选</button>
 	</aside>
 </template>

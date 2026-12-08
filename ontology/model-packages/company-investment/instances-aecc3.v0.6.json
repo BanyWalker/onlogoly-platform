@@ -1,0 +1,1358 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "instance-topology",
+  "sourceRef": "INV-TOPO-AECC3-20261208-005",
+  "instances": [
+    {
+      "instanceKey": "co-hfdl",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "航发动力",
+      "propertyValues": {
+        "记录标识": "CO-HFDL",
+        "正式名称": "中国航发动力股份有限公司",
+        "统一社会信用代码": "91610112243870086Q",
+        "登记状态": "SURVIVING",
+        "法律形式": "JSC",
+        "注册地法域": "CN_MAINLAND",
+        "注册地址": "陕西省西安市未央区徐家湾",
+        "上市状态": "LISTED",
+        "实际控制人性质": "CENTRAL_SOE",
+        "员工人数": 30743,
+        "主营业务": "航空发动机及衍生产品、外贸出口转包、非航空产品及其他三大业务",
+        "成立日期": "1993-12-23",
+        "注册资本": 266559.4238,
+        "注册资本币种": "CNY",
+        "注册资本金额单位": "TEN_THOUSAND",
+        "数据来源说明": "工商登记信息（信用代码/成立日期/注册资本/注册地址）；员工人数为 2025 年报口径（报告期末在册）；来源：https://www.qibook.com/company-wiki-s/zhongguohangfadongligufenyouxiangongsi-61afe34c.html?s=t；https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "co-hfkz",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "航发控制",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ",
+        "正式名称": "中国航发动力控制股份有限公司",
+        "统一社会信用代码": "9132020018380588X1",
+        "登记状态": "SURVIVING",
+        "法律形式": "JSC",
+        "注册地法域": "CN_MAINLAND",
+        "注册地址": "江苏省无锡市滨湖区刘闾路33号",
+        "上市状态": "LISTED",
+        "实际控制人性质": "CENTRAL_SOE",
+        "员工人数": 7144,
+        "主营业务": "航空发动机及燃气轮机控制系统、国际合作、控制系统技术衍生产品三大业务",
+        "成立日期": "1997-06-20",
+        "注册资本": 131518.4001,
+        "注册资本币种": "CNY",
+        "注册资本金额单位": "TEN_THOUSAND",
+        "数据来源说明": "工商登记信息；员工人数为 2025 年报口径（报告期末在册）；来源：https://www.qibook.com/company-wiki-s/zhongguohangfadonglikongzhigufenyouxiangongsi-60917c42.html?s=t；https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292"
+      }
+    },
+    {
+      "instanceKey": "co-hfkj",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "航发科技",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ",
+        "正式名称": "中国航发航空科技股份有限公司",
+        "统一社会信用代码": "91510100720324302D",
+        "登记状态": "SURVIVING",
+        "法律形式": "JSC",
+        "注册地法域": "CN_MAINLAND",
+        "注册地址": "中国（四川）自由贸易试验区成都高新区天韵路150号1栋9楼901号",
+        "上市状态": "LISTED",
+        "实际控制人性质": "CENTRAL_SOE",
+        "员工人数": 3803,
+        "主营业务": "航空发动机及燃气轮机及零部件的研发、制造、销售、服务",
+        "成立日期": "1999-12-28",
+        "注册资本": 33012.9367,
+        "注册资本币种": "CNY",
+        "注册资本金额单位": "TEN_THOUSAND",
+        "数据来源说明": "工商登记信息；员工人数为 2025 年报口径（报告期末在册）；来源：https://www.qcc.com/firm/1ce04d6b59d393e01f3bf41d0eaabb31.html；https://ast.aecc.cn/420/attachDir/2026/04/2026040112160942044.pdf"
+      }
+    },
+    {
+      "instanceKey": "co-aecc",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "中国航发",
+      "propertyValues": {
+        "记录标识": "CO-AECC",
+        "正式名称": "中国航空发动机集团有限公司",
+        "登记状态": "SURVIVING",
+        "实际控制人性质": "CENTRAL_SOE",
+        "法律形式": "LLC",
+        "注册地法域": "CN_MAINLAND",
+        "主营业务": "航空发动机及相关产业的国有独资中央企业",
+        "数据来源说明": "工商登记信息（信用代码/注册 2016-05-31/注册资本约 511.48 亿元）；2016-08-28 为集团成立大会日，非工商注册日，控制认定事项取成立大会日；来源：https://aiqicha.baidu.com/company_detail_99491913931193?pd=ee&rq=eex；https://www.qibook.com/company-wiki-s/zhongguohangkongfadongjijituanyouxiangongsi-4aed436b.html?s=t",
+        "统一社会信用代码": "91110000MA005UCQ5P",
+        "成立日期": "2016-05-31",
+        "注册资本": 5114763.928843,
+        "注册资本币种": "CNY",
+        "注册资本金额单位": "TEN_THOUSAND",
+        "注册地址": "北京市海淀区蓝靛厂南路5号"
+      }
+    },
+    {
+      "instanceKey": "co-aecc-cd",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "中国航发成发",
+      "propertyValues": {
+        "记录标识": "CO-AECC-CD",
+        "正式名称": "中国航发成都发动机有限公司",
+        "登记状态": "SURVIVING",
+        "实际控制人性质": "CENTRAL_SOE",
+        "法律形式": "LLC",
+        "注册地法域": "CN_MAINLAND",
+        "统一社会信用代码": "9151010020197352XN",
+        "成立日期": "1986-11-22",
+        "注册资本": 148303.9976,
+        "注册资本币种": "CNY",
+        "注册资本金额单位": "TEN_THOUSAND",
+        "数据来源说明": "工商登记信息；持航发科技 36.02% 经 2024 年报确认；来源：https://www.qibook.com/company-wiki-s/zhongguohangfachengdufadongjiyouxiangongsi-94e031d4.html?s=t；https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=846609357502"
+      }
+    },
+    {
+      "instanceKey": "co-aecc-nf",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "中国航发南方工业",
+      "propertyValues": {
+        "记录标识": "CO-AECC-NF",
+        "正式名称": "中国航发南方工业有限公司",
+        "登记状态": "SURVIVING",
+        "实际控制人性质": "CENTRAL_SOE",
+        "法律形式": "LLC",
+        "注册地法域": "CN_MAINLAND",
+        "统一社会信用代码": "91430200732863741Y",
+        "成立日期": "2001-11-15",
+        "注册资本": 380730.752466,
+        "注册资本币种": "CNY",
+        "注册资本金额单位": "TEN_THOUSAND",
+        "数据来源说明": "工商登记信息；员工 5764 人；来源：https://www.qibook.com/company-wiki-s/zhongguohangfananfanggongyeyouxiangongsi-593799cc.html?s=t"
+      }
+    },
+    {
+      "instanceKey": "co-aecc-zc",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "中国航发资产管理",
+      "propertyValues": {
+        "记录标识": "CO-AECC-ZC",
+        "正式名称": "中国航发资产管理有限公司",
+        "登记状态": "SURVIVING",
+        "实际控制人性质": "CENTRAL_SOE",
+        "法律形式": "LLC",
+        "注册地法域": "CN_MAINLAND",
+        "统一社会信用代码": "91110108MA008Q140F",
+        "成立日期": "2016-10-12",
+        "注册资本": 170000,
+        "注册资本币种": "CNY",
+        "注册资本金额单位": "TEN_THOUSAND",
+        "数据来源说明": "工商登记信息（信用代码/成立日期/注册资本）；中国航发全资子公司；来源：https://www.aiqicha.com/company_detail_16293283254525"
+      }
+    },
+    {
+      "instanceKey": "og-sasac",
+      "objectTypeRef": "OBJ-INV-ORGANIZATION",
+      "displayName": "国务院国资委",
+      "propertyValues": {
+        "记录标识": "OG-SASAC",
+        "机构名称": "国务院国有资产监督管理委员会",
+        "机构类型": "GOV",
+        "数据来源说明": "国务院直属特设机构，履行中央企业出资人职责；对中国航发的控制认定见 EV-OG-SASAC-2016-08-28-01；来源：http://www.sasac.gov.cn/；https://www.qibook.com/company-wiki-s/zhongguohangkongfadongjijituanyouxiangongsi-4aed436b.html?s=t"
+      }
+    },
+    {
+      "instanceKey": "ps-muxin",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "牟欣",
+      "propertyValues": {
+        "记录标识": "PS-MUXIN",
+        "姓名": "牟欣",
+        "公开简介": "航发动力董事长，2024年12月起任职（据公司公开披露）",
+        "数据来源说明": "航发动力董事长，2024-12-05 起任职；1970-10 生，硕士；来源：https://gg.cfi.cn/ggyl/1593/600893.html"
+      }
+    },
+    {
+      "instanceKey": "ps-liuhao",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "刘浩",
+      "propertyValues": {
+        "记录标识": "PS-LIUHAO",
+        "姓名": "刘浩",
+        "出生年份": "1970",
+        "学历": "MASTER",
+        "公开简介": "硕士，高级工程师；2025年11月起任航发控制董事长、总经理（据公司公告简历）",
+        "数据来源说明": "硕士，高级工程师；2025-11-27 起任航发控制董事长、总经理；1970-08 生；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=817600841394"
+      }
+    },
+    {
+      "instanceKey": "ps-zhangsheng",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "张生",
+      "propertyValues": {
+        "记录标识": "PS-ZHANGSHENG",
+        "姓名": "张生",
+        "公开简介": "2026年8月起任航发科技代理董事长、总经理（据公开信息）",
+        "出生年份": "1982",
+        "学历": "MASTER",
+        "数据来源说明": "工程硕士，研究员级高级工程师；2026-08-18 起任航发科技代理董事长、总经理；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "pos-hfdl-muxin-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "牟欣·航发动力·董事长",
+      "propertyValues": {
+        "记录标识": "POS-HFDL-MUXIN-CHAIRMAN-2024-12",
+        "职务名称": "董事长",
+        "职务类别": "CHAIRMAN",
+        "任职开始日期": "2024-12",
+        "任职状态": "ACTIVE",
+        "数据来源说明": "董事长任职起始 2024-12-05，据公司董事变更公告；来源：https://gg.cfi.cn/ggyl/1593/600893.html"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-liuhao-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "刘浩·航发控制·董事长",
+      "propertyValues": {
+        "记录标识": "POS-HFKZ-LIUHAO-CHAIRMAN-2025-11",
+        "职务名称": "董事长",
+        "职务类别": "CHAIRMAN",
+        "任职开始日期": "2025-11",
+        "任职状态": "ACTIVE",
+        "数据来源说明": "董事长任职起始 2025-11-27，据公司董事长变更公告；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=817600841394"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-liuhao-gm",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "刘浩·航发控制·总经理",
+      "propertyValues": {
+        "记录标识": "POS-HFKZ-LIUHAO-GM-2025-11",
+        "职务名称": "总经理",
+        "职务类别": "GENERAL_MANAGER",
+        "任职开始日期": "2025-11",
+        "任职状态": "ACTIVE",
+        "数据来源说明": "总经理任职起始 2025-11-27，据公司聘任公告；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=817600841394"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkj-zhangsheng-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "张生·航发科技·代理董事长",
+      "propertyValues": {
+        "记录标识": "POS-HFKJ-ZHANGSHENG-CHAIRMAN-2026-08",
+        "职务名称": "代理董事长",
+        "职务类别": "CHAIRMAN",
+        "任职开始日期": "2026-08",
+        "任职状态": "ACTIVE",
+        "数据来源说明": "代理董事长任职起始 2026-08-18，据公司董事变更公告；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkj-zhangsheng-gm",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "张生·航发科技·总经理",
+      "propertyValues": {
+        "记录标识": "POS-HFKJ-ZHANGSHENG-GM-2026-08",
+        "职务名称": "总经理",
+        "职务类别": "GENERAL_MANAGER",
+        "任职开始日期": "2026-08",
+        "任职状态": "ACTIVE",
+        "数据来源说明": "总经理任职起始 2026-08-18，据公司聘任公告；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "hld-hfdl-aecc",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "中国航发持航发动力45.79%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-HFDL-AECC-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 45.78934,
+        "持股数量": 1220558000,
+        "数据来源说明": "2024 年报股东名单：中国航发 122055.8 万股，占 45.78934%；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250401203156qtzwajua"
+      }
+    },
+    {
+      "instanceKey": "hld-hfkz-aecc",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "中国航发持航发控制28.57%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-HFKZ-AECC-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 28.574736,
+        "持股数量": 375810362,
+        "数据来源说明": "2024 年报股东名单：中国航发 375,810,362 股，占 28.574736%；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250329151019yegfmdsf"
+      }
+    },
+    {
+      "instanceKey": "hld-hfkz-nf",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "南方工业持航发控制13.78%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-HFKZ-AECC-NF-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 13.77754,
+        "持股数量": 181200000,
+        "数据来源说明": "2024 年报股东名单：南方工业 181,200,000 股，占 13.77754%；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250329151019yegfmdsf"
+      }
+    },
+    {
+      "instanceKey": "hld-hfkz-zc",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "资产管理持航发控制7.54%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-HFKZ-AECC-ZC-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 7.537457,
+        "持股数量": 99131429,
+        "数据来源说明": "2024 年报股东名单：资产管理 99,131,429 股，占 7.537457%；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250329151019yegfmdsf"
+      }
+    },
+    {
+      "instanceKey": "hld-hfkj-cd",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "成发持航发科技36.02%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-HFKJ-AECC-CD-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 36.02,
+        "数据来源说明": "成发持航发科技 36.02% 经公司公告确认；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=846609357502"
+      }
+    },
+    {
+      "instanceKey": "hld-cd-aecc",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "中国航发持成发(2024-12-31,比例未披露)",
+      "propertyValues": {
+        "记录标识": "HLD-AECC-CD-AECC-2024-12-31",
+        "观察日": "2024-12-31",
+        "数据来源说明": "中国航发对成发的持股比例未公开披露，仅登记控制关系；来源：https://www.qibook.com/company-wiki-s/zhongguohangfachengdufadongjiyouxiangongsi-94e031d4.html?s=t"
+      }
+    },
+    {
+      "instanceKey": "sec-600893",
+      "objectTypeRef": "OBJ-INV-SECURITY",
+      "displayName": "航发动力(600893)",
+      "propertyValues": {
+        "记录标识": "SSE-600893",
+        "证券代码": "600893",
+        "证券类型": "STOCK",
+        "交易所": "SSE",
+        "上市板块": "MAIN_BOARD",
+        "交易状态": "TRADING",
+        "计价币种": "CNY",
+        "上市日期": "1996-04-08",
+        "数据来源说明": "证券代码/交易所/上市板块/上市日期（上市日期经交易所数据核对）；来源：https://egs.stcn.com/quotation/stock-info.html?code=sh600893"
+      }
+    },
+    {
+      "instanceKey": "sec-000738",
+      "objectTypeRef": "OBJ-INV-SECURITY",
+      "displayName": "航发控制(000738)",
+      "propertyValues": {
+        "记录标识": "SZSE-000738",
+        "证券代码": "000738",
+        "证券类型": "STOCK",
+        "交易所": "SZSE",
+        "上市板块": "MAIN_BOARD",
+        "交易状态": "TRADING",
+        "计价币种": "CNY",
+        "上市日期": "1997-06-26",
+        "数据来源说明": "证券代码/交易所/上市板块/上市日期（上市日期经交易所数据核对）；来源：https://egs.stcn.com/quotation/stock-info.html?code=sz000738"
+      }
+    },
+    {
+      "instanceKey": "sec-600391",
+      "objectTypeRef": "OBJ-INV-SECURITY",
+      "displayName": "航发科技(600391)",
+      "propertyValues": {
+        "记录标识": "SSE-600391",
+        "证券代码": "600391",
+        "证券类型": "STOCK",
+        "交易所": "SSE",
+        "上市板块": "MAIN_BOARD",
+        "交易状态": "TRADING",
+        "计价币种": "CNY",
+        "上市日期": "2001-12-12",
+        "数据来源说明": "证券代码/交易所/上市板块/上市日期（上市日期经交易所数据核对）；来源：https://egs.stcn.com/quotation/stock-info.html?code=sh600391"
+      }
+    },
+    {
+      "instanceKey": "ind-801740",
+      "objectTypeRef": "OBJ-INV-INDUSTRY",
+      "displayName": "国防军工(申万一级)",
+      "propertyValues": {
+        "记录标识": "SW-801740",
+        "行业代码": "801740",
+        "行业名称": "国防军工",
+        "分类标准": "SW",
+        "行业层级": "L1",
+        "数据来源说明": "申万行业分类代码与层级（2021 版）；来源：http://www.swhyresearch.com/institute_sw/allIndex/releaseSend"
+      }
+    },
+    {
+      "instanceKey": "ind-801742",
+      "objectTypeRef": "OBJ-INV-INDUSTRY",
+      "displayName": "航空装备Ⅱ(申万二级)",
+      "propertyValues": {
+        "记录标识": "SW-801742",
+        "行业代码": "801742",
+        "行业名称": "航空装备Ⅱ",
+        "分类标准": "SW",
+        "行业层级": "L2",
+        "数据来源说明": "申万行业分类代码与层级（2021 版）；来源：http://www.swhyresearch.com/institute_sw/allIndex/releaseSend"
+      }
+    },
+    {
+      "instanceKey": "ind-857421",
+      "objectTypeRef": "OBJ-INV-INDUSTRY",
+      "displayName": "航空装备Ⅲ(申万三级)",
+      "propertyValues": {
+        "记录标识": "SW-857421",
+        "行业代码": "857421",
+        "行业名称": "航空装备Ⅲ",
+        "分类标准": "SW",
+        "行业层级": "L3",
+        "数据来源说明": "申万行业分类代码与层级（2021 版）；来源：http://www.swhyresearch.com/institute_sw/allIndex/releaseSend"
+      }
+    },
+    {
+      "instanceKey": "seg-hfdl-aero",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发动力·航空发动机及衍生产品",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-SEG-01",
+        "板块名称": "航空发动机及衍生产品",
+        "板块说明": "航空发动机整机及衍生物产品，2024年收入占比93.97%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发动力 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "seg-hfdl-export",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发动力·外贸出口转包",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-SEG-02",
+        "板块名称": "外贸出口转包",
+        "板块说明": "面向国际航空发动机制造商的零部件转包业务，2024年收入占比4.33%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发动力 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "seg-hfdl-other",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发动力·非航空产品及其他",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-SEG-03",
+        "板块名称": "非航空产品及其他",
+        "板块说明": "与航空发动机技术同源的非航空产品及服务，2024年收入占比0.41%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发动力 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkz-ctrl",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发控制·发动机控制系统",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-SEG-01",
+        "板块名称": "航空发动机及燃气轮机控制系统",
+        "板块说明": "控制系统研制与制造，2024年收入占比89.07%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发控制 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkz-intl",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发控制·国际合作",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-SEG-02",
+        "板块名称": "国际合作",
+        "板块说明": "2024年收入占比6.72%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发控制 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkz-deriv",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发控制·控制系统技术衍生产品",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-SEG-03",
+        "板块名称": "控制系统技术衍生产品",
+        "板块说明": "2024年收入占比4.21%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发控制 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkj-dom",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发科技·内贸航空及衍生产品",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-SEG-01",
+        "板块名称": "内贸航空及衍生产品",
+        "板块说明": "国内航空发动机及燃气轮机零部件，2024年收入占比66.78%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发科技 2024 年报分业务经营情况；来源：https://visualfin.cnstock.com/h5/202512/600391.html"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkj-expo",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发科技·外贸产品",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-SEG-02",
+        "板块名称": "外贸产品",
+        "板块说明": "面向国际厂商的零部件出口，2024年收入占比30.21%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发科技 2024 年报分业务经营情况；来源：https://visualfin.cnstock.com/h5/202512/600391.html"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkj-civi",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发科技·工业民品",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-SEG-03",
+        "板块名称": "工业民品",
+        "板块说明": "2024年收入占比1.18%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发科技 2024 年报分业务经营情况；来源：https://visualfin.cnstock.com/h5/202512/600391.html"
+      }
+    },
+    {
+      "instanceKey": "prd-jiak",
+      "objectTypeRef": "OBJ-INV-PRODUCT",
+      "displayName": "机匣",
+      "propertyValues": {
+        "记录标识": "PRD-HFKJ-01",
+        "产品名称": "机匣",
+        "产品类型": "GOODS",
+        "产品说明": "航空发动机核心零部件（据公司业绩说明会公开表述）",
+        "生命周期": "MATURE",
+        "数据来源说明": "产品品类据公司业绩说明会公开表述；生命周期 MATURE 为分析师判断（航空发动机零部件为长期成熟品类），非披露事实；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "prd-yepan",
+      "objectTypeRef": "OBJ-INV-PRODUCT",
+      "displayName": "叶盘",
+      "propertyValues": {
+        "记录标识": "PRD-HFKJ-02",
+        "产品名称": "叶盘",
+        "产品类型": "GOODS",
+        "产品说明": "航空发动机核心零部件（据公司业绩说明会公开表述）",
+        "生命周期": "MATURE",
+        "数据来源说明": "产品品类据公司业绩说明会公开表述；生命周期 MATURE 为分析师判断（航空发动机零部件为长期成熟品类），非披露事实；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "prd-yepian",
+      "objectTypeRef": "OBJ-INV-PRODUCT",
+      "displayName": "叶片",
+      "propertyValues": {
+        "记录标识": "PRD-HFKJ-03",
+        "产品名称": "叶片",
+        "产品类型": "GOODS",
+        "产品说明": "航空发动机核心零部件（据公司业绩说明会公开表述）",
+        "生命周期": "MATURE",
+        "数据来源说明": "产品品类据公司业绩说明会公开表述；生命周期 MATURE 为分析师判断（航空发动机零部件为长期成熟品类），非披露事实；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "fin-hfdl-2024",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发动力2024年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-2024-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2024-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "金额单位": "HUNDRED_MILLION",
+        "营业收入": 478.8,
+        "营业成本": 430.64,
+        "净利润": 9.83,
+        "归母净利润": 8.6,
+        "扣非归母净利润": 7.92,
+        "基本每股收益": 0.32,
+        "经营活动现金流净额": -143.09,
+        "总资产": 1159.13,
+        "总负债": 704.04,
+        "有息负债": 211.03,
+        "归母净资产": 398.8,
+        "数据来源说明": "2024 年报（合并，首次披露）；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250401203156qtzwajua"
+      }
+    },
+    {
+      "instanceKey": "fin-hfdl-2025",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发动力2025年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-2025-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2025-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "金额单位": "HUNDRED_MILLION",
+        "营业收入": 463.31,
+        "归母净利润": 6.34,
+        "基本每股收益": 0.24,
+        "营业成本": 421.08,
+        "净利润": 6.7,
+        "扣非归母净利润": 2.94,
+        "经营活动现金流净额": -44.18,
+        "总资产": 1230.72,
+        "总负债": 738.02,
+        "归母净资产": 401.91,
+        "数据来源说明": "2025 年报（合并，首次披露）：主要科目；营业成本 421.08 亿，归母净资产 401.91 亿；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244；https://epaper.stcn.com/att/202604/02/ZQ02B091-MM_eBook.pdf"
+      }
+    },
+    {
+      "instanceKey": "fin-hfkz-2024",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发控制2024年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-2024-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2024-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "金额单位": "HUNDRED_MILLION",
+        "营业收入": 54.81,
+        "营业成本": 39.4,
+        "净利润": 7.55,
+        "归母净利润": 7.5,
+        "扣非归母净利润": 7.25,
+        "基本每股收益": 0.57,
+        "经营活动现金流净额": -2.62,
+        "总资产": 163.15,
+        "总负债": 33.69,
+        "有息负债": 0.38,
+        "归母净资产": 123.47,
+        "审计机构": "容诚会计师事务所(特殊普通合伙)",
+        "数据来源说明": "2024 年报（合并，首次披露）；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250329151019yegfmdsf"
+      }
+    },
+    {
+      "instanceKey": "fin-hfkz-2025",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发控制2025年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-2025-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2025-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "金额单位": "HUNDRED_MILLION",
+        "营业收入": 51.72,
+        "归母净利润": 3.34,
+        "基本每股收益": 0.25,
+        "扣非归母净利润": 3.32,
+        "经营活动现金流净额": 9.44,
+        "总资产": 163.26,
+        "总负债": 28.69,
+        "归母净资产": 124.63,
+        "审计机构": "容诚会计师事务所(特殊普通合伙)",
+        "数据来源说明": "2025 年报（合并，首次披露）：主要科目；前五大客户收入占比 90.3%；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292；https://epaper.cs.com.cn/zgzqb/html/2026-03/27/nw.D110000zgzqb_20260327_1-B072.htm"
+      }
+    },
+    {
+      "instanceKey": "fin-hfkj-2024",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发科技2024年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-2024-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2024-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "金额单位": "HUNDRED_MILLION",
+        "营业收入": 38.5,
+        "营业成本": 32.31,
+        "净利润": 1.36,
+        "归母净利润": 0.69,
+        "扣非归母净利润": 0.6,
+        "基本每股收益": 0.21,
+        "经营活动现金流净额": -11.26,
+        "总资产": 81.97,
+        "总负债": 55.46,
+        "有息负债": 22.72,
+        "归母净资产": 16.57,
+        "数据来源说明": "2024 年报（合并，首次披露）；来源：https://visualfin.cnstock.com/h5/202512/600391.html"
+      }
+    },
+    {
+      "instanceKey": "fin-hfkj-2025",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发科技2025年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-2025-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2025-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "金额单位": "HUNDRED_MILLION",
+        "营业收入": 43.23,
+        "归母净利润": 0.61,
+        "基本每股收益": 0.18,
+        "扣非归母净利润": 0.4067,
+        "经营活动现金流净额": 12.45,
+        "总资产": 85.34,
+        "总负债": 55.58,
+        "审计机构": "天健会计师事务所(特殊普通合伙)",
+        "数据来源说明": "2025 年报（合并，首次披露）：主要科目；审计报告号 天健审〔2026〕1318 号；内贸 28.70 亿/外贸 13.79 亿；来源：https://ast.aecc.cn/420/attachDir/2026/04/2026040112160942044.pdf；https://visualfin.cnstock.com/h5/202512/600391.html"
+      }
+    },
+    {
+      "instanceKey": "div-hfdl-2024",
+      "objectTypeRef": "OBJ-INV-DIVIDEND",
+      "displayName": "航发动力2024年度分红",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-DIV-2024",
+        "分红年度": "2024",
+        "每股派息": 0.097,
+        "币种": "CNY",
+        "方案状态": "PROPOSAL",
+        "数据来源说明": "2024 年度利润分配方案：每股派息 0.097 元；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "div-hfkz-2024",
+      "objectTypeRef": "OBJ-INV-DIVIDEND",
+      "displayName": "航发控制2024年度分红",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-DIV-2024",
+        "分红年度": "2024",
+        "每股派息": 0.172,
+        "币种": "CNY",
+        "方案状态": "PROPOSAL",
+        "数据来源说明": "2024 年度利润分配方案：每股派息 0.172 元；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292"
+      }
+    },
+    {
+      "instanceKey": "mkt-600893-20261207",
+      "objectTypeRef": "OBJ-INV-MARKET_DATA",
+      "displayName": "航发动力2026-12-07行情",
+      "propertyValues": {
+        "记录标识": "SSE-600893-2026-12-07",
+        "交易日期": "2026-12-07",
+        "金额单位": "HUNDRED_MILLION",
+        "开盘价": 33.6,
+        "收盘价": 32.05,
+        "最高价": 33.68,
+        "最低价": 31.65,
+        "成交量": 26015300,
+        "成交额": 8.38,
+        "换手率": 0.98,
+        "总股本": 2666000000,
+        "流通股本": 2665000000,
+        "总市值": 854.32,
+        "流通市值": 854.17,
+        "市盈率": 125.79,
+        "市盈率口径": "TTM",
+        "市净率": 2.13,
+        "数据来源说明": "2026-12-07 收盘行情（证券时报）：成交额 837,654,757 元；来源：https://egs.stcn.com/quotation/stock-info.html?code=sh600893"
+      }
+    },
+    {
+      "instanceKey": "mkt-000738-20261207",
+      "objectTypeRef": "OBJ-INV-MARKET_DATA",
+      "displayName": "航发控制2026-12-07行情",
+      "propertyValues": {
+        "记录标识": "SZSE-000738-2026-12-07",
+        "交易日期": "2026-12-07",
+        "金额单位": "HUNDRED_MILLION",
+        "开盘价": 15.24,
+        "收盘价": 14.68,
+        "最高价": 15.45,
+        "最低价": 14.57,
+        "成交量": 15212500,
+        "成交额": 2.26,
+        "换手率": 1.16,
+        "总股本": 1315000000,
+        "流通股本": 1315000000,
+        "总市值": 193.07,
+        "流通市值": 193.07,
+        "市盈率": 115.21,
+        "市盈率口径": "TTM",
+        "市净率": 1.53,
+        "数据来源说明": "2026-12-07 收盘行情（证券时报）：成交额 225,856,206 元；来源：https://egs.stcn.com/quotation/stock-info.html?code=sz000738"
+      }
+    },
+    {
+      "instanceKey": "mkt-600391-20261207",
+      "objectTypeRef": "OBJ-INV-MARKET_DATA",
+      "displayName": "航发科技2026-12-07行情",
+      "propertyValues": {
+        "记录标识": "SSE-600391-2026-12-07",
+        "交易日期": "2026-12-07",
+        "金额单位": "HUNDRED_MILLION",
+        "开盘价": 33.45,
+        "收盘价": 31.54,
+        "最高价": 33.78,
+        "最低价": 31.01,
+        "成交量": 14881200,
+        "成交额": 4.76,
+        "换手率": 4.51,
+        "总股本": 330000000,
+        "流通股本": 330000000,
+        "总市值": 104.12,
+        "流通市值": 104.12,
+        "市盈率": 173.56,
+        "市盈率口径": "TTM",
+        "市净率": 5.75,
+        "数据来源说明": "2026-12-07 收盘行情（证券时报）：成交额 476,241,083 元；来源：https://egs.stcn.com/quotation/stock-info.html?code=sh600391"
+      }
+    },
+    {
+      "instanceKey": "ev-hfdl-guidance-2026",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "航发动力2026年营收目标指引",
+      "propertyValues": {
+        "记录标识": "EV-HFDL-2026-04-28-01",
+        "标题": "航发动力2025年度业绩说明会提出2026年营收目标",
+        "事项类型": "GUIDANCE",
+        "发生日期": "2026-04-28",
+        "事项摘要": "公司提出2026年营收目标499.49亿元、同比增长7.81%，将推进民用燃机、通航动力等新增长点",
+        "涉及金额": 499.49,
+        "涉及金额币种": "CNY",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "涉及金额单位": "HUNDRED_MILLION",
+        "数据来源说明": "2025 年度业绩说明会（2026-04-28）提出 2026 年营收目标 499.49 亿元；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "ev-hfkj-guidance-2026",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "航发科技2026年营收目标指引",
+      "propertyValues": {
+        "记录标识": "EV-HFKJ-2026-04-28-01",
+        "标题": "航发科技2025年度业绩说明会提出2026年营收目标",
+        "事项类型": "GUIDANCE",
+        "发生日期": "2026-04-28",
+        "事项摘要": "公司2026年将市场拓展列为首要重点，全年营收目标同比增长5.32%；2025年来自中国商发的项目收入同比增长397%",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "数据来源说明": "2025 年度业绩说明会（2026-04-28）提出 2026 年营收目标同比增长 5.32%；来源：https://ast.aecc.cn/420/attachDir/2026/04/2026040112160942044.pdf"
+      }
+    },
+    {
+      "instanceKey": "ev-aecc-control",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "控制认定：国务院国资委对中国航发",
+      "propertyValues": {
+        "记录标识": "EV-OG-SASAC-2016-08-28-01",
+        "标题": "控制认定：国务院国资委对中国航发",
+        "事项类型": "CONTROL",
+        "发生日期": "2016-08-28",
+        "事项摘要": "中国航空发动机集团有限公司为国务院国资委履行出资人职责的国有独资公司，经认定国务院国资委对其形成控制",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "数据来源说明": "中国航空发动机集团有限公司为国务院国资委履行出资人职责的国有独资公司，2016-08-28 召开成立大会；来源：https://www.qibook.com/company-wiki-s/zhongguohangkongfadongjijituanyouxiangongsi-4aed436b.html?s=t"
+      }
+    },
+    {
+      "instanceKey": "fc-hfdl-2026-np",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发动力2026归母净利润一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-CONSENSUS-2026-NP_ATTRIBUTABLE-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "NP_ATTRIBUTABLE",
+        "预测值": 6.22,
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，13 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600893/worth.html",
+        "预测机构家数": 13,
+        "金额单位": "HUNDRED_MILLION"
+      }
+    },
+    {
+      "instanceKey": "fc-hfdl-2026-eps",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发动力2026每股收益一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-CONSENSUS-2026-EPS-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "EPS",
+        "预测值": 0.23,
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，13 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600893/worth.html",
+        "预测机构家数": 13
+      }
+    },
+    {
+      "instanceKey": "fc-hfdl-2026-rev",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发动力2026营业收入一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-CONSENSUS-2026-REVENUE-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "REVENUE",
+        "预测值": 501.25,
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，13 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600893/worth.html",
+        "金额单位": "HUNDRED_MILLION",
+        "预测机构家数": 13
+      }
+    },
+    {
+      "instanceKey": "fc-hfkz-2026-np",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发控制2026归母净利润一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-CONSENSUS-2026-NP_ATTRIBUTABLE-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "NP_ATTRIBUTABLE",
+        "预测值": 4.14,
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，7 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/000738/worth.html",
+        "预测机构家数": 7,
+        "金额单位": "HUNDRED_MILLION"
+      }
+    },
+    {
+      "instanceKey": "fc-hfkz-2026-eps",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发控制2026每股收益一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-CONSENSUS-2026-EPS-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "EPS",
+        "预测值": 0.31,
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，7 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/000738/worth.html",
+        "预测机构家数": 7
+      }
+    },
+    {
+      "instanceKey": "fc-hfkj-2026-np",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发科技2026归母净利润一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-CONSENSUS-2026-NP_ATTRIBUTABLE-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "NP_ATTRIBUTABLE",
+        "预测值": 0.79,
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，4 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600391/worth.html",
+        "预测机构家数": 4,
+        "金额单位": "HUNDRED_MILLION"
+      }
+    },
+    {
+      "instanceKey": "fc-hfkj-2026-eps",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发科技2026每股收益一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-CONSENSUS-2026-EPS-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "EPS",
+        "预测值": 0.24,
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，4 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600391/worth.html",
+        "预测机构家数": 4
+      }
+    },
+    {
+      "instanceKey": "div-hfkz-2025",
+      "objectTypeRef": "OBJ-INV-DIVIDEND",
+      "displayName": "航发控制2025年度分红",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-DIV-2025",
+        "分红年度": "2025",
+        "每股派息": 0.077,
+        "分红总额": 1.01,
+        "金额单位": "HUNDRED_MILLION",
+        "币种": "CNY",
+        "方案状态": "PROPOSAL",
+        "数据来源说明": "2025 年度利润分配方案：每 10 股派 0.77 元，分红总额 1.01 亿元，占归母净利润 30.28%；来源：https://epaper.cs.com.cn/zgzqb/html/2026-03/27/nw.D110000zgzqb_20260327_1-B072.htm"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc",
+      "targetKey": "hld-hfdl-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfdl-aecc",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc",
+      "targetKey": "hld-hfkz-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfkz-aecc",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc-nf",
+      "targetKey": "hld-hfkz-nf"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfkz-nf",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc-zc",
+      "targetKey": "hld-hfkz-zc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfkz-zc",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc-cd",
+      "targetKey": "hld-hfkj-cd"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfkj-cd",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc",
+      "targetKey": "hld-cd-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-cd-aecc",
+      "targetKey": "co-aecc-cd"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "og-sasac",
+      "targetKey": "co-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc",
+      "targetKey": "co-aecc-cd"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc-cd",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-muxin",
+      "targetKey": "pos-hfdl-muxin-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "pos-hfdl-muxin-chairman",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-liuhao",
+      "targetKey": "pos-hfkz-liuhao-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-liuhao",
+      "targetKey": "pos-hfkz-liuhao-gm"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "pos-hfkz-liuhao-chairman",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "pos-hfkz-liuhao-gm",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-zhangsheng",
+      "targetKey": "pos-hfkj-zhangsheng-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-zhangsheng",
+      "targetKey": "pos-hfkj-zhangsheng-gm"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "pos-hfkj-zhangsheng-chairman",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "pos-hfkj-zhangsheng-gm",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R004",
+      "sourceKey": "co-hfdl",
+      "targetKey": "sec-600893"
+    },
+    {
+      "relationTypeRef": "REL-INV-R004",
+      "sourceKey": "co-hfkz",
+      "targetKey": "sec-000738"
+    },
+    {
+      "relationTypeRef": "REL-INV-R004",
+      "sourceKey": "co-hfkj",
+      "targetKey": "sec-600391"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfdl",
+      "targetKey": "seg-hfdl-aero"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfdl",
+      "targetKey": "seg-hfdl-export"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfdl",
+      "targetKey": "seg-hfdl-other"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkz",
+      "targetKey": "seg-hfkz-ctrl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkz",
+      "targetKey": "seg-hfkz-intl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkz",
+      "targetKey": "seg-hfkz-deriv"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkj",
+      "targetKey": "seg-hfkj-dom"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkj",
+      "targetKey": "seg-hfkj-expo"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkj",
+      "targetKey": "seg-hfkj-civi"
+    },
+    {
+      "relationTypeRef": "REL-INV-R006",
+      "sourceKey": "seg-hfkj-dom",
+      "targetKey": "prd-jiak"
+    },
+    {
+      "relationTypeRef": "REL-INV-R006",
+      "sourceKey": "seg-hfkj-dom",
+      "targetKey": "prd-yepan"
+    },
+    {
+      "relationTypeRef": "REL-INV-R006",
+      "sourceKey": "seg-hfkj-dom",
+      "targetKey": "prd-yepian"
+    },
+    {
+      "relationTypeRef": "REL-INV-R007",
+      "sourceKey": "co-hfdl",
+      "targetKey": "ind-857421"
+    },
+    {
+      "relationTypeRef": "REL-INV-R007",
+      "sourceKey": "co-hfkz",
+      "targetKey": "ind-857421"
+    },
+    {
+      "relationTypeRef": "REL-INV-R007",
+      "sourceKey": "co-hfkj",
+      "targetKey": "ind-857421"
+    },
+    {
+      "relationTypeRef": "REL-INV-R008",
+      "sourceKey": "ind-801740",
+      "targetKey": "ind-801742"
+    },
+    {
+      "relationTypeRef": "REL-INV-R008",
+      "sourceKey": "ind-801742",
+      "targetKey": "ind-857421"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfdl",
+      "targetKey": "fin-hfdl-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfdl",
+      "targetKey": "fin-hfdl-2025"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfkz",
+      "targetKey": "fin-hfkz-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfkz",
+      "targetKey": "fin-hfkz-2025"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfkj",
+      "targetKey": "fin-hfkj-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfkj",
+      "targetKey": "fin-hfkj-2025"
+    },
+    {
+      "relationTypeRef": "REL-INV-R014",
+      "sourceKey": "co-hfdl",
+      "targetKey": "div-hfdl-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R014",
+      "sourceKey": "co-hfkz",
+      "targetKey": "div-hfkz-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R016",
+      "sourceKey": "mkt-600893-20261207",
+      "targetKey": "sec-600893"
+    },
+    {
+      "relationTypeRef": "REL-INV-R016",
+      "sourceKey": "mkt-000738-20261207",
+      "targetKey": "sec-000738"
+    },
+    {
+      "relationTypeRef": "REL-INV-R016",
+      "sourceKey": "mkt-600391-20261207",
+      "targetKey": "sec-600391"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-hfdl-guidance-2026",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-hfkj-guidance-2026",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-aecc-control",
+      "targetKey": "og-sasac"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-aecc-control",
+      "targetKey": "co-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfdl-2026-np",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfdl-2026-eps",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfdl-2026-rev",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfkz-2026-np",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfkz-2026-eps",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfkj-2026-np",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfkj-2026-eps",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R014",
+      "sourceKey": "co-hfkz",
+      "targetKey": "div-hfkz-2025"
+    }
+  ]
+}

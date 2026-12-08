@@ -32,8 +32,9 @@ export interface DomainDef {
 
 export interface AllowedValue {
 	code: string;
-	meaning: string;
-	deprecated: boolean;
+	label?: string;
+	meaning?: string;
+	deprecated?: boolean;
 	replacedBy?: string | null;
 }
 

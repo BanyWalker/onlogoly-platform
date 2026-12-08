@@ -49,5 +49,10 @@
   "genericToolTests": 5,
   "boundaryCheck": "PASS",
   "browserCheck": "PASS",
-  "inheritanceTreeCheck": "PASS"
+  "inheritanceTreeCheck": "PASS",
+  "domainDescriptionReview": {
+    "status": "PASS",
+    "revision": 114,
+    "count": 6
+  }
 }

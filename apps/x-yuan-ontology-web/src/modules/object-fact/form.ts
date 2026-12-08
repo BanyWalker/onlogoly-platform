@@ -1,4 +1,5 @@
 import type { AttributeDef, ObjectTypeDetail, RelationDetail } from "@/modules/object-model/types";
+import { enumValueText } from "@/modules/object-model/enum-values";
 import type { FactSummary } from "./types";
 
 export const nullMeaningLabels: Record<string, string> = { UNKNOWN: "未知", NOT_PROVIDED: "未提供", NOT_APPLICABLE: "不适用" };
@@ -6,14 +7,24 @@ export const nullMeaningLabels: Record<string, string> = { UNKNOWN: "未知", NO
 export function nullValue(value: unknown): boolean {
 	return value === null || (typeof value === "object" && value !== null && "value" in value && value.value === null);
 }
-export function displayValue(value: unknown): string {
+export function displayValue(value: unknown, attribute?: AttributeDef): string {
 	if (value === undefined) return "未填写";
 	if (nullValue(value)) {
 		const reason = value && typeof value === "object" && "nullReason" in value ? String(value.nullReason) : "";
 		return nullMeaningLabels[reason] ?? "空值";
 	}
 	if (typeof value === "boolean") return value ? "是" : "否";
-	if (Array.isArray(value)) return value.map(displayValue).join("、");
+	if (Array.isArray(value)) return value.map(item => displayValue(item, attribute)).join("、");
+	if (attribute?.dataType === "Enumeration") {
+		const choice = attribute.allowedValues?.find(item => item.code === value);
+		if (choice) return enumValueText(choice);
+	}
+	if (
+		typeof value === "number" &&
+		(attribute?.dataType === "Integer" || attribute?.dataType === "Decimal") &&
+		attribute.unit?.trim()
+	)
+		return `${value} ${attribute.unit.trim()}`;
 	return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
 export function multiple(attribute: AttributeDef): boolean {

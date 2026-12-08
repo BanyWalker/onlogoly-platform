@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { createServer } from "vite";
 import { renderToString } from "vue/server-renderer";
 
-let server, Drawer, TypeList, Canvas, form, api, useStore, fullscreen, graphs, presentation, typeHierarchy;
+let server, Drawer, TypeList, Canvas, form, api, useStore, fullscreen, graphs, presentation, typeHierarchy, enumValues, AttributesEditor;
 const renderer = createRenderer({
 	insert() {},
 	remove() {},
@@ -109,8 +109,10 @@ before(async () => {
 		]
 	});
 	Drawer = (await server.ssrLoadModule("/src/modules/object-fact/components/FactEditorDrawer.vue")).default;
+	AttributesEditor = (await server.ssrLoadModule("/src/modules/object-model/components/tabs/AttributesEditor.vue")).default;
 	TypeList = (await server.ssrLoadModule("/src/modules/object-fact/components/FactTypeList.vue")).default;
 	form = await server.ssrLoadModule("/src/modules/object-fact/form.ts");
+	enumValues = await server.ssrLoadModule("/src/modules/object-model/enum-values.ts");
 	api = (await server.ssrLoadModule("/src/modules/object-fact/api.ts")).factApi;
 	useStore = (await server.ssrLoadModule("/src/modules/object-fact/store.ts")).useObjectFactStore;
 	Canvas = (await server.ssrLoadModule("/src/modules/object-model/components/ObjectCanvas.vue")).default;
@@ -159,6 +161,82 @@ async function open(drawer) {
 	await nextTick();
 	await nextTick();
 }
+
+function mountAttributes(t, attributes) {
+	const props = reactive({ object: { ...structuredClone(objectType), attributes: structuredClone(attributes) }, objects: [], relations: [] });
+	let state;
+	const app = renderer.createApp({
+		setup() {
+			state = AttributesEditor.setup(props, { expose() {} });
+			return () => h("div");
+		}
+	});
+	app.provide(ssrContextKey, { modules: new Set() });
+	app.mount({});
+	t.after(() => app.unmount());
+	return { props, state };
+}
+
+test("all numeric attributes can opt into a custom unit and explicitly clear a saved unit", t => {
+	for (const dataType of ["Integer", "Decimal"]) {
+		const { props, state } = mountAttributes(t, [{ id: "VALUE", name: "value", dataType, cardinality: { min: 0, max: 1 } }]);
+		state.openEditor("VALUE");
+		assert.equal(state.isNumeric.value, true);
+		assert.equal(state.unitEnabled.value, false);
+		assert.equal(state.validate(), null);
+		state.unitEnabled.value = true;
+		assert.equal(props.object.attributes[0].unit, "");
+		assert.match(state.validate(), /勾选单位后须填写单位内容/);
+		props.object.attributes[0].unit = "   ";
+		assert.match(state.validate(), /勾选单位后须填写单位内容/);
+		props.object.attributes[0].unit = "自定义单位/次";
+		assert.equal(state.validate(), null);
+		assert.equal(props.object.attributes[0].dataType, dataType);
+		state.unitEnabled.value = false;
+		assert.equal(state.validate(), null);
+		assert.equal(JSON.parse(JSON.stringify(props.object)).attributes[0].unit, null);
+		state.unitEnabled.value = true;
+		assert.equal(props.object.attributes[0].unit, "");
+	}
+});
+
+test("unit toggles follow the selected attribute and preserve date-time metadata", t => {
+	const { props, state } = mountAttributes(t, [
+		{ id: "COUNT", name: "count", dataType: "Integer", unit: "个", cardinality: { min: 0, max: 1 } },
+		{ id: "VALUE", name: "value", dataType: "Decimal", unit: null, cardinality: { min: 0, max: 1 } },
+		{ id: "DATE", name: "date", dataType: "DateTime", unit: "UTC / 秒精度", cardinality: { min: 0, max: 1 } }
+	]);
+	state.openEditor("COUNT");
+	assert.equal(state.unitEnabled.value, true);
+	state.openEditor("VALUE");
+	assert.equal(state.unitEnabled.value, false);
+	state.openEditor("DATE");
+	assert.equal(state.isNumeric.value, false);
+	assert.equal(state.unitEnabled.value, false);
+	assert.equal(props.object.attributes[2].unit, "UTC / 秒精度");
+	state.changeType("Decimal");
+	assert.equal(props.object.attributes[2].unit, null);
+	assert.equal(state.unitEnabled.value, false);
+	state.openEditor("COUNT");
+	state.changeType("String");
+	assert.equal(state.unitEnabled.value, false);
+	assert.equal(props.object.attributes[0].unit, null);
+	state.changeType("Decimal");
+	assert.equal(state.unitEnabled.value, false);
+});
+
+test("numeric units appear on values including zero and arrays without entering saved facts", () => {
+	const attribute = { id: "VALUE", name: "value", dataType: "Decimal", unit: " ms ", cardinality: { min: 0, max: "N" } };
+	assert.equal(form.displayValue(0, attribute), "0 ms");
+	assert.equal(form.displayValue([0, -1.25], attribute), "0 ms、-1.25 ms");
+	assert.equal(form.displayValue(undefined, attribute), "未填写");
+	assert.equal(form.displayValue({ value: null, nullReason: "UNKNOWN" }, attribute), "未知");
+	assert.equal(form.displayValue(2, { ...attribute, unit: null }), "2");
+	assert.equal(form.displayValue(2, { ...attribute, unit: " " }), "2");
+	assert.equal(form.displayValue("text", { ...attribute, dataType: "String" }), "text");
+	assert.equal(form.displayValue("2026-12-08T00:00:00Z", { ...attribute, dataType: "DateTime" }), "2026-12-08T00:00:00Z");
+	assert.deepEqual(form.propertyValues({ attributes: [attribute] }, { value: [0, -1.25] }), { value: [0, -1.25] });
+});
 
 test("opening a reactive instance preserves null reasons and does not dirty or mutate it", async t => {
 	const drawer = mountDrawer(t);
@@ -301,6 +379,39 @@ test("relation selection honors direction, multi-target types, and deprecation",
 test("missing optional values clear according to the model's null reason", () => {
 	assert.deepEqual(form.changedValues({ flag: true }, {}, objectType), { flag: { value: null, nullReason: "UNKNOWN" } });
 	assert.equal(form.displayValue({ value: null, nullReason: "NOT_PROVIDED" }), "未提供");
+});
+
+test("enum displays use model labels and legacy meanings while preserving stored codes", () => {
+	const attribute = {
+		id: "STATE",
+		name: "state",
+		dataType: "Enumeration",
+		cardinality: { min: 0, max: "N" },
+		allowedValues: [
+			{ code: "READY", label: "就绪" },
+			{ code: "PAUSED", meaning: "暂停", deprecated: true },
+			{ code: "UNLABELED" },
+			{ code: "SAME", label: "SAME" }
+		]
+	};
+	const codes = ["READY", "PAUSED", "UNKNOWN_CODE", "UNLABELED", "SAME"];
+	assert.equal(form.displayValue(codes, attribute), "就绪（READY）、暂停（PAUSED）（已废弃）、UNKNOWN_CODE、UNLABELED、SAME");
+	assert.equal(form.displayValue(undefined, attribute), "未填写");
+	assert.equal(form.displayValue({ value: null, nullReason: "UNKNOWN" }, attribute), "未知");
+	assert.equal(form.displayValue("READY", { ...attribute, dataType: "String" }), "READY");
+	assert.equal(form.displayValue([0, false]), "0、否");
+	assert.deepEqual(form.propertyValues({ attributes: [attribute] }, { state: codes }), { state: codes });
+	assert.deepEqual(codes, ["READY", "PAUSED", "UNKNOWN_CODE", "UNLABELED", "SAME"]);
+});
+
+test("editing an enum meaning preserves the imported metadata field and clears it consistently", () => {
+	for (const choice of [{ code: "READY", label: "就绪" }, { code: "READY", meaning: "就绪" }, { code: "READY", label: "就绪", meaning: "旧名" }]) {
+		enumValues.setEnumValueMeaning(choice, "可用");
+		assert.equal(enumValues.enumValueText(choice), "可用（READY）");
+		assert.equal(choice.code, "READY");
+		enumValues.setEnumValueMeaning(choice, "");
+		assert.equal(enumValues.enumValueText(choice), "READY");
+	}
 });
 
 test("obsolete properties are kept until explicitly removed and never become accidental null writes", async t => {

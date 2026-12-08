@@ -3300,6 +3300,7 @@
           "id": "ATTR-INV-DIVIDEND-perShare",
           "name": "每股派息",
           "dataType": "Decimal",
+          "unit": "元/股",
           "businessRequirement": "条件必填",
           "valueSemantics": "税前，币种单位/股；与分红总额至少一项在复核时提供。",
           "required": false,

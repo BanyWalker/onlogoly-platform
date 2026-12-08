@@ -10,7 +10,7 @@
 		</div>
 		<template v-if="!editing">
 			<div class="property-value" :class="{ 'is-null': nullValue(modelValue) || modelValue === undefined }">
-				{{ displayValue(modelValue) }}
+				{{ displayValue(modelValue, attribute) }}
 			</div>
 		</template>
 		<template v-else>
@@ -45,7 +45,7 @@
 					v-for="choice in attribute.allowedValues ?? []"
 					:key="choice.code"
 					:value="choice.code"
-					:label="choice.meaning ? `${choice.code} · ${choice.meaning}` : choice.code"
+					:label="enumValueText(choice)"
 				/>
 				<template v-if="attribute.dataType === 'Boolean'"
 					><ElOption label="是" value="true" /><ElOption label="否" value="false"
@@ -65,7 +65,7 @@
 					v-for="choice in attribute.allowedValues ?? []"
 					:key="choice.code"
 					:value="choice.code"
-					:label="`${choice.code}${choice.meaning ? ` · ${choice.meaning}` : ''}${choice.deprecated ? '（已废弃）' : ''}`"
+					:label="enumValueText(choice)"
 				/>
 			</ElSelect>
 			<ElSelect
@@ -86,7 +86,9 @@
 				:controls="false"
 				:disabled="locked"
 				@update:model-value="update"
-			/>
+			>
+				<template v-if="numericUnit" #suffix>{{ numericUnit }}</template>
+			</ElInputNumber>
 			<ElInput
 				v-else
 				:type="attribute.textFormat === 'multiline' ? 'textarea' : 'text'"
@@ -97,6 +99,9 @@
 				@update:model-value="update"
 			/>
 		</template>
+		<div v-if="editing && multiple(attribute) && numericUnit && !nullValue(modelValue)" class="field-help">
+			单位：{{ numericUnit }}
+		</div>
 		<div v-if="error" class="field-error" role="alert">{{ error }}</div>
 		<div v-else-if="attribute.readOnlyNature || attribute.valueSemantics" class="field-help">
 			{{ attribute.readOnlyNature || attribute.valueSemantics }}
@@ -107,6 +112,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { AttributeDef } from "@/modules/object-model/types";
+import { enumValueText } from "@/modules/object-model/enum-values";
 import { displayValue, multiple, nullMeaningLabels, nullValue } from "../form";
 import { useFactOverlay } from "../fullscreen";
 
@@ -122,6 +128,9 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ (event: "update:modelValue", value: unknown): void }>();
 const locked = computed(() => !props.creating && !!props.attribute.readOnlyNature);
+const numericUnit = computed(() =>
+	props.attribute.dataType === "Integer" || props.attribute.dataType === "Decimal" ? props.attribute.unit?.trim() : ""
+);
 function update(value: unknown) {
 	emit("update:modelValue", value === "" && props.attribute.dataType !== "String" ? undefined : value);
 }

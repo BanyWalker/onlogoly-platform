@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "version": "investment-v0.9.0",
+  "workspace": "ENV-OM-001",
+  "counts": {
+    "objects": 19,
+    "relations": 22,
+    "domains": 6,
+    "attributes": 204,
+    "abstractTypes": 1,
+    "referenceAttributes": 18,
+    "scalarAttributes": 186,
+    "relationProperties": 0
+  },
+  "instances": 64,
+  "instanceRelations": 73,
+  "terms": 80,
+  "glossaryNotes": 8,
+  "modelFieldsMatch": true,
+  "sourceValuesMatch": true,
+  "sourceEdgesMatch": true,
+  "sourceInstancesSha256": "0bf9f996b33299645d9899c71cf9ab670903169f4d5c11a2e30bfb1b5b4e301d",
+  "rehearsal": "PASS",
+  "historyPolicy": "normal platform audit and revisions retained",
+  "commit": {
+    "storageSchemaVersion": 1,
+    "commitId": "2b61bbde-85cf-4816-a4c2-89f23e87be3b",
+    "commitVersion": 228
+  },
+  "analysisReviewGaps": 10,
+  "browserCheck": "PASS"
+}

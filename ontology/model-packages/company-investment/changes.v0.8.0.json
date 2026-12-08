@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0",
+  "version": "investment-v0.8.0",
+  "designVersion": "0.8.0",
+  "sourceDocument": "本体建模/建模方案/投资公司本体_领域与对象建模_v0.8.md",
+  "terminologyDocument": "本体建模/建模方案/投资公司本体_术语表_v0.5.md",
+  "instancesDocument": "本体建模/建模方案/实例拓扑_航发系三公司_v0.6.json",
+  "removeAttributeIds": ["ATTR-INV-COMPANY-industryCode"],
+  "objectPatches": [
+    {"id":"OBJ-INV-INDUSTRY_METRIC","domainId":"TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"}
+  ],
+  "attributePatches": [
+    {"id":"ATTR-INV-POSITION-startOn","valueFormat":null,"valueSemantics":"按实际披露精度填写YYYY-MM-DD或YYYY-MM；记录标识的日期段统一取YYYY-MM。"},
+    {"id":"ATTR-INV-REF-R007","name":"所属行业","valueSemantics":"由R007属于关系只读派生，不作为公司自有属性录入。"},
+    {"id":"ATTR-INV-DIVIDEND-perShare","unit":"元/股"},
+    {"id":"ATTR-INV-FINANCIALS-eps","unit":"元/股","valueSemantics":"元/股，不随报表金额单位缩放。"},
+    {"id":"ATTR-INV-HOLDING-percentage","unit":"%"},
+    {"id":"ATTR-INV-COMPANY-employees","unit":"人"},
+    {"id":"ATTR-INV-MARKET_DATA-open","unit":"元/股"},
+    {"id":"ATTR-INV-MARKET_DATA-close","unit":"元/股"},
+    {"id":"ATTR-INV-MARKET_DATA-high","unit":"元/股"},
+    {"id":"ATTR-INV-MARKET_DATA-low","unit":"元/股"},
+    {"id":"ATTR-INV-MARKET_DATA-volume","unit":"股"},
+    {"id":"ATTR-INV-MARKET_DATA-totalShares","unit":"股"},
+    {"id":"ATTR-INV-MARKET_DATA-floatShares","unit":"股"},
+    {"id":"ATTR-INV-MARKET_DATA-turnoverRate","unit":"%"},
+    {"id":"ATTR-INV-MARKET_DATA-yield","unit":"%"},
+    {"id":"ATTR-INV-MARKET_DATA-pe","unit":"倍"},
+    {"id":"ATTR-INV-MARKET_DATA-pb","unit":"倍"}
+  ],
+  "newAttributes": [
+    {"ownerId":"OBJ-INV-COMPANY","id":"ATTR-INV-COMPANY-capitalUnit","name":"注册资本金额单位","dataType":"Enumeration","enumName":"金额单位","businessRequirement":"条件必填","valueSemantics":"注册资本存在时须填写其金额单位。"},
+    {"ownerId":"OBJ-INV-DIVIDEND","id":"ATTR-INV-DIVIDEND-unit","name":"金额单位","dataType":"Enumeration","enumName":"金额单位","businessRequirement":"条件必填","valueSemantics":"分红总额存在时须填写；每股派息固定为元/股。"},
+    {"ownerId":"OBJ-INV-FORECAST","id":"ATTR-INV-FORECAST-institutionCount","name":"预测机构家数","dataType":"Integer","unit":"家","businessRequirement":"条件必填","valueSemantics":"一致预期汇总覆盖的机构家数，单家机构预测省略。"},
+    {"ownerId":"OBJ-INV-FORECAST","id":"ATTR-INV-FORECAST-unit","name":"金额单位","dataType":"Enumeration","enumName":"金额单位","businessRequirement":"条件必填","valueSemantics":"营业收入、净利润、归母净利润预测须填写；EPS固定为元/股，不随金额倍率缩放。"},
+    {"ownerId":"OBJ-INV-MARKET_DATA","id":"ATTR-INV-MARKET_DATA-peBasis","name":"市盈率口径","dataType":"Enumeration","enumName":"市盈率口径","businessRequirement":"条件必填","valueSemantics":"市盈率存在时必填，静态、动态、滚动十二个月之间须统一口径后比较。"},
+    {"ownerId":"OBJ-INV-COMPANY_EVENT","id":"ATTR-INV-COMPANY_EVENT-unit","name":"涉及金额单位","dataType":"Enumeration","enumName":"金额单位","businessRequirement":"条件必填","valueSemantics":"涉及金额存在时须填写。"},
+    {"ownerId":"OBJ-INV-HOLDING","id":"ATTR-INV-HOLDING-shares","name":"持股数量","dataType":"Integer","unit":"股","businessRequirement":"分析可选","valueSemantics":"最新v0.6实例方案新增披露股数，按原值录入，不从比例反算。"},
+    {"ownerId":"OBJ-INV-AGENT","id":"ATTR-INV-AGENT-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选","valueSemantics":"全局来源属性，主体子类型继承；资料域延后期间记录出处及控制认定事项标识。"},
+    {"ownerId":"OBJ-INV-SECURITY","id":"ATTR-INV-SECURITY-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-INDUSTRY","id":"ATTR-INV-INDUSTRY-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-BUSINESS_SEGMENT","id":"ATTR-INV-BUSINESS_SEGMENT-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-PRODUCT","id":"ATTR-INV-PRODUCT-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-FINANCIALS","id":"ATTR-INV-FINANCIALS-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-OPERATING_METRIC","id":"ATTR-INV-OPERATING_METRIC-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-DIVIDEND","id":"ATTR-INV-DIVIDEND-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-MARKET_DATA","id":"ATTR-INV-MARKET_DATA-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-COMPANY_EVENT","id":"ATTR-INV-COMPANY_EVENT-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-INDUSTRY_METRIC","id":"ATTR-INV-INDUSTRY_METRIC-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"},
+    {"ownerId":"OBJ-INV-POLICY","id":"ATTR-INV-POLICY-source","name":"数据来源说明","dataType":"String","textFormat":"multiline","businessRequirement":"分析可选"}
+  ],
+  "domainDescriptions": {
+    "宏观":"外部经济环境与政策影响；归属宏观经济指标、政策法规。行业整体量化指标归行业域。",
+    "行业":"行业阶段与公司在行业中的位置；归属行业、行业指标、业务板块、产品，区分行业分类、行业量化数据与公司内部业务划分。",
+    "公司":"主体身份、股权与公司治理；归属主体、公司、自然人、机构、证券、任职、持股记录，覆盖持股、控制和任职联系。",
+    "财务":"各期经营成果、运营数据、股东回报与市场预期；归属财务数据、经营数据、分红记录、盈利预测。证券行情归估值域，公司业绩指引归风险域的公司事项。",
+    "估值":"证券的市场定价；归属市场数据，包含交易日行情与估值快照，包括价格、成交、股本、市值、估值倍数及市盈率口径。",
+    "风险":"影响投资判断的公司事项，包括诉讼仲裁、行政处罚、股权质押、并购重组、高管变动、业绩指引和控制认定等；政策法规归宏观域，宏观事件本轮延后。"
+  },
+  "termNameOverrides":{"记录":"产生"},
+  "relationNameOverrides":{"REL-INV-R013":"产生"},
+  "relationCardinalityOverrides":{"REL-INV-R008":{"sourceCardinality":{"min":0,"max":"N"},"targetCardinality":{"min":0,"max":1}}},
+  "newRules":[
+    {"id":"CAPITAL_UNIT","kind":"requires_fields","typeRef":"OBJ-INV-COMPANY","triggerFieldRefs":["ATTR-INV-COMPANY-capital"],"requiredFieldRefs":["ATTR-INV-COMPANY-capitalCurrency","ATTR-INV-COMPANY-capitalUnit"],"message":"注册资本存在时须有币种与金额单位。"},
+    {"id":"DIVIDEND_TOTAL_UNIT","kind":"requires_fields","typeRef":"OBJ-INV-DIVIDEND","triggerFieldRefs":["ATTR-INV-DIVIDEND-total"],"requiredFieldRefs":["ATTR-INV-DIVIDEND-currency","ATTR-INV-DIVIDEND-unit"],"message":"分红总额存在时须有币种与金额单位。"},
+    {"id":"EVENT_AMOUNT_UNIT","kind":"requires_fields","typeRef":"OBJ-INV-COMPANY_EVENT","triggerFieldRefs":["ATTR-INV-COMPANY_EVENT-amount"],"requiredFieldRefs":["ATTR-INV-COMPANY_EVENT-unit"],"message":"事项涉及金额存在时须有金额单位。"},
+    {"id":"FORECAST_AMOUNT_UNIT","kind":"conditional_required","typeRef":"OBJ-INV-FORECAST","conditionFieldRef":"ATTR-INV-FORECAST-indicator","values":["REVENUE","NET_PROFIT","NP_ATTRIBUTABLE"],"fieldRef":"ATTR-INV-FORECAST-unit","message":"金额类盈利预测须填写金额单位。"},
+    {"id":"PE_BASIS","kind":"requires_fields","typeRef":"OBJ-INV-MARKET_DATA","triggerFieldRefs":["ATTR-INV-MARKET_DATA-pe"],"requiredFieldRefs":["ATTR-INV-MARKET_DATA-peBasis"],"message":"市盈率存在时须填写市盈率口径。"},
+    {"id":"CONSENSUS_COUNT","kind":"conditional_required","typeRef":"OBJ-INV-FORECAST","conditionFieldRef":"ATTR-INV-FORECAST-institution","values":["一致预期","Wind一致预期","东财一致预期","同花顺F10一致预期","同花顺一致预期"],"fieldRef":"ATTR-INV-FORECAST-institutionCount","message":"一致预期须填写预测机构家数。"},
+    {"id":"FORECAST_COUNT_RANGE","kind":"numeric_range","typeRef":"OBJ-INV-FORECAST","fieldRef":"ATTR-INV-FORECAST-institutionCount","min":1,"max":1000000,"message":"预测机构家数须为正数。"},
+    {"id":"HOLDING_SHARES_RANGE","kind":"numeric_range","typeRef":"OBJ-INV-HOLDING","fieldRef":"ATTR-INV-HOLDING-shares","min":0,"max":1000000000000000,"message":"持股数量不得为负数。"}
+  ],
+  "decisions":[
+    {"id":"COUNT","decision":"源模型汇总仍称18类，实际对象清单和术语A类均为19类，按完整19类落实。"},
+    {"id":"GLOBAL_SOURCE","decision":"数据来源说明在主体定义一次，由公司、自然人、机构继承；其他独立类型各声明一次，不产生同名继承冲突。"},
+    {"id":"HOLDING_SHARES","decision":"最新实例方案v0.6新增持股数量，虽然v0.8对象卡尚未列入，依据最新版实例数据补为可选整数属性，单位股；不删除源数据。"},
+    {"id":"UNITS","decision":"每股派息、每股收益、持股比例、股数、价格及估值倍数等明确固定口径使用通用unit元数据；随记录变化的金额倍率保留对应枚举属性，不写业务专属平台分支。"},
+    {"id":"INBOUND_REFERENCES","decision":"任职人、持股股东沿已有入向关系查询，当前平台只支持出向Reference绑定，不添加无效引用或镜像边。"},
+    {"id":"FORWARD","decision":"沿用用户确认的公司—产生→经营数据，术语产生保留记录别名。R008维持上级到下级，出向0..N、入向0..1。"},
+    {"id":"SOURCES","decision":"原样保留用户v0.6拓扑的62条来源说明及全部数值；来源URL作为用户提供的溯源数据，不将导入验证表述为平台已联网独立核验。"}
+  ]
+}

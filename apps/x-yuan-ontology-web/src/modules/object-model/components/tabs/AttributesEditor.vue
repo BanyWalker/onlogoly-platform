@@ -44,9 +44,16 @@
 					</ElSelect>
 					<div class="field-hint">{{ typeDescription(editingAttribute.dataType) }}</div>
 				</ElFormItem>
-				<ElFormItem v-if="unitLabel" :label="unitLabel">
-					<ElInput v-model="editingAttribute.unit" :placeholder="unitPlaceholder" />
-					<div class="field-hint">{{ unitHint }}</div>
+				<ElFormItem v-if="isNumeric" label="单位" :required="unitEnabled">
+					<div class="full-width">
+						<ElCheckbox v-model="unitEnabled">设置单位</ElCheckbox>
+						<ElInput v-if="unitEnabled" v-model.trim="editingAttribute.unit" placeholder="填写单位内容" aria-label="单位内容" />
+						<div class="field-hint">勾选后填写单位，实例中会随数值显示。</div>
+					</div>
+				</ElFormItem>
+				<ElFormItem v-else-if="editingAttribute.dataType === 'DateTime'" label="时间语义（时区 / 精度）">
+					<ElInput v-model="editingAttribute.unit" placeholder="如 UTC / 秒精度" />
+					<div class="field-hint">日期时间须声明时区与精度，样例按 UTC、秒精度。</div>
 				</ElFormItem>
 				<ElFormItem v-if="editingAttribute.dataType === 'String'" label="文本展示">
 					<ElCheckbox :model-value="editingAttribute.textFormat === 'multiline'" @change="editingAttribute.textFormat = $event ? 'multiline' : 'singleline'">多行文本</ElCheckbox>
@@ -59,7 +66,7 @@
 					<ElEmpty v-if="enumValues.length === 0" description="枚举类型至少需要一个取值" :image-size="54" />
 					<div v-for="(value, index) in enumValues" :key="index" class="enum-row">
 						<ElInput v-model="value.code" placeholder="代码" />
-						<ElInput v-model="value.meaning" placeholder="业务含义" />
+						<ElInput :model-value="enumValueMeaning(value)" placeholder="业务含义" @update:model-value="setEnumValueMeaning(value, $event)" />
 						<ElCheckbox v-model="value.deprecated">废弃</ElCheckbox>
 						<ElInput v-if="value.deprecated" v-model="value.replacedBy" placeholder="替代代码（可选）" />
 						<ElButton text type="danger" @click="removeEnumValue(index)">移除</ElButton>
@@ -121,6 +128,7 @@
 /* eslint-disable vue/no-mutating-props */
 import { ArrowLeft } from "@element-plus/icons-vue";
 import { computed, ref, watch } from "vue";
+import { enumValueMeaning, enumValueText, setEnumValueMeaning } from "../../enum-values";
 
 import { DATA_TYPES, NULL_MEANINGS, type AllowedValue, type AttributeDef, type DataType, type GraphObject, type GraphRelation, type NullMeaning, type ObjectTypeDetail } from "../../types";
 
@@ -151,19 +159,14 @@ const referenceCandidates = computed(() => props.objects);
 const enumValues = computed<AllowedValue[]>(() => editingAttribute.value?.allowedValues ?? []);
 const isEnumeration = computed(() => editingAttribute.value?.dataType === "Enumeration");
 const isReference = computed(() => editingAttribute.value?.dataType === "Reference");
-const unitLabel = computed(() => {
-	switch (editingAttribute.value?.dataType) {
-		case "Integer":
-		case "Decimal":
-			return "单位";
-		case "DateTime":
-			return "时间语义（时区 / 精度）";
-		default:
-			return "";
+const isNumeric = computed(() => editingAttribute.value?.dataType === "Integer" || editingAttribute.value?.dataType === "Decimal");
+const unitEnabled = computed({
+	get: () => isNumeric.value && typeof editingAttribute.value?.unit === "string",
+	set: (enabled: boolean) => {
+		const row = editingAttribute.value;
+		if (row && isNumeric.value) row.unit = enabled ? (row.unit ?? "") : null;
 	}
 });
-const unitPlaceholder = computed(() => (editingAttribute.value?.dataType === "DateTime" ? "如 UTC / 秒精度" : "如 ms、秒、台"));
-const unitHint = computed(() => (editingAttribute.value?.dataType === "DateTime" ? "日期时间须声明时区与精度，样例按 UTC、秒精度。" : "有量纲数值须声明单位与换算口径；无量纲可留空。"));
 const defaultKind = computed<"none" | "text" | "number" | "boolean" | "enum">(() => {
 	switch (editingAttribute.value?.dataType) {
 		case undefined:
@@ -264,7 +267,7 @@ function nullMeaningLabel(meaning: NullMeaning | null | undefined) {
 	return NULL_LABELS[meaning] ?? meaning;
 }
 function enumOptionLabel(value: AllowedValue) {
-	return value.meaning ? value.code + "（" + value.meaning + "）" : value.code;
+	return enumValueText(value);
 }
 function optionLabel(row: GraphObject) {
 	return row.name + "（" + row.id + "）";
@@ -349,7 +352,7 @@ function changeType(next: DataType) {
 		delete row.referenceTarget;
 		delete row.relationRef;
 	}
-	if (next !== "Integer" && next !== "Decimal" && next !== "DateTime") delete row.unit;
+	if (previous === "DateTime" || next === "DateTime" || (next !== "Integer" && next !== "Decimal")) row.unit = null;
 	defaultError.value = "";
 	validationError.value = "";
 	feedback.value = "类型已由" + typeLabel(previous) + "调整为" + typeLabel(next) + "，不相关配置已清空";
@@ -430,6 +433,8 @@ function validate(): string | null {
 		if (seen.has(row.id)) return fail(row, "属性标识重复：" + row.id);
 		seen.add(row.id);
 		if (!row.name.trim()) return fail(row, "属性 " + row.id + " 的属性名不能为空");
+		if ((row.dataType === "Integer" || row.dataType === "Decimal") && typeof row.unit === "string" && !row.unit.trim())
+			return fail(row, "属性 " + row.name + " 勾选单位后须填写单位内容");
 		if (row.displayAsName && (row.dataType !== "String" || row.cardinality.max !== 1)) return fail(row, "完整名称须使用单值文本属性");
 		if (row.displayAsName && ++displayNames > 1) return fail(row, "含继承属性在内只能指定一个完整名称属性");
 		const valueError = defaultValueError(row);
