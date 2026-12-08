@@ -25,6 +25,9 @@ public class FactController {
 		return FactResponses.ok(queries.graph(types, domains, q, mark, focus, hops, limit, includeSubtypes));
 	}
 	@GetMapping("/batches") public Map<String, Object> batches(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "30") int pageSize) { return FactResponses.ok(queries.batches(page, pageSize)); }
+	@PostMapping("/graph/query") public Map<String, Object> queryGraph(@RequestBody ObjectNode body) {
+		return FactResponses.ok(queries.queryGraph(GraphQueryPayload.parse(body)));
+	}
 	@PostMapping("/import") public Map<String, Object> importTopology(@RequestBody ObjectNode body,
 			@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) {
 		return FactResponses.ok(commands.importTopology(body, actor, revision));

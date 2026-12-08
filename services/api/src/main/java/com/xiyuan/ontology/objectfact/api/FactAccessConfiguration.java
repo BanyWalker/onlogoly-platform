@@ -13,7 +13,9 @@ public class FactAccessConfiguration implements WebMvcConfigurer {
 	@Override public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(new HandlerInterceptor() {
 			@Override public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-				if (!java.util.Set.of("GET", "HEAD", "OPTIONS").contains(request.getMethod()) && !"MODELER".equals(request.getHeader("X-Xiyuan-Role")))
+				boolean graphRead = "POST".equals(request.getMethod()) && handler instanceof org.springframework.web.method.HandlerMethod method
+					&& method.getBeanType() == FactController.class && method.getMethod().getName().equals("queryGraph");
+				if (!graphRead && !java.util.Set.of("GET", "HEAD", "OPTIONS").contains(request.getMethod()) && !"MODELER".equals(request.getHeader("X-Xiyuan-Role")))
 					throw new FactException(403, "OF_FORBIDDEN", "此操作仅建模人员可执行");
 				return true;
 			}

@@ -31,6 +31,7 @@ public class FactStorage {
 	private FileChannel channel;
 	private FileLock lock;
 	private ObjectNode state;
+	private FactReadSnapshot readSnapshot;
 	private String disabledReason;
 
 	@Autowired
@@ -100,9 +101,17 @@ public class FactStorage {
 			throw new IllegalStateException("实例事实标识序列损坏");
 	}
 
-	public synchronized <T> T read(Function<ObjectNode, T> action) {
+	public <T> T read(Function<ObjectNode, T> action) {
+		ObjectNode committed;
+		synchronized (this) { available(); committed = state; }
+		return action.apply(committed.deepCopy());
+	}
+
+	/** Reuse indexes for a revision, without copying facts or the ledger on each read. */
+	public synchronized FactReadSnapshot snapshot() {
 		available();
-		return action.apply(state.deepCopy());
+		if (readSnapshot == null) readSnapshot = new FactReadSnapshot(state);
+		return readSnapshot;
 	}
 
 	public synchronized <T> T write(Long expectedRevision, Function<ObjectNode, T> action) {
@@ -113,9 +122,12 @@ public class FactStorage {
 		T result = action.apply(candidate);
 		candidate.put("revision", state.path("revision").asLong() + 1);
 		verify(candidate);
-		try { atomicWrite(authority, mapper.writeValueAsBytes(candidate)); }
+		// A callback/result may retain candidate references. Never publish them as storage state.
+		ObjectNode committed = candidate.deepCopy();
+		try { atomicWrite(authority, mapper.writeValueAsBytes(committed)); }
 		catch (Exception error) { throw new FactException(500, "OF_STORAGE_FAILED", "事实提交失败，既有数据未修改"); }
-		state = candidate;
+		state = committed;
+		readSnapshot = null;
 		project();
 		return result;
 	}

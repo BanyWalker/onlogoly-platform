@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import com.xiyuan.ontology.objectfact.api.FactException;
 import com.xiyuan.ontology.objectfact.storage.FactStorage;
+import tools.jackson.databind.node.ObjectNode;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FactStorageTests {
@@ -37,6 +38,53 @@ class FactStorageTests {
 		FactStorage storage = new FactStorage(directory);
 		assertThrows(IllegalArgumentException.class, () -> storage.write(null, state -> { state.put("uncommitted", true); throw new IllegalArgumentException("validation rejected"); }));
 		assertFalse(storage.read(state -> state.has("uncommitted")).booleanValue()); storage.close();
+	}
+
+	@Test void indexedSnapshotsAreReusedDetachedAndInvalidatedOnlyAfterPublication() throws Exception {
+		Files.createDirectories(directory.resolve(".facts-store"));
+		try (var input = getClass().getResourceAsStream("/fix-graph-001/facts.json")) { Files.copy(input, directory.resolve(".facts-store/current.json")); }
+		FactStorage storage = new FactStorage(directory);
+		var before = storage.snapshot(); assertSame(before, storage.snapshot());
+		before.instance("INST-000001").put("displayName", "external mutation");
+		before.relation("RELI-000001").put("targetInstanceId", "external mutation");
+		assertEquals("A", before.instance("INST-000001").path("displayName").asString());
+		assertEquals("INST-000002", before.relation("RELI-000001").path("targetInstanceId").asString());
+		ObjectNode escaped = storage.write(null, state -> {
+			ObjectNode instance = (ObjectNode) state.path("instances").get(0); instance.put("displayName", "committed"); return instance;
+		});
+		escaped.put("displayName", "external mutation");
+		var after = storage.snapshot(); assertNotSame(before, after); assertEquals(before.revision() + 1, after.revision());
+		assertEquals("A", before.instance("INST-000001").path("displayName").asString());
+		assertEquals("committed", after.instance("INST-000001").path("displayName").asString());
+		assertThrows(IllegalArgumentException.class, () -> storage.write(null, state -> { state.putArray("instances"); throw new IllegalArgumentException(); }));
+		assertSame(after, storage.snapshot());
+		storage.close();
+		FactStorage restarted = new FactStorage(directory); assertEquals("committed", restarted.snapshot().instance("INST-000001").path("displayName").asString()); restarted.close();
+	}
+
+	@Test void failedPublicationKeepsTheExactCachedRevision() {
+		FaultyStorage storage = new FaultyStorage(directory); var before = storage.snapshot(); storage.fail = true;
+		assertThrows(FactException.class, () -> storage.write(null, state -> null));
+		assertSame(before, storage.snapshot()); storage.close();
+	}
+
+	@Test void readCallbacksDoNotHoldTheWriterMonitorAndRetainOneRevision() throws Exception {
+		FactStorage storage = new FactStorage(directory);
+		var entered = new java.util.concurrent.CountDownLatch(1);
+		var release = new java.util.concurrent.CountDownLatch(1);
+		try (var executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+			var read = executor.submit(() -> storage.read(state -> {
+				entered.countDown();
+				try { if (!release.await(5, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException("reader timed out"); }
+				catch (InterruptedException error) { Thread.currentThread().interrupt(); throw new IllegalStateException(error); }
+				return state.path("revision").asLong();
+			}));
+			assertTrue(entered.await(5, java.util.concurrent.TimeUnit.SECONDS));
+			try { executor.submit(() -> storage.write(null, state -> null)).get(3, java.util.concurrent.TimeUnit.SECONDS); }
+			finally { release.countDown(); }
+			assertEquals(0, read.get(3, java.util.concurrent.TimeUnit.SECONDS));
+			assertEquals(1, storage.snapshot().revision());
+		} finally { release.countDown(); storage.close(); }
 	}
 
 	@Test void staleRevisionRejectsBeforeMutationAndReadSnapshotsCannotWrite() {

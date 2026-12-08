@@ -261,6 +261,32 @@ class ObjectFactIntegrationTests {
 		assertEquals(1, data(get("/api/v1/facts/batches"), 200).path("total").asInt()); data(get("/api/v1/facts/instances").param("page", "0"), 400);
 	}
 
+	@Test void graphQueryIsReadOnlyForViewersAndReturnsAnExplainedDirectedPath() throws Exception {
+		imported(); long before = revision();
+		ObjectNode request = json("{\"mode\":\"SHORTEST_PATH\",\"direction\":\"OUT\",\"maxDepth\":6}");
+		request.put("source", id("alt1")); request.put("target", id("svc1"));
+		JsonNode result = data(post("/api/v1/facts/graph/query").header("X-Xiyuan-Role", "VIEWER").contentType(APPLICATION_JSON).content(request.toString()), 200);
+		assertTrue(result.path("found").asBoolean()); assertFalse(result.path("truncated").asBoolean());
+		assertEquals(1, result.path("paths").get(0).path("depth").asInt()); assertEquals(2, result.path("nodes").size());
+		assertEquals(1, result.path("edges").size()); assertFalse(result.path("edges").get(0).has("binding"));
+		assertTrue(result.path("modelVersion").asLong() > 0); assertEquals(before, revision());
+		request.put("direction", "IN");
+		assertFalse(data(post("/api/v1/facts/graph/query").contentType(APPLICATION_JSON).content(request.toString()), 200).path("found").asBoolean());
+		request.put("source", "INST-999999");
+		data(post("/api/v1/facts/graph/query").contentType(APPLICATION_JSON).content(request.toString()), 404);
+		data(post("/api/v1/facts/graph/query").contentType(APPLICATION_JSON).content("{\"source\":1}"), 400);
+		assertEquals(before, revision());
+	}
+
+	@Test void modelChangesRefreshQueryMetadataWithoutChangingTheFactRevision() throws Exception {
+		imported(); String service = id("svc1"); var snapshot = facts.snapshot(); long revision = revision();
+		queries.detail(service);
+		changeObject("OBJ-OF-SERVICE", object -> object.put("name", "Updated service type"));
+		assertSame(snapshot, facts.snapshot());
+		assertEquals("Updated service type", queries.detail(service).path("typeName").asString());
+		assertEquals(revision, revision());
+	}
+
 	@Test void acNfr001_searchP95At5000InstancesAnd10000Relations() throws Exception {
 		models.write("ENV-OM-001", session -> {
 			ObjectNode relation = json("{\"id\":\"REL-OF-SERVICE-LOAD\",\"name\":\"load link\",\"sourceType\":\"OBJ-OF-SERVICE\",\"targetType\":\"OBJ-OF-SERVICE\",\"sourceCardinality\":{\"min\":0,\"max\":\"N\"},\"targetCardinality\":{\"min\":0,\"max\":\"N\"},\"domainId\":\"DOMAIN-OF-OPS\",\"status\":\"active\"}");

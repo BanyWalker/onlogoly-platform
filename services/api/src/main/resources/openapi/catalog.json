@@ -3917,6 +3917,258 @@
             }
           }
         }
+      },
+      "GraphQueryStep": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "依序重复的路径模式；nodeTypes限制本步骤到达的节点类型。",
+        "properties": {
+          "relationTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "OUT",
+              "IN",
+              "BOTH"
+            ],
+            "default": "OUT"
+          },
+          "nodeTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "GraphNodeFilter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "property"
+        ],
+        "description": "对指定类型的节点应用标量属性条件；其他类型放行。缺失/null/带nullReason的值不匹配。日期使用相同格式的ISO日期字符串比较。",
+        "properties": {
+          "nodeTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "property": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "EQ",
+              "LT",
+              "LTE",
+              "GT",
+              "GTE",
+              "EXISTS"
+            ],
+            "default": "EQ"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "EXISTS时省略，其余算子必填"
+          }
+        }
+      },
+      "GraphQueryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source"
+        ],
+        "description": "存储无关的有界图查询。resultTypes仅筛选终点，保留解释路径的中间节点。pattern循环匹配，只有完整模式边界可以成为结果。",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "NEIGHBORS",
+              "REACHABLE",
+              "PATHS",
+              "SHORTEST_PATH"
+            ],
+            "default": "REACHABLE"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string",
+            "description": "PATHS和SHORTEST_PATH必填"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "OUT",
+              "IN",
+              "BOTH"
+            ],
+            "default": "OUT"
+          },
+          "relationTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "resultTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "pattern": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "$ref": "#/components/schemas/GraphQueryStep"
+            }
+          },
+          "nodeFilters": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/GraphNodeFilter"
+            }
+          },
+          "minDepth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32,
+            "default": 1
+          },
+          "maxDepth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32,
+            "default": 6,
+            "description": "物理边数；NEIGHBORS必须为1，默认1"
+          },
+          "maxNodes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 500
+          },
+          "maxPaths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 100,
+            "description": "仅限制PATHS模式；SHORTEST_PATH返回一条最短路径"
+          },
+          "maxExpansions": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "default": 10000
+          }
+        },
+        "example": {
+          "mode": "SHORTEST_PATH",
+          "source": "INST-000001",
+          "target": "INST-000003",
+          "direction": "OUT",
+          "maxDepth": 8
+        }
+      },
+      "GraphQueryResult": {
+        "type": "object",
+        "description": "有界查询结果。NEIGHBORS/REACHABLE为每个匹配终点返回一条见证路径；PATHS枚举简单路径；SHORTEST_PATH返回一条边数最短的简单路径。nodes/edges为返回路径的并集。truncated=true时未找到路径不代表不可达。",
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "modelVersion": {
+            "type": "integer"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "found": {
+            "type": "boolean",
+            "description": "本次是否返回至少一条路径"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "stopReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "MAX_NODES",
+              "MAX_PATHS",
+              "MAX_EXPANSIONS",
+              null
+            ]
+          },
+          "expansions": {
+            "type": "integer"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactInstance"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "depth": {
+                  "type": "integer"
+                },
+                "nodeIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "relationIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -6319,6 +6571,18 @@
         "400",
         "404",
         "409",
+        "503"
+      ]
+    },
+    "FactController.queryGraph.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "执行只读图查询",
+      "description": "查看者可调用的只读POST，不修改事实或操作流水。支持邻居、可达性、简单路径和最短路径，限定方向、关系类型、重复路径模式及标量属性条件。返回事实修订和模型版本；预算截断不等于查询无结果。日期等业务字段由请求声明，平台不内置行业语义。",
+      "requestSchema": "GraphQueryRequest",
+      "responseSchema": "GraphQueryResult",
+      "errors": [
+        "400",
+        "404",
         "503"
       ]
     }

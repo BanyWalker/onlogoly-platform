@@ -58,6 +58,47 @@ String属性支持`textFormat=singleline/multiline`和`displayAsName`。文本�
 
 `GET /api/v1/facts/graph` 支持 `types`、`domains`、`q`、`mark`、`focus`、`hops`、`limit`；`q`（业务标识 / 名称）与 `mark`（一致性标记）和实例查询共用筛选逻辑。筛选发生在节点数量截断之前，返回 `total` 为匹配节点数，边仅保留两端都在返回节点内的关系。
 
+`POST /api/v1/facts/graph/query` 提供独立的只读图查询，查看者可以调用，不要求写入角色或 `If-Match`，不产生事实修订或操作流水。请求和结果的完整 Schema 已加入 Swagger。旧 GET 图接口的筛选、0～3跳和截断语义继续保留。
+
+| 字段 | 含义 |
+| --- | --- |
+| `mode` | `NEIGHBORS`邻居、`REACHABLE`可达节点、`PATHS`简单路径、`SHORTEST_PATH`一条边数最短的简单路径；默认`REACHABLE` |
+| `source` / `target` | 稳定实例ID；路径和最短路径模式必须提供`target`，不存在返回404 |
+| `direction` / `relationTypes` | `OUT`、`IN`、`BOTH`，默认出向；关系类型ID白名单，空集合表示不限 |
+| `resultTypes` | 仅筛选路径终点，不排除路径经过的中间类型；精确匹配类型ID，不自动展开继承 |
+| `pattern` | 步骤数组，每步声明`relationTypes`、`direction`、到达节点的`nodeTypes`；循环重复整个模式，只有完整模式边界可以成为结果 |
+| `nodeFilters` | 属性条件数组：`nodeTypes`限定适用类型，`property`为业务属性名称，`operator`为`EQ/LT/LTE/GT/GTE/EXISTS`，其余算子还需标量`value`；条件按AND组合 |
+| `minDepth` / `maxDepth` | 物理边数，默认1～6，最大32；邻居模式最大深度固定1；允许最小深度0，源等于目标时可以返回零长度路径 |
+| `maxNodes` / `maxPaths` / `maxExpansions` | 返回节点上限1～500；PATHS路径上限1～100；检查邻接边预算1～100000；默认500/100/10000 |
+
+查询按请求声明的属性条件处理日期、数值等信息，不识别特定行业字段。数值按十进制比较；字符串按字典序比较，日期范围需使用同格式的ISO日期。缺失、null及带`nullReason`的对象值不会当成0或空字符串参与比较。`nodeFilters`会应用于源节点和沿途所有适用类型；未指定`nodeTypes`时适用于全部节点。支持标量属性，不支持嵌套属性路径、脚本或自动业务推理。
+
+例如，下面的通用请求将两个关系步骤作为一组，重复搜索最多4条边，并限制中间观测对象的日期。对象和关系标识、属性名称均由请求数据提供，调用时须替换为工作空间中的实际值。
+
+```json
+{
+  "mode": "PATHS",
+  "source": "INST-000001",
+  "target": "INST-000005",
+  "maxDepth": 4,
+  "pattern": [
+    {"relationTypes": ["REL-HAS"], "direction": "OUT", "nodeTypes": ["OBJ-OBSERVATION"]},
+    {"relationTypes": ["REL-TO"], "direction": "OUT", "nodeTypes": ["OBJ-ENTITY"]}
+  ],
+  "nodeFilters": [
+    {"nodeTypes": ["OBJ-OBSERVATION"], "property": "observedOn", "operator": "EQ", "value": "2024-12-31"}
+  ]
+}
+```
+
+响应包含`revision`、`modelVersion`、`nodes`、`edges`、`paths`及`found`。路径中的`nodeIds`和`relationIds`按经过顺序排列；不重复节点，避免循环导致无限搜索。邻居和可达查询为每个匹配终点返回一条见证路径，结果图是这些路径的并集，不是完整诱导子图，也不枚举平行边的全部变体。PATHS则按关系ID区分平行路径。`resultTypes`不匹配的中间节点仍在结果图中用于解释路径。
+
+达到节点、路径或扩展预算时，返回`truncated=true`和`stopReason=MAX_NODES/MAX_PATHS/MAX_EXPANSIONS`。截断结果中的`found=false`不能证明不可达。最大深度是查询范围，范围内没有路径且没有预算截断时返回`truncated=false`。路径模式或最小深度要求保留不同到达路径时，搜索可能较快触及扩展预算，应优先缩小关系、类型和属性条件。
+
+图核心位于`objectfact.graph`，`GraphQuery`、`GraphSnapshot`及`IndexedGraphQuery`不依赖Spring、Jackson或具体持久化。JSON适配器为每个事实修订缓存一个`FactReadSnapshot`，复用实例、关系、类型计数和入出边索引。详情、引用、列表、画布、流水及新图查询均按需复制返回项，不再每次深拷贝整个事实和流水；查询使用当前模型快照组装类型/领域信息，不仅按事实修订缓存展示元数据。
+
+专项验证：`mvn -B -ntp "-Dtest=GraphQueryTests,FactStorageTests,ObjectFactIntegrationTests,FactModuleIsolationTests,ApiDocumentationTests" test`。所有测试均使用隔离数据。
+
 事实存储采用 `.facts-store/current.json` 同时提交当前数据与只增流水，根目录 `object-facts.json`、`fact-batches.jsonl` 为查看副本；备份须包含 `.facts-store`。实例事实与模型定义隔离，模型通过公开 `ModelingReadFacade` 快照读取。详细实施契约与案例映射见 [PLAN-OF-001](../../../曦元本体平台SDD开发/03_任务与实施/PLAN-OF-001_对象实例建模实施记录.md)。新增或修改后端代码后须重启进程。
 
 对象事实专项验证可执行 `mvnw.cmd -B -ntp "-Dtest=ObjectFactIntegrationTests,FactStorageTests,FactModuleIsolationTests,ObjectFactHttpSmokeTests" test`。测试使用隔离工作空间与 `src/test/resources/fix-of-001/` 模型/拓扑，不修改开发工作空间。

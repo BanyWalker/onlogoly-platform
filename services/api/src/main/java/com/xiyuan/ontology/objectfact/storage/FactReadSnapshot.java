@@ -1,0 +1,57 @@
+package com.xiyuan.ontology.objectfact.storage;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.xiyuan.ontology.objectfact.graph.GraphSnapshot;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/** One committed revision. Mutable JSON is private; accessors detach only requested values. */
+public final class FactReadSnapshot {
+	private final ObjectNode state;
+	private final Map<String, JsonNode> instances = new LinkedHashMap<>(), relations = new LinkedHashMap<>();
+	private final Map<String, Integer> typeCounts = new LinkedHashMap<>();
+	private final GraphSnapshot graph;
+
+	FactReadSnapshot(ObjectNode committed) {
+		state = committed;
+		List<GraphSnapshot.Node> nodes = new ArrayList<>();
+		List<GraphSnapshot.Edge> edges = new ArrayList<>();
+		for (JsonNode instance : state.path("instances")) {
+			String id = instance.path("instanceId").asString(), type = instance.path("objectTypeRef").asString();
+			instances.put(id, instance); typeCounts.merge(type, 1, Integer::sum);
+			Map<String, Object> properties = new LinkedHashMap<>();
+			instance.path("propertyValues").properties().forEach(entry -> {
+				JsonNode value = entry.getValue();
+				if (value.isString()) properties.put(entry.getKey(), value.asString());
+				else if (value.isNumber()) properties.put(entry.getKey(), new BigDecimal(value.asString()));
+				else if (value.isBoolean()) properties.put(entry.getKey(), value.asBoolean());
+			});
+			nodes.add(new GraphSnapshot.Node(id, type, properties));
+		}
+		for (JsonNode edge : state.path("relationInstances")) {
+			String id = edge.path("relationId").asString(); relations.put(id, edge);
+			edges.add(new GraphSnapshot.Edge(id, edge.path("relationTypeRef").asString(), edge.path("sourceInstanceId").asString(), edge.path("targetInstanceId").asString()));
+		}
+		graph = new GraphSnapshot(revision(), nodes, edges);
+	}
+	public long revision() { return state.path("revision").asLong(); }
+	public int instanceCount() { return instances.size(); }
+	public int relationCount() { return relations.size(); }
+	public Map<String, Integer> typeCounts() { return Collections.unmodifiableMap(typeCounts); }
+	public GraphSnapshot graph() { return graph; }
+	public ObjectNode instance(String id) { JsonNode value = instances.get(id); return value == null ? null : (ObjectNode) value.deepCopy(); }
+	public ObjectNode relation(String id) { JsonNode value = relations.get(id); return value == null ? null : (ObjectNode) value.deepCopy(); }
+	public boolean hasMark(String id, String mark) {
+		for (JsonNode flag : instances.get(id).path("marks")) if (mark.equals(flag.path("markKind").asString())) return true;
+		return false;
+	}
+	public JsonNode lastCheck() { return state.path("lastCheck").deepCopy(); }
+	public int recordCount() { return state.path("records").size(); }
+	public JsonNode record(int index) { return state.path("records").get(index).deepCopy(); }
+}

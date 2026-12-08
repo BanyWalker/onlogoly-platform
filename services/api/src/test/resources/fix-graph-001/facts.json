@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0", "kind": "object-facts", "revision": 0,
+  "meta": {"idSequence": {"instance": 7, "relation": 10, "operation": 0, "batch": 0}},
+  "instances": [
+    {"instanceId":"INST-000001","objectTypeRef":"NODE","displayName":"A","propertyValues":{},"businessIdentity":{},"sourceRef":"graph-fixture"},
+    {"instanceId":"INST-000002","objectTypeRef":"OBSERVATION","displayName":"B","propertyValues":{"observedOn":"2024-12-31","ratio":45.789340},"businessIdentity":{},"sourceRef":"graph-fixture"},
+    {"instanceId":"INST-000003","objectTypeRef":"NODE","displayName":"C","propertyValues":{},"businessIdentity":{},"sourceRef":"graph-fixture"},
+    {"instanceId":"INST-000004","objectTypeRef":"OBSERVATION","displayName":"D","propertyValues":{"observedOn":"2025-12-31"},"businessIdentity":{},"sourceRef":"graph-fixture"},
+    {"instanceId":"INST-000005","objectTypeRef":"NODE","displayName":"E","propertyValues":{},"businessIdentity":{},"sourceRef":"graph-fixture"},
+    {"instanceId":"INST-000006","objectTypeRef":"NODE","displayName":"F","propertyValues":{},"businessIdentity":{},"sourceRef":"graph-fixture"},
+    {"instanceId":"INST-000007","objectTypeRef":"NODE","displayName":"G","propertyValues":{},"businessIdentity":{},"sourceRef":"graph-fixture"}
+  ],
+  "relationInstances": [
+    {"relationId":"RELI-000001","relationTypeRef":"HAS","sourceInstanceId":"INST-000001","targetInstanceId":"INST-000002"},
+    {"relationId":"RELI-000002","relationTypeRef":"TO","sourceInstanceId":"INST-000002","targetInstanceId":"INST-000003"},
+    {"relationId":"RELI-000003","relationTypeRef":"HAS","sourceInstanceId":"INST-000003","targetInstanceId":"INST-000004"},
+    {"relationId":"RELI-000004","relationTypeRef":"TO","sourceInstanceId":"INST-000004","targetInstanceId":"INST-000005"},
+    {"relationId":"RELI-000005","relationTypeRef":"CONTROL","sourceInstanceId":"INST-000001","targetInstanceId":"INST-000005"},
+    {"relationId":"RELI-000006","relationTypeRef":"TO","sourceInstanceId":"INST-000002","targetInstanceId":"INST-000005"},
+    {"relationId":"RELI-000007","relationTypeRef":"BACK","sourceInstanceId":"INST-000003","targetInstanceId":"INST-000001"},
+    {"relationId":"RELI-000008","relationTypeRef":"SELF","sourceInstanceId":"INST-000005","targetInstanceId":"INST-000005"},
+    {"relationId":"RELI-000009","relationTypeRef":"HAS","sourceInstanceId":"INST-000001","targetInstanceId":"INST-000002"},
+    {"relationId":"RELI-000010","relationTypeRef":"OTHER","sourceInstanceId":"INST-000001","targetInstanceId":"INST-000006"}
+  ],
+  "records": []
+}
