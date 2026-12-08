@@ -2,6 +2,8 @@
 
 本次实现把存储依赖收敛到 `modeling.storage.ModelStorage`。当前注册 `JsonModelStorage`，前端、Controller、接口路径和完整 JSON 导出格式保持兼容。PostgreSQL/图数据库适配器仍需实现后才能选择；`postgres` profile 只启用数据源，并不自动替换模型存储。
 
+业务模型只以JSON等数据保存。公司研究等模型的对象、属性、关系、继承、枚举及离线业务约束不定义在Java、TS或Python代码中；平台代码只提供通用操作及校验能力。版本化交换包见`ontology/model-packages/<package>/manifest.json`，运行权威仍是下述工作空间提交链。旧专用生成和迁移脚本已停用，边界检查见[模型数据工具](../../tools/model-data/README.md)。
+
 ## 代码边界
 
 ```text

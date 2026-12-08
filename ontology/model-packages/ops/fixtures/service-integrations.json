@@ -1,0 +1,4666 @@
+{
+  "apiServices": [
+    {
+      "id": "API-CMDB-ASSET",
+      "name": "CMDB 资产查询服务",
+      "definition": "查询主机资产、服务实例和应用依赖，支撑故障定位与影响分析（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "配置管理团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "version": "v1",
+      "baseUrl": "https://cmdb-api.example.invalid",
+      "environment": "测试",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "API_KEY",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "endpoints": [
+        {
+          "id": "EP-CMDB-HOSTS",
+          "name": "查询主机资产",
+          "definition": "按环境和主机状态分页查询资产清单",
+          "method": "GET",
+          "path": "/api/v1/hosts",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "environment",
+                "in": "query",
+                "required": false,
+                "description": "运行环境",
+                "schema": {
+                  "type": "string",
+                  "description": "运行环境",
+                  "examples": [
+                    "production"
+                  ],
+                  "enum": [
+                    "production",
+                    "staging",
+                    "test"
+                  ]
+                }
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "required": false,
+                "description": "返回记录上限",
+                "schema": {
+                  "type": "integer",
+                  "description": "返回记录上限",
+                  "examples": [
+                    20
+                  ],
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 20
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "hostId": {
+                                    "type": "string"
+                                  },
+                                  "hostname": {
+                                    "type": "string"
+                                  },
+                                  "ip": {
+                                    "type": "string"
+                                  },
+                                  "environment": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "cpuCores": {
+                                    "type": "integer"
+                                  },
+                                  "memoryGb": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "hostId",
+                                  "hostname",
+                                  "ip",
+                                  "environment",
+                                  "status",
+                                  "cpuCores",
+                                  "memoryGb"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "items"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "total": 2,
+                        "items": [
+                          {
+                            "hostId": "HOST-OPS-001",
+                            "hostname": "payment-node-01",
+                            "ip": "192.0.2.11",
+                            "environment": "test",
+                            "status": "RUNNING",
+                            "cpuCores": 16,
+                            "memoryGb": 64
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-CMDB-INSTANCES",
+          "name": "查询服务实例",
+          "definition": "查询业务服务的实例部署、健康状态和所属主机",
+          "method": "GET",
+          "path": "/api/v1/services/{serviceId}/instances",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "serviceId",
+                "in": "path",
+                "required": true,
+                "description": "业务服务标识",
+                "schema": {
+                  "type": "string",
+                  "description": "业务服务标识",
+                  "examples": [
+                    "SVC-PAYMENT"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "serviceId": {
+                              "type": "string"
+                            },
+                            "instances": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "instanceId": {
+                                    "type": "string"
+                                  },
+                                  "hostId": {
+                                    "type": "string"
+                                  },
+                                  "health": {
+                                    "type": "string"
+                                  },
+                                  "version": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "instanceId",
+                                  "hostId",
+                                  "health",
+                                  "version"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "serviceId",
+                            "instances"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "serviceId": "SVC-PAYMENT",
+                        "instances": [
+                          {
+                            "instanceId": "INST-PAY-001",
+                            "hostId": "HOST-OPS-001",
+                            "health": "HEALTHY",
+                            "version": "2.6.1"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-CMDB-DEPENDENCIES",
+          "name": "查询应用依赖",
+          "definition": "读取应用的上下游服务依赖及数据库关联",
+          "method": "GET",
+          "path": "/api/v1/applications/{applicationId}/dependencies",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "applicationId",
+                "in": "path",
+                "required": true,
+                "description": "应用标识",
+                "schema": {
+                  "type": "string",
+                  "description": "应用标识",
+                  "examples": [
+                    "APP-PAYMENT"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "applicationId": {
+                              "type": "string"
+                            },
+                            "nodes": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "edges": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "source": {
+                                    "type": "string"
+                                  },
+                                  "target": {
+                                    "type": "string"
+                                  },
+                                  "relation": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "source",
+                                  "target",
+                                  "relation"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "applicationId",
+                            "nodes",
+                            "edges"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "applicationId": "APP-PAYMENT",
+                        "nodes": [
+                          "SVC-PAYMENT",
+                          "SVC-ORDER",
+                          "DB-PAYMENT"
+                        ],
+                        "edges": [
+                          {
+                            "source": "SVC-PAYMENT",
+                            "target": "DB-PAYMENT",
+                            "relation": "CONNECTS_TO"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "API-OBS-METRICS",
+      "name": "监控指标查询服务",
+      "definition": "读取主机与服务时序指标、可用性和 SLO，支撑运行态评估（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "可观测平台团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "version": "v1",
+      "baseUrl": "https://metrics-api.example.invalid",
+      "environment": "测试",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "endpoints": [
+        {
+          "id": "EP-METRICS-RANGE",
+          "name": "查询指标时序",
+          "definition": "按指标表达式和时间范围查询时序数据",
+          "method": "GET",
+          "path": "/api/v1/metrics/range",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "query",
+                "in": "query",
+                "required": true,
+                "description": "指标查询表达式",
+                "schema": {
+                  "type": "string",
+                  "description": "指标查询表达式",
+                  "examples": [
+                    "cpu_usage_percent{service_id=\"SVC-PAYMENT\"}"
+                  ]
+                }
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "required": true,
+                "description": "开始时间（含时区）",
+                "schema": {
+                  "type": "string",
+                  "description": "开始时间（含时区）",
+                  "examples": [
+                    "2026-10-13T09:00:00+08:00"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              {
+                "name": "end",
+                "in": "query",
+                "required": true,
+                "description": "结束时间（含时区）",
+                "schema": {
+                  "type": "string",
+                  "description": "结束时间（含时区）",
+                  "examples": [
+                    "2026-10-13T10:00:00+08:00"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "metric": {
+                              "type": "string"
+                            },
+                            "unit": {
+                              "type": "string"
+                            },
+                            "points": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "timestamp": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "timestamp",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "metric",
+                            "unit",
+                            "points"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "metric": "cpu_usage_percent",
+                        "unit": "%",
+                        "points": [
+                          {
+                            "timestamp": "2026-10-13T09:00:00+08:00",
+                            "value": 68.5
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-METRICS-HEALTH",
+          "name": "查询服务健康",
+          "definition": "汇总服务请求量、错误率和 P95 延迟",
+          "method": "GET",
+          "path": "/api/v1/services/{serviceId}/health",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "serviceId",
+                "in": "path",
+                "required": true,
+                "description": "业务服务标识",
+                "schema": {
+                  "type": "string",
+                  "description": "业务服务标识",
+                  "examples": [
+                    "SVC-PAYMENT"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "serviceId": {
+                              "type": "string"
+                            },
+                            "health": {
+                              "type": "string"
+                            },
+                            "requestRate": {
+                              "type": "integer"
+                            },
+                            "errorRate": {
+                              "type": "number"
+                            },
+                            "p95LatencyMs": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "serviceId",
+                            "health",
+                            "requestRate",
+                            "errorRate",
+                            "p95LatencyMs"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "serviceId": "SVC-PAYMENT",
+                        "health": "DEGRADED",
+                        "requestRate": 1250,
+                        "errorRate": 0.012,
+                        "p95LatencyMs": 320
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-METRICS-SLO",
+          "name": "查询 SLO 达成率",
+          "definition": "查询服务可用性目标、达成率和错误预算",
+          "method": "GET",
+          "path": "/api/v1/services/{serviceId}/slo",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "serviceId",
+                "in": "path",
+                "required": true,
+                "description": "业务服务标识",
+                "schema": {
+                  "type": "string",
+                  "description": "业务服务标识",
+                  "examples": [
+                    "SVC-PAYMENT"
+                  ]
+                }
+              },
+              {
+                "name": "window",
+                "in": "query",
+                "required": false,
+                "description": "统计窗口",
+                "schema": {
+                  "type": "string",
+                  "description": "统计窗口",
+                  "examples": [
+                    "7d"
+                  ],
+                  "enum": [
+                    "1d",
+                    "7d",
+                    "30d"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "target": {
+                              "type": "number"
+                            },
+                            "availability": {
+                              "type": "number"
+                            },
+                            "errorBudgetRemainingPercent": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "target",
+                            "availability",
+                            "errorBudgetRemainingPercent"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "target": 99.95,
+                        "availability": 99.97,
+                        "errorBudgetRemainingPercent": 60
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "API-ALERT-CENTER",
+      "name": "告警事件管理服务",
+      "definition": "查询告警事件、读取关联详情并确认接单，串联异常发现与处置（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "监控值班团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "version": "v1",
+      "baseUrl": "https://alerts-api.example.invalid",
+      "environment": "测试",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "endpoints": [
+        {
+          "id": "EP-ALERT-LIST",
+          "name": "查询活动告警",
+          "definition": "按严重级别、服务和状态筛选告警",
+          "method": "GET",
+          "path": "/api/v1/alerts",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "serviceId",
+                "in": "query",
+                "required": false,
+                "description": "业务服务标识",
+                "schema": {
+                  "type": "string",
+                  "description": "业务服务标识",
+                  "examples": [
+                    "SVC-PAYMENT"
+                  ]
+                }
+              },
+              {
+                "name": "severity",
+                "in": "query",
+                "required": false,
+                "description": "严重级别",
+                "schema": {
+                  "type": "string",
+                  "description": "严重级别",
+                  "examples": [
+                    "CRITICAL"
+                  ],
+                  "enum": [
+                    "CRITICAL",
+                    "MAJOR",
+                    "MINOR",
+                    "INFO"
+                  ]
+                }
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "required": false,
+                "description": "返回记录上限",
+                "schema": {
+                  "type": "integer",
+                  "description": "返回记录上限",
+                  "examples": [
+                    20
+                  ],
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 20
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "alertId": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "severity": {
+                                    "type": "string"
+                                  },
+                                  "serviceId": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "alertId",
+                                  "name",
+                                  "severity",
+                                  "serviceId",
+                                  "status"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "items"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "total": 1,
+                        "items": [
+                          {
+                            "alertId": "ALERT-OPS-001",
+                            "name": "支付服务错误率升高",
+                            "severity": "CRITICAL",
+                            "serviceId": "SVC-PAYMENT",
+                            "status": "OPEN"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-ALERT-DETAIL",
+          "name": "读取告警详情",
+          "definition": "查询告警触发规则、影响实例和处置时间线",
+          "method": "GET",
+          "path": "/api/v1/alerts/{alertId}",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "alertId",
+                "in": "path",
+                "required": true,
+                "description": "告警标识",
+                "schema": {
+                  "type": "string",
+                  "description": "告警标识",
+                  "examples": [
+                    "ALERT-OPS-001"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "alertId": {
+                              "type": "string"
+                            },
+                            "rule": {
+                              "type": "string"
+                            },
+                            "instanceIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "triggeredAt": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "alertId",
+                            "rule",
+                            "instanceIds",
+                            "triggeredAt",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "alertId": "ALERT-OPS-001",
+                        "rule": "error_rate > 1% for 5m",
+                        "instanceIds": [
+                          "INST-PAY-001"
+                        ],
+                        "triggeredAt": "2026-10-13T09:10:00+08:00",
+                        "status": "OPEN"
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-ALERT-ACK",
+          "name": "确认告警接单",
+          "definition": "登记告警处理人及接单说明",
+          "method": "POST",
+          "path": "/api/v1/alerts/{alertId}/acknowledgements",
+          "operationNature": "WRITE",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "alertId",
+                "in": "path",
+                "required": true,
+                "description": "告警标识",
+                "schema": {
+                  "type": "string",
+                  "description": "告警标识",
+                  "examples": [
+                    "ALERT-OPS-001"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "operator": {
+                        "type": "string",
+                        "description": "接单人标识",
+                        "examples": [
+                          "ops-demo"
+                        ]
+                      },
+                      "comment": {
+                        "type": "string",
+                        "description": "接单说明",
+                        "examples": [
+                          "已接单，排查数据库连接池"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "operator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "example": {
+                    "operator": "ops-demo",
+                    "comment": "已接单，排查数据库连接池"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "201": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "alertId": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "operator": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "alertId",
+                            "status",
+                            "operator"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "alertId": "ALERT-OPS-001",
+                        "status": "ACKNOWLEDGED",
+                        "operator": "ops-demo"
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "API-LOG-SEARCH",
+      "name": "日志检索服务",
+      "definition": "统一检索应用日志、聚合错误模式并读取调用链日志（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "日志平台团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "version": "v1",
+      "baseUrl": "https://logs-api.example.invalid",
+      "environment": "测试",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "endpoints": [
+        {
+          "id": "EP-LOG-SEARCH",
+          "name": "检索应用日志",
+          "definition": "按服务、关键词与时间区间检索日志",
+          "method": "GET",
+          "path": "/api/v1/logs",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "serviceId",
+                "in": "query",
+                "required": true,
+                "description": "业务服务标识",
+                "schema": {
+                  "type": "string",
+                  "description": "业务服务标识",
+                  "examples": [
+                    "SVC-PAYMENT"
+                  ]
+                }
+              },
+              {
+                "name": "keyword",
+                "in": "query",
+                "required": false,
+                "description": "日志关键词",
+                "schema": {
+                  "type": "string",
+                  "description": "日志关键词",
+                  "examples": [
+                    "connection timeout"
+                  ]
+                }
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "required": true,
+                "description": "开始时间（含时区）",
+                "schema": {
+                  "type": "string",
+                  "description": "开始时间（含时区）",
+                  "examples": [
+                    "2026-10-13T09:00:00+08:00"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              {
+                "name": "end",
+                "in": "query",
+                "required": true,
+                "description": "结束时间（含时区）",
+                "schema": {
+                  "type": "string",
+                  "description": "结束时间（含时区）",
+                  "examples": [
+                    "2026-10-13T10:00:00+08:00"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "required": false,
+                "description": "返回记录上限",
+                "schema": {
+                  "type": "integer",
+                  "description": "返回记录上限",
+                  "examples": [
+                    20
+                  ],
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 20
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "level": {
+                                    "type": "string"
+                                  },
+                                  "serviceId": {
+                                    "type": "string"
+                                  },
+                                  "timestamp": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  },
+                                  "traceId": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "level",
+                                  "serviceId",
+                                  "timestamp",
+                                  "message",
+                                  "traceId"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "items"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "total": 12,
+                        "items": [
+                          {
+                            "level": "ERROR",
+                            "serviceId": "SVC-PAYMENT",
+                            "timestamp": "2026-10-13T09:15:00+08:00",
+                            "message": "Database connection timeout",
+                            "traceId": "TRACE-OPS-001"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-LOG-ERRORS",
+          "name": "聚合错误日志",
+          "definition": "按错误指纹聚合服务异常日志和发生频次",
+          "method": "GET",
+          "path": "/api/v1/logs/error-groups",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "serviceId",
+                "in": "query",
+                "required": true,
+                "description": "业务服务标识",
+                "schema": {
+                  "type": "string",
+                  "description": "业务服务标识",
+                  "examples": [
+                    "SVC-PAYMENT"
+                  ]
+                }
+              },
+              {
+                "name": "start",
+                "in": "query",
+                "required": true,
+                "description": "开始时间（含时区）",
+                "schema": {
+                  "type": "string",
+                  "description": "开始时间（含时区）",
+                  "examples": [
+                    "2026-10-13T09:00:00+08:00"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              {
+                "name": "end",
+                "in": "query",
+                "required": true,
+                "description": "结束时间（含时区）",
+                "schema": {
+                  "type": "string",
+                  "description": "结束时间（含时区）",
+                  "examples": [
+                    "2026-10-13T10:00:00+08:00"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "groups": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "fingerprint": {
+                                    "type": "string"
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  },
+                                  "firstSeen": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "fingerprint",
+                                  "count",
+                                  "firstSeen"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "groups"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "groups": [
+                          {
+                            "fingerprint": "DB_CONNECTION_TIMEOUT",
+                            "count": 12,
+                            "firstSeen": "2026-10-13T09:10:00+08:00"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-LOG-TRACE",
+          "name": "查询调用链日志",
+          "definition": "通过 Trace 标识查询跨服务日志上下文",
+          "method": "GET",
+          "path": "/api/v1/traces/{traceId}/logs",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "traceId",
+                "in": "path",
+                "required": true,
+                "description": "调用链标识",
+                "schema": {
+                  "type": "string",
+                  "description": "调用链标识",
+                  "examples": [
+                    "TRACE-OPS-001"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "traceId": {
+                              "type": "string"
+                            },
+                            "entries": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "serviceId": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "serviceId",
+                                  "message"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "traceId",
+                            "entries"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "traceId": "TRACE-OPS-001",
+                        "entries": [
+                          {
+                            "serviceId": "SVC-ORDER",
+                            "message": "request payment"
+                          },
+                          {
+                            "serviceId": "SVC-PAYMENT",
+                            "message": "connection pool exhausted"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "API-CHANGE-RELEASE",
+      "name": "发布变更管理服务",
+      "definition": "查询变更计划、登记发布申请并跟踪发布流水线结果（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "发布管理团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "version": "v1",
+      "baseUrl": "https://release-api.example.invalid",
+      "environment": "测试",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "endpoints": [
+        {
+          "id": "EP-CHANGE-LIST",
+          "name": "查询变更计划",
+          "definition": "按服务和变更窗口读取待执行及历史变更",
+          "method": "GET",
+          "path": "/api/v1/changes",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "serviceId",
+                "in": "query",
+                "required": false,
+                "description": "业务服务标识",
+                "schema": {
+                  "type": "string",
+                  "description": "业务服务标识",
+                  "examples": [
+                    "SVC-PAYMENT"
+                  ]
+                }
+              },
+              {
+                "name": "environment",
+                "in": "query",
+                "required": false,
+                "description": "运行环境",
+                "schema": {
+                  "type": "string",
+                  "description": "运行环境",
+                  "examples": [
+                    "production"
+                  ],
+                  "enum": [
+                    "production",
+                    "staging",
+                    "test"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "changeId": {
+                                    "type": "string"
+                                  },
+                                  "serviceId": {
+                                    "type": "string"
+                                  },
+                                  "version": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "plannedAt": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "changeId",
+                                  "serviceId",
+                                  "version",
+                                  "status",
+                                  "plannedAt"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "items": [
+                          {
+                            "changeId": "CHG-OPS-001",
+                            "serviceId": "SVC-PAYMENT",
+                            "version": "2.6.2",
+                            "status": "APPROVED",
+                            "plannedAt": "2026-10-13T22:00:00+08:00"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-RELEASE-REQUEST",
+          "name": "登记发布申请",
+          "definition": "提交服务版本、部署环境和回退方案供审批",
+          "method": "POST",
+          "path": "/api/v1/releases",
+          "operationNature": "WRITE",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [],
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "serviceId": {
+                        "type": "string",
+                        "description": "业务服务标识",
+                        "examples": [
+                          "SVC-PAYMENT"
+                        ]
+                      },
+                      "version": {
+                        "type": "string",
+                        "description": "目标版本",
+                        "examples": [
+                          "2.6.2"
+                        ]
+                      },
+                      "environment": {
+                        "type": "string",
+                        "description": "运行环境",
+                        "examples": [
+                          "production"
+                        ],
+                        "enum": [
+                          "production",
+                          "staging",
+                          "test"
+                        ]
+                      },
+                      "rollbackPlan": {
+                        "type": "string",
+                        "description": "回退方案",
+                        "examples": [
+                          "回退到 2.6.1 并核验支付成功率"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "serviceId",
+                      "version",
+                      "environment",
+                      "rollbackPlan"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "example": {
+                    "serviceId": "SVC-PAYMENT",
+                    "version": "2.6.2",
+                    "environment": "production",
+                    "rollbackPlan": "回退到 2.6.1 并核验支付成功率"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "201": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "releaseId": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "releaseId",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "releaseId": "REL-OPS-001",
+                        "status": "PENDING_APPROVAL"
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-RELEASE-STATUS",
+          "name": "查询发布执行状态",
+          "definition": "读取部署阶段、发布进度和失败原因",
+          "method": "GET",
+          "path": "/api/v1/releases/{releaseId}",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "releaseId",
+                "in": "path",
+                "required": true,
+                "description": "发布记录标识",
+                "schema": {
+                  "type": "string",
+                  "description": "发布记录标识",
+                  "examples": [
+                    "REL-OPS-001"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "releaseId": {
+                              "type": "string"
+                            },
+                            "stage": {
+                              "type": "string"
+                            },
+                            "progress": {
+                              "type": "integer"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "healthyReplicas": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "releaseId",
+                            "stage",
+                            "progress",
+                            "status",
+                            "healthyReplicas"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "releaseId": "REL-OPS-001",
+                        "stage": "CANARY",
+                        "progress": 25,
+                        "status": "RUNNING",
+                        "healthyReplicas": 3
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "API-K8S-OPS",
+      "name": "容器集群运维服务",
+      "definition": "查询集群与工作负载状态并登记扩缩容操作（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "容器平台团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "version": "v1",
+      "baseUrl": "https://k8s-api.example.invalid",
+      "environment": "测试",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "endpoints": [
+        {
+          "id": "EP-K8S-CLUSTERS",
+          "name": "查询集群状态",
+          "definition": "读取集群版本、节点可用率和资源利用率",
+          "method": "GET",
+          "path": "/api/v1/clusters",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "clusterId": {
+                                    "type": "string"
+                                  },
+                                  "version": {
+                                    "type": "string"
+                                  },
+                                  "readyNodes": {
+                                    "type": "integer"
+                                  },
+                                  "totalNodes": {
+                                    "type": "integer"
+                                  },
+                                  "cpuUsagePercent": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "clusterId",
+                                  "version",
+                                  "readyNodes",
+                                  "totalNodes",
+                                  "cpuUsagePercent"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "items": [
+                          {
+                            "clusterId": "K8S-OPS-DEMO",
+                            "version": "demo",
+                            "readyNodes": 6,
+                            "totalNodes": 6,
+                            "cpuUsagePercent": 62
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-K8S-WORKLOADS",
+          "name": "查询工作负载",
+          "definition": "查询命名空间下的工作负载、副本数和健康状态",
+          "method": "GET",
+          "path": "/api/v1/clusters/{clusterId}/workloads",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "clusterId",
+                "in": "path",
+                "required": true,
+                "description": "集群标识",
+                "schema": {
+                  "type": "string",
+                  "description": "集群标识",
+                  "examples": [
+                    "K8S-OPS-DEMO"
+                  ]
+                }
+              },
+              {
+                "name": "namespace",
+                "in": "query",
+                "required": true,
+                "description": "命名空间",
+                "schema": {
+                  "type": "string",
+                  "description": "命名空间",
+                  "examples": [
+                    "payment"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "namespace": {
+                                    "type": "string"
+                                  },
+                                  "desiredReplicas": {
+                                    "type": "integer"
+                                  },
+                                  "readyReplicas": {
+                                    "type": "integer"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "namespace",
+                                  "desiredReplicas",
+                                  "readyReplicas",
+                                  "status"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "items": [
+                          {
+                            "name": "payment-api",
+                            "namespace": "payment",
+                            "desiredReplicas": 4,
+                            "readyReplicas": 3,
+                            "status": "DEGRADED"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-K8S-SCALE",
+          "name": "登记工作负载扩缩容",
+          "definition": "提交目标副本数、操作人和变更原因",
+          "method": "PATCH",
+          "path": "/api/v1/clusters/{clusterId}/namespaces/{namespace}/deployments/{deployment}/scale",
+          "operationNature": "WRITE",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "clusterId",
+                "in": "path",
+                "required": true,
+                "description": "集群标识",
+                "schema": {
+                  "type": "string",
+                  "description": "集群标识",
+                  "examples": [
+                    "K8S-OPS-DEMO"
+                  ]
+                }
+              },
+              {
+                "name": "namespace",
+                "in": "path",
+                "required": true,
+                "description": "命名空间",
+                "schema": {
+                  "type": "string",
+                  "description": "命名空间",
+                  "examples": [
+                    "payment"
+                  ]
+                }
+              },
+              {
+                "name": "deployment",
+                "in": "path",
+                "required": true,
+                "description": "Deployment 名称",
+                "schema": {
+                  "type": "string",
+                  "description": "Deployment 名称",
+                  "examples": [
+                    "payment-api"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "replicas": {
+                        "type": "integer",
+                        "description": "目标副本数",
+                        "examples": [
+                          6
+                        ],
+                        "minimum": 1,
+                        "maximum": 50
+                      },
+                      "operator": {
+                        "type": "string",
+                        "description": "操作人",
+                        "examples": [
+                          "ops-demo"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "description": "变更原因",
+                        "examples": [
+                          "业务峰值容量保障"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "replicas",
+                      "operator",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "example": {
+                    "replicas": 6,
+                    "operator": "ops-demo",
+                    "reason": "业务峰值容量保障"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "202": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "operationId": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "desiredReplicas": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "operationId",
+                            "status",
+                            "desiredReplicas"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "operationId": "SCALE-OPS-001",
+                        "status": "ACCEPTED",
+                        "desiredReplicas": 6
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "API-INSPECTION",
+      "name": "巡检任务管理服务",
+      "definition": "管理主机、数据库和服务巡检任务，汇总异常检查项（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "运维自动化团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "version": "v1",
+      "baseUrl": "https://inspection-api.example.invalid",
+      "environment": "测试",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "endpoints": [
+        {
+          "id": "EP-INSPECTION-TASKS",
+          "name": "查询巡检任务",
+          "definition": "查询巡检范围、执行频率和最近执行状态",
+          "method": "GET",
+          "path": "/api/v1/inspection/tasks",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "serviceId",
+                "in": "query",
+                "required": false,
+                "description": "业务服务标识",
+                "schema": {
+                  "type": "string",
+                  "description": "业务服务标识",
+                  "examples": [
+                    "SVC-PAYMENT"
+                  ]
+                }
+              },
+              {
+                "name": "limit",
+                "in": "query",
+                "required": false,
+                "description": "返回记录上限",
+                "schema": {
+                  "type": "integer",
+                  "description": "返回记录上限",
+                  "examples": [
+                    20
+                  ],
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 20
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "taskId": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "cron": {
+                                    "type": "string"
+                                  },
+                                  "lastStatus": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "taskId",
+                                  "name",
+                                  "cron",
+                                  "lastStatus"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "items": [
+                          {
+                            "taskId": "CHECK-OPS-001",
+                            "name": "支付链路每日巡检",
+                            "cron": "0 8 * * *",
+                            "lastStatus": "WARNING"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-INSPECTION-RUN",
+          "name": "发起巡检执行",
+          "definition": "按任务标识发起一次巡检并返回执行记录",
+          "method": "POST",
+          "path": "/api/v1/inspection/tasks/{taskId}/runs",
+          "operationNature": "WRITE",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "taskId",
+                "in": "path",
+                "required": true,
+                "description": "巡检任务标识",
+                "schema": {
+                  "type": "string",
+                  "description": "巡检任务标识",
+                  "examples": [
+                    "CHECK-OPS-001"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "operator": {
+                        "type": "string",
+                        "description": "发起人",
+                        "examples": [
+                          "ops-demo"
+                        ]
+                      },
+                      "scope": {
+                        "type": "string",
+                        "description": "巡检范围",
+                        "examples": [
+                          "payment-chain"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "operator",
+                      "scope"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "example": {
+                    "operator": "ops-demo",
+                    "scope": "payment-chain"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "202": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "runId": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "runId",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "runId": "RUN-OPS-001",
+                        "status": "QUEUED"
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-INSPECTION-REPORT",
+          "name": "读取巡检报告",
+          "definition": "读取巡检执行结果、异常项和整改建议",
+          "method": "GET",
+          "path": "/api/v1/inspection/runs/{runId}/report",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "runId",
+                "in": "path",
+                "required": true,
+                "description": "巡检执行标识",
+                "schema": {
+                  "type": "string",
+                  "description": "巡检执行标识",
+                  "examples": [
+                    "RUN-OPS-001"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "runId": {
+                              "type": "string"
+                            },
+                            "passed": {
+                              "type": "integer"
+                            },
+                            "warning": {
+                              "type": "integer"
+                            },
+                            "failed": {
+                              "type": "integer"
+                            },
+                            "findings": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "check": {
+                                    "type": "string"
+                                  },
+                                  "hostId": {
+                                    "type": "string"
+                                  },
+                                  "observed": {
+                                    "type": "integer"
+                                  },
+                                  "threshold": {
+                                    "type": "integer"
+                                  },
+                                  "suggestion": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "check",
+                                  "hostId",
+                                  "observed",
+                                  "threshold",
+                                  "suggestion"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "runId",
+                            "passed",
+                            "warning",
+                            "failed",
+                            "findings"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "runId": "RUN-OPS-001",
+                        "passed": 18,
+                        "warning": 2,
+                        "failed": 0,
+                        "findings": [
+                          {
+                            "check": "disk_usage",
+                            "hostId": "HOST-OPS-001",
+                            "observed": 82,
+                            "threshold": 80,
+                            "suggestion": "清理过期日志"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "API-BACKUP",
+      "name": "备份恢复管理服务",
+      "definition": "查询备份任务与恢复点，登记数据库备份作业（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "数据保障团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "version": "v1",
+      "baseUrl": "https://backup-api.example.invalid",
+      "environment": "测试",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "CUSTOM_HEADER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "endpoints": [
+        {
+          "id": "EP-BACKUP-JOBS",
+          "name": "查询备份任务",
+          "definition": "读取数据库备份策略、最近执行状态和保留周期",
+          "method": "GET",
+          "path": "/api/v1/backup/jobs",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "resourceId",
+                "in": "query",
+                "required": false,
+                "description": "数据库资源标识",
+                "schema": {
+                  "type": "string",
+                  "description": "数据库资源标识",
+                  "examples": [
+                    "DB-PAYMENT"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "jobId": {
+                                    "type": "string"
+                                  },
+                                  "resourceId": {
+                                    "type": "string"
+                                  },
+                                  "strategy": {
+                                    "type": "string"
+                                  },
+                                  "retentionDays": {
+                                    "type": "integer"
+                                  },
+                                  "lastStatus": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "jobId",
+                                  "resourceId",
+                                  "strategy",
+                                  "retentionDays",
+                                  "lastStatus"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "items": [
+                          {
+                            "jobId": "BKP-OPS-001",
+                            "resourceId": "DB-PAYMENT",
+                            "strategy": "FULL_DAILY",
+                            "retentionDays": 30,
+                            "lastStatus": "SUCCESS"
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-BACKUP-POINTS",
+          "name": "查询可用恢复点",
+          "definition": "查询指定资源可恢复时间点与备份校验结果",
+          "method": "GET",
+          "path": "/api/v1/backup/resources/{resourceId}/recovery-points",
+          "operationNature": "READ",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [
+              {
+                "name": "resourceId",
+                "in": "path",
+                "required": true,
+                "description": "数据库资源标识",
+                "schema": {
+                  "type": "string",
+                  "description": "数据库资源标识",
+                  "examples": [
+                    "DB-PAYMENT"
+                  ]
+                }
+              }
+            ],
+            "requestBody": {},
+            "responses": {
+              "200": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "points": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "recoveryPointId": {
+                                    "type": "string"
+                                  },
+                                  "createdAt": {
+                                    "type": "string"
+                                  },
+                                  "sizeGb": {
+                                    "type": "integer"
+                                  },
+                                  "checksumVerified": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "recoveryPointId",
+                                  "createdAt",
+                                  "sizeGb",
+                                  "checksumVerified"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "points"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "points": [
+                          {
+                            "recoveryPointId": "RP-OPS-001",
+                            "createdAt": "2026-10-13T02:00:00+08:00",
+                            "sizeGb": 128,
+                            "checksumVerified": true
+                          }
+                        ]
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        },
+        {
+          "id": "EP-BACKUP-CREATE",
+          "name": "登记手动备份",
+          "definition": "提交备份资源、备份类型和操作说明",
+          "method": "POST",
+          "path": "/api/v1/backup/runs",
+          "operationNature": "WRITE",
+          "timeoutMs": 10000,
+          "status": "DRAFT",
+          "enabled": false,
+          "revision": 1,
+          "lastTest": null,
+          "contract": {
+            "parameters": [],
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "resourceId": {
+                        "type": "string",
+                        "description": "数据库资源标识",
+                        "examples": [
+                          "DB-PAYMENT"
+                        ]
+                      },
+                      "backupType": {
+                        "type": "string",
+                        "description": "备份类型",
+                        "examples": [
+                          "FULL"
+                        ],
+                        "enum": [
+                          "FULL",
+                          "INCREMENTAL"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "description": "备份原因",
+                        "examples": [
+                          "版本发布前备份"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "resourceId",
+                      "backupType",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "example": {
+                    "resourceId": "DB-PAYMENT",
+                    "backupType": "FULL",
+                    "reason": "版本发布前备份"
+                  }
+                }
+              }
+            },
+            "responses": {
+              "202": {
+                "description": "成功（合成响应示例）",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "backupRunId": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "backupRunId",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "traceId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "data",
+                        "traceId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "example": {
+                      "code": "OK",
+                      "data": {
+                        "backupRunId": "BKR-OPS-001",
+                        "status": "QUEUED"
+                      },
+                      "traceId": "mock-ops-001"
+                    }
+                  }
+                }
+              },
+              "400": {
+                "description": "请求参数无效"
+              },
+              "401": {
+                "description": "未认证或凭证无效"
+              },
+              "500": {
+                "description": "运维服务内部异常"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "mcpServers": [
+    {
+      "id": "MCP-ALERT-TRIAGE",
+      "name": "告警诊断助手",
+      "definition": "关联告警、定位受影响对象并生成根因排查建议（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "智能运维团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "endpointUrl": "https://alert-triage.example.invalid/mcp",
+      "transport": "HTTP",
+      "protocolVersion": "2025-06-18",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "tools": [
+        {
+          "name": "list_active_alerts",
+          "toolKey": "list_active_alerts",
+          "description": "查询服务当前活动告警及严重级别",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "severity": {
+                "type": "string",
+                "description": "告警级别",
+                "examples": [
+                  "CRITICAL"
+                ],
+                "enum": [
+                  "CRITICAL",
+                  "MAJOR",
+                  "MINOR",
+                  "INFO"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "description": "返回记录上限",
+                "examples": [
+                  20
+                ],
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20
+              }
+            },
+            "required": [
+              "serviceId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "correlate_alerts",
+          "toolKey": "correlate_alerts",
+          "description": "按时间窗口和拓扑关系聚合关联告警",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "alertId": {
+                "type": "string",
+                "description": "主告警标识",
+                "examples": [
+                  "ALERT-OPS-001"
+                ]
+              },
+              "windowMinutes": {
+                "type": "integer",
+                "description": "关联时间窗口（分钟）",
+                "examples": [
+                  15
+                ],
+                "minimum": 1,
+                "maximum": 120,
+                "default": 15
+              }
+            },
+            "required": [
+              "alertId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "analyze_alert_root_cause",
+          "toolKey": "analyze_alert_root_cause",
+          "description": "结合指标、日志和最近变更生成候选根因与证据",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "alertId": {
+                "type": "string",
+                "description": "告警标识",
+                "examples": [
+                  "ALERT-OPS-001"
+                ]
+              },
+              "includeChanges": {
+                "type": "boolean",
+                "description": "是否关联近期变更",
+                "default": true,
+                "examples": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "alertId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        }
+      ],
+      "snapshots": [],
+      "lastTest": null
+    },
+    {
+      "id": "MCP-METRICS",
+      "name": "指标分析工具服务",
+      "definition": "分析服务指标趋势、异常波动与 SLO 消耗（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "可观测平台团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "endpointUrl": "https://metrics-analysis.example.invalid/mcp",
+      "transport": "HTTP",
+      "protocolVersion": "2025-06-18",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "tools": [
+        {
+          "name": "query_metric_range",
+          "toolKey": "query_metric_range",
+          "description": "查询指标时序并返回采样点",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "metric": {
+                "type": "string",
+                "description": "指标名称",
+                "examples": [
+                  "cpu_usage_percent"
+                ]
+              },
+              "startTime": {
+                "type": "string",
+                "description": "开始时间（含时区）",
+                "examples": [
+                  "2026-10-13T09:00:00+08:00"
+                ],
+                "format": "date-time"
+              },
+              "endTime": {
+                "type": "string",
+                "description": "结束时间（含时区）",
+                "examples": [
+                  "2026-10-13T10:00:00+08:00"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "serviceId",
+              "metric",
+              "startTime",
+              "endTime"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "detect_metric_anomalies",
+          "toolKey": "detect_metric_anomalies",
+          "description": "识别指标异常区间并解释与基线的差异",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "metric": {
+                "type": "string",
+                "description": "指标名称",
+                "examples": [
+                  "error_rate"
+                ]
+              },
+              "lookbackMinutes": {
+                "type": "integer",
+                "description": "回溯分钟数",
+                "examples": [
+                  60
+                ],
+                "minimum": 5,
+                "maximum": 1440,
+                "default": 60
+              }
+            },
+            "required": [
+              "serviceId",
+              "metric"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "summarize_service_slo",
+          "toolKey": "summarize_service_slo",
+          "description": "汇总可用性目标、当前达成率与错误预算趋势",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "window": {
+                "type": "string",
+                "description": "统计窗口",
+                "examples": [
+                  "7d"
+                ],
+                "enum": [
+                  "1d",
+                  "7d",
+                  "30d"
+                ],
+                "default": "7d"
+              }
+            },
+            "required": [
+              "serviceId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        }
+      ],
+      "snapshots": [],
+      "lastTest": null
+    },
+    {
+      "id": "MCP-LOG-ANALYSIS",
+      "name": "日志分析工具服务",
+      "definition": "检索服务日志、归纳错误模式并关联调用链上下文（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "日志平台团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "endpointUrl": "https://log-analysis.example.invalid/mcp",
+      "transport": "HTTP",
+      "protocolVersion": "2025-06-18",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "tools": [
+        {
+          "name": "search_service_logs",
+          "toolKey": "search_service_logs",
+          "description": "根据服务、关键词和时间范围检索日志",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "keyword": {
+                "type": "string",
+                "description": "检索关键词",
+                "examples": [
+                  "connection timeout"
+                ]
+              },
+              "startTime": {
+                "type": "string",
+                "description": "开始时间（含时区）",
+                "examples": [
+                  "2026-10-13T09:00:00+08:00"
+                ],
+                "format": "date-time"
+              },
+              "endTime": {
+                "type": "string",
+                "description": "结束时间（含时区）",
+                "examples": [
+                  "2026-10-13T10:00:00+08:00"
+                ],
+                "format": "date-time"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "返回记录上限",
+                "examples": [
+                  20
+                ],
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20
+              }
+            },
+            "required": [
+              "serviceId",
+              "startTime",
+              "endTime"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "summarize_error_patterns",
+          "toolKey": "summarize_error_patterns",
+          "description": "聚合日志错误指纹并按频次返回异常模式",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "startTime": {
+                "type": "string",
+                "description": "开始时间（含时区）",
+                "examples": [
+                  "2026-10-13T09:00:00+08:00"
+                ],
+                "format": "date-time"
+              },
+              "endTime": {
+                "type": "string",
+                "description": "结束时间（含时区）",
+                "examples": [
+                  "2026-10-13T10:00:00+08:00"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "serviceId",
+              "startTime",
+              "endTime"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "trace_request_logs",
+          "toolKey": "trace_request_logs",
+          "description": "读取一个请求在多个服务中的日志上下文",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "traceId": {
+                "type": "string",
+                "description": "调用链标识",
+                "examples": [
+                  "TRACE-OPS-001"
+                ]
+              }
+            },
+            "required": [
+              "traceId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        }
+      ],
+      "snapshots": [],
+      "lastTest": null
+    },
+    {
+      "id": "MCP-K8S-INSPECT",
+      "name": "容器巡检工具服务",
+      "definition": "检查 Pod、节点与集群事件，提供工作负载异常诊断（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "容器平台团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "endpointUrl": "https://k8s-inspect.example.invalid/mcp",
+      "transport": "HTTP",
+      "protocolVersion": "2025-06-18",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "CUSTOM_HEADER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "tools": [
+        {
+          "name": "inspect_workload_health",
+          "toolKey": "inspect_workload_health",
+          "description": "检查工作负载副本、探针状态和重启次数",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "clusterId": {
+                "type": "string",
+                "description": "集群标识",
+                "examples": [
+                  "K8S-OPS-DEMO"
+                ]
+              },
+              "namespace": {
+                "type": "string",
+                "description": "命名空间",
+                "examples": [
+                  "payment"
+                ]
+              },
+              "workload": {
+                "type": "string",
+                "description": "工作负载名称",
+                "examples": [
+                  "payment-api"
+                ]
+              }
+            },
+            "required": [
+              "clusterId",
+              "namespace",
+              "workload"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "inspect_node_pressure",
+          "toolKey": "inspect_node_pressure",
+          "description": "查询节点 CPU、内存、磁盘压力与调度条件",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "clusterId": {
+                "type": "string",
+                "description": "集群标识",
+                "examples": [
+                  "K8S-OPS-DEMO"
+                ]
+              },
+              "nodeName": {
+                "type": "string",
+                "description": "节点名称",
+                "examples": [
+                  "payment-node-01"
+                ]
+              }
+            },
+            "required": [
+              "clusterId",
+              "nodeName"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "list_cluster_events",
+          "toolKey": "list_cluster_events",
+          "description": "检索命名空间内的调度失败与容器异常事件",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "clusterId": {
+                "type": "string",
+                "description": "集群标识",
+                "examples": [
+                  "K8S-OPS-DEMO"
+                ]
+              },
+              "namespace": {
+                "type": "string",
+                "description": "命名空间",
+                "examples": [
+                  "payment"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "description": "返回记录上限",
+                "examples": [
+                  20
+                ],
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20
+              }
+            },
+            "required": [
+              "clusterId",
+              "namespace"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        }
+      ],
+      "snapshots": [],
+      "lastTest": null
+    },
+    {
+      "id": "MCP-RELEASE-CHECK",
+      "name": "发布核验工具服务",
+      "definition": "检查发布前置条件、对比版本变化并验证灰度运行结果（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "发布管理团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "endpointUrl": "https://release-check.example.invalid/mcp",
+      "transport": "HTTP",
+      "protocolVersion": "2025-06-18",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "tools": [
+        {
+          "name": "check_release_readiness",
+          "toolKey": "check_release_readiness",
+          "description": "检查变更审批、容量、告警与备份是否满足发布条件",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "version": {
+                "type": "string",
+                "description": "目标版本",
+                "examples": [
+                  "2.6.2"
+                ]
+              },
+              "environment": {
+                "type": "string",
+                "description": "运行环境",
+                "examples": [
+                  "production"
+                ],
+                "enum": [
+                  "production",
+                  "staging",
+                  "test"
+                ]
+              }
+            },
+            "required": [
+              "serviceId",
+              "version",
+              "environment"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "compare_release_versions",
+          "toolKey": "compare_release_versions",
+          "description": "比较两个版本的配置、镜像和依赖差异",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "fromVersion": {
+                "type": "string",
+                "description": "原版本",
+                "examples": [
+                  "2.6.1"
+                ]
+              },
+              "toVersion": {
+                "type": "string",
+                "description": "目标版本",
+                "examples": [
+                  "2.6.2"
+                ]
+              }
+            },
+            "required": [
+              "serviceId",
+              "fromVersion",
+              "toVersion"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "verify_canary_health",
+          "toolKey": "verify_canary_health",
+          "description": "比较灰度组与稳定组错误率和延迟并提出发布建议",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "releaseId": {
+                "type": "string",
+                "description": "发布记录标识",
+                "examples": [
+                  "REL-OPS-001"
+                ]
+              },
+              "observationMinutes": {
+                "type": "integer",
+                "description": "观察窗口（分钟）",
+                "examples": [
+                  15
+                ],
+                "minimum": 5,
+                "maximum": 120,
+                "default": 15
+              }
+            },
+            "required": [
+              "releaseId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        }
+      ],
+      "snapshots": [],
+      "lastTest": null
+    },
+    {
+      "id": "MCP-RUNBOOK",
+      "name": "运维预案工具服务",
+      "definition": "检索故障处置预案、检查执行条件并提交预案执行任务（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "运维自动化团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "endpointUrl": "https://runbook.example.invalid/mcp",
+      "transport": "HTTP",
+      "protocolVersion": "2025-06-18",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "tools": [
+        {
+          "name": "search_runbooks",
+          "toolKey": "search_runbooks",
+          "description": "按故障关键词和对象类型查找处置预案",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "keyword": {
+                "type": "string",
+                "description": "故障关键词",
+                "examples": [
+                  "数据库连接池耗尽"
+                ]
+              },
+              "objectType": {
+                "type": "string",
+                "description": "运维对象类型",
+                "examples": [
+                  "service"
+                ],
+                "enum": [
+                  "service",
+                  "host",
+                  "database",
+                  "cluster"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "description": "返回记录上限",
+                "examples": [
+                  20
+                ],
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20
+              }
+            },
+            "required": [
+              "keyword"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "preview_runbook_execution",
+          "toolKey": "preview_runbook_execution",
+          "description": "预览预案步骤、影响对象及执行前置条件",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "runbookId": {
+                "type": "string",
+                "description": "预案标识",
+                "examples": [
+                  "RB-OPS-001"
+                ]
+              },
+              "targetId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              }
+            },
+            "required": [
+              "runbookId",
+              "targetId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "execute_runbook",
+          "toolKey": "execute_runbook",
+          "description": "提交运维预案执行任务，需要操作人和已批准变更单",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "runbookId": {
+                "type": "string",
+                "description": "预案标识",
+                "examples": [
+                  "RB-OPS-001"
+                ]
+              },
+              "targetId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "operator": {
+                "type": "string",
+                "description": "操作人",
+                "examples": [
+                  "ops-demo"
+                ]
+              },
+              "changeId": {
+                "type": "string",
+                "description": "已批准变更单",
+                "examples": [
+                  "CHG-OPS-001"
+                ]
+              }
+            },
+            "required": [
+              "runbookId",
+              "targetId",
+              "operator",
+              "changeId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "WRITE",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": true
+          }
+        }
+      ],
+      "snapshots": [],
+      "lastTest": null
+    },
+    {
+      "id": "MCP-CAPACITY",
+      "name": "容量评估工具服务",
+      "definition": "评估资源利用率、预测峰值容量并给出扩容建议（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "基础设施团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "endpointUrl": "https://capacity.example.invalid/mcp",
+      "transport": "HTTP",
+      "protocolVersion": "2025-06-18",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "tools": [
+        {
+          "name": "summarize_host_capacity",
+          "toolKey": "summarize_host_capacity",
+          "description": "汇总主机 CPU、内存、磁盘使用与剩余容量",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "hostId": {
+                "type": "string",
+                "description": "主机资产标识",
+                "examples": [
+                  "HOST-OPS-001"
+                ]
+              },
+              "lookbackDays": {
+                "type": "integer",
+                "description": "回溯天数",
+                "examples": [
+                  7
+                ],
+                "minimum": 1,
+                "maximum": 90,
+                "default": 7
+              }
+            },
+            "required": [
+              "hostId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "forecast_service_capacity",
+          "toolKey": "forecast_service_capacity",
+          "description": "根据流量趋势预测服务容量缺口",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "forecastDays": {
+                "type": "integer",
+                "description": "预测天数",
+                "examples": [
+                  7
+                ],
+                "minimum": 1,
+                "maximum": 30,
+                "default": 7
+              }
+            },
+            "required": [
+              "serviceId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "recommend_replica_count",
+          "toolKey": "recommend_replica_count",
+          "description": "结合峰值请求量、单实例吞吐和冗余比例建议副本数",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "peakRps": {
+                "type": "integer",
+                "description": "预期峰值请求量（RPS）",
+                "examples": [
+                  3000
+                ],
+                "minimum": 1
+              },
+              "perReplicaRps": {
+                "type": "integer",
+                "description": "单实例承载量（RPS）",
+                "examples": [
+                  800
+                ],
+                "minimum": 1
+              },
+              "headroomPercent": {
+                "type": "integer",
+                "description": "容量冗余百分比",
+                "examples": [
+                  30
+                ],
+                "minimum": 0,
+                "maximum": 100,
+                "default": 30
+              }
+            },
+            "required": [
+              "serviceId",
+              "peakRps",
+              "perReplicaRps"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        }
+      ],
+      "snapshots": [],
+      "lastTest": null
+    },
+    {
+      "id": "MCP-ITSM",
+      "name": "运维工单协同工具服务",
+      "definition": "查询事件工单、登记故障协同任务并更新处理进展（运维合成示例）",
+      "domainId": "DOMAIN-OPS",
+      "owner": "运维服务台团队",
+      "source": "FIX-SI-OPS-001 运维服务接入合成案例",
+      "endpointUrl": "https://itsm-tools.example.invalid/mcp",
+      "transport": "HTTP",
+      "protocolVersion": "2025-06-18",
+      "timeoutMs": 10000,
+      "status": "DRAFT",
+      "enabled": false,
+      "auth": {
+        "authType": "BEARER",
+        "configured": false,
+        "masked": "未配置"
+      },
+      "tools": [
+        {
+          "name": "search_incident_tickets",
+          "toolKey": "search_incident_tickets",
+          "description": "按服务和工单状态检索故障工单",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "description": "工单状态",
+                "examples": [
+                  "PROCESSING"
+                ],
+                "enum": [
+                  "OPEN",
+                  "PROCESSING",
+                  "RESOLVED",
+                  "CLOSED"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "description": "返回记录上限",
+                "examples": [
+                  20
+                ],
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20
+              }
+            },
+            "required": [
+              "serviceId"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "READ",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "create_incident_ticket",
+          "toolKey": "create_incident_ticket",
+          "description": "根据告警登记故障工单与责任人",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "工单标题",
+                "examples": [
+                  "支付服务数据库连接超时"
+                ]
+              },
+              "serviceId": {
+                "type": "string",
+                "description": "业务服务标识",
+                "examples": [
+                  "SVC-PAYMENT"
+                ]
+              },
+              "alertId": {
+                "type": "string",
+                "description": "关联告警",
+                "examples": [
+                  "ALERT-OPS-001"
+                ]
+              },
+              "priority": {
+                "type": "string",
+                "description": "工单优先级",
+                "examples": [
+                  "P1"
+                ],
+                "enum": [
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4"
+                ]
+              },
+              "assignee": {
+                "type": "string",
+                "description": "处理人",
+                "examples": [
+                  "ops-demo"
+                ]
+              }
+            },
+            "required": [
+              "title",
+              "serviceId",
+              "priority",
+              "assignee"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "WRITE",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "update_ticket_progress",
+          "toolKey": "update_ticket_progress",
+          "description": "追加工单处理进展与下一步计划",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ticketId": {
+                "type": "string",
+                "description": "工单标识",
+                "examples": [
+                  "WO-OPS-001"
+                ]
+              },
+              "progress": {
+                "type": "string",
+                "description": "处理进展",
+                "examples": [
+                  "已定位连接池耗尽，正在调整容量"
+                ]
+              },
+              "operator": {
+                "type": "string",
+                "description": "更新人",
+                "examples": [
+                  "ops-demo"
+                ]
+              }
+            },
+            "required": [
+              "ticketId",
+              "progress",
+              "operator"
+            ],
+            "additionalProperties": false
+          },
+          "enabled": false,
+          "operationNature": "WRITE",
+          "changeStatus": "UNCHANGED",
+          "pendingReview": false,
+          "revision": 1,
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "openWorldHint": true
+          }
+        }
+      ],
+      "snapshots": [],
+      "lastTest": null
+    }
+  ]
+}

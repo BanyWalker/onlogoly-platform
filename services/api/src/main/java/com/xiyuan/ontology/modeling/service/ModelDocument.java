@@ -108,6 +108,22 @@ final class ModelDocument {
 		this.removed.add(this.entries.get(findRelation(id)).key());
 	}
 
+	void removeObject(String id) {
+		this.removed.add(this.entries.get(findObject(id)).key());
+	}
+
+	String elementKey(ObjectNode node) { return this.entries.get(node).key().toString(); }
+	boolean deletedId(String id) { return session.identities().stream().anyMatch(identity -> identity.kind() == Kind.OBJECT && identity.deleted() && identity.id().equals(id)); }
+
+	ObjectNode schemaSnapshot() {
+		ObjectNode snapshot = export();
+		for (String field : List.of("objects", "relations")) for (JsonNode node : snapshot.path(field)) {
+			ObjectNode original = "objects".equals(field) ? findObject(node.path("id").asString()) : findRelation(node.path("id").asString());
+			((ObjectNode) node).put("elementKey", elementKey(original));
+		}
+		return snapshot;
+	}
+
 	void removeDomain(String id) {
 		this.removed.add(this.entries.get(findDomain(id)).key());
 	}

@@ -37,10 +37,10 @@ const headers = (role: FactRole, revision?: number) => ({
 
 export const factApi = {
 	catalog: () => request<FactCatalog>(() => http.get("/object-types")),
-	list: (params: { type?: string; domain?: string; q?: string; mark?: string; page?: number; pageSize?: number } = {}) =>
+	list: (params: { type?: string; domain?: string; q?: string; mark?: string; page?: number; pageSize?: number; includeSubtypes?: boolean } = {}) =>
 		request<FactList>(() => http.get("/instances", { params })),
 	graph: (
-		params: { types?: string; domains?: string; q?: string; mark?: string; focus?: string; hops?: number; limit?: number } = {}
+		params: { types?: string; domains?: string; q?: string; mark?: string; focus?: string; hops?: number; limit?: number; includeSubtypes?: boolean } = {}
 	) => request<FactGraph>(() => http.get("/graph", { params })),
 	detail: (id: string) => request<FactDetail>(() => http.get(`/instances/${encodeURIComponent(id)}`)),
 	create: (body: FactCreate, role: FactRole, revision: number) =>

@@ -1,0 +1,886 @@
+{
+  "currentVersion": "v0.10",
+  "currentCommit": 369,
+  "removedUnusedTypes": [
+    {
+      "id": "OBJ-CO-OTH",
+      "reason": "调试阶段按用户要求删除：当前没有直接业务关系、子类型、事实实例或下游引用，暂不预建兜底类型。"
+    }
+  ],
+  "mergeGroups": [
+    {
+      "code": "CONTROL",
+      "name": "控制关系",
+      "members": [
+        "CONTROL",
+        "SOLE_CONTROL",
+        "JOINT_CONTROL"
+      ],
+      "field": "控制方式：单独控制 / 共同控制",
+      "reason": "一条实例始终是一组控制方对一家公司的一个期间控制事实。成员数量和控制方式可由业务属性及条件检查表达。",
+      "checks": "单独控制恰好1个控制方；共同控制至少2个。控制层级和控制方式分开；不得将共同成员各自认定为单独控制。"
+    },
+    {
+      "code": "COMMERCE",
+      "name": "商业往来",
+      "members": [
+        "COMMERCE",
+        "SUPPLY",
+        "COOPERATION",
+        "OTHER_COMMERCE"
+      ],
+      "field": "往来类别：供销 / 合作 / 其他",
+      "reason": "这些都是有范围和期间的往来事实，供销和合作子类没有专属标量字段。参与方含义仍通过具体业务关系保留。",
+      "checks": "供销事实明确一供一采；合作事实至少两个合作方。合同中的多边名单不能自动展开为所有双边交易。"
+    },
+    {
+      "code": "AGREEMENT",
+      "name": "协议",
+      "members": [
+        "AGREEMENT",
+        "FINANCING",
+        "TRADE_AGREEMENT"
+      ],
+      "field": "协议类别；融资类别仅在融资协议实例适用",
+      "reason": "都按同一协议身份、编号、签署日期及有效期间管理；融资额度、利率和回购融资条款是适用字段。",
+      "checks": "签约主体与融资方/资金提供方分别解释。融资类别适用时核对双方及金额，额度不能代替实际资金流。"
+    },
+    {
+      "code": "GUARANTEE",
+      "name": "担保事项",
+      "members": [
+        "GUARANTEE",
+        "SURETY",
+        "PLEDGE",
+        "MORTGAGE"
+      ],
+      "field": "担保方式：保证 / 质押 / 抵押",
+      "reason": "在当前公司分析粒度，可把方式作为同类担保事实的分类。相同合同下存在不同担保事实时仍分别建实例。",
+      "checks": "保证核对保证人；质押核对出质人、质权人、出质标的；抵押核对抵押人、抵押权人、抵押标的。不得合成无含义的参与方名单。"
+    },
+    {
+      "code": "ASSET",
+      "name": "资产",
+      "members": [
+        "ASSET",
+        "EQUITY",
+        "SECURITY",
+        "CLAIM",
+        "OTHER_ASSET"
+      ],
+      "field": "权益/资产性质 + 工具形式/证券化信息",
+      "reason": "当前同级分类混用股权、债权的权益性质与证券的工具形式。当前分析范围可先统一资产身份，用多个分类属性区分，不按表示形式复制标的。",
+      "checks": "公司股权和股票不能重复计入；债券和同一债权不重复计入。挂牌对象须符合证券工具条件，股权/债权/实物使用各自适用的发行、债务、登记属性。只有在未来证券业务结构显著独立时再提炼具体子类型。"
+    }
+  ],
+  "abstractReview": [
+    {
+      "name": "主体",
+      "decision": "保留/按业务需要使用",
+      "reason": "保留抽象：人员和组织可共同充当持有人、控制方等关系目标，不能用名称字符串替代身份。"
+    },
+    {
+      "name": "组织",
+      "decision": "保留/按业务需要使用",
+      "reason": "保留抽象：公司与非公司机构共享组织身份和登记信息，人员不适用这些字段。"
+    },
+    {
+      "name": "资产标的",
+      "decision": "合并为可实例化的资产",
+      "reason": "当前同级分类混用股权、债权的权益性质与证券的工具形式。当前分析范围可先统一资产身份，用多个分类属性区分，不按表示形式复制标的。"
+    },
+    {
+      "name": "控制关系",
+      "decision": "合并为可实例化的控制关系",
+      "reason": "一条实例始终是一组控制方对一家公司的一个期间控制事实。成员数量和控制方式可由业务属性及条件检查表达。"
+    },
+    {
+      "name": "商业往来",
+      "decision": "合并为可实例化的商业往来",
+      "reason": "这些都是有范围和期间的往来事实，供销和合作子类没有专属标量字段。参与方含义仍通过具体业务关系保留。"
+    },
+    {
+      "name": "协议",
+      "decision": "合并为可实例化的协议",
+      "reason": "都按同一协议身份、编号、签署日期及有效期间管理；融资额度、利率和回购融资条款是适用字段。"
+    },
+    {
+      "name": "资本事项",
+      "decision": "保留/按业务需要使用",
+      "reason": "暂保留领域父类及差异显著的具体事项；统一查看资本活动有业务意义。逐类是否需要独立类型须看实际问题，不能仅凭名称。"
+    },
+    {
+      "name": "法律事项",
+      "decision": "保留/按业务需要使用",
+      "reason": "暂保留领域父类；诉讼、许可、调查和重整的参与结构及事实粒度不同。未细分事项不应只为满足抽象规则造新类型。"
+    },
+    {
+      "name": "担保事项",
+      "decision": "合并为可实例化的担保事项",
+      "reason": "在当前公司分析粒度，可把方式作为同类担保事实的分类。相同合同下存在不同担保事实时仍分别建实例。"
+    }
+  ],
+  "objects": [
+    {
+      "code": "PARTY",
+      "id": "OBJ-CO-PARTY",
+      "name": "主体",
+      "isAbstract": true,
+      "declaredScalarCount": 4,
+      "outgoingRelations": [
+        "参与项目"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "主体",
+      "reason": "保留抽象：人员和组织可共同充当持有人、控制方等关系目标，不能用名称字符串替代身份。"
+    },
+    {
+      "code": "ORGANIZATION",
+      "id": "OBJ-CO-ORGANIZATION",
+      "name": "组织",
+      "isAbstract": true,
+      "declaredScalarCount": 16,
+      "outgoingRelations": [
+        "运营交易场所"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "组织",
+      "reason": "保留抽象：公司与非公司机构共享组织身份和登记信息，人员不适用这些字段。"
+    },
+    {
+      "code": "COMPANY",
+      "id": "OBJ-CO-ORG",
+      "name": "公司",
+      "isAbstract": false,
+      "declaredScalarCount": 17,
+      "outgoingRelations": [
+        "包含业务板块",
+        "牵头项目",
+        "提供产品服务",
+        "设立组织单元",
+        "设立岗位",
+        "运营经营设施"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "公司",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "PERSON",
+      "id": "OBJ-CO-PER",
+      "name": "人员",
+      "isAbstract": false,
+      "declaredScalarCount": 4,
+      "outgoingRelations": [],
+      "decision": "保留/按业务需要使用",
+      "target": "人员",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "INSTITUTION",
+      "id": "OBJ-CO-OTH",
+      "name": "其他机构",
+      "isAbstract": false,
+      "declaredScalarCount": 1,
+      "outgoingRelations": [],
+      "decision": "删除/暂无用途",
+      "target": null,
+      "reason": "当前没有直接业务关系、子类型、事实实例或下游引用，调试阶段按用户要求先删除。"
+    },
+    {
+      "code": "ORGUNIT",
+      "id": "OBJ-CO-ORGUNIT",
+      "name": "组织单元",
+      "isAbstract": false,
+      "declaredScalarCount": 9,
+      "outgoingRelations": [
+        "下设组织单元",
+        "管理岗位"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "组织单元",
+      "reason": "按实际组织分析需求保留；部门、事业部、董事会等作为单元类别，不逐个再造类型。"
+    },
+    {
+      "code": "POSITION",
+      "id": "OBJ-CO-POSITION",
+      "name": "岗位",
+      "isAbstract": false,
+      "declaredScalarCount": 10,
+      "outgoingRelations": [],
+      "decision": "保留/按业务需要使用",
+      "target": "岗位",
+      "reason": "保留：岗位有公司内的职责身份，可空缺和被多人先后担任；岗位名称和岗位类别仍是属性。"
+    },
+    {
+      "code": "APPOINTMENT",
+      "id": "OBJ-CO-APT",
+      "name": "任职经历",
+      "isAbstract": false,
+      "declaredScalarCount": 9,
+      "outgoingRelations": [
+        "任职人员为",
+        "任职岗位为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "任职经历",
+      "reason": "保留：同一人员、岗位可有多段任期，任期是整项事实的属性。不能拆成互不对应的人员属性列表。"
+    },
+    {
+      "code": "SEGMENT",
+      "id": "OBJ-CO-BUS",
+      "name": "业务板块",
+      "isAbstract": false,
+      "declaredScalarCount": 19,
+      "outgoingRelations": [],
+      "decision": "保留/按业务需要使用",
+      "target": "业务板块",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "OFFERING",
+      "id": "OBJ-CO-OFF",
+      "name": "产品服务",
+      "isAbstract": false,
+      "declaredScalarCount": 16,
+      "outgoingRelations": [
+        "归属业务板块"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "产品服务",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "FACILITY",
+      "id": "OBJ-CO-FACILITY",
+      "name": "经营设施",
+      "isAbstract": false,
+      "declaredScalarCount": 14,
+      "outgoingRelations": [
+        "支撑业务板块"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "经营设施",
+      "reason": "按实际设施分析需求保留；工厂/门店/产线等作为设施类别。只需一段经营概况时不要造设施实例。"
+    },
+    {
+      "code": "PROJECT",
+      "id": "OBJ-CO-PRJ",
+      "name": "项目",
+      "isAbstract": false,
+      "declaredScalarCount": 18,
+      "outgoingRelations": [
+        "面向产品服务"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "项目",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "FINANCIAL",
+      "id": "OBJ-CO-FIN",
+      "name": "财务摘要",
+      "isAbstract": false,
+      "declaredScalarCount": 30,
+      "outgoingRelations": [
+        "报告主体为",
+        "审计机构为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "财务摘要",
+      "reason": "保留：期间、范围、准则和版本共同识别财务摘要，不能把历年数值覆盖到公司单值属性。"
+    },
+    {
+      "code": "ASSET",
+      "id": "OBJ-CO-ASSET",
+      "name": "资产标的",
+      "isAbstract": true,
+      "declaredScalarCount": 11,
+      "outgoingRelations": [],
+      "decision": "合并为可实例化的资产",
+      "target": "资产",
+      "reason": "当前同级分类混用股权、债权的权益性质与证券的工具形式。当前分析范围可先统一资产身份，用多个分类属性区分，不按表示形式复制标的。"
+    },
+    {
+      "code": "EQUITY",
+      "id": "OBJ-CO-EQUITY",
+      "name": "公司股权",
+      "isAbstract": false,
+      "declaredScalarCount": 1,
+      "outgoingRelations": [
+        "被投公司为"
+      ],
+      "decision": "合并为可实例化的资产",
+      "target": "资产",
+      "reason": "当前同级分类混用股权、债权的权益性质与证券的工具形式。当前分析范围可先统一资产身份，用多个分类属性区分，不按表示形式复制标的。"
+    },
+    {
+      "code": "SECURITY",
+      "id": "OBJ-CO-SEC",
+      "name": "证券",
+      "isAbstract": false,
+      "declaredScalarCount": 8,
+      "outgoingRelations": [
+        "发行主体为",
+        "基础标的为",
+        "条款义务主体为"
+      ],
+      "decision": "合并为可实例化的资产",
+      "target": "资产",
+      "reason": "当前同级分类混用股权、债权的权益性质与证券的工具形式。当前分析范围可先统一资产身份，用多个分类属性区分，不按表示形式复制标的。"
+    },
+    {
+      "code": "CLAIM",
+      "id": "OBJ-CO-CLAIM",
+      "name": "债权",
+      "isAbstract": false,
+      "declaredScalarCount": 5,
+      "outgoingRelations": [
+        "债务主体为",
+        "依据协议"
+      ],
+      "decision": "合并为可实例化的资产",
+      "target": "资产",
+      "reason": "当前同级分类混用股权、债权的权益性质与证券的工具形式。当前分析范围可先统一资产身份，用多个分类属性区分，不按表示形式复制标的。"
+    },
+    {
+      "code": "OTHER_ASSET",
+      "id": "OBJ-CO-OTHER_ASSET",
+      "name": "其他资产",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "对应经营设施"
+      ],
+      "decision": "合并为可实例化的资产",
+      "target": "资产",
+      "reason": "当前同级分类混用股权、债权的权益性质与证券的工具形式。当前分析范围可先统一资产身份，用多个分类属性区分，不按表示形式复制标的。"
+    },
+    {
+      "code": "HOLDING",
+      "id": "OBJ-CO-HOLDING",
+      "name": "资产持有",
+      "isAbstract": false,
+      "declaredScalarCount": 14,
+      "outgoingRelations": [
+        "持有人为",
+        "持有标的为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "资产持有",
+      "reason": "保留：同一主体对同一资产可以有不同期间和权利性质的持有事实，数量与时点必须对应。"
+    },
+    {
+      "code": "VENUE",
+      "id": "OBJ-CO-VENUE",
+      "name": "交易场所",
+      "isAbstract": false,
+      "declaredScalarCount": 8,
+      "outgoingRelations": [],
+      "decision": "保留/按业务需要使用",
+      "target": "交易场所",
+      "reason": "按独立市场身份及多市场查询需求保留；仅需显示挂牌地点名称时用属性即可，不要求建立场所实例。"
+    },
+    {
+      "code": "LISTING",
+      "id": "OBJ-CO-TRD",
+      "name": "证券挂牌",
+      "isAbstract": false,
+      "declaredScalarCount": 10,
+      "outgoingRelations": [
+        "对应证券",
+        "挂牌场所为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "证券挂牌",
+      "reason": "按多市场/交易代码/期间分析需求保留；只展示一个证券代码时可先用资产属性，不预造挂牌事实。"
+    },
+    {
+      "code": "CONTROL",
+      "id": "OBJ-CO-CTL",
+      "name": "控制关系",
+      "isAbstract": true,
+      "declaredScalarCount": 9,
+      "outgoingRelations": [
+        "被控制公司为"
+      ],
+      "decision": "合并为可实例化的控制关系",
+      "target": "控制关系",
+      "reason": "一条实例始终是一组控制方对一家公司的一个期间控制事实。成员数量和控制方式可由业务属性及条件检查表达。"
+    },
+    {
+      "code": "SOLE_CONTROL",
+      "id": "OBJ-CO-CTL-SOLE",
+      "name": "单独控制",
+      "isAbstract": false,
+      "declaredScalarCount": 1,
+      "outgoingRelations": [
+        "控制方为"
+      ],
+      "decision": "合并为可实例化的控制关系",
+      "target": "控制关系",
+      "reason": "一条实例始终是一组控制方对一家公司的一个期间控制事实。成员数量和控制方式可由业务属性及条件检查表达。"
+    },
+    {
+      "code": "JOINT_CONTROL",
+      "id": "OBJ-CO-CTL-JOINT",
+      "name": "共同控制",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "共同控制成员为"
+      ],
+      "decision": "合并为可实例化的控制关系",
+      "target": "控制关系",
+      "reason": "一条实例始终是一组控制方对一家公司的一个期间控制事实。成员数量和控制方式可由业务属性及条件检查表达。"
+    },
+    {
+      "code": "COMMERCE",
+      "id": "OBJ-CO-COM",
+      "name": "商业往来",
+      "isAbstract": true,
+      "declaredScalarCount": 10,
+      "outgoingRelations": [
+        "涉及产品服务",
+        "依据交易协议"
+      ],
+      "decision": "合并为可实例化的商业往来",
+      "target": "商业往来",
+      "reason": "这些都是有范围和期间的往来事实，供销和合作子类没有专属标量字段。参与方含义仍通过具体业务关系保留。"
+    },
+    {
+      "code": "SUPPLY",
+      "id": "OBJ-CO-COM-SUPPLY",
+      "name": "供销往来",
+      "isAbstract": false,
+      "declaredScalarCount": 0,
+      "outgoingRelations": [
+        "供方为",
+        "采购方为"
+      ],
+      "decision": "合并为可实例化的商业往来",
+      "target": "商业往来",
+      "reason": "这些都是有范围和期间的往来事实，供销和合作子类没有专属标量字段。参与方含义仍通过具体业务关系保留。"
+    },
+    {
+      "code": "COOPERATION",
+      "id": "OBJ-CO-COM-COOPERATION",
+      "name": "业务合作",
+      "isAbstract": false,
+      "declaredScalarCount": 0,
+      "outgoingRelations": [
+        "合作方为"
+      ],
+      "decision": "合并为可实例化的商业往来",
+      "target": "商业往来",
+      "reason": "这些都是有范围和期间的往来事实，供销和合作子类没有专属标量字段。参与方含义仍通过具体业务关系保留。"
+    },
+    {
+      "code": "OTHER_COMMERCE",
+      "id": "OBJ-CO-COM-OTHER",
+      "name": "其他商业往来",
+      "isAbstract": false,
+      "declaredScalarCount": 1,
+      "outgoingRelations": [
+        "往来方为"
+      ],
+      "decision": "合并为可实例化的商业往来",
+      "target": "商业往来",
+      "reason": "这些都是有范围和期间的往来事实，供销和合作子类没有专属标量字段。参与方含义仍通过具体业务关系保留。"
+    },
+    {
+      "code": "AGREEMENT",
+      "id": "OBJ-CO-AGREEMENT",
+      "name": "协议",
+      "isAbstract": true,
+      "declaredScalarCount": 12,
+      "outgoingRelations": [],
+      "decision": "合并为可实例化的协议",
+      "target": "协议",
+      "reason": "都按同一协议身份、编号、签署日期及有效期间管理；融资额度、利率和回购融资条款是适用字段。"
+    },
+    {
+      "code": "FINANCING",
+      "id": "OBJ-CO-AGR",
+      "name": "融资协议",
+      "isAbstract": false,
+      "declaredScalarCount": 7,
+      "outgoingRelations": [
+        "关联证券",
+        "资金提供方为",
+        "融资方为"
+      ],
+      "decision": "合并为可实例化的协议",
+      "target": "协议",
+      "reason": "都按同一协议身份、编号、签署日期及有效期间管理；融资额度、利率和回购融资条款是适用字段。"
+    },
+    {
+      "code": "TRADE_AGREEMENT",
+      "id": "OBJ-CO-TRADE_AGREEMENT",
+      "name": "交易协议",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "签约主体为"
+      ],
+      "decision": "合并为可实例化的协议",
+      "target": "协议",
+      "reason": "都按同一协议身份、编号、签署日期及有效期间管理；融资额度、利率和回购融资条款是适用字段。"
+    },
+    {
+      "code": "CAPITAL",
+      "id": "OBJ-CO-TXN",
+      "name": "资本事项",
+      "isAbstract": true,
+      "declaredScalarCount": 18,
+      "outgoingRelations": [
+        "依据协议"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "资本事项",
+      "reason": "暂保留领域父类及差异显著的具体事项；统一查看资本活动有业务意义。逐类是否需要独立类型须看实际问题，不能仅凭名称。"
+    },
+    {
+      "code": "ISSUANCE",
+      "id": "OBJ-CO-TXN-ISSUANCE",
+      "name": "证券发行",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "发行证券",
+        "披露认购主体为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "证券发行",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "TRANSFER",
+      "id": "OBJ-CO-TRANSFER",
+      "name": "资产转让",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "披露出让方为",
+        "披露受让方为",
+        "披露转让标的为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "资产转让",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "MERGER",
+      "id": "OBJ-CO-MERGER",
+      "name": "公司合并",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "合并前公司为",
+        "合并后公司为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "公司合并",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "DISPOSAL",
+      "id": "OBJ-CO-DISPOSAL",
+      "name": "非转让资产处置",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "处置主体为",
+        "处置标的为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "非转让资产处置",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "DIVIDEND",
+      "id": "OBJ-CO-TXN-DIVIDEND",
+      "name": "利润分配",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "分配公司为",
+        "披露受领方为",
+        "披露分配财产为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "利润分配",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "REPURCHASE",
+      "id": "OBJ-CO-REPURCHASE",
+      "name": "发行人证券回购",
+      "isAbstract": false,
+      "declaredScalarCount": 5,
+      "outgoingRelations": [
+        "回购证券为",
+        "披露出售方为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "发行人证券回购",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "INCENTIVE",
+      "id": "OBJ-CO-TXN-INCENTIVE",
+      "name": "股权激励",
+      "isAbstract": false,
+      "declaredScalarCount": 3,
+      "outgoingRelations": [
+        "发起公司为",
+        "披露受激励人员为",
+        "披露授予标的为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "股权激励",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "CONVERSION",
+      "id": "OBJ-CO-CONVERSION",
+      "name": "证券转换",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "转出证券为",
+        "转入证券为",
+        "披露转换持有人为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "证券转换",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "SETTLEMENT",
+      "id": "OBJ-CO-SETTLEMENT",
+      "name": "证券偿付",
+      "isAbstract": false,
+      "declaredScalarCount": 3,
+      "outgoingRelations": [
+        "偿付证券为",
+        "本次偿付义务主体为",
+        "披露受领主体为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "证券偿付",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "OTHER_CAPITAL",
+      "id": "OBJ-CO-OTHER_CAPITAL",
+      "name": "其他资本事项",
+      "isAbstract": false,
+      "declaredScalarCount": 1,
+      "outgoingRelations": [
+        "相关主体为",
+        "相关标的为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "其他资本事项",
+      "reason": "兜底分类再审：不能只因为父类抽象就增加“其他”。当前保留不表示其必需，可在明确未分类资料策略后取消。"
+    },
+    {
+      "code": "LEGAL",
+      "id": "OBJ-CO-LEG",
+      "name": "法律事项",
+      "isAbstract": true,
+      "declaredScalarCount": 13,
+      "outgoingRelations": [],
+      "decision": "保留/按业务需要使用",
+      "target": "法律事项",
+      "reason": "暂保留领域父类；诉讼、许可、调查和重整的参与结构及事实粒度不同。未细分事项不应只为满足抽象规则造新类型。"
+    },
+    {
+      "code": "LITIGATION",
+      "id": "OBJ-CO-LITIGATION",
+      "name": "诉讼程序",
+      "isAbstract": false,
+      "declaredScalarCount": 3,
+      "outgoingRelations": [
+        "原告为",
+        "被告为",
+        "审理法院为",
+        "前序程序为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "诉讼程序",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "ARBITRATION",
+      "id": "OBJ-CO-LEG-ARBITRATION",
+      "name": "仲裁程序",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "申请人为",
+        "被申请人为",
+        "仲裁机构为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "仲裁程序",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "PERMIT",
+      "id": "OBJ-CO-LEG-PERMIT",
+      "name": "行政许可事项",
+      "isAbstract": false,
+      "declaredScalarCount": 4,
+      "outgoingRelations": [
+        "申请主体为",
+        "许可机关为",
+        "许可适用对象为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "行政许可事项",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "INVESTIGATION",
+      "id": "OBJ-CO-INVESTIGATION",
+      "name": "监管调查",
+      "isAbstract": false,
+      "declaredScalarCount": 3,
+      "outgoingRelations": [
+        "调查对象为",
+        "调查机构为",
+        "形成处罚事项"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "监管调查",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "PENALTY",
+      "id": "OBJ-CO-LEG-PENALTY",
+      "name": "行政处罚事项",
+      "isAbstract": false,
+      "declaredScalarCount": 4,
+      "outgoingRelations": [
+        "被处罚主体为",
+        "处罚机关为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "行政处罚事项",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "GUARANTEE",
+      "id": "OBJ-CO-GUARANTEE",
+      "name": "担保事项",
+      "isAbstract": true,
+      "declaredScalarCount": 7,
+      "outgoingRelations": [
+        "被担保债权为",
+        "被担保债务主体为",
+        "明确受益债权方为",
+        "依据主协议"
+      ],
+      "decision": "合并为可实例化的担保事项",
+      "target": "担保事项",
+      "reason": "在当前公司分析粒度，可把方式作为同类担保事实的分类。相同合同下存在不同担保事实时仍分别建实例。"
+    },
+    {
+      "code": "SURETY",
+      "id": "OBJ-CO-SURETY",
+      "name": "保证",
+      "isAbstract": false,
+      "declaredScalarCount": 1,
+      "outgoingRelations": [
+        "保证人为"
+      ],
+      "decision": "合并为可实例化的担保事项",
+      "target": "担保事项",
+      "reason": "在当前公司分析粒度，可把方式作为同类担保事实的分类。相同合同下存在不同担保事实时仍分别建实例。"
+    },
+    {
+      "code": "PLEDGE",
+      "id": "OBJ-CO-LEG-PLEDGE",
+      "name": "质押",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "出质人为",
+        "质权人为",
+        "出质标的为"
+      ],
+      "decision": "合并为可实例化的担保事项",
+      "target": "担保事项",
+      "reason": "在当前公司分析粒度，可把方式作为同类担保事实的分类。相同合同下存在不同担保事实时仍分别建实例。"
+    },
+    {
+      "code": "MORTGAGE",
+      "id": "OBJ-CO-MORTGAGE",
+      "name": "抵押",
+      "isAbstract": false,
+      "declaredScalarCount": 4,
+      "outgoingRelations": [
+        "抵押人为",
+        "抵押权人为",
+        "抵押标的为"
+      ],
+      "decision": "合并为可实例化的担保事项",
+      "target": "担保事项",
+      "reason": "在当前公司分析粒度，可把方式作为同类担保事实的分类。相同合同下存在不同担保事实时仍分别建实例。"
+    },
+    {
+      "code": "RESTRUCTURING",
+      "id": "OBJ-CO-LEG-RESTRUCTURING",
+      "name": "公司重整",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "债权相关方为",
+        "管理人为",
+        "受理法院为",
+        "重整公司为",
+        "涉及已确认债权"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "公司重整",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    },
+    {
+      "code": "OTHER_LEGAL",
+      "id": "OBJ-CO-LEG-OTHER",
+      "name": "其他法律事项",
+      "isAbstract": false,
+      "declaredScalarCount": 2,
+      "outgoingRelations": [
+        "相关主体为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "其他法律事项",
+      "reason": "兜底分类再审：当前保留不表示其必需。未分类资料处理与具体法律事项粒度应先明确。"
+    },
+    {
+      "code": "INCIDENT",
+      "id": "OBJ-CO-ESG",
+      "name": "环境与社会事件",
+      "isAbstract": false,
+      "declaredScalarCount": 10,
+      "outgoingRelations": [
+        "涉及公司",
+        "关联法律事项",
+        "影响对象为"
+      ],
+      "decision": "保留/按业务需要使用",
+      "target": "环境与社会事件",
+      "reason": "当前实例身份或参与结构有业务意义。其状态、类别、方式和名称优先使用属性，不继续向下预建子类。"
+    }
+  ],
+  "implementationBoundary": "当前平台尚无按业务类别自动切换关系必填/基数的执行配置。合并时必须保留准确参与方含义，并同步明确业务核对及展示适用性，不能简单把所有关系改为可选。",
+  "optionalDetails": "7类明细不在当前55类活动模型中；不自动启用。只有实际逐项资料需要保存配对及金额/数量时才引入相应明细。",
+  "sources": [
+    "https://protege.stanford.edu/publications/ontology_development/ontology101.pdf",
+    "https://www.w3.org/TR/swbp-n-aryRelations/"
+  ],
+  "status": "APPROVED_FOR_CONVERGENCE"
+}

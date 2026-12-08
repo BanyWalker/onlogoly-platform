@@ -1,5 +1,21 @@
 <template>
 	<ElForm label-position="top" class="overview-tab">
+		<ElFormItem label="类型性质">
+			<ElRadioGroup v-model="draft.isAbstract">
+				<ElRadio :value="false">具体类型</ElRadio><ElRadio :value="true">抽象类型</ElRadio>
+			</ElRadioGroup>
+			<div class="field-hint">抽象类型用于归纳共性，通过具体子类型创建实例。</div>
+		</ElFormItem>
+		<ElFormItem label="父类型（单继承，可选）">
+			<ElSelect v-model="draft.parentTypeId" clearable filterable placeholder="不继承其他类型" aria-label="父类型">
+				<ElOption v-for="type in parentCandidates" :key="type.id" :label="`${type.name}${type.isAbstract ? ' · 抽象' : ''}`" :value="type.id" />
+			</ElSelect>
+			<div v-if="parentPreview" class="field-hint">将继承 {{ parentPreview.attributes.length }} 个属性、{{ parentPreview.relations.length }} 个关系；继承成员在父类型维护。</div>
+			<div v-if="parentPreviewError" class="field-hint">{{ parentPreviewError }}</div>
+		</ElFormItem>
+		<ElFormItem v-if="mode === 'edit'" label="生命周期">
+			<ElSelect v-model="draft.lifecycle" aria-label="类型生命周期"><ElOption label="在用" value="ACTIVE" /><ElOption label="停用（保留读取，禁止新增实例和连线）" value="RETIRED" /></ElSelect>
+		</ElFormItem>
 		<ElFormItem label="名称" required>
 			<ElInput v-model="draft.name" placeholder="对象类型名称，如“服务”" />
 		</ElFormItem>
@@ -32,7 +48,7 @@
 				<div class="overview-summary-card">
 					<span class="overview-summary-label">属性</span>
 					<strong>{{ attributes.length }}</strong>
-					<span class="overview-summary-hint">已定义属性</span>
+					<span class="overview-summary-hint">有效属性（含继承）</span>
 				</div>
 				<div class="overview-summary-card">
 					<span class="overview-summary-label">关系</span>
@@ -63,29 +79,57 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 
-import { relationTargetIds, type AttributeDef, type DomainDef, type GraphRelation } from "../../types";
+import { relationTargetIds, type AttributeDef, type DomainDef, type GraphRelation, type GraphObject, type EffectiveTypeSchema } from "../../types";
+import { objectModelApi } from "../../api";
 import DomainSelect from "@/components/domain/DomainSelect.vue";
 
 export interface OverviewDraft {
+	isAbstract: boolean;
+	parentTypeId: string;
+	lifecycle: "ACTIVE" | "RETIRED";
 	id: string;
 	name: string;
 	definition: string;
 	domainId: string;
 }
 
-const { mode, domains, revision, completeness, attributes, relations } = defineProps<{
+const { mode, domains, revision, completeness, attributes, relations, objects, ancestorIds } = defineProps<{
 	mode: "create" | "edit";
 	domains: DomainDef[];
 	revision: number;
 	completeness: "draft" | "complete";
 	attributes: AttributeDef[];
 	relations: GraphRelation[];
+	objects: GraphObject[];
+	ancestorIds: string[];
 }>();
 
 const draft = defineModel<OverviewDraft>({ required: true });
-const relatedRelations = computed(() => relations.filter(relation => relation.status !== "deprecated" && (relation.sourceType === draft.value.id || relationTargetIds(relation).includes(draft.value.id))));
+const parentPreview = ref<EffectiveTypeSchema>();
+const parentPreviewError = ref("");
+let previewRequest = 0;
+const parentCandidates = computed(() => objects.filter(type => {
+	if (type.id === draft.value.id || type.status === "deprecated" || type.lifecycle === "RETIRED") return false;
+	const visited = new Set<string>();
+	for (let cursor: GraphObject | undefined = type; cursor && !visited.has(cursor.id); cursor = objects.find(item => item.id === cursor?.parentTypeId)) {
+		if (cursor.parentTypeId === draft.value.id) return false;
+		visited.add(cursor.id);
+	}
+	return true;
+}));
+async function previewParent() {
+	const request = ++previewRequest;
+	parentPreview.value = undefined; parentPreviewError.value = "";
+	if (!draft.value.parentTypeId) return;
+	try {
+		const result = await objectModelApi.fetchObjectType(draft.value.parentTypeId);
+		if (request === previewRequest) parentPreview.value = result.effective;
+	} catch { if (request === previewRequest) parentPreviewError.value = "继承预览加载失败，请重新选择父类型"; }
+}
+watch(() => draft.value.parentTypeId, previewParent, { immediate: true });
+const relatedRelations = computed(() => relations.filter(relation => relation.status !== "deprecated" && ([draft.value.id, ...ancestorIds].includes(relation.sourceType) || relationTargetIds(relation).some(target => [draft.value.id, ...ancestorIds].includes(target)))));
 
 function validate(): string | null {
 	if (!draft.value.id.trim()) return "标识为必填项";

@@ -1,0 +1,11 @@
+{
+  "schemaVersion":"1.0","cases":[
+    {"name":"持股比例上界","facts":{"instances":[{"instanceId":"h","objectTypeRef":"OBJ-INV-HOLDING","propertyValues":{"持股比例":100.01}}]},"mustInclude":["HOLDING_PERCENTAGE"]},
+    {"name":"未知持股比例省略","facts":{"instances":[{"instanceId":"h","objectTypeRef":"OBJ-INV-HOLDING","propertyValues":{"观察日":"2024-12-31"}}]},"expectClean":true},
+    {"name":"任职日期先后","facts":{"instances":[{"instanceId":"p","objectTypeRef":"OBJ-INV-POSITION","propertyValues":{"任职开始日期":"2025-01-02","任职结束日期":"2025-01-01"}}]},"mustInclude":["POSITION_DATE_ORDER"]},
+    {"name":"在任不填结束日","facts":{"instances":[{"instanceId":"p","objectTypeRef":"OBJ-INV-POSITION","propertyValues":{"任职状态":"ACTIVE","任职结束日期":"2025-01-01"}}]},"mustInclude":["POSITION_ACTIVE_END"]},
+    {"name":"仅知年月不能补造","facts":{"instances":[{"instanceId":"p","objectTypeRef":"OBJ-INV-POSITION","propertyValues":{"任职开始日期":"2025-11"}}]},"mustInclude":["DATE_INVALID"]},
+    {"name":"行情金额缺单位","facts":{"instances":[{"instanceId":"m","objectTypeRef":"OBJ-INV-MARKET_DATA","propertyValues":{"总市值":100}}]},"mustInclude":["MARKET_AMOUNT_UNIT"]},
+    {"name":"境外公司不强求境内信用代码","complete":true,"facts":{"instances":[{"instanceId":"c","objectTypeRef":"OBJ-INV-COMPANY","propertyValues":{"注册地法域":"OVERSEAS"}}]},"mustExclude":["DOMESTIC_CREDIT_CODE"]}
+  ]
+}

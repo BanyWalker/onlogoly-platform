@@ -122,6 +122,14 @@
     },
     "X-Xiyuan-Actor": {
       "description": "对象事实操作的审计来源标识，默认modeler-local；不代表授权凭据。"
+    },
+    "includeSubtypes": {
+      "description": "默认 false。true 时包含所选父类型的具体子类型实例，同一实例只返回一次。",
+      "example": false
+    },
+    "mode": {
+      "description": "对象 DELETE 的模式：deprecate（默认）或 delete（仅无引用草稿）。",
+      "example": "deprecate"
     }
   },
   "statusDescriptions": {
@@ -307,6 +315,18 @@
             "type": "string",
             "description": "业务含义"
           },
+          "textFormat": {
+            "type": "string",
+            "enum": [
+              "singleline",
+              "multiline"
+            ],
+            "description": "文本属性的输入方式，多行用于正文及说明；不改变String存储类型"
+          },
+          "displayAsName": {
+            "type": "boolean",
+            "description": "Marks the single text attribute that supplies the full business name (fullName); instance displayName is a separate fixed field."
+          },
           "unit": {
             "type": "string",
             "description": "计量单位"
@@ -447,6 +467,26 @@
             "type": "integer",
             "description": "当前对象定义修订号；更新请求 If-Match 使用此值",
             "example": 1
+          },
+          "isAbstract": {
+            "type": "boolean",
+            "default": false,
+            "description": "抽象类型不能直接创建实例。"
+          },
+          "parentTypeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "单一父类型业务标识。空值解除继承；循环、超过8层、覆盖属性和身份不一致会拒绝。"
+          },
+          "lifecycle": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "RETIRED"
+            ],
+            "default": "ACTIVE"
           }
         },
         "additionalProperties": true,
@@ -601,6 +641,26 @@
             "type": "integer",
             "description": "当前对象定义修订号；更新请求 If-Match 使用此值",
             "example": 1
+          },
+          "isAbstract": {
+            "type": "boolean",
+            "default": false,
+            "description": "抽象类型不能直接创建实例。"
+          },
+          "parentTypeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "单一父类型业务标识。空值解除继承；循环、超过8层、覆盖属性和身份不一致会拒绝。"
+          },
+          "lifecycle": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "RETIRED"
+            ],
+            "default": "ACTIVE"
           }
         },
         "additionalProperties": true,
@@ -727,6 +787,31 @@
             "type": "integer",
             "description": "当前对象定义修订号；更新请求 If-Match 使用此值",
             "example": 1
+          },
+          "isAbstract": {
+            "type": "boolean",
+            "default": false,
+            "description": "抽象类型不能直接创建实例。"
+          },
+          "parentTypeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "单一父类型业务标识。空值解除继承；循环、超过8层、覆盖属性和身份不一致会拒绝。"
+          },
+          "lifecycle": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "RETIRED"
+            ],
+            "default": "ACTIVE"
+          },
+          "effective": {
+            "type": "object",
+            "readOnly": true,
+            "description": "编译后的 ancestorIds、depth、attributes、identitySpec、identityFamilyRef、relations。继承成员标记 inherited 与 originTypeId。"
           }
         },
         "additionalProperties": true
@@ -1136,18 +1221,28 @@
             "example": {
               "code": "DEMO-001"
             }
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "\\S",
+            "description": "Platform fixed instance display label, independent of propertyValues and business identity.",
+            "example": "Demo"
           }
         },
         "additionalProperties": true,
         "required": [
           "objectTypeRef",
-          "propertyValues"
+          "propertyValues",
+          "displayName"
         ],
         "example": {
           "objectTypeRef": "OBJ-DEMO",
           "propertyValues": {
             "code": "DEMO-001"
-          }
+          },
+          "displayName": "Demo"
         }
       },
       "FactPatch": {
@@ -1211,6 +1306,14 @@
             "type": "boolean",
             "description": "关联编辑完成后是否一并删除当前实例",
             "example": false
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "\\S",
+            "description": "Platform fixed instance display label, independent of propertyValues and business identity.",
+            "example": "Demo"
           }
         },
         "additionalProperties": true,
@@ -1218,7 +1321,8 @@
           "propertyValues": {
             "code": "DEMO-002"
           },
-          "unsetProperties": []
+          "unsetProperties": [],
+          "displayName": "Demo"
         }
       },
       "TopologyInstance": {
@@ -1243,13 +1347,22 @@
             "example": {
               "code": "DEMO-001"
             }
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "\\S",
+            "description": "Platform fixed instance display label, independent of propertyValues and business identity.",
+            "example": "Demo"
           }
         },
         "additionalProperties": true,
         "required": [
           "instanceKey",
           "objectTypeRef",
-          "propertyValues"
+          "propertyValues",
+          "displayName"
         ]
       },
       "TopologyRelation": {
@@ -1270,6 +1383,10 @@
             "type": "string",
             "description": "目标实例键",
             "example": "demo-2"
+          },
+          "propertyValues": {
+            "type": "object",
+            "additionalProperties": true
           }
         },
         "additionalProperties": true,
@@ -1331,7 +1448,8 @@
               "objectTypeRef": "OBJ-DEMO",
               "propertyValues": {
                 "code": "DEMO-001"
-              }
+              },
+              "displayName": "Demo"
             }
           ],
           "relations": []
@@ -3571,6 +3689,18 @@
             "type": "string",
             "description": "业务含义"
           },
+          "textFormat": {
+            "type": "string",
+            "enum": [
+              "singleline",
+              "multiline"
+            ],
+            "description": "文本属性的输入方式，多行用于正文及说明；不改变String存储类型"
+          },
+          "displayAsName": {
+            "type": "boolean",
+            "description": "Marks the single text attribute that supplies the full business name (fullName); instance displayName is a separate fixed field."
+          },
           "unit": {
             "type": "string",
             "description": "计量单位"
@@ -3753,6 +3883,40 @@
           }
         },
         "additionalProperties": true
+      },
+      "DeletionPreview": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "canDelete": {
+            "type": "boolean"
+          },
+          "canDeprecate": {
+            "type": "boolean"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -3830,7 +3994,7 @@
     "ObjectModelController.exportModel.GET": {
       "tag": "01 对象建模 · 模型与画布",
       "summary": "导出完整对象模型",
-      "description": "只读导出当前完整模型；图坐标组装到对象graph字段。",
+      "description": "只读导出当前完整模型；图坐标组装到对象graph字段。 原始归档导出保留旧扩展字段供后续数据整理；这些字段不属于当前运行能力。",
       "responseSchema": "ObjectModel",
       "errors": [
         "400",
@@ -3856,7 +4020,7 @@
     "ObjectTypeController.create.POST": {
       "tag": "01 对象建模 · 对象与属性",
       "summary": "创建对象类型",
-      "description": "先创建领域。名称、业务定义和domainId必填；对象ID可由服务端生成。",
+      "description": "先创建领域。名称、业务定义和domainId必填；对象ID可由服务端生成。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系可使用普通 properties 属性。",
       "responseSchema": "ObjectDefinition",
       "requestSchema": "ObjectCreate",
       "errors": [
@@ -3870,7 +4034,7 @@
     "ObjectTypeController.get.GET": {
       "tag": "01 对象建模 · 对象与属性",
       "summary": "查询对象详情",
-      "description": "返回定义、属性及revision，更新前先读取当前版本。",
+      "description": "返回定义、本层属性、revision 和只读 effective 有效类型定义。已移除专用关系角色；旧字段只保留在原始导出与存储中，不参与运行。",
       "responseSchema": "ObjectDefinition",
       "errors": [
         "400",
@@ -3881,7 +4045,7 @@
     "ObjectTypeController.update.PATCH": {
       "tag": "01 对象建模 · 对象与属性",
       "summary": "更新对象定义",
-      "description": "只修改提交的字段；业务标识变化会同步引用与布局。",
+      "description": "只修改提交的字段；业务标识变化会同步引用与布局。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系可使用普通 properties 属性。",
       "responseSchema": "ObjectDefinition",
       "requestSchema": "ObjectPatch",
       "errors": [
@@ -3896,7 +4060,7 @@
     "ObjectTypeController.deprecate.DELETE": {
       "tag": "01 对象建模 · 对象与属性",
       "summary": "停用对象类型",
-      "description": "执行对象停用并保留历史，不是物理清除对象模型。",
+      "description": "默认 mode=deprecate 废弃并隐藏类型。mode=delete 仅删除无引用草稿；保留墓碑与历史，禁止复用标识。两种操作均重新检查引用且要求 If-Match。停用但保留可读展示请 PATCH lifecycle=RETIRED。",
       "responseSchema": "ObjectDefinition",
       "errors": [
         "400",
@@ -3963,7 +4127,7 @@
     "RelationshipController.create.POST": {
       "tag": "01 对象建模 · 关系",
       "summary": "创建关系模型",
-      "description": "源对象、目标对象及所属领域必须存在；填写两端基数。",
+      "description": "源对象、目标对象及所属领域必须存在；填写两端基数。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系可使用普通 properties 属性。",
       "responseSchema": "Relation",
       "requestSchema": "Relation",
       "errors": [
@@ -3988,7 +4152,7 @@
     "RelationshipController.update.PATCH": {
       "tag": "01 对象建模 · 关系",
       "summary": "更新关系模型",
-      "description": "使用当前关系revision作并发检查。",
+      "description": "使用当前关系revision作并发检查。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系可使用普通 properties 属性。",
       "responseSchema": "Relation",
       "requestSchema": "RelationPatch",
       "errors": [
@@ -4082,7 +4246,7 @@
     "FactController.importTopology.POST": {
       "tag": "07 对象实例与事实",
       "summary": "导入实例拓扑",
-      "description": "拓扑引用当前已存在的模型。HTTP200时仍需检查data.result；REJECTED不会部分写入实例与关系。",
+      "description": "拓扑引用当前已存在的模型。HTTP200时仍需检查data.result；REJECTED不会部分写入实例与关系。 实例关系只使用 relationTypeRef、两端实例和 propertyValues；已移除的专用字段会返回 400 OF_FIELD_REMOVED。",
       "responseSchema": "FactBatch",
       "requestSchema": "TopologyImport",
       "errors": [
@@ -4113,7 +4277,7 @@
     "FactController.create.POST": {
       "tag": "07 对象实例与事实",
       "summary": "创建单个实例",
-      "description": "先建立对象属性及业务标识。属性校验失败返回422；标识冲突拒绝创建。",
+      "description": "先建立对象属性及业务标识。属性校验失败返回422；标识冲突拒绝创建。 实例关系只使用 relationTypeRef、两端实例和 propertyValues；已移除的专用字段会返回 400 OF_FIELD_REMOVED。",
       "responseSchema": "FactInstance",
       "requestSchema": "FactCreate",
       "errors": [
@@ -4144,7 +4308,7 @@
     "FactController.edit.PATCH": {
       "tag": "07 对象实例与事实",
       "summary": "编辑实例属性与关联",
-      "description": "属性按name传值；只读属性和引用关系接受模型约束检查。",
+      "description": "属性按name传值；只读属性和引用关系接受模型约束检查。 实例关系只使用 relationTypeRef、两端实例和 propertyValues；已移除的专用字段会返回 400 OF_FIELD_REMOVED。",
       "responseSchema": "FactInstance",
       "requestSchema": "FactPatch",
       "errors": [
@@ -6131,6 +6295,30 @@
         "404",
         "409",
         "422",
+        "503"
+      ]
+    },
+    "ObjectTypeController.deletionPreview.GET": {
+      "tag": "01 对象建模 · 对象与属性",
+      "summary": "预览删除影响",
+      "description": "返回当前关系、引用属性、子类型、实例及下游定义和历史引用。不会修改数据；真正提交时再次检查。",
+      "responseSchema": "DeletionPreview",
+      "errors": [
+        "400",
+        "404",
+        "409",
+        "503"
+      ]
+    },
+    "RelationshipController.deletionPreview.GET": {
+      "tag": "01 对象建模 · 关系",
+      "summary": "预览删除影响",
+      "description": "返回当前关系、引用属性、子类型、实例及下游定义和历史引用。不会修改数据；真正提交时再次检查。",
+      "responseSchema": "DeletionPreview",
+      "errors": [
+        "400",
+        "404",
+        "409",
         "503"
       ]
     }

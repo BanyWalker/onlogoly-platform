@@ -78,6 +78,43 @@ class ObjectFactIntegrationTests {
 		assertEquals("FIX-OF-001/topo-base", ledger.path("sourceRef").asString()); assertTrue(ledger.has("importedAt"));
 	}
 
+	@Test void fixedDisplayNameIsStoredIndependentlyAndUsedAcrossQueriesAndReferences() throws Exception {
+		imported(); String serviceId = id("svc1");
+		JsonNode before = data(get("/api/v1/facts/instances/" + serviceId), 200);
+		JsonNode edited = data(write(patch("/api/v1/facts/instances/" + serviceId), json("{\"displayName\":\"  简称  \"}")), 200);
+		assertEquals("简称", edited.path("displayName").asString());
+		assertEquals(before.path("propertyValues"), edited.path("propertyValues"));
+		assertEquals(before.path("businessIdentity"), edited.path("businessIdentity"));
+		assertEquals("订单服务", data(get("/api/v1/facts/instances/" + serviceId), 200).path("fullName").asString());
+		assertEquals(1, data(get("/api/v1/facts/instances").param("q", "简称"), 200).path("total").asInt());
+		assertEquals(1, data(get("/api/v1/facts/instances").param("q", "订单服务"), 200).path("total").asInt());
+		JsonNode alert = data(get("/api/v1/facts/instances/" + id("alt1")), 200);
+		assertEquals("简称", alert.path("referenceValues").path("service").get(0).path("displayName").asString());
+		assertTrue(data(get("/api/v1/facts/graph"), 200).path("nodes").valueStream().anyMatch(n -> n.path("instanceId").asString().equals(serviceId) && n.path("displayName").asString().equals("简称")));
+		assertEquals("简称", data(get("/api/v1/facts/batches"), 200).path("items").get(0).path("changeSummary").path("displayName").asString());
+		for (String value : List.of("null", "123", "[]", "\"   \"", "\"" + "x".repeat(81) + "\"")) {
+			long revision = revision();
+			data(write(patch("/api/v1/facts/instances/" + serviceId), json("{\"displayName\":" + value + "}")), 422);
+			assertEquals(revision, revision());
+		}
+	}
+
+	@Test void createAndImportRequireTheFixedNameAndNeverUseABusinessPropertyAsItsReplacement() throws Exception {
+		ObjectNode create = json("{\"objectTypeRef\":\"OBJ-OF-SERVICE\",\"propertyValues\":{\"serviceCode\":\"NEW\",\"name\":\"Full business name\",\"criticality\":\"Medium\"}}");
+		assertTrue(data(write(post("/api/v1/facts/instances"), create), 422).path("details").toString().contains("DISPLAY_NAME_REQUIRED"));
+		assertEquals(0, count());
+		create.put("displayName", "Short name");
+		JsonNode created = data(write(post("/api/v1/facts/instances"), create), 200);
+		assertEquals("Short name", created.path("displayName").asString());
+		assertFalse(created.path("propertyValues").has("displayName"));
+		ObjectNode topology = resource("topo-base.json");
+		((ObjectNode) topology.path("instances").get(0)).remove("displayName");
+		JsonNode rejected = data(write(post("/api/v1/facts/import"), topology), 200);
+		assertEquals("REJECTED", rejected.path("result").asString());
+		assertTrue(rejected.path("errors").toString().contains("DISPLAY_NAME_REQUIRED"));
+		assertEquals(1, count());
+	}
+
 	@Test void cases002_003_004_005_006_007_010_011_012_013_014_collectAllErrorsWithoutPartialWrites() throws Exception {
 		ObjectNode body = resource("topo-base.json"); body.remove("relations"); data(write(post("/api/v1/facts/import"), body), 400); assertEquals(0, count());
 		body = resource("topo-base.json"); ((ObjectNode) body.path("instances").get(0)).put("objectTypeRef", "UNKNOWN");
@@ -185,7 +222,7 @@ class ObjectFactIntegrationTests {
 	}
 
 	@Test void cases035_036_manualCreateDuplicateRejectAndCanLinkImmediately() throws Exception {
-		imported(); ObjectNode create = json("{\"objectTypeRef\":\"OBJ-OF-SERVICE\",\"propertyValues\":{\"serviceCode\":\"SVC-004\",\"name\":\"新服务\",\"criticality\":\"Medium\"}}");
+		imported(); ObjectNode create = json("{\"displayName\":\"Test instance\",\"objectTypeRef\":\"OBJ-OF-SERVICE\",\"propertyValues\":{\"serviceCode\":\"SVC-004\",\"name\":\"新服务\",\"criticality\":\"Medium\"}}");
 		JsonNode created = data(write(post("/api/v1/facts/instances"), create), 200); String id = created.path("instanceId").asString(); assertEquals("MANUAL", created.path("sourceRef").asString()); assertFalse(created.has("batchId"));
 		assertEquals(12, count()); data(write(post("/api/v1/facts/instances"), create), 422); assertEquals(12, count());
 		data(write(patch("/api/v1/facts/instances/" + id), json("{\"propertyValues\":{\"criticality\":\"Low\"}}")), 200);
@@ -194,7 +231,7 @@ class ObjectFactIntegrationTests {
 	}
 
 	@Test void singlePointCreationCanBuildRequiredRelationsThenCheckBecomesClean() throws Exception {
-		imported(); ObjectNode create = json("{\"objectTypeRef\":\"OBJ-OF-ALERT\",\"propertyValues\":{\"sourceAlertId\":\"ALT-NEW\",\"severity\":\"Info\",\"occurredAt\":\"2026-10-15T10:00:00Z\",\"feature\":\"新告警\"}}");
+		imported(); ObjectNode create = json("{\"displayName\":\"Test instance\",\"objectTypeRef\":\"OBJ-OF-ALERT\",\"propertyValues\":{\"sourceAlertId\":\"ALT-NEW\",\"severity\":\"Info\",\"occurredAt\":\"2026-10-15T10:00:00Z\",\"feature\":\"新告警\"}}");
 		String id = data(write(post("/api/v1/facts/instances"), create), 200).path("instanceId").asString();
 		assertTrue(data(write(post("/api/v1/facts/check"), json("{}")), 200).path("pendingReview").toString().contains(id));
 		data(write(patch("/api/v1/facts/instances/" + id), addRelation("REL-OF-ALERT-POINTSTO", id("svc1"))), 200);

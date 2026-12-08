@@ -85,12 +85,18 @@ export function changedValues(before: Record<string, unknown>, after: Record<str
 export function matchingRelations(
 	relations: RelationDetail[],
 	source: Pick<FactSummary, "objectTypeRef">,
-	target: Pick<FactSummary, "objectTypeRef">
+	target: Pick<FactSummary, "objectTypeRef">,
+	types: { id: string; parentTypeId?: string }[] = []
 ) {
+	function accepts(actual: string, expected: string) {
+		const seen = new Set<string>();
+		for (let id = actual; id && !seen.has(id); id = types.find(type => type.id === id)?.parentTypeId ?? "") { if (id === expected) return true; seen.add(id); }
+		return false;
+	}
 	return relations.filter(
 		relation =>
 			relation.status !== "deprecated" &&
-			relation.sourceType === source.objectTypeRef &&
-			(Array.isArray(relation.targetType) ? relation.targetType : [relation.targetType]).includes(target.objectTypeRef)
+			accepts(source.objectTypeRef, relation.sourceType) &&
+			(Array.isArray(relation.targetType) ? relation.targetType : [relation.targetType]).some(type => accepts(target.objectTypeRef, type))
 	);
 }

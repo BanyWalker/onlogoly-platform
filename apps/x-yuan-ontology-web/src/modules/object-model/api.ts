@@ -4,6 +4,7 @@ import type {
 	ApiError,
 	AttributeDef,
 	DomainDef,
+	DeletionPreview,
 	GraphData,
 	ObjectTypeDetail,
 	RelationDetail
@@ -46,6 +47,12 @@ async function request<T>(call: () => Promise<{ data: { requestId: string; data:
 }
 
 export const objectModelApi = {
+	deletionPreview(kind: "object" | "relation", id: string) {
+		return request<DeletionPreview>(() => http.get(`/${kind === "object" ? "object-types" : "relationships"}/${encodeURIComponent(id)}/deletion-preview`));
+	},
+	deleteDraftObject(id: string, revision: number) {
+		return request<ObjectTypeDetail>(() => http.delete(`/object-types/${encodeURIComponent(id)}`, { params: { mode: "delete" }, headers: { "If-Match": revision } }));
+	},
 	fetchGraph(domainId?: string) {
 		return request<GraphData>(() => http.get("/object-model/graph", { params: domainId ? { domainId } : {} }));
 	},
@@ -110,8 +117,8 @@ export const objectModelApi = {
 		);
 	},
 
-	deleteRelation(id: string) {
-		return request<RelationDetail>(() => http.delete(`/relationships/${encodeURIComponent(id)}`));
+	deleteRelation(id: string, revision?: number) {
+		return request<RelationDetail>(() => http.delete(`/relationships/${encodeURIComponent(id)}`, { headers: revision === undefined ? {} : { "If-Match": revision } }));
 	},
 
 	listDomains() {

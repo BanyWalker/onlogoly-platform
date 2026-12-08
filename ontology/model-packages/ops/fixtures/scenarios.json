@@ -1,0 +1,1085 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "SC-DEMO-OPS-ALERT-TRIAGE",
+      "name": "【示例】告警升级研判",
+      "definition": {
+        "schemaVersion": "sc-draft/1",
+        "goal": "对人工选择的单条告警，结合显式提供的维护窗口与严重程度分值，形成升级响应建议。",
+        "completionCriteria": "保留告警身份、规则完整状态、响应建议及依据；未知或缺失输入单独说明。依赖规则发布后再绑定修订，不执行告警处置。",
+        "ownerRoles": [
+          "SCENARIO_EDITOR"
+        ],
+        "domainRef": "DOMAIN-OPS",
+        "inputs": [
+          {
+            "key": "alert",
+            "name": "待研判告警",
+            "kind": "OBJECT",
+            "shape": "ONE",
+            "typeRef": {
+              "id": "OBJ-ALERT",
+              "revision": 1
+            },
+            "min": 1,
+            "max": 1,
+            "required": true,
+            "sourcePolicy": "MANUAL_SELECTION"
+          },
+          {
+            "key": "maintenance",
+            "name": "是否处于维护窗口",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "Boolean",
+            "required": true,
+            "sourcePolicy": "MANUAL_INPUT"
+          },
+          {
+            "key": "severity",
+            "name": "严重程度分值（人工提供，不由告警枚举换算）",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "Integer",
+            "required": true,
+            "sourcePolicy": "MANUAL_INPUT",
+            "unit": "point"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "response",
+            "name": "升级响应建议",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "RuleResult",
+            "nullable": false,
+            "semantic": "保留 inputStatus、applicability、judgmentStatus、outcome 和解释"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "SC-DEMO-OPS-ALERT-TRIAGE-N1",
+            "type": "START",
+            "name": "接收场景输入",
+            "config": {
+              "inputContractRef": "scenario.inputs"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-ALERT-TRIAGE-N2",
+            "type": "FACT_READ",
+            "name": "读取告警身份与当前事实",
+            "config": {
+              "factPlan": "OBJ-ALERT.alertCode, OBJ-ALERT.metricName, OBJ-ALERT.severity, OBJ-ALERT.alertStatus, OBJ-ALERT.firedAt",
+              "readOnce": true,
+              "sourceRevision": "current"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-ALERT-TRIAGE-N3",
+            "type": "RULE_CALL",
+            "name": "告警升级响应判定（待绑定发布修订）",
+            "config": {
+              "ruleRef": "RULE-DEMO-ALERT-RESPONSE",
+              "releaseRevision": 0,
+              "inputBindings": {
+                "maintenance": "inputs.maintenance",
+                "severity": "inputs.severity"
+              },
+              "parameterBindings": {}
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-ALERT-TRIAGE-N4",
+            "type": "OUTPUT",
+            "name": "输出响应建议与依据",
+            "config": {
+              "resultBindings": [
+                "inputs.alert",
+                "rule.inputStatus",
+                "rule.applicability",
+                "rule.judgmentStatus",
+                "rule.outcome",
+                "rule.explanation"
+              ],
+              "evidenceBindings": [
+                "facts.observationRef",
+                "rule.releaseRef"
+              ]
+            }
+          }
+        ],
+        "controlEdges": [
+          {
+            "from": "SC-DEMO-OPS-ALERT-TRIAGE-N1",
+            "to": "SC-DEMO-OPS-ALERT-TRIAGE-N2"
+          },
+          {
+            "from": "SC-DEMO-OPS-ALERT-TRIAGE-N2",
+            "to": "SC-DEMO-OPS-ALERT-TRIAGE-N3"
+          },
+          {
+            "from": "SC-DEMO-OPS-ALERT-TRIAGE-N3",
+            "to": "SC-DEMO-OPS-ALERT-TRIAGE-N4"
+          }
+        ]
+      },
+      "launchers": [
+        {
+          "launcherId": "SC-DEMO-OPS-ALERT-TRIAGE-L1",
+          "type": "MANUAL",
+          "name": "值班人员人工发起",
+          "enabled": true,
+          "config": {}
+        }
+      ]
+    },
+    {
+      "scenarioId": "SC-DEMO-OPS-ALERT-TAGS",
+      "name": "【示例】告警处置类别识别",
+      "definition": {
+        "schemaVersion": "sc-draft/1",
+        "goal": "根据人工提供的部署环境和关键业务标记，为单条告警给出处置类别，支持同时保留多个类别。",
+        "completionCriteria": "输出完整类别列表与解释；未分类、待复核和输入问题分别保留。依赖规则仍为草稿，发布后再绑定修订。",
+        "ownerRoles": [
+          "SCENARIO_EDITOR"
+        ],
+        "domainRef": "DOMAIN-OPS",
+        "inputs": [
+          {
+            "key": "alert",
+            "name": "待分类告警",
+            "kind": "OBJECT",
+            "shape": "ONE",
+            "typeRef": {
+              "id": "OBJ-ALERT",
+              "revision": 1
+            },
+            "min": 1,
+            "max": 1,
+            "required": true,
+            "sourcePolicy": "MANUAL_SELECTION"
+          },
+          {
+            "key": "environment",
+            "name": "部署环境（如 production）",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "String",
+            "required": true,
+            "sourcePolicy": "MANUAL_INPUT"
+          },
+          {
+            "key": "criticalBusiness",
+            "name": "是否为关键业务",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "Boolean",
+            "required": true,
+            "sourcePolicy": "MANUAL_INPUT"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "categories",
+            "name": "处置类别与依据",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "RuleResult",
+            "nullable": false,
+            "semantic": "保留多类别结果和完整规则状态，不把类别当作告警等级"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "SC-DEMO-OPS-ALERT-TAGS-N1",
+            "type": "START",
+            "name": "接收场景输入",
+            "config": {
+              "inputContractRef": "scenario.inputs"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-ALERT-TAGS-N2",
+            "type": "FACT_READ",
+            "name": "读取告警来源与身份",
+            "config": {
+              "factPlan": "OBJ-ALERT.alertCode, OBJ-ALERT.metricName, OBJ-ALERT.sourceSystem",
+              "readOnce": true,
+              "sourceRevision": "current"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-ALERT-TAGS-N3",
+            "type": "RULE_CALL",
+            "name": "识别告警处置类别（待绑定发布修订）",
+            "config": {
+              "ruleRef": "RULE-DEMO-ALERT-TAGS",
+              "releaseRevision": 0,
+              "inputBindings": {
+                "environment": "inputs.environment",
+                "criticalBusiness": "inputs.criticalBusiness"
+              },
+              "parameterBindings": {}
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-ALERT-TAGS-N4",
+            "type": "OUTPUT",
+            "name": "输出完整分类结果",
+            "config": {
+              "resultBindings": [
+                "inputs.alert",
+                "rule.inputStatus",
+                "rule.applicability",
+                "rule.judgmentStatus",
+                "rule.outcome",
+                "rule.explanation"
+              ],
+              "evidenceBindings": [
+                "facts.observationRef",
+                "rule.releaseRef"
+              ]
+            }
+          }
+        ],
+        "controlEdges": [
+          {
+            "from": "SC-DEMO-OPS-ALERT-TAGS-N1",
+            "to": "SC-DEMO-OPS-ALERT-TAGS-N2"
+          },
+          {
+            "from": "SC-DEMO-OPS-ALERT-TAGS-N2",
+            "to": "SC-DEMO-OPS-ALERT-TAGS-N3"
+          },
+          {
+            "from": "SC-DEMO-OPS-ALERT-TAGS-N3",
+            "to": "SC-DEMO-OPS-ALERT-TAGS-N4"
+          }
+        ]
+      },
+      "launchers": [
+        {
+          "launcherId": "SC-DEMO-OPS-ALERT-TAGS-L1",
+          "type": "MANUAL",
+          "name": "值班人员人工发起",
+          "enabled": true,
+          "config": {}
+        }
+      ]
+    },
+    {
+      "scenarioId": "SC-DEMO-OPS-DAILY-ALERTS",
+      "name": "【示例】每日未恢复告警巡检",
+      "definition": {
+        "schemaVersion": "sc-draft/1",
+        "goal": "每天 09:00 汇总仍在触发或已确认但未恢复的告警，形成值班待办清单。",
+        "completionCriteria": "逐条列出告警身份、状态、级别、触发时间和来源；保留取数时间与完整性说明，最多 50 条，不自动确认或关闭告警。",
+        "ownerRoles": [
+          "SCENARIO_EDITOR"
+        ],
+        "domainRef": "DOMAIN-OPS",
+        "inputs": [
+          {
+            "key": "alerts",
+            "name": "未恢复告警集合",
+            "kind": "OBJECT",
+            "shape": "MANY",
+            "typeRef": {
+              "id": "OBJ-ALERT",
+              "revision": 1
+            },
+            "min": 1,
+            "max": 50,
+            "required": true,
+            "sourcePolicy": "MANUAL_SELECTION"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "openAlerts",
+            "name": "未恢复告警清单",
+            "kind": "VALUE",
+            "shape": "MANY",
+            "dataType": "ObjectObservation",
+            "nullable": false,
+            "semantic": "每条告警保留原始枚举值、对象身份和事实观测引用"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "SC-DEMO-OPS-DAILY-ALERTS-N1",
+            "type": "START",
+            "name": "接收场景输入",
+            "config": {
+              "inputContractRef": "scenario.inputs"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-DAILY-ALERTS-N2",
+            "type": "FACT_READ",
+            "name": "读取未恢复告警事实",
+            "config": {
+              "factPlan": "OBJ-ALERT.alertCode, OBJ-ALERT.alertStatus, OBJ-ALERT.severity, OBJ-ALERT.firedAt, OBJ-ALERT.sourceSystem",
+              "readOnce": true,
+              "sourceRevision": "current"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-DAILY-ALERTS-N3",
+            "type": "FOR_EACH",
+            "name": "逐对象整理结果",
+            "config": {
+              "collectionBinding": "inputs.alerts",
+              "itemKey": "objectRef",
+              "itemPipeline": []
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-DAILY-ALERTS-N4",
+            "type": "OUTPUT",
+            "name": "生成值班巡检清单",
+            "config": {
+              "resultBindings": [
+                "inputs.alerts",
+                "facts.alertStatus",
+                "facts.severity",
+                "facts.firedAt",
+                "facts.sourceSystem"
+              ],
+              "evidenceBindings": [
+                "facts.observationRef",
+                "facts.readAt",
+                "facts.completeness"
+              ]
+            }
+          }
+        ],
+        "controlEdges": [
+          {
+            "from": "SC-DEMO-OPS-DAILY-ALERTS-N1",
+            "to": "SC-DEMO-OPS-DAILY-ALERTS-N2"
+          },
+          {
+            "from": "SC-DEMO-OPS-DAILY-ALERTS-N2",
+            "to": "SC-DEMO-OPS-DAILY-ALERTS-N3"
+          },
+          {
+            "from": "SC-DEMO-OPS-DAILY-ALERTS-N3",
+            "to": "SC-DEMO-OPS-DAILY-ALERTS-N4"
+          }
+        ]
+      },
+      "launchers": [
+        {
+          "launcherId": "SC-DEMO-OPS-DAILY-ALERTS-L1",
+          "type": "MANUAL",
+          "name": "值班人员人工发起",
+          "enabled": true,
+          "config": {}
+        },
+        {
+          "launcherId": "SC-DEMO-OPS-DAILY-ALERTS-L2",
+          "type": "SCHEDULE",
+          "name": "每天 09:00 巡检",
+          "enabled": false,
+          "config": {
+            "timeZone": "Asia/Shanghai",
+            "startDate": "2026-10-23",
+            "inputMode": "QUERY",
+            "query": "OBJ-ALERT.alertStatus IN (FIRING, ACKNOWLEDGED)",
+            "frequency": "DAILY",
+            "at": "09:00"
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "SC-DEMO-OPS-APP-QUALITY",
+      "name": "【示例】应用信息完整性检查",
+      "definition": {
+        "schemaVersion": "sc-draft/1",
+        "goal": "每周一检查应用编码等必需信息是否完整，帮助资产负责人定位待补全记录。",
+        "completionCriteria": "逐应用输出约束结果、缺失项与依据；本场景只形成检查结果，不修改应用信息。完整性规则发布后再绑定修订。",
+        "ownerRoles": [
+          "SCENARIO_EDITOR"
+        ],
+        "domainRef": "DOMAIN-OPS",
+        "inputs": [
+          {
+            "key": "applications",
+            "name": "待检查应用集合",
+            "kind": "OBJECT",
+            "shape": "MANY",
+            "typeRef": {
+              "id": "OBJ-APPLICATION",
+              "revision": 1
+            },
+            "min": 1,
+            "max": 50,
+            "required": true,
+            "sourcePolicy": "MANUAL_SELECTION"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "qualityResults",
+            "name": "逐应用完整性结果",
+            "kind": "VALUE",
+            "shape": "MANY",
+            "dataType": "RuleResult",
+            "nullable": false,
+            "semantic": "按应用身份保留完整约束状态及违反说明"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "SC-DEMO-OPS-APP-QUALITY-N1",
+            "type": "START",
+            "name": "接收场景输入",
+            "config": {
+              "inputContractRef": "scenario.inputs"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-APP-QUALITY-N2",
+            "type": "FACT_READ",
+            "name": "读取应用必需信息",
+            "config": {
+              "factPlan": "OBJ-APPLICATION.applicationCode, OBJ-APPLICATION.businessDomain, OBJ-APPLICATION.ownerTeam, OBJ-APPLICATION.lifecycleStatus",
+              "readOnce": true,
+              "sourceRevision": "current"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-APP-QUALITY-N3",
+            "type": "FOR_EACH",
+            "name": "逐对象整理结果",
+            "config": {
+              "collectionBinding": "inputs.applications",
+              "itemKey": "objectRef",
+              "itemPipeline": []
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-APP-QUALITY-N4",
+            "type": "RULE_CALL",
+            "name": "检查对象必需文本（待绑定发布修订）",
+            "config": {
+              "ruleRef": "RULE-DEMO-NAME-PRESENT",
+              "releaseRevision": 0,
+              "inputBindings": {
+                "subject": "$item"
+              },
+              "parameterBindings": {}
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-APP-QUALITY-N5",
+            "type": "OUTPUT",
+            "name": "输出应用数据质量清单",
+            "config": {
+              "resultBindings": [
+                "item.objectRef",
+                "rule.inputStatus",
+                "rule.applicability",
+                "rule.judgmentStatus",
+                "rule.outcome",
+                "rule.explanation"
+              ],
+              "evidenceBindings": [
+                "facts.observationRef",
+                "rule.releaseRef"
+              ]
+            }
+          }
+        ],
+        "controlEdges": [
+          {
+            "from": "SC-DEMO-OPS-APP-QUALITY-N1",
+            "to": "SC-DEMO-OPS-APP-QUALITY-N2"
+          },
+          {
+            "from": "SC-DEMO-OPS-APP-QUALITY-N2",
+            "to": "SC-DEMO-OPS-APP-QUALITY-N3"
+          },
+          {
+            "from": "SC-DEMO-OPS-APP-QUALITY-N3",
+            "to": "SC-DEMO-OPS-APP-QUALITY-N4"
+          },
+          {
+            "from": "SC-DEMO-OPS-APP-QUALITY-N4",
+            "to": "SC-DEMO-OPS-APP-QUALITY-N5"
+          }
+        ]
+      },
+      "launchers": [
+        {
+          "launcherId": "SC-DEMO-OPS-APP-QUALITY-L1",
+          "type": "MANUAL",
+          "name": "值班人员人工发起",
+          "enabled": true,
+          "config": {}
+        },
+        {
+          "launcherId": "SC-DEMO-OPS-APP-QUALITY-L2",
+          "type": "SCHEDULE",
+          "name": "每周一 10:00 检查",
+          "enabled": false,
+          "config": {
+            "timeZone": "Asia/Shanghai",
+            "startDate": "2026-10-23",
+            "inputMode": "QUERY",
+            "query": "OBJ-APPLICATION.lifecycleStatus != RETIRED",
+            "frequency": "WEEKLY",
+            "at": "10:00",
+            "weekdays": "1"
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "SC-DEMO-OPS-CHANGE-PRECHECK",
+      "name": "【示例】变更放行资格预检",
+      "definition": {
+        "schemaVersion": "sc-draft/1",
+        "goal": "对单个变更工单，结合风险分值、人工确认和冻结窗口信息给出资格预检意见。",
+        "completionCriteria": "输出资格、排除原因和依据；缺失上下文时单列输入问题。依赖规则发布后再绑定修订；结果仅供人工参考，不审批或执行变更。",
+        "ownerRoles": [
+          "SCENARIO_EDITOR"
+        ],
+        "domainRef": "DOMAIN-OPS",
+        "inputs": [
+          {
+            "key": "workOrder",
+            "name": "待预检变更工单",
+            "kind": "OBJECT",
+            "shape": "ONE",
+            "typeRef": {
+              "id": "OBJ-WORKORDER",
+              "revision": 1
+            },
+            "min": 1,
+            "max": 1,
+            "required": true,
+            "sourcePolicy": "MANUAL_SELECTION"
+          },
+          {
+            "key": "risk",
+            "name": "风险分值",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "Integer",
+            "required": true,
+            "sourcePolicy": "MANUAL_INPUT",
+            "unit": "point"
+          },
+          {
+            "key": "confirmed",
+            "name": "人工确认是否完成",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "Boolean",
+            "required": true,
+            "sourcePolicy": "MANUAL_INPUT"
+          },
+          {
+            "key": "frozen",
+            "name": "是否处于冻结窗口",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "Boolean",
+            "required": true,
+            "sourcePolicy": "MANUAL_INPUT"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "eligibility",
+            "name": "放行资格预检结果",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "RuleResult",
+            "nullable": false,
+            "semantic": "保留完整资格判定状态、排除说明和原始工单身份"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "SC-DEMO-OPS-CHANGE-PRECHECK-N1",
+            "type": "START",
+            "name": "接收场景输入",
+            "config": {
+              "inputContractRef": "scenario.inputs"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-CHANGE-PRECHECK-N2",
+            "type": "FACT_READ",
+            "name": "读取工单基本信息",
+            "config": {
+              "factPlan": "OBJ-WORKORDER.workOrderNo, OBJ-WORKORDER.workOrderType, OBJ-WORKORDER.workOrderStatus, OBJ-WORKORDER.assignee",
+              "readOnce": true,
+              "sourceRevision": "current"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-CHANGE-PRECHECK-N3",
+            "type": "RULE_CALL",
+            "name": "预检变更放行资格（待绑定发布修订）",
+            "config": {
+              "ruleRef": "RULE-DEMO-CHANGE-ELIGIBILITY",
+              "releaseRevision": 0,
+              "inputBindings": {
+                "risk": "inputs.risk",
+                "confirmed": "inputs.confirmed",
+                "frozen": "inputs.frozen"
+              },
+              "parameterBindings": {}
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-CHANGE-PRECHECK-N4",
+            "type": "OUTPUT",
+            "name": "输出人工参考意见",
+            "config": {
+              "resultBindings": [
+                "inputs.workOrder",
+                "rule.inputStatus",
+                "rule.applicability",
+                "rule.judgmentStatus",
+                "rule.outcome",
+                "rule.explanation"
+              ],
+              "evidenceBindings": [
+                "facts.observationRef",
+                "rule.releaseRef"
+              ]
+            }
+          }
+        ],
+        "controlEdges": [
+          {
+            "from": "SC-DEMO-OPS-CHANGE-PRECHECK-N1",
+            "to": "SC-DEMO-OPS-CHANGE-PRECHECK-N2"
+          },
+          {
+            "from": "SC-DEMO-OPS-CHANGE-PRECHECK-N2",
+            "to": "SC-DEMO-OPS-CHANGE-PRECHECK-N3"
+          },
+          {
+            "from": "SC-DEMO-OPS-CHANGE-PRECHECK-N3",
+            "to": "SC-DEMO-OPS-CHANGE-PRECHECK-N4"
+          }
+        ]
+      },
+      "launchers": [
+        {
+          "launcherId": "SC-DEMO-OPS-CHANGE-PRECHECK-L1",
+          "type": "MANUAL",
+          "name": "值班人员人工发起",
+          "enabled": true,
+          "config": {}
+        },
+        {
+          "launcherId": "SC-DEMO-OPS-CHANGE-PRECHECK-L2",
+          "type": "INVOCATION",
+          "name": "变更平台调用（配置示例）",
+          "enabled": false,
+          "config": {
+            "inputBindings": {
+              "workOrder": "request.workOrder",
+              "risk": "request.risk",
+              "confirmed": "request.confirmed",
+              "frozen": "request.frozen"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "SC-DEMO-OPS-ALERT-RECOVERY",
+      "name": "【示例】告警恢复事实复核",
+      "definition": {
+        "schemaVersion": "sc-draft/1",
+        "goal": "收到告警状态变化后，读取告警当前事实供值班人员复核，区分事件携带状态与当前观测状态。",
+        "completionCriteria": "输出告警身份、事件状态、当前状态与读取时间；不把当前观测当作历史事实，不自动关闭关联工单。",
+        "ownerRoles": [
+          "SCENARIO_EDITOR"
+        ],
+        "domainRef": "DOMAIN-OPS",
+        "inputs": [
+          {
+            "key": "alert",
+            "name": "状态变化告警",
+            "kind": "OBJECT",
+            "shape": "ONE",
+            "typeRef": {
+              "id": "OBJ-ALERT",
+              "revision": 1
+            },
+            "min": 1,
+            "max": 1,
+            "required": true,
+            "sourcePolicy": "MANUAL_SELECTION"
+          },
+          {
+            "key": "eventStatus",
+            "name": "事件携带的告警状态",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "String",
+            "required": true,
+            "sourcePolicy": "MANUAL_INPUT"
+          },
+          {
+            "key": "eventOccurredAt",
+            "name": "事件发生时间（含时区）",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "DateTime",
+            "required": true,
+            "sourcePolicy": "MANUAL_INPUT"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "recoveryObservation",
+            "name": "告警恢复复核材料",
+            "kind": "VALUE",
+            "shape": "ONE",
+            "dataType": "ObjectObservation",
+            "nullable": false,
+            "semantic": "并列保留事件原值、当前观测与来源，交由人工复核"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "SC-DEMO-OPS-ALERT-RECOVERY-N1",
+            "type": "START",
+            "name": "接收场景输入",
+            "config": {
+              "inputContractRef": "scenario.inputs"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-ALERT-RECOVERY-N2",
+            "type": "FACT_READ",
+            "name": "重新读取告警当前状态",
+            "config": {
+              "factPlan": "OBJ-ALERT.alertCode, OBJ-ALERT.alertStatus, OBJ-ALERT.firedAt, OBJ-ALERT.sourceSystem",
+              "readOnce": true,
+              "sourceRevision": "current"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-ALERT-RECOVERY-N3",
+            "type": "OUTPUT",
+            "name": "输出事件与当前事实对照",
+            "config": {
+              "resultBindings": [
+                "inputs.alert",
+                "inputs.eventStatus",
+                "inputs.eventOccurredAt",
+                "facts.alertStatus"
+              ],
+              "evidenceBindings": [
+                "facts.observationRef",
+                "facts.readAt"
+              ]
+            }
+          }
+        ],
+        "controlEdges": [
+          {
+            "from": "SC-DEMO-OPS-ALERT-RECOVERY-N1",
+            "to": "SC-DEMO-OPS-ALERT-RECOVERY-N2"
+          },
+          {
+            "from": "SC-DEMO-OPS-ALERT-RECOVERY-N2",
+            "to": "SC-DEMO-OPS-ALERT-RECOVERY-N3"
+          }
+        ]
+      },
+      "launchers": [
+        {
+          "launcherId": "SC-DEMO-OPS-ALERT-RECOVERY-L1",
+          "type": "MANUAL",
+          "name": "值班人员人工发起",
+          "enabled": true,
+          "config": {}
+        },
+        {
+          "launcherId": "SC-DEMO-OPS-ALERT-RECOVERY-L2",
+          "type": "EVENT",
+          "name": "告警状态变化（配置示例）",
+          "enabled": false,
+          "config": {
+            "eventType": "ALERT_STATUS_CHANGED",
+            "filter": "newStatus = RESOLVED",
+            "inputBindings": {
+              "alert": "event.objectRef",
+              "eventStatus": "event.newStatus",
+              "eventOccurredAt": "event.occurredAt"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "SC-DEMO-OPS-INSTANCE-WATCH",
+      "name": "【示例】服务实例周期观测",
+      "definition": {
+        "schemaVersion": "sc-draft/1",
+        "goal": "每 15 分钟观测生产环境服务实例的运行状态，帮助值班人员查看降级或停止的实例。",
+        "completionCriteria": "按实例身份输出环境、状态和部署版本，最多 50 个；空集合、缺失数据和取数截断分别说明，不自动重启实例。",
+        "ownerRoles": [
+          "SCENARIO_EDITOR"
+        ],
+        "domainRef": "DOMAIN-OPS",
+        "inputs": [
+          {
+            "key": "instances",
+            "name": "待观测服务实例",
+            "kind": "OBJECT",
+            "shape": "MANY",
+            "typeRef": {
+              "id": "OBJ-SERVICE-INSTANCE",
+              "revision": 1
+            },
+            "min": 1,
+            "max": 50,
+            "required": true,
+            "sourcePolicy": "MANUAL_SELECTION"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "instanceObservations",
+            "name": "实例运行态清单",
+            "kind": "VALUE",
+            "shape": "MANY",
+            "dataType": "ObjectObservation",
+            "nullable": false,
+            "semantic": "保留实例原始运行状态与部署版本，不新增健康评分"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "SC-DEMO-OPS-INSTANCE-WATCH-N1",
+            "type": "START",
+            "name": "接收场景输入",
+            "config": {
+              "inputContractRef": "scenario.inputs"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-INSTANCE-WATCH-N2",
+            "type": "FACT_READ",
+            "name": "读取实例运行态",
+            "config": {
+              "factPlan": "OBJ-SERVICE-INSTANCE.instanceCode, OBJ-SERVICE-INSTANCE.environment, OBJ-SERVICE-INSTANCE.runtimeStatus, OBJ-SERVICE-INSTANCE.deployedVersion",
+              "readOnce": true,
+              "sourceRevision": "current"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-INSTANCE-WATCH-N3",
+            "type": "FOR_EACH",
+            "name": "逐对象整理结果",
+            "config": {
+              "collectionBinding": "inputs.instances",
+              "itemKey": "objectRef",
+              "itemPipeline": []
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-INSTANCE-WATCH-N4",
+            "type": "OUTPUT",
+            "name": "输出实例运行态观测",
+            "config": {
+              "resultBindings": [
+                "item.objectRef",
+                "facts.environment",
+                "facts.runtimeStatus",
+                "facts.deployedVersion"
+              ],
+              "evidenceBindings": [
+                "facts.observationRef",
+                "facts.readAt",
+                "facts.completeness"
+              ]
+            }
+          }
+        ],
+        "controlEdges": [
+          {
+            "from": "SC-DEMO-OPS-INSTANCE-WATCH-N1",
+            "to": "SC-DEMO-OPS-INSTANCE-WATCH-N2"
+          },
+          {
+            "from": "SC-DEMO-OPS-INSTANCE-WATCH-N2",
+            "to": "SC-DEMO-OPS-INSTANCE-WATCH-N3"
+          },
+          {
+            "from": "SC-DEMO-OPS-INSTANCE-WATCH-N3",
+            "to": "SC-DEMO-OPS-INSTANCE-WATCH-N4"
+          }
+        ]
+      },
+      "launchers": [
+        {
+          "launcherId": "SC-DEMO-OPS-INSTANCE-WATCH-L1",
+          "type": "MANUAL",
+          "name": "值班人员人工发起",
+          "enabled": true,
+          "config": {}
+        },
+        {
+          "launcherId": "SC-DEMO-OPS-INSTANCE-WATCH-L2",
+          "type": "SCHEDULE",
+          "name": "每 15 分钟观测",
+          "enabled": false,
+          "config": {
+            "timeZone": "Asia/Shanghai",
+            "startDate": "2026-10-23",
+            "inputMode": "QUERY",
+            "query": "OBJ-SERVICE-INSTANCE.environment = PROD AND runtimeStatus IN (DEGRADED, STOPPED)",
+            "frequency": "INTERVAL",
+            "intervalValue": 15,
+            "intervalUnit": "MINUTE"
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "SC-DEMO-OPS-MONTHLY-INVENTORY",
+      "name": "【示例】月度服务资产盘点",
+      "definition": {
+        "schemaVersion": "sc-draft/1",
+        "goal": "每月 1 日 09:30 整理服务编码、版本、运行环境和责任团队，为月度资产核对提供材料。",
+        "completionCriteria": "逐服务输出注册信息、当前版本、SLA 和责任团队，保留来源与读取时间；不自动修正资产信息或作出合规结论。",
+        "ownerRoles": [
+          "SCENARIO_EDITOR"
+        ],
+        "domainRef": "DOMAIN-OPS",
+        "inputs": [
+          {
+            "key": "services",
+            "name": "待盘点服务集合",
+            "kind": "OBJECT",
+            "shape": "MANY",
+            "typeRef": {
+              "id": "OBJ-SERVICE",
+              "revision": 5
+            },
+            "min": 1,
+            "max": 50,
+            "required": true,
+            "sourcePolicy": "MANUAL_SELECTION"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "serviceInventory",
+            "name": "服务资产盘点清单",
+            "kind": "VALUE",
+            "shape": "MANY",
+            "dataType": "ObjectObservation",
+            "nullable": false,
+            "semantic": "按服务身份保留原始字段，availabilitySla 使用原单位 %"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "SC-DEMO-OPS-MONTHLY-INVENTORY-N1",
+            "type": "START",
+            "name": "接收场景输入",
+            "config": {
+              "inputContractRef": "scenario.inputs"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-MONTHLY-INVENTORY-N2",
+            "type": "FACT_READ",
+            "name": "读取服务资产登记信息",
+            "config": {
+              "factPlan": "OBJ-SERVICE.serviceCode, OBJ-SERVICE.serviceType, OBJ-SERVICE.runtime, OBJ-SERVICE.currentVersion, OBJ-SERVICE.availabilitySla, OBJ-SERVICE.ownerTeam",
+              "readOnce": true,
+              "sourceRevision": "current"
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-MONTHLY-INVENTORY-N3",
+            "type": "FOR_EACH",
+            "name": "逐对象整理结果",
+            "config": {
+              "collectionBinding": "inputs.services",
+              "itemKey": "objectRef",
+              "itemPipeline": []
+            }
+          },
+          {
+            "id": "SC-DEMO-OPS-MONTHLY-INVENTORY-N4",
+            "type": "OUTPUT",
+            "name": "输出月度盘点材料",
+            "config": {
+              "resultBindings": [
+                "item.objectRef",
+                "facts.serviceCode",
+                "facts.currentVersion",
+                "facts.availabilitySla",
+                "facts.ownerTeam"
+              ],
+              "evidenceBindings": [
+                "facts.observationRef",
+                "facts.readAt",
+                "facts.completeness"
+              ]
+            }
+          }
+        ],
+        "controlEdges": [
+          {
+            "from": "SC-DEMO-OPS-MONTHLY-INVENTORY-N1",
+            "to": "SC-DEMO-OPS-MONTHLY-INVENTORY-N2"
+          },
+          {
+            "from": "SC-DEMO-OPS-MONTHLY-INVENTORY-N2",
+            "to": "SC-DEMO-OPS-MONTHLY-INVENTORY-N3"
+          },
+          {
+            "from": "SC-DEMO-OPS-MONTHLY-INVENTORY-N3",
+            "to": "SC-DEMO-OPS-MONTHLY-INVENTORY-N4"
+          }
+        ]
+      },
+      "launchers": [
+        {
+          "launcherId": "SC-DEMO-OPS-MONTHLY-INVENTORY-L1",
+          "type": "MANUAL",
+          "name": "值班人员人工发起",
+          "enabled": true,
+          "config": {}
+        },
+        {
+          "launcherId": "SC-DEMO-OPS-MONTHLY-INVENTORY-L2",
+          "type": "SCHEDULE",
+          "name": "每月 1 日 09:30 盘点",
+          "enabled": false,
+          "config": {
+            "timeZone": "Asia/Shanghai",
+            "startDate": "2026-10-23",
+            "inputMode": "QUERY",
+            "query": "OBJ-SERVICE.serviceCode IS NOT EMPTY",
+            "frequency": "MONTHLY",
+            "monthDay": 1,
+            "at": "09:30"
+          }
+        }
+      ]
+    }
+  ],
+  "source": "FIX-SC-OPS-001"
+}

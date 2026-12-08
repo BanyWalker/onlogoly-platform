@@ -21,6 +21,9 @@ public class RuleService {
 	private final ModelingReadFacade models;
 	private final TerminologyReadFacade terminology;
 	private final ExecutorService publications = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "rule-publication"); t.setDaemon(true); return t; });
+	private <T> T referenceRead(java.util.function.Function<ObjectNode, T> action) { return models.withReferenceRead(() -> storage.read(action)); }
+	private <T> T referenceWrite(java.util.function.Function<ObjectNode, T> action) { return models.withReferenceRead(() -> storage.write(action)); }
+
 	public RuleService(RuleStorage storage, ModelingReadFacade models, TerminologyReadFacade terminology) { this.storage = storage; this.models = models; this.terminology = terminology; }
 	public String storageProblem() { return storage.unavailableReason(); }
 	public ObjectNode catalog() {
@@ -34,12 +37,12 @@ public class RuleService {
 			}
 		} catch (TerminologyFailure e) { catalog.put("domainCatalogUnavailable", true); }
 		catalog.put("terminologyAvailable", false);
-		catalog.set("publications", storage.read(s -> { ArrayNode values = array(); for (JsonNode r : s.path("resources")) if (!r.path("deleted").asBoolean(false)) for (JsonNode p : r.path("publications")) values.add(object().put("resourceKey", r.path("resourceKey").asText("")).put("resourceKind", r.path("resourceKind").asText("")).put("releaseRevision", p.path("releaseRevision").asInt(0)).set("meta", p.path("definition").path("meta").deepCopy())); return values; }));
+		catalog.set("publications", referenceRead(s -> { ArrayNode values = array(); for (JsonNode r : s.path("resources")) if (!r.path("deleted").asBoolean(false)) for (JsonNode p : r.path("publications")) values.add(object().put("resourceKey", r.path("resourceKey").asText("")).put("resourceKind", r.path("resourceKind").asText("")).put("releaseRevision", p.path("releaseRevision").asInt(0)).set("meta", p.path("definition").path("meta").deepCopy())); return values; }));
 		return catalog;
 	}
 	public ObjectNode list(String kind, String q, String category, String domain, String stateFilter, int offset, int limit) {
 		if (offset < 0 || limit < 1 || limit > 200) throw new RuleFailure(400, "RULE_PAGINATION_INVALID", "分页范围无效");
-		return storage.read(s -> {
+		return referenceRead(s -> {
 			ArrayNode matches = array(); String query = q.toLowerCase(Locale.ROOT).trim();
 			for (JsonNode r : s.path("resources")) {
 				if (r.path("deleted").asBoolean(false)) continue; ObjectNode row = summary((ObjectNode) r);
@@ -57,7 +60,7 @@ public class RuleService {
 	public ObjectNode create(String kind, JsonNode payload, String requestKey, RuleIdentity.Actor actor) {
 		if (!Set.of("RULE", "RULESET").contains(kind)) throw new RuleFailure(400, "RULE_KIND_INVALID", "资源种类需为RULE或RULESET");
 		String digest = hash(object().put("kind", kind).set("payload", payload));
-		return storage.write(s -> {
+		return referenceWrite(s -> {
 			ObjectNode previous = receipt(s, actor.subject(), requestKey, "CREATE", digest); if (previous != null) return resource(s, previous.path("resourceKey").asText("")).deepCopy();
 			ObjectNode r = object().put("resourceKey", UUID.randomUUID().toString()).put("resourceKind", kind).put("draftRevision", 1).put("semanticRevision", 1).put("semanticSequence", 1).put("generation", 1).put("createdAt", now()).put("updatedAt", now()).put("createdBy", actor.subject()).put("updatedBy", actor.subject());
 			r.set("payload", payload.deepCopy()); for (String key : List.of("draftHistory", "cases", "evidence", "reviews", "publications", "reports")) r.putArray(key);
@@ -67,7 +70,7 @@ public class RuleService {
 		});
 	}
 	public ObjectNode bundle(String key) {
-		return storage.read(s -> {
+		return referenceRead(s -> {
 			ObjectNode r = resource(s, key).deepCopy();
 			r.put("candidateToken", candidateToken(r)); r.put("reviewToken", reviewToken(r, null)); r.put("hasUnpublishedChanges", unpublished(r));
 			for (JsonNode c : r.path("cases")) ((ObjectNode) c).put("reviewToken", reviewToken(r, c));
@@ -76,7 +79,7 @@ public class RuleService {
 		});
 	}
 	public ObjectNode save(String key, String etag, JsonNode payload, RuleIdentity.Actor actor) {
-		return storage.write(s -> {
+		return referenceWrite(s -> {
 			ObjectNode r = resource(s, key); match(r.path("generation").asLong(0), etag);
 			if (!hash(semantic(payload)).equals(hash(semantic(r.path("payload"))))) {
 				int sequence = r.path("semanticSequence").asInt(0) + 1; r.put("semanticSequence", sequence).put("semanticRevision", sequence);
@@ -86,7 +89,7 @@ public class RuleService {
 		});
 	}
 	public ObjectNode discard(String key, String etag, RuleIdentity.Actor actor) {
-		return storage.write(s -> {
+		return referenceWrite(s -> {
 			ObjectNode r = resource(s, key); match(r.path("generation").asLong(0), etag);
 			if (r.path("publications").isEmpty()) throw new RuleFailure(409, "RULE_NO_BASE_PUBLICATION", "没有已发布基准，请删除未发布资源或继续编辑");
 			JsonNode publication = r.path("publications").get(r.path("publications").size() - 1);
@@ -95,7 +98,7 @@ public class RuleService {
 		});
 	}
 	public ObjectNode remove(String key, String etag, RuleIdentity.Actor actor) {
-		return storage.write(s -> {
+		return referenceWrite(s -> {
 			ObjectNode r = resource(s, key); match(r.path("generation").asLong(0), etag);
 			if (!r.path("publications").isEmpty()) throw new RuleFailure(409, "RULE_DELETE_PUBLISHED", "已发布资源及其历史不可删除");
 			if (!references(s, key).isEmpty()) throw new RuleFailure(409, "RULE_DELETE_REFERENCED", "资源正在被其他定义引用");
@@ -103,7 +106,7 @@ public class RuleService {
 		});
 	}
 	public ObjectNode evidenceOrCase(String key, String collection, String entityKey, String etag, ObjectNode body, RuleIdentity.Actor actor) {
-		return storage.write(s -> {
+		return referenceWrite(s -> {
 			ObjectNode r = resource(s, key); String idField = collection.equals("cases") ? "caseKey" : "evidenceKey"; ObjectNode item;
 			if (entityKey == null) {
 				item = object().put(idField, UUID.randomUUID().toString()).put("revision", 1).put("selected", body.path("selected").asBoolean(true)); item.putArray("versions"); item.putArray("reviews"); r.withArray(collection).add(item);
@@ -114,13 +117,13 @@ public class RuleService {
 		});
 	}
 	public ObjectNode selectCase(String key, String caseKey, String etag, ObjectNode body, RuleIdentity.Actor actor) {
-		return storage.write(s -> {
+		return referenceWrite(s -> {
 			ObjectNode item = entity(resource(s, key), "cases", caseKey); match(item.path("selectionRevision").asLong(1), etag);
 			item.put("selected", body.path("selected").asBoolean(false)).put("selectionRevision", item.path("selectionRevision").asLong(1) + 1).put("selectionReason", body.path("reason").asText("")); audit(s, actor.subject(), "SELECT_CASE", key); return item.deepCopy();
 		});
 	}
 	public ObjectNode review(String key, String caseKey, ObjectNode body, RuleIdentity.Actor actor) {
-		return storage.write(s -> {
+		return referenceWrite(s -> {
 			ObjectNode r = resource(s, key), target = caseKey == null ? r : entity(r, "cases", caseKey);
 			if (!reviewToken(r, caseKey == null ? null : target).equals(body.path("targetVersion").asText(""))) throw new RuleFailure(409, "RULE_REVIEW_TARGET_STALE", "签认目标已改变，请重新核对当前版本");
 			if (!Set.of("CONFIRMED", "REJECTED", "NOTE").contains(body.path("verdict").asText(""))) throw new RuleFailure(400, "RULE_REVIEW_VERDICT_INVALID", "签认结论不合法");
@@ -130,7 +133,7 @@ public class RuleService {
 	}
 	public ObjectNode publish(String key, String etag, ObjectNode body, String requestKey, RuleIdentity.Actor actor) {
 		String digest = hash(object().put("resourceKey", key).set("body", body));
-		ObjectNode receipt = storage.write(s -> {
+		ObjectNode receipt = referenceWrite(s -> {
 			ObjectNode previous = receipt(s, actor.subject(), requestKey, "PUBLISH", digest); if (previous != null) return previous.deepCopy();
 			ObjectNode r = resource(s, key); match(r.path("generation").asLong(0), etag);
 			String token = candidateToken(r); if (!token.equals(body.path("candidateToken").asText(""))) throw new RuleFailure(409, "RULE_CANDIDATE_CHANGED", "案例、依据或签认已改变，请重新加载发布候选");
@@ -142,13 +145,13 @@ public class RuleService {
 	}
 	private void performPublication(String key, String requestKey, String subject) {
 		try {
-			ObjectNode frozenState = storage.read(s -> s), frozen = resource(frozenState, key), operation = request(frozenState, subject, requestKey);
+			ObjectNode frozenState = referenceRead(s -> s), frozen = resource(frozenState, key), operation = request(frozenState, subject, requestKey);
 			if (!"PENDING".equals(operation.path("state").asText(""))) return;
 			String token = operation.path("candidateToken").asText("");
 			if (!token.equals(candidateToken(frozen))) { finishFailure(subject, requestKey, "STALE", "候选内容已改变"); return; }
 			ObjectNode report = new RuleValidator(frozen, frozenState, models.ruleCatalog()).validate();
 			report.put("reportKey", UUID.randomUUID().toString()).put("candidateToken", token).put("createdAt", now()).put("sourceDraftRevision", frozen.path("draftRevision").asInt(0));
-			storage.write(s -> {
+			referenceWrite(s -> {
 				ObjectNode current = resource(s, key), currentOperation = request(s, subject, requestKey);
 				if (!"PENDING".equals(currentOperation.path("state").asText(""))) return null;
 				current.withArray("reports").add(report);
@@ -168,9 +171,9 @@ public class RuleService {
 			});
 		} catch (Exception e) { org.slf4j.LoggerFactory.getLogger(getClass()).error("规则发布操作失败 requestKey={}", requestKey, e); try { finishFailure(subject, requestKey, "FAILED", "发布处理失败，未生成新发布版本"); } catch (Exception ignored) { org.slf4j.LoggerFactory.getLogger(getClass()).error("规则发布操作需重启后恢复"); } }
 	}
-	private void finishFailure(String subject, String requestKey, String state, String message) { storage.write(s -> { request(s, subject, requestKey).put("state", state).put("message", message).put("completedAt", now()); return null; }); }
-	public ObjectNode request(String subject, String requestKey) { return storage.read(s -> request(s, subject, requestKey).deepCopy()); }
-	public ArrayNode references(String key) { return storage.read(s -> references(s, key)); }
+	private void finishFailure(String subject, String requestKey, String state, String message) { referenceWrite(s -> { request(s, subject, requestKey).put("state", state).put("message", message).put("completedAt", now()); return null; }); }
+	public ObjectNode request(String subject, String requestKey) { return referenceRead(s -> request(s, subject, requestKey).deepCopy()); }
+	public ArrayNode references(String key) { return referenceRead(s -> references(s, key)); }
 	private ArrayNode references(ObjectNode s, String key) {
 		ArrayNode result = array(); for (JsonNode r : s.path("resources")) if (!r.path("deleted").asBoolean(false) && !r.path("resourceKey").asText("").equals(key)) {
 			for (JsonNode member : r.path("payload").path("members")) if (key.equals(member.path("resourceKey").asText(""))) result.add(summary((ObjectNode) r));

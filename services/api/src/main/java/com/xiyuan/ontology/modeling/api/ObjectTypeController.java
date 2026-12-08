@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.xiyuan.ontology.modeling.service.ModelingService;
 
@@ -47,9 +48,15 @@ public class ObjectTypeController {
 
 	@DeleteMapping("/{id}")
 	public Map<String, Object> deprecate(@PathVariable String id,
+			@RequestParam(defaultValue = "deprecate") String mode,
 			@RequestHeader(value = "If-Match", required = false) Integer ifMatch) {
+		if ("delete".equals(mode)) return ApiResponses.ok(this.modelingService.deleteDraftObject(id, ifMatch));
+		if (!"deprecate".equals(mode)) throw ApiException.badRequest("TYPE_DELETE_MODE_INVALID", "mode 只能为 delete 或 deprecate");
 		return ApiResponses.ok(this.modelingService.deprecateObjectType(id, ifMatch));
 	}
+
+	@GetMapping("/{id}/deletion-preview")
+	public Map<String, Object> deletionPreview(@PathVariable String id) { return ApiResponses.ok(this.modelingService.deletionPreview("object", id)); }
 
 	@GetMapping("/{id}/attributes")
 	public Map<String, Object> listAttributes(@PathVariable String id) {

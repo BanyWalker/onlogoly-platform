@@ -5,11 +5,11 @@ export type Positions = Record<string, Point>;
 export type LayoutCommand = { before: Positions; after: Positions };
 export type AlignAction = "left" | "center" | "right" | "top" | "middle" | "bottom" | "distribute-x" | "distribute-y";
 
-export const NODE_WIDTH = 250;
-export const NODE_HEIGHT = 112;
+export const NODE_WIDTH = 200;
+export const NODE_HEIGHT = 88;
 export type LayoutDirection = "horizontal" | "vertical";
-export const LAYOUT_STEP_X = NODE_WIDTH + 80;
-export const LAYOUT_STEP_Y = NODE_HEIGHT + 84;
+export const LAYOUT_STEP_X = NODE_WIDTH + 64;
+export const LAYOUT_STEP_Y = NODE_HEIGHT + 60;
 
 // One undirected link per pair: repeated roles and union targets must not
 // artificially pull a hub into the centre or inflate its layer's spacing.

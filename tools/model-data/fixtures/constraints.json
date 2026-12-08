@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "1.0",
+  "rules": [
+    {"id": "VALUE_RANGE", "kind": "numeric_range", "message": "测量值须位于配置范围", "typeRef": "TYPE-SENSOR", "fieldRef": "FIELD-READING", "min": -20, "max": 60},
+    {"id": "REFERENCE_CYCLE", "kind": "acyclic", "message": "参照不能成环", "relationRef": "REL-REFERENCE"}
+  ]
+}

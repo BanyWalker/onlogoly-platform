@@ -28,10 +28,24 @@
 					><template #prefix
 						><ElIcon><Search /></ElIcon></template
 				></ElInput>
-				<DomainSelect v-model="store.filters.domain" :bindings="store.catalog.domains" size="small" clearable class="fact-domain-filter" placeholder="全部领域" aria-label="领域筛选" />
+				<DomainSelect
+					v-model="store.filters.domain"
+					:bindings="store.catalog.domains"
+					size="small"
+					clearable
+					class="fact-domain-filter"
+					placeholder="全部领域"
+					aria-label="领域筛选"
+				/>
 				<ElSelect v-model="store.filters.mark" size="small" clearable class="fact-mark-filter" placeholder="一致性标记"
 					><ElOption label="待复核" value="pendingReview" /><ElOption label="引用失效" value="invalidRef"
 				/></ElSelect>
+				<ElCheckbox
+					v-model="store.filters.includeSubtypes"
+					title="抽象类型始终包含子类；此选项控制具体父类型的计数与筛选"
+					@change="store.refresh()"
+					>包含子类型</ElCheckbox
+				>
 				<span class="toolbar-spacer" />
 				<ElDropdown trigger="click" @command="applyLayout"
 					><ElButton size="small" text :icon="Sort">自动布局</ElButton
@@ -120,26 +134,35 @@
 					/>
 					<div class="fact-canvas-footer">
 						<div class="fact-status">
-							<span>{{ store.graph.nodes.length }} 实例 · {{ store.graph.edges.length }} 关系</span
-							><button
-								v-for="type in store.typeItems"
-								:key="type.id"
-								type="button"
-								:class="{ 'is-inactive': store.filters.types.length && !store.filters.types.includes(type.id) }"
-								:aria-pressed="!store.filters.types.length || store.filters.types.includes(type.id)"
-								@click="selectType(type.id)"
-							>
-								<i :style="{ background: type.color }" />{{ type.name }}
-							</button>
+							<span class="fact-count">{{ store.graph.nodes.length }} 实例 · {{ store.graph.edges.length }} 关系</span>
+							<div class="fact-domain-legend" aria-label="领域图例">
+								<span
+									v-for="domain in store.catalog.domains"
+									:key="domain.domainId"
+									class="fact-domain-item"
+									:title="domain.name"
+								>
+									<i :style="{ background: store.colors.get(domain.domainId) }" aria-hidden="true" />{{ domain.name }}
+								</span>
+							</div>
 						</div>
 						<div class="fact-viewport-controls">
-							<ElButton size="small" text :icon="ZoomOut" aria-label="缩小" @click="canvas?.zoomOut()" /><span>{{ zoom }}%</span
-							><ElButton size="small" text :icon="ZoomIn" aria-label="放大" @click="canvas?.zoomIn()" /><ElButton
+							<ElButton
 								size="small"
 								text
-								:icon="Aim"
-								@click="canvas?.zoomToFit()"
-								>适应画布</ElButton
+								class="fact-zoom-button"
+								:icon="ZoomOut"
+								aria-label="缩小"
+								@click="canvas?.zoomOut()"
+							/><span class="fact-zoom-value">{{ zoom }}%</span
+							><ElButton
+								size="small"
+								text
+								class="fact-zoom-button"
+								:icon="ZoomIn"
+								aria-label="放大"
+								@click="canvas?.zoomIn()"
+							/><ElButton size="small" text :icon="Aim" @click="canvas?.zoomToFit()">适应画布</ElButton
 							><ElButton size="small" text :icon="FullScreen" @click="toggleFullscreen">{{
 								isFullscreen ? "退出全屏" : "全屏"
 							}}</ElButton>
@@ -211,8 +234,9 @@
 		<ElDialog v-model="linkVisible" :append-to="overlayTarget" title="新增实例关系" width="480px" :close-on-click-modal="false"
 			><p>{{ nodeName(linkPair.source) }} → {{ nodeName(linkPair.target) }}</p>
 			<ElSelect v-model="linkRelation" :append-to="overlayTarget" placeholder="按两端对象类型选择关系"
-				><ElOption v-for="relation in linkOptions" :key="relation.id" :value="relation.id" :label="relation.name" /></ElSelect
-			><ElAlert v-if="linkError" :title="linkError.message" type="error" :closable="false"
+				><ElOption v-for="relation in linkOptions" :key="relation.id" :value="relation.id" :label="relation.name"
+			/></ElSelect>
+			<ElAlert v-if="linkError" :title="linkError.message" type="error" :closable="false"
 				><div v-for="(item, index) in linkError.details ?? []" :key="index">{{ item.message }}</div></ElAlert
 			><template #footer
 				><ElButton :disabled="busy" @click="linkVisible = false">取消</ElButton
@@ -338,7 +362,7 @@ const recordNames: Record<FactRecord["recordKind"], string> = {
 const linkOptions = computed(() => {
 	const source = store.graph.nodes.find(value => value.instanceId === linkPair.value.source),
 		target = store.graph.nodes.find(value => value.instanceId === linkPair.value.target);
-	return source && target ? matchingRelations(store.catalog.relations, source, target) : [];
+	return source && target ? matchingRelations(store.catalog.relations, source, target, store.catalog.types) : [];
 });
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 function nodeName(id: string) {
@@ -350,11 +374,6 @@ function nodeName(id: string) {
 }
 async function allowedToLeave() {
 	return !drawerVisible.value || !editor.value || (await editor.value.canLeave());
-}
-function selectType(id: string) {
-	return selectTypes(
-		store.filters.types.includes(id) ? store.filters.types.filter(value => value !== id) : [...store.filters.types, id]
-	);
 }
 async function selectTypes(types: string[]) {
 	if (!(await allowedToLeave())) return;
@@ -833,8 +852,8 @@ onBeforeUnmount(() => {
 
 .fact-status i {
 	flex-shrink: 0;
-	width: 8px;
-	height: 8px;
+	width: 6px;
+	height: 6px;
 	border-radius: 50%;
 }
 
@@ -876,12 +895,12 @@ onBeforeUnmount(() => {
 
 .fact-canvas-footer {
 	position: absolute;
-	right: 12px;
-	bottom: 12px;
-	left: 12px;
+	right: 10px;
+	bottom: 10px;
+	left: 10px;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 6px;
 	align-items: center;
 	justify-content: space-between;
 	pointer-events: none;
@@ -890,41 +909,65 @@ onBeforeUnmount(() => {
 .fact-status,
 .fact-viewport-controls {
 	display: flex;
-	flex-wrap: wrap;
 	gap: 8px;
 	align-items: center;
-	padding: 5px 9px;
+	max-width: 100%;
+	padding: 3px 8px;
 	font-size: 11px;
+	line-height: 18px;
 	color: #58718b;
 	pointer-events: auto;
 	background: rgb(255 255 255 / 94%);
 	border: 1px solid #e0e9f2;
-	border-radius: 9px;
+	border-radius: 6px;
 }
 
-.fact-status button {
-	display: inline-flex;
-	gap: 5px;
+.fact-status {
+	min-width: 0;
+}
+
+.fact-count {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
+.fact-domain-legend {
+	display: flex;
+	gap: 10px;
 	align-items: center;
-	padding: 4px;
-	font: inherit;
-	color: inherit;
-	cursor: pointer;
-	background: transparent;
-	border: 0;
-	border-radius: 4px;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: thin;
 }
 
-.fact-status button:hover {
-	background: #eef5fb;
-}
-
-.fact-status button.is-inactive {
-	opacity: 0.4;
+.fact-domain-item {
+	display: inline-flex;
+	flex-shrink: 0;
+	gap: 4px;
+	align-items: center;
+	white-space: nowrap;
 }
 
 .fact-viewport-controls {
-	gap: 2px;
+	--ctff-button-height-small: 24px;
+	--ctff-button-padding-x-small: 6px;
+	--ctff-button-font-size-small: 12px;
+
+	flex-shrink: 0;
+	gap: 0;
+	padding: 0 3px;
+}
+
+.fact-viewport-controls :deep(.fact-zoom-button) {
+	--ctff-button-padding-x-small: 0px;
+
+	width: 24px;
+}
+
+.fact-zoom-value {
+	min-width: 32px;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
 }
 
 .fact-viewport-controls :deep(.el-button + .el-button) {

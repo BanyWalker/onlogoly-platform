@@ -1,0 +1,434 @@
+{
+  "previousDeclarations": 58,
+  "decisions": [
+    {
+      "sourceType": "OBJ-CO-OWN",
+      "previousName": "持有人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-OWN-has-holder",
+      "explanation": "实际持有该项股权的主体；不创建股东这一主体子类型。"
+    },
+    {
+      "sourceType": "OBJ-CO-OWN",
+      "previousName": "被投公司",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-OWN-has-investee",
+      "explanation": "所持股权对应的公司；公司身份与股权持有事实分别维护。"
+    },
+    {
+      "sourceType": "OBJ-CO-APT",
+      "previousName": "任职人员",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-APT-has-appointee",
+      "explanation": "明确该项任职中的任职人员，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-APT",
+      "previousName": "任职公司",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-APT-has-employer",
+      "explanation": "明确该项任职中的任职公司，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-AGR",
+      "previousName": "融资方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-AGR-has-borrower",
+      "explanation": "明确该项融资协议中的融资方，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-AGR",
+      "previousName": "资金提供方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-AGR-has-funder",
+      "explanation": "明确该项融资协议中的资金提供方，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-RIGHT",
+      "previousName": "权利人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-RIGHT-has-holder",
+      "explanation": "权利范围和有效期间由资产权益本身描述；不把权利人当作资产。"
+    },
+    {
+      "sourceType": "OBJ-CO-RIGHT",
+      "previousName": "义务人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-RIGHT-has-obligor",
+      "explanation": "仅在该项权益存在明确义务主体时填写；不从基础公司机械推断。"
+    },
+    {
+      "sourceType": "OBJ-CO-CTL-SOLE",
+      "previousName": "控制方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-CTL-SOLE-has-controller",
+      "explanation": "明确该项单独控制中的控制方，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-CTL-SOLE",
+      "previousName": "被控制公司",
+      "method": "inherited",
+      "relationId": "REL-CO-CTL-has-controlledCompany",
+      "explanation": "两个控制子类型共同继承被控制公司关系。"
+    },
+    {
+      "sourceType": "OBJ-CO-CTL-JOINT",
+      "previousName": "控制方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-CTL-JOINT-has-controller",
+      "explanation": "明确该项共同控制中的控制方，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-CTL-JOINT",
+      "previousName": "被控制公司",
+      "method": "inherited",
+      "relationId": "REL-CO-CTL-has-controlledCompany",
+      "explanation": "两个控制子类型共同继承被控制公司关系。"
+    },
+    {
+      "sourceType": "OBJ-CO-COM-SUPPLY",
+      "previousName": "供应方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-COM-SUPPLY-has-supplier",
+      "explanation": "明确该项供销往来中的供应方，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-COM-SUPPLY",
+      "previousName": "采购方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-COM-SUPPLY-has-buyer",
+      "explanation": "明确该项供销往来中的采购方，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-COM-COOPERATION",
+      "previousName": "合作方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-COM-COOPERATION-has-partner",
+      "explanation": "明确该项业务合作中的合作方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-COM-OTHER",
+      "previousName": "往来方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-COM-OTHER-has-participant",
+      "explanation": "明确该项其他商业往来中的往来方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-LITIGATION",
+      "previousName": "原告",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-LITIGATION-has-plaintiff",
+      "explanation": "明确该项诉讼中的原告，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-LITIGATION",
+      "previousName": "被告",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-LITIGATION-has-defendant",
+      "explanation": "明确该项诉讼中的被告，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-LITIGATION",
+      "previousName": "审理法院",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-LITIGATION-has-court",
+      "explanation": "明确该项诉讼中的审理法院，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-ARBITRATION",
+      "previousName": "申请人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-ARBITRATION-has-claimant",
+      "explanation": "明确该项仲裁中的申请人，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-ARBITRATION",
+      "previousName": "被申请人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-ARBITRATION-has-respondent",
+      "explanation": "明确该项仲裁中的被申请人，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-ARBITRATION",
+      "previousName": "仲裁机构",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-ARBITRATION-has-tribunal",
+      "explanation": "明确该项仲裁中的仲裁机构，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-PERMIT",
+      "previousName": "申请主体",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-PERMIT-has-applicant",
+      "explanation": "明确该项行政许可中的申请主体，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-PERMIT",
+      "previousName": "许可机关",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-PERMIT-has-authority",
+      "explanation": "明确该项行政许可中的许可机关，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-REGULATORY",
+      "previousName": "监管对象",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-REGULATORY-has-subject",
+      "explanation": "明确该项监管事项中的监管对象，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-REGULATORY",
+      "previousName": "监管机构",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-REGULATORY-has-authority",
+      "explanation": "明确该项监管事项中的监管机构，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-PENALTY",
+      "previousName": "被处罚主体",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-PENALTY-has-subject",
+      "explanation": "明确该项行政处罚中的被处罚主体，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-PENALTY",
+      "previousName": "处罚机关",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-PENALTY-has-authority",
+      "explanation": "明确该项行政处罚中的处罚机关，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-GUARANTEE",
+      "previousName": "担保方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-GUARANTEE-has-guarantor",
+      "explanation": "明确该项担保中的担保方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-GUARANTEE",
+      "previousName": "债务方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-GUARANTEE-has-debtor",
+      "explanation": "明确该项担保中的债务方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-GUARANTEE",
+      "previousName": "债权方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-GUARANTEE-has-creditor",
+      "explanation": "明确该项担保中的债权方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-PLEDGE",
+      "previousName": "出质方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-PLEDGE-has-pledgor",
+      "explanation": "明确该项质押中的出质方，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-PLEDGE",
+      "previousName": "质权方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-PLEDGE-has-pledgee",
+      "explanation": "明确该项质押中的质权方，不因参与方式不同重复创建主体。不同参与方式之间的业务冲突需按事项核对，不视为平台已实施的跨关系互斥校验。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-PLEDGE",
+      "previousName": "债务方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-PLEDGE-has-debtor",
+      "explanation": "明确该项质押中的债务方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-RESTRUCTURING",
+      "previousName": "债务人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-RESTRUCTURING-has-debtor",
+      "explanation": "明确该项重整中的债务人，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-RESTRUCTURING",
+      "previousName": "债权人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-RESTRUCTURING-has-creditor",
+      "explanation": "明确该项重整中的债权人，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-RESTRUCTURING",
+      "previousName": "管理人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-RESTRUCTURING-has-administrator",
+      "explanation": "明确该项重整中的管理人，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-RESTRUCTURING",
+      "previousName": "受理法院",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-RESTRUCTURING-has-court",
+      "explanation": "明确该项重整中的受理法院，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-LEG-OTHER",
+      "previousName": "相关方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-LEG-OTHER-has-participant",
+      "explanation": "明确该项其他法律事项中的相关方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-ISSUANCE",
+      "previousName": "发行方",
+      "method": "derived",
+      "path": [
+        "REL-CO-TXN-ISSUANCE-targets",
+        "^REL-CO-ORG-issuedSecurities"
+      ],
+      "explanation": "发行方由发行证券及该证券唯一发行公司确定；多项证券须属于同一发行公司。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-ISSUANCE",
+      "previousName": "认购方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-ISSUANCE-has-subscriber",
+      "explanation": "明确该项证券发行中的认购方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-ACQUISITION",
+      "previousName": "取得方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-ACQUISITION-has-acquirer",
+      "explanation": "明确该项并购交易中的取得方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-ACQUISITION",
+      "previousName": "出让方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-ACQUISITION-has-seller",
+      "explanation": "明确该项并购交易中的出让方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-DISPOSAL",
+      "previousName": "处置方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-DISPOSAL-has-seller",
+      "explanation": "明确该项资产处置中的处置方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-DISPOSAL",
+      "previousName": "受让方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-DISPOSAL-has-buyer",
+      "explanation": "明确该项资产处置中的受让方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-DIVIDEND",
+      "previousName": "分配公司",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-DIVIDEND-has-distributor",
+      "explanation": "明确该项利润分配中的分配公司，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-DIVIDEND",
+      "previousName": "受领方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-DIVIDEND-has-recipient",
+      "explanation": "明确该项利润分配中的受领方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-REPURCHASE",
+      "previousName": "回购公司",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-REPURCHASE-has-repurchaser",
+      "explanation": "明确该项证券回购中的回购公司，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-REPURCHASE",
+      "previousName": "出售方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-REPURCHASE-has-seller",
+      "explanation": "明确该项证券回购中的出售方，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-INCENTIVE",
+      "previousName": "授予公司",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-INCENTIVE-has-grantor",
+      "explanation": "明确该项股权激励中的授予公司，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-INCENTIVE",
+      "previousName": "激励对象",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-INCENTIVE-has-grantee",
+      "explanation": "明确该项股权激励中的激励对象，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-CONVERSION",
+      "previousName": "发行公司",
+      "method": "derived",
+      "path": [
+        "REL-CO-TXN-CONVERSION-has-source",
+        "^REL-CO-ORG-issuedSecurities"
+      ],
+      "explanation": "发行公司由转出证券的发行关系确定；不再并行维护公司引用。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-CONVERSION",
+      "previousName": "持有人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-CONVERSION-has-holder",
+      "explanation": "明确该项转股中的持有人，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-CONVERSION",
+      "previousName": "转出证券",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-CONVERSION-has-source",
+      "explanation": "转股前的证券；每项转股事实对应一项转出证券。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-CONVERSION",
+      "previousName": "转入证券",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-CONVERSION-has-result",
+      "explanation": "转股后形成的证券；尚未确定时可以不填。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-REDEMPTION",
+      "previousName": "兑付公司",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-REDEMPTION-has-obligor",
+      "explanation": "明确该项兑付赎回中的兑付公司，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-REDEMPTION",
+      "previousName": "持有人",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-REDEMPTION-has-holder",
+      "explanation": "明确该项兑付赎回中的持有人，不因参与方式不同重复创建主体。"
+    },
+    {
+      "sourceType": "OBJ-CO-TXN-OTHER",
+      "previousName": "参与方",
+      "method": "ordinary_relation",
+      "relationId": "REL-CO-TXN-OTHER-has-participant",
+      "explanation": "明确该项其他资本交易中的参与方，不因参与方式不同重复创建主体。"
+    }
+  ],
+  "methods": {
+    "ordinary_relation": 54,
+    "inherited": 2,
+    "derived": 2
+  },
+  "removedGenericRelations": [
+    "REL-CO-OWN-parties",
+    "REL-CO-CTL-parties",
+    "REL-CO-APT-parties",
+    "REL-CO-COM-parties",
+    "REL-CO-AGR-parties",
+    "REL-CO-TXN-parties",
+    "REL-CO-LEG-parties",
+    "REL-CO-RIGHT-parties",
+    "REL-CO-TXN-CONVERSION-instruments"
+  ],
+  "addedOrdinaryRelations": 55
+}

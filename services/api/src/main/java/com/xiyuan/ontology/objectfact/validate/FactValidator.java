@@ -24,11 +24,17 @@ public final class FactValidator {
 	public List<Violation> properties(JsonNode instance, FactCatalog catalog) {
 		List<Violation> errors = new ArrayList<>();
 		String key = key(instance);
+		JsonNode displayName = instance.path("displayName");
+		if (!displayName.isString() || displayName.asString().isBlank())
+			errors.add(new Violation(key, "displayName", "DISPLAY_NAME_REQUIRED", "请提供实例固定字段展示名称，不能放在业务属性中"));
+		else if (displayName.asString().codePointCount(0, displayName.asString().length()) > 80)
+			errors.add(new Violation(key, "displayName", "DISPLAY_NAME_TOO_LONG", "展示名称最多80个字符，请使用简称或简明名称"));
 		JsonNode type = catalog.objects.get(instance.path("objectTypeRef").asString());
 		if (!FactCatalog.active(type)) {
 			errors.add(new Violation(key, "objectTypeRef", "TYPE_NOT_FOUND", "对象类型未定义或已废弃"));
 			return errors;
 		}
+		if (type.path("isAbstract").asBoolean()) errors.add(new Violation(key, "objectTypeRef", "ABSTRACT_TYPE_NOT_INSTANTIABLE", "抽象类型不能创建实例，请选择具体子类型"));
 		JsonNode values = instance.path("propertyValues");
 		if (!values.isObject()) { errors.add(new Violation(key, "propertyValues", "STRUCT_INVALID", "属性取值必须是 JSON 对象")); return errors; }
 		for (String name : values.propertyNames()) {
@@ -106,7 +112,7 @@ public final class FactValidator {
 			List<Violation> missing = new ArrayList<>();
 			ObjectNode identity = identity(instance, catalog, missing);
 			if (changed.contains(instance.path("instanceId").asString())) errors.addAll(missing);
-			if (missing.isEmpty()) groups.computeIfAbsent(instance.path("objectTypeRef").asString() + ":" + FactCatalog.digest(identity), ignored -> new ArrayList<>()).add(instance);
+			if (missing.isEmpty()) groups.computeIfAbsent(catalog.identityFamily(instance) + ":" + FactCatalog.digest(identity), ignored -> new ArrayList<>()).add(instance);
 		}
 		for (List<JsonNode> group : groups.values()) if (group.size() > 1) {
 			List<String> conflicts = group.stream().map(FactValidator::key).toList();
@@ -130,7 +136,8 @@ public final class FactValidator {
 			String path = "relations." + edge.path("relationId").asString();
 			if (!FactCatalog.active(definition)) { if (relevant) errors.add(new Violation(key, path, "RELATION_NOT_FOUND", "关系类型未定义或已废弃：" + ref)); continue; }
 			if (!byId.containsKey(source) || !byId.containsKey(target)) { if (relevant) errors.add(new Violation(key, path, "REFERENCE_DANGLING", "关系两端实例必须存在")); continue; }
-			if (!definition.path("sourceType").asString().equals(byId.get(source).path("objectTypeRef").asString()) || !FactCatalog.targets(definition).contains(byId.get(target).path("objectTypeRef").asString())) {
+			String sourceType = byId.get(source).path("objectTypeRef").asString(), targetType = byId.get(target).path("objectTypeRef").asString();
+			if (!catalog.assignable(sourceType, definition.path("sourceType").asString()) || FactCatalog.targets(definition).stream().noneMatch(expected -> catalog.assignable(targetType, expected))) {
 				if (relevant) errors.add(new Violation(key, path, "RELATION_TYPE_MISMATCH", "源与目标对象类型不符合关系定义"));
 				continue;
 			}
@@ -145,8 +152,8 @@ public final class FactValidator {
 			for (JsonNode definition : catalog.relations.values()) {
 				if (!FactCatalog.active(definition)) continue;
 				String ref = definition.path("id").asString();
-				if (type.equals(definition.path("sourceType").asString())) cardinality(errors, instance, definition, "sourceCardinality", "出向", out.getOrDefault(ref + ":" + id, 0), minima);
-				if (FactCatalog.targets(definition).contains(type)) cardinality(errors, instance, definition, "targetCardinality", "入向", in.getOrDefault(ref + ":" + id, 0), minima);
+				if (catalog.assignable(type, definition.path("sourceType").asString())) cardinality(errors, instance, definition, "sourceCardinality", "出向", out.getOrDefault(ref + ":" + id, 0), minima);
+				if (FactCatalog.targets(definition).stream().anyMatch(expected -> catalog.assignable(type, expected))) cardinality(errors, instance, definition, "targetCardinality", "入向", in.getOrDefault(ref + ":" + id, 0), minima);
 			}
 		}
 		return errors;

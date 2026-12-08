@@ -28,6 +28,7 @@ class ObjectFactHttpSmokeTests {
 	@Test void defaultModelCatalogCreateEditGraphDeleteRoundTripOverRealHttp() throws Exception {
 		JsonNode catalog = request("GET", "/object-types", null, -1, 200);
 		JsonNode type = catalog.path("types").get(0); ObjectNode body = mapper.createObjectNode(); body.put("objectTypeRef", type.path("id").asString());
+		body.put("displayName", "HTTP smoke instance");
 		ObjectNode values = body.putObject("propertyValues"); String editable = null;
 		for (JsonNode attribute : type.path("attributes")) {
 			String name = attribute.path("name").asString(); String dataType = attribute.path("dataType").asString();

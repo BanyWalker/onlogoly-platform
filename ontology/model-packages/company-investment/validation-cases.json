@@ -1,0 +1,747 @@
+{
+  "schemaVersion": "1.0",
+  "execution": "ISOLATED_MEMORY_ONLY",
+  "cases": [
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-COMPANY_MATTER",
+            "propertyValues": {
+              "披露金额": 100
+            }
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": false,
+      "mustInclude": [
+        "AMOUNT_CONTEXT"
+      ],
+      "expectClean": false,
+      "name": "事项金额缺少金额性质币种和单位",
+      "mustExclude": [
+        "ANALYSIS_REQUIRED",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-FINANCIAL_DATA",
+            "propertyValues": {
+              "审计状态": "UNAUDITED",
+              "审计意见类型": "UNMODIFIED"
+            }
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": false,
+      "mustInclude": [
+        "AUDIT_CONTEXT"
+      ],
+      "expectClean": false,
+      "name": "未经审计的数据不得填审计意见",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "ANALYSIS_REQUIRED",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-DOCUMENT",
+            "propertyValues": {
+              "原件存放位置": "not a uri"
+            }
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": false,
+      "mustInclude": [
+        "URI_INVALID"
+      ],
+      "expectClean": false,
+      "name": "资料来源地址必须是有效URI",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "ANALYSIS_REQUIRED",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [],
+        "relationInstances": [
+          {
+            "relationTypeRef": "REL-CI-R017",
+            "sourceInstanceId": "new",
+            "targetInstanceId": "old"
+          }
+        ]
+      },
+      "complete": false,
+      "mustInclude": [],
+      "expectClean": true,
+      "name": "空事实不自动产生业务关系",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "ANALYSIS_REQUIRED",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [],
+        "relationInstances": [
+          {
+            "relationTypeRef": "REL-CI-R017",
+            "sourceInstanceId": "same",
+            "targetInstanceId": "same"
+          }
+        ]
+      },
+      "complete": false,
+      "mustInclude": [
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE"
+      ],
+      "expectClean": false,
+      "name": "资料不得派生于自身",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "ANALYSIS_REQUIRED",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [],
+        "relationInstances": [
+          {
+            "relationTypeRef": "REL-CI-R017",
+            "sourceInstanceId": "a",
+            "targetInstanceId": "b"
+          },
+          {
+            "relationTypeRef": "REL-CI-R017",
+            "sourceInstanceId": "b",
+            "targetInstanceId": "a"
+          }
+        ]
+      },
+      "complete": false,
+      "mustInclude": [
+        "DERIVATION_CYCLE"
+      ],
+      "expectClean": false,
+      "name": "资料派生链不能成环",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "ANALYSIS_REQUIRED",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [],
+        "relationInstances": [
+          {
+            "relationTypeRef": "REL-CI-R017",
+            "sourceInstanceId": "a",
+            "targetInstanceId": "base"
+          },
+          {
+            "relationTypeRef": "REL-CI-R017",
+            "sourceInstanceId": "b",
+            "targetInstanceId": "base"
+          }
+        ]
+      },
+      "complete": false,
+      "mustInclude": [],
+      "expectClean": true,
+      "name": "空实例集允许通过离线检查",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "ANALYSIS_REQUIRED",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-DOCUMENT",
+            "propertyValues": {
+              "来源地址": "https://example.test/report"
+            }
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": true,
+      "mustInclude": [
+        "ANALYSIS_REQUIRED",
+        "DOCUMENT_CONTENT_REQUIRED"
+      ],
+      "expectClean": false,
+      "name": "资料用于分析前须提供正文或原件",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-DOCUMENT",
+            "propertyValues": {
+              "资料内容": "第一段\n第二段"
+            }
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": true,
+      "mustInclude": [
+        "ANALYSIS_REQUIRED"
+      ],
+      "expectClean": false,
+      "name": "正文资料仍须补齐其他分析条件",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-DOCUMENT",
+            "propertyValues": {
+              "原件存放位置": "file:///archive/report.pdf"
+            }
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": true,
+      "mustInclude": [
+        "ANALYSIS_REQUIRED"
+      ],
+      "expectClean": false,
+      "name": "原件资料仍须补齐其他分析条件",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-RESEARCH_REPORT",
+            "propertyValues": {}
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": true,
+      "mustInclude": [
+        "ANALYSIS_REQUIRED",
+        "BUSINESS_RELATION_MIN",
+        "DOCUMENT_CONTENT_REQUIRED"
+      ],
+      "expectClean": false,
+      "name": "研究报告继承资料正文或原件要求",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "AUDIT_CONTEXT",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-DOCUMENT",
+            "propertyValues": {}
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": false,
+      "mustInclude": [],
+      "expectClean": true,
+      "name": "有效资料来源地址",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "ANALYSIS_REQUIRED",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-SEGMENT_DATA",
+            "propertyValues": {
+              "披露的板块利润指标": 10
+            }
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": false,
+      "mustInclude": [
+        "SEGMENT_PROFIT_BASIS_REQUIRED"
+      ],
+      "expectClean": false,
+      "name": "板块利润必须附口径说明",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "ANALYSIS_REQUIRED",
+        "AUDIT_CONTEXT",
+        "BUSINESS_RELATION_MIN",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "FINANCIAL_BASIS_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "memory",
+            "objectTypeRef": "OBJ-CI-FINANCIAL_DATA",
+            "propertyValues": {
+              "受限资金": 10
+            }
+          }
+        ],
+        "relationInstances": []
+      },
+      "complete": true,
+      "mustInclude": [
+        "ANALYSIS_REQUIRED",
+        "BUSINESS_RELATION_MIN",
+        "FINANCIAL_BASIS_REQUIRED"
+      ],
+      "expectClean": false,
+      "name": "受限资金用于分析前须补统计口径",
+      "mustExclude": [
+        "AMOUNT_CONTEXT",
+        "AUDIT_CONTEXT",
+        "DATE_INVALID",
+        "DERIVATION_CYCLE",
+        "DERIVATION_SELF_REFERENCE",
+        "DOCUMENT_CONTENT_REQUIRED",
+        "PERCENT_DENOMINATOR",
+        "PERCENT_RANGE",
+        "QUANTITY_UNIT_REQUIRED",
+        "SEGMENT_PROFIT_BASIS_REQUIRED",
+        "SELF_CONTROL",
+        "URI_INVALID"
+      ]
+    },
+    {
+      "name": "直接持股允许一个公司持股多家公司且不自动认定控制",
+      "complete": false,
+      "expectClean": true,
+      "mustInclude": [],
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "alpha",
+            "objectTypeRef": "OBJ-CI-COMPANY",
+            "displayName": "示例甲公司",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-COMPANY-A"
+            }
+          },
+          {
+            "instanceId": "beta",
+            "objectTypeRef": "OBJ-CI-COMPANY",
+            "displayName": "示例乙公司",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-COMPANY-B"
+            }
+          },
+          {
+            "instanceId": "gamma",
+            "objectTypeRef": "OBJ-CI-COMPANY",
+            "displayName": "示例丙公司",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-COMPANY-C"
+            }
+          }
+        ],
+        "relationInstances": [
+          {
+            "relationTypeRef": "REL-CI-R032",
+            "sourceInstanceId": "alpha",
+            "targetInstanceId": "beta"
+          },
+          {
+            "relationTypeRef": "REL-CI-R032",
+            "sourceInstanceId": "alpha",
+            "targetInstanceId": "gamma"
+          }
+        ]
+      }
+    },
+    {
+      "name": "公司不能通过直接持股关系指向自身",
+      "complete": false,
+      "expectClean": false,
+      "mustInclude": [
+        "SELF_HOLDING"
+      ],
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "alpha",
+            "objectTypeRef": "OBJ-CI-COMPANY",
+            "displayName": "示例甲公司",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-COMPANY-A"
+            }
+          }
+        ],
+        "relationInstances": [
+          {
+            "relationTypeRef": "REL-CI-R032",
+            "sourceInstanceId": "alpha",
+            "targetInstanceId": "alpha"
+          }
+        ]
+      }
+    },
+    {
+      "name": "主体直接控制公司无需中间对象或必选持股边",
+      "complete": false,
+      "expectClean": true,
+      "mustInclude": [],
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "alpha",
+            "objectTypeRef": "OBJ-CI-COMPANY",
+            "displayName": "示例甲公司",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-COMPANY-A"
+            }
+          },
+          {
+            "instanceId": "beta",
+            "objectTypeRef": "OBJ-CI-COMPANY",
+            "displayName": "示例乙公司",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-COMPANY-B"
+            }
+          }
+        ],
+        "relationInstances": [
+          {
+            "relationTypeRef": "REL-CI-R033",
+            "sourceInstanceId": "alpha",
+            "targetInstanceId": "beta"
+          }
+        ]
+      }
+    },
+    {
+      "name": "公司不能控制自身",
+      "complete": false,
+      "expectClean": false,
+      "mustInclude": [
+        "SELF_CONTROL"
+      ],
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "alpha",
+            "objectTypeRef": "OBJ-CI-COMPANY",
+            "displayName": "示例甲公司",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-COMPANY-A"
+            }
+          }
+        ],
+        "relationInstances": [
+          {
+            "relationTypeRef": "REL-CI-R033",
+            "sourceInstanceId": "alpha",
+            "targetInstanceId": "alpha"
+          }
+        ]
+      }
+    },
+    {
+      "name": "自然人可直接持股控制并任职于公司",
+      "complete": false,
+      "expectClean": true,
+      "mustInclude": [],
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "person",
+            "objectTypeRef": "OBJ-CI-NATURAL_PERSON",
+            "displayName": "示例人员",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-PERSON"
+            }
+          },
+          {
+            "instanceId": "beta",
+            "objectTypeRef": "OBJ-CI-COMPANY",
+            "displayName": "示例乙公司",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-COMPANY-B"
+            }
+          }
+        ],
+        "relationInstances": [
+          {
+            "relationTypeRef": "REL-CI-R032",
+            "sourceInstanceId": "person",
+            "targetInstanceId": "beta"
+          },
+          {
+            "relationTypeRef": "REL-CI-R033",
+            "sourceInstanceId": "person",
+            "targetInstanceId": "beta"
+          },
+          {
+            "relationTypeRef": "REL-CI-R034",
+            "sourceInstanceId": "person",
+            "targetInstanceId": "beta"
+          }
+        ]
+      }
+    },
+    {
+      "name": "财务日期允许真实闰日",
+      "complete": false,
+      "expectClean": true,
+      "mustInclude": [],
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "financial",
+            "objectTypeRef": "OBJ-CI-FINANCIAL_DATA",
+            "displayName": "示例财务",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-FINANCIAL",
+              "报告期间开始日期": "2024-02-29"
+            }
+          }
+        ],
+        "relationInstances": []
+      }
+    },
+    {
+      "name": "财务日期拒绝不存在的闰日",
+      "complete": false,
+      "expectClean": false,
+      "mustInclude": [
+        "DATE_INVALID"
+      ],
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "financial",
+            "objectTypeRef": "OBJ-CI-FINANCIAL_DATA",
+            "displayName": "示例财务",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-FINANCIAL",
+              "报告期间开始日期": "2025-02-29"
+            }
+          }
+        ],
+        "relationInstances": []
+      }
+    },
+    {
+      "name": "财务期间结束不得早于开始",
+      "complete": false,
+      "expectClean": false,
+      "mustInclude": [
+        "DATE_ORDER"
+      ],
+      "facts": {
+        "instances": [
+          {
+            "instanceId": "financial",
+            "objectTypeRef": "OBJ-CI-FINANCIAL_DATA",
+            "displayName": "示例财务",
+            "propertyValues": {
+              "记录标识": "EXAMPLE-FINANCIAL",
+              "报告期间开始日期": "2025-12-31",
+              "报告期间结束日期": "2025-01-01"
+            }
+          }
+        ],
+        "relationInstances": []
+      }
+    }
+  ]
+}

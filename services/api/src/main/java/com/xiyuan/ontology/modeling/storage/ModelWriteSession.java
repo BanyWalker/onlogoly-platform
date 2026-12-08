@@ -24,4 +24,7 @@ public interface ModelWriteSession extends ModelReadSession {
 
 	void saveReviewFlags(Map<String, Object> flags);
 
+	/** Replace model-envelope properties without changing storage or workspace identity. */
+	void saveModelProperties(Map<String, Object> properties);
+
 }

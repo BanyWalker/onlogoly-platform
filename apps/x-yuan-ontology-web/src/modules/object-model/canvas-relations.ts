@@ -35,7 +35,7 @@ export function groupCanvasRelations(relations: GraphRelation[], visibleIds: Rea
 export function relationGroupCollapsed(group: RelationGroup, mode: RelationDisplayMode, overrides: Readonly<Record<string, boolean>> = {}) {
 	if (group.relations.length < 2) return false;
 	const expanded = overrides[group.id];
-	return expanded === undefined ? mode === "overview" || mode === "auto" && group.relations.length >= 4 : !expanded;
+	return expanded === undefined ? mode !== "expanded" : !expanded;
 }
 
 /** Display connections reference original definitions; bundling never rewrites them. */
@@ -45,7 +45,7 @@ export function displayCanvasRelations(groups: RelationGroup[], mode: RelationDi
 		if (collapsed) return [{ ...group, id: `relation-group:${group.id}`, groupId: group.id, collapsed }];
 		return group.relations.map(relation => ({
 			...group,
-			id: `relation:${encodeURIComponent(relation.id)}:${encodeURIComponent(group.targetType)}`,
+			id: `relation:${encodeURIComponent(relation.id)}:${encodeURIComponent(group.sourceType)}:${encodeURIComponent(group.targetType)}`,
 			groupId: group.id, relations: [relation], collapsed
 		}));
 	});

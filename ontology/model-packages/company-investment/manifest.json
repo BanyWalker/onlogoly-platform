@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "packageId": "company-investment",
+  "modelFile": "company-investment.v0.6.0.json",
+  "designFile": "company-investment-design.v0.6.0.json",
+  "terminologyFile": "company-investment-terminology.v0.6.0.json",
+  "constraintsFile": "constraints.v0.6.0.json",
+  "validationCasesFile": "validation-cases.v0.6.0.json",
+  "instancesFile": "instances-aecc3.v0.3.json",
+  "expectedCounts": {
+    "objects": 19,
+    "relations": 22,
+    "domains": 6,
+    "attributes": 186,
+    "abstractTypes": 1,
+    "referenceAttributes": 18,
+    "scalarAttributes": 168,
+    "relationProperties": 0
+  },
+  "verificationFile": "verification.v0.6.0.json",
+  "authority": "modelFile defines the exchange model; the workspace commit chain is runtime authority; code never defines business objects"
+}

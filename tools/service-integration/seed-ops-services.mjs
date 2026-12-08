@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { apiServices, mcpServers } from "../../ontology/model-packages/ops/fixtures/service-integrations.mjs";
+import { readFileSync } from "node:fs";
+const { apiServices, mcpServers } = JSON.parse(readFileSync(new URL("../../ontology/model-packages/ops/fixtures/service-integrations.json", import.meta.url), "utf8"));
 
 const args = process.argv.slice(2);
 let baseUrl = "http://127.0.0.1:8080";
@@ -17,7 +18,6 @@ function validateFixtures() {
 		assert.equal(new Set(records.map(item => item.id)).size, records.length, "服务标识必须唯一");
 		for (const record of records) {
 			for (const field of ["id", "name", "definition", "owner", "domainId"]) assert(record[field]?.trim(), `${record.id} 缺少 ${field}`);
-			assert.equal(record.domainId, "DOMAIN-OPS");
 			assert.equal(record.status, "DRAFT");
 			assert.equal(record.enabled, false);
 			assert.equal(record.auth.configured, false);

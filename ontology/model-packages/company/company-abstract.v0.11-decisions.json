@@ -1,0 +1,4220 @@
+{
+  "sourceVersion": "v0.10",
+  "targetVersion": "v0.11",
+  "backupCreated": false,
+  "objects": [
+    {
+      "oldId": "OBJ-CO-PARTY",
+      "oldName": "主体",
+      "newId": "OBJ-CO-PARTY",
+      "newName": "主体"
+    },
+    {
+      "oldId": "OBJ-CO-ORGANIZATION",
+      "oldName": "组织",
+      "newId": "OBJ-CO-ORGANIZATION",
+      "newName": "组织"
+    },
+    {
+      "oldId": "OBJ-CO-ORG",
+      "oldName": "公司",
+      "newId": "OBJ-CO-ORG",
+      "newName": "公司"
+    },
+    {
+      "oldId": "OBJ-CO-PER",
+      "oldName": "人员",
+      "newId": "OBJ-CO-PER",
+      "newName": "人员"
+    },
+    {
+      "oldId": "OBJ-CO-OTH",
+      "oldName": "其他机构",
+      "newId": null,
+      "newName": null,
+      "decision": "delete-unused",
+      "reason": "调试阶段按用户要求删除：当前没有直接业务关系、子类型、事实实例或下游引用，暂不预建兜底类型。"
+    },
+    {
+      "oldId": "OBJ-CO-ORGUNIT",
+      "oldName": "组织单元",
+      "newId": "OBJ-CO-ORGUNIT",
+      "newName": "组织单元"
+    },
+    {
+      "oldId": "OBJ-CO-POSITION",
+      "oldName": "岗位",
+      "newId": "OBJ-CO-POSITION",
+      "newName": "岗位"
+    },
+    {
+      "oldId": "OBJ-CO-APT",
+      "oldName": "任职经历",
+      "newId": "OBJ-CO-APT",
+      "newName": "任职经历"
+    },
+    {
+      "oldId": "OBJ-CO-BUS",
+      "oldName": "业务板块",
+      "newId": "OBJ-CO-BUS",
+      "newName": "业务板块"
+    },
+    {
+      "oldId": "OBJ-CO-OFF",
+      "oldName": "产品服务",
+      "newId": "OBJ-CO-OFF",
+      "newName": "产品服务"
+    },
+    {
+      "oldId": "OBJ-CO-FACILITY",
+      "oldName": "经营设施",
+      "newId": "OBJ-CO-FACILITY",
+      "newName": "经营设施"
+    },
+    {
+      "oldId": "OBJ-CO-PRJ",
+      "oldName": "项目",
+      "newId": "OBJ-CO-PRJ",
+      "newName": "项目"
+    },
+    {
+      "oldId": "OBJ-CO-FIN",
+      "oldName": "财务摘要",
+      "newId": "OBJ-CO-FIN",
+      "newName": "财务摘要"
+    },
+    {
+      "oldId": "OBJ-CO-ASSET",
+      "oldName": "资产标的",
+      "newId": "OBJ-CO-ASSET",
+      "newName": "资产"
+    },
+    {
+      "oldId": "OBJ-CO-EQUITY",
+      "oldName": "公司股权",
+      "newId": "OBJ-CO-ASSET",
+      "newName": "资产"
+    },
+    {
+      "oldId": "OBJ-CO-SEC",
+      "oldName": "证券",
+      "newId": "OBJ-CO-ASSET",
+      "newName": "资产"
+    },
+    {
+      "oldId": "OBJ-CO-CLAIM",
+      "oldName": "债权",
+      "newId": "OBJ-CO-ASSET",
+      "newName": "资产"
+    },
+    {
+      "oldId": "OBJ-CO-OTHER_ASSET",
+      "oldName": "其他资产",
+      "newId": "OBJ-CO-ASSET",
+      "newName": "资产"
+    },
+    {
+      "oldId": "OBJ-CO-HOLDING",
+      "oldName": "资产持有",
+      "newId": "OBJ-CO-HOLDING",
+      "newName": "资产持有"
+    },
+    {
+      "oldId": "OBJ-CO-VENUE",
+      "oldName": "交易场所",
+      "newId": "OBJ-CO-VENUE",
+      "newName": "交易场所"
+    },
+    {
+      "oldId": "OBJ-CO-TRD",
+      "oldName": "证券挂牌",
+      "newId": "OBJ-CO-TRD",
+      "newName": "证券挂牌"
+    },
+    {
+      "oldId": "OBJ-CO-CTL",
+      "oldName": "控制关系",
+      "newId": "OBJ-CO-CTL",
+      "newName": "控制关系"
+    },
+    {
+      "oldId": "OBJ-CO-CTL-SOLE",
+      "oldName": "单独控制",
+      "newId": "OBJ-CO-CTL",
+      "newName": "控制关系"
+    },
+    {
+      "oldId": "OBJ-CO-CTL-JOINT",
+      "oldName": "共同控制",
+      "newId": "OBJ-CO-CTL",
+      "newName": "控制关系"
+    },
+    {
+      "oldId": "OBJ-CO-COM",
+      "oldName": "商业往来",
+      "newId": "OBJ-CO-COM",
+      "newName": "商业往来"
+    },
+    {
+      "oldId": "OBJ-CO-COM-SUPPLY",
+      "oldName": "供销往来",
+      "newId": "OBJ-CO-COM",
+      "newName": "商业往来"
+    },
+    {
+      "oldId": "OBJ-CO-COM-COOPERATION",
+      "oldName": "业务合作",
+      "newId": "OBJ-CO-COM",
+      "newName": "商业往来"
+    },
+    {
+      "oldId": "OBJ-CO-COM-OTHER",
+      "oldName": "其他商业往来",
+      "newId": "OBJ-CO-COM",
+      "newName": "商业往来"
+    },
+    {
+      "oldId": "OBJ-CO-AGREEMENT",
+      "oldName": "协议",
+      "newId": "OBJ-CO-AGREEMENT",
+      "newName": "协议"
+    },
+    {
+      "oldId": "OBJ-CO-AGR",
+      "oldName": "融资协议",
+      "newId": "OBJ-CO-AGREEMENT",
+      "newName": "协议"
+    },
+    {
+      "oldId": "OBJ-CO-TRADE_AGREEMENT",
+      "oldName": "交易协议",
+      "newId": "OBJ-CO-AGREEMENT",
+      "newName": "协议"
+    },
+    {
+      "oldId": "OBJ-CO-TXN",
+      "oldName": "资本事项",
+      "newId": "OBJ-CO-TXN",
+      "newName": "资本事项"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-ISSUANCE",
+      "oldName": "证券发行",
+      "newId": "OBJ-CO-TXN-ISSUANCE",
+      "newName": "证券发行"
+    },
+    {
+      "oldId": "OBJ-CO-TRANSFER",
+      "oldName": "资产转让",
+      "newId": "OBJ-CO-TRANSFER",
+      "newName": "资产转让"
+    },
+    {
+      "oldId": "OBJ-CO-MERGER",
+      "oldName": "公司合并",
+      "newId": "OBJ-CO-MERGER",
+      "newName": "公司合并"
+    },
+    {
+      "oldId": "OBJ-CO-DISPOSAL",
+      "oldName": "非转让资产处置",
+      "newId": "OBJ-CO-DISPOSAL",
+      "newName": "非转让资产处置"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-DIVIDEND",
+      "oldName": "利润分配",
+      "newId": "OBJ-CO-TXN-DIVIDEND",
+      "newName": "利润分配"
+    },
+    {
+      "oldId": "OBJ-CO-REPURCHASE",
+      "oldName": "发行人证券回购",
+      "newId": "OBJ-CO-REPURCHASE",
+      "newName": "发行人证券回购"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-INCENTIVE",
+      "oldName": "股权激励",
+      "newId": "OBJ-CO-TXN-INCENTIVE",
+      "newName": "股权激励"
+    },
+    {
+      "oldId": "OBJ-CO-CONVERSION",
+      "oldName": "证券转换",
+      "newId": "OBJ-CO-CONVERSION",
+      "newName": "证券转换"
+    },
+    {
+      "oldId": "OBJ-CO-SETTLEMENT",
+      "oldName": "证券偿付",
+      "newId": "OBJ-CO-SETTLEMENT",
+      "newName": "证券偿付"
+    },
+    {
+      "oldId": "OBJ-CO-OTHER_CAPITAL",
+      "oldName": "其他资本事项",
+      "newId": "OBJ-CO-OTHER_CAPITAL",
+      "newName": "其他资本事项"
+    },
+    {
+      "oldId": "OBJ-CO-LEG",
+      "oldName": "法律事项",
+      "newId": "OBJ-CO-LEG",
+      "newName": "法律事项"
+    },
+    {
+      "oldId": "OBJ-CO-LITIGATION",
+      "oldName": "诉讼程序",
+      "newId": "OBJ-CO-LITIGATION",
+      "newName": "诉讼程序"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-ARBITRATION",
+      "oldName": "仲裁程序",
+      "newId": "OBJ-CO-LEG-ARBITRATION",
+      "newName": "仲裁程序"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-PERMIT",
+      "oldName": "行政许可事项",
+      "newId": "OBJ-CO-LEG-PERMIT",
+      "newName": "行政许可事项"
+    },
+    {
+      "oldId": "OBJ-CO-INVESTIGATION",
+      "oldName": "监管调查",
+      "newId": "OBJ-CO-INVESTIGATION",
+      "newName": "监管调查"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-PENALTY",
+      "oldName": "行政处罚事项",
+      "newId": "OBJ-CO-LEG-PENALTY",
+      "newName": "行政处罚事项"
+    },
+    {
+      "oldId": "OBJ-CO-GUARANTEE",
+      "oldName": "担保事项",
+      "newId": "OBJ-CO-GUARANTEE",
+      "newName": "担保事项"
+    },
+    {
+      "oldId": "OBJ-CO-SURETY",
+      "oldName": "保证",
+      "newId": "OBJ-CO-GUARANTEE",
+      "newName": "担保事项"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-PLEDGE",
+      "oldName": "质押",
+      "newId": "OBJ-CO-GUARANTEE",
+      "newName": "担保事项"
+    },
+    {
+      "oldId": "OBJ-CO-MORTGAGE",
+      "oldName": "抵押",
+      "newId": "OBJ-CO-GUARANTEE",
+      "newName": "担保事项"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-RESTRUCTURING",
+      "oldName": "公司重整",
+      "newId": "OBJ-CO-LEG-RESTRUCTURING",
+      "newName": "公司重整"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-OTHER",
+      "oldName": "其他法律事项",
+      "newId": "OBJ-CO-LEG-OTHER",
+      "newName": "其他法律事项"
+    },
+    {
+      "oldId": "OBJ-CO-ESG",
+      "oldName": "环境与社会事件",
+      "newId": "OBJ-CO-ESG",
+      "newName": "环境与社会事件"
+    }
+  ],
+  "relations": [
+    {
+      "oldId": "REL-CO-V10-R001",
+      "oldName": "设立组织单元",
+      "newId": "REL-CO-V10-R001"
+    },
+    {
+      "oldId": "REL-CO-V10-R002",
+      "oldName": "下设组织单元",
+      "newId": "REL-CO-V10-R002"
+    },
+    {
+      "oldId": "REL-CO-V10-R003",
+      "oldName": "设立岗位",
+      "newId": "REL-CO-V10-R003"
+    },
+    {
+      "oldId": "REL-CO-V10-R004",
+      "oldName": "管理岗位",
+      "newId": "REL-CO-V10-R004"
+    },
+    {
+      "oldId": "REL-CO-APT-has-appointee",
+      "oldName": "任职人员为",
+      "newId": "REL-CO-APT-has-appointee"
+    },
+    {
+      "oldId": "REL-CO-V10-R006",
+      "oldName": "任职岗位为",
+      "newId": "REL-CO-V10-R006"
+    },
+    {
+      "oldId": "REL-CO-ORG-businessLines",
+      "oldName": "包含业务板块",
+      "newId": "REL-CO-ORG-businessLines"
+    },
+    {
+      "oldId": "REL-CO-ORG-offerings",
+      "oldName": "提供产品服务",
+      "newId": "REL-CO-ORG-offerings"
+    },
+    {
+      "oldId": "REL-CO-OFF-businessLines",
+      "oldName": "归属业务板块",
+      "newId": "REL-CO-OFF-businessLines"
+    },
+    {
+      "oldId": "REL-CO-V10-R010",
+      "oldName": "运营经营设施",
+      "newId": "REL-CO-V10-R010"
+    },
+    {
+      "oldId": "REL-CO-V10-R011",
+      "oldName": "支撑业务板块",
+      "newId": "REL-CO-V10-R011"
+    },
+    {
+      "oldId": "REL-CO-ORG-ledProjects",
+      "oldName": "牵头项目",
+      "newId": "REL-CO-ORG-ledProjects"
+    },
+    {
+      "oldId": "REL-CO-V10-R013",
+      "oldName": "参与项目",
+      "newId": "REL-CO-V10-R013"
+    },
+    {
+      "oldId": "REL-CO-PRJ-offerings",
+      "oldName": "面向产品服务",
+      "newId": "REL-CO-PRJ-offerings"
+    },
+    {
+      "oldId": "REL-CO-FIN-company",
+      "oldName": "报告主体为",
+      "newId": "REL-CO-FIN-company"
+    },
+    {
+      "oldId": "REL-CO-V10-R016",
+      "oldName": "审计机构为",
+      "newId": "REL-CO-V10-R016"
+    },
+    {
+      "oldId": "REL-CO-V10-R017",
+      "oldName": "被投公司为",
+      "newId": "REL-CO-V10-R017"
+    },
+    {
+      "oldId": "REL-CO-V10-R018",
+      "oldName": "发行主体为",
+      "newId": "REL-CO-V10-R018"
+    },
+    {
+      "oldId": "REL-CO-V10-R019",
+      "oldName": "基础标的为",
+      "newId": "REL-CO-V10-R019"
+    },
+    {
+      "oldId": "REL-CO-V10-R020",
+      "oldName": "条款义务主体为",
+      "newId": "REL-CO-V10-R020"
+    },
+    {
+      "oldId": "REL-CO-V10-R021",
+      "oldName": "债务主体为",
+      "newId": "REL-CO-V10-R021"
+    },
+    {
+      "oldId": "REL-CO-V10-R022",
+      "oldName": "依据协议",
+      "newId": "REL-CO-V10-R022"
+    },
+    {
+      "oldId": "REL-CO-V10-R023",
+      "oldName": "对应经营设施",
+      "newId": "REL-CO-V10-R023"
+    },
+    {
+      "oldId": "REL-CO-V10-R024",
+      "oldName": "持有人为",
+      "newId": "REL-CO-V10-R024"
+    },
+    {
+      "oldId": "REL-CO-V10-R025",
+      "oldName": "持有标的为",
+      "newId": "REL-CO-V10-R025"
+    },
+    {
+      "oldId": "REL-CO-TRD-security",
+      "oldName": "对应证券",
+      "newId": "REL-CO-TRD-security"
+    },
+    {
+      "oldId": "REL-CO-V10-R027",
+      "oldName": "挂牌场所为",
+      "newId": "REL-CO-V10-R027"
+    },
+    {
+      "oldId": "REL-CO-V10-R028",
+      "oldName": "运营交易场所",
+      "newId": "REL-CO-V10-R028"
+    },
+    {
+      "oldId": "REL-CO-CTL-has-controlledCompany",
+      "oldName": "被控制公司为",
+      "newId": "REL-CO-CTL-has-controlledCompany"
+    },
+    {
+      "oldId": "REL-CO-CTL-SOLE-has-controller",
+      "oldName": "控制方为",
+      "newId": "REL-CO-V11-controllers"
+    },
+    {
+      "oldId": "REL-CO-CTL-JOINT-has-controller",
+      "oldName": "共同控制成员为",
+      "newId": "REL-CO-V11-controllers"
+    },
+    {
+      "oldId": "REL-CO-V10-R032",
+      "oldName": "供方为",
+      "newId": "REL-CO-V10-R032"
+    },
+    {
+      "oldId": "REL-CO-V10-R033",
+      "oldName": "采购方为",
+      "newId": "REL-CO-V10-R033"
+    },
+    {
+      "oldId": "REL-CO-V10-R034",
+      "oldName": "合作方为",
+      "newId": "REL-CO-V10-R034"
+    },
+    {
+      "oldId": "REL-CO-V10-R035",
+      "oldName": "往来方为",
+      "newId": "REL-CO-V10-R035"
+    },
+    {
+      "oldId": "REL-CO-COM-offerings",
+      "oldName": "涉及产品服务",
+      "newId": "REL-CO-COM-offerings"
+    },
+    {
+      "oldId": "REL-CO-V10-R037",
+      "oldName": "依据交易协议",
+      "newId": "REL-CO-V10-R037"
+    },
+    {
+      "oldId": "REL-CO-V10-R038",
+      "oldName": "签约主体为",
+      "newId": "REL-CO-V10-R038"
+    },
+    {
+      "oldId": "REL-CO-V10-R039",
+      "oldName": "融资方为",
+      "newId": "REL-CO-V10-R039"
+    },
+    {
+      "oldId": "REL-CO-AGR-has-funder",
+      "oldName": "资金提供方为",
+      "newId": "REL-CO-AGR-has-funder"
+    },
+    {
+      "oldId": "REL-CO-AGR-securities",
+      "oldName": "关联证券",
+      "newId": "REL-CO-AGR-securities"
+    },
+    {
+      "oldId": "REL-CO-V10-R042",
+      "oldName": "依据协议",
+      "newId": "REL-CO-V10-R042"
+    },
+    {
+      "oldId": "REL-CO-TXN-ISSUANCE-targets",
+      "oldName": "发行证券",
+      "newId": "REL-CO-TXN-ISSUANCE-targets"
+    },
+    {
+      "oldId": "REL-CO-TXN-ISSUANCE-has-subscriber",
+      "oldName": "披露认购主体为",
+      "newId": "REL-CO-TXN-ISSUANCE-has-subscriber"
+    },
+    {
+      "oldId": "REL-CO-V10-R045",
+      "oldName": "披露出让方为",
+      "newId": "REL-CO-V10-R045"
+    },
+    {
+      "oldId": "REL-CO-V10-R046",
+      "oldName": "披露受让方为",
+      "newId": "REL-CO-V10-R046"
+    },
+    {
+      "oldId": "REL-CO-V10-R047",
+      "oldName": "披露转让标的为",
+      "newId": "REL-CO-V10-R047"
+    },
+    {
+      "oldId": "REL-CO-V10-R048",
+      "oldName": "合并前公司为",
+      "newId": "REL-CO-V10-R048"
+    },
+    {
+      "oldId": "REL-CO-V10-R049",
+      "oldName": "合并后公司为",
+      "newId": "REL-CO-V10-R049"
+    },
+    {
+      "oldId": "REL-CO-V10-R050",
+      "oldName": "处置主体为",
+      "newId": "REL-CO-V10-R050"
+    },
+    {
+      "oldId": "REL-CO-V10-R051",
+      "oldName": "处置标的为",
+      "newId": "REL-CO-V10-R051"
+    },
+    {
+      "oldId": "REL-CO-TXN-DIVIDEND-has-distributor",
+      "oldName": "分配公司为",
+      "newId": "REL-CO-TXN-DIVIDEND-has-distributor"
+    },
+    {
+      "oldId": "REL-CO-TXN-DIVIDEND-has-recipient",
+      "oldName": "披露受领方为",
+      "newId": "REL-CO-TXN-DIVIDEND-has-recipient"
+    },
+    {
+      "oldId": "REL-CO-V10-R054",
+      "oldName": "披露分配财产为",
+      "newId": "REL-CO-V10-R054"
+    },
+    {
+      "oldId": "REL-CO-V10-R055",
+      "oldName": "回购证券为",
+      "newId": "REL-CO-V10-R055"
+    },
+    {
+      "oldId": "REL-CO-V10-R056",
+      "oldName": "披露出售方为",
+      "newId": "REL-CO-V10-R056"
+    },
+    {
+      "oldId": "REL-CO-TXN-INCENTIVE-has-grantor",
+      "oldName": "发起公司为",
+      "newId": "REL-CO-TXN-INCENTIVE-has-grantor"
+    },
+    {
+      "oldId": "REL-CO-V10-R058",
+      "oldName": "披露受激励人员为",
+      "newId": "REL-CO-V10-R058"
+    },
+    {
+      "oldId": "REL-CO-V10-R059",
+      "oldName": "披露授予标的为",
+      "newId": "REL-CO-V10-R059"
+    },
+    {
+      "oldId": "REL-CO-V10-R060",
+      "oldName": "转出证券为",
+      "newId": "REL-CO-V10-R060"
+    },
+    {
+      "oldId": "REL-CO-V10-R061",
+      "oldName": "转入证券为",
+      "newId": "REL-CO-V10-R061"
+    },
+    {
+      "oldId": "REL-CO-V10-R062",
+      "oldName": "披露转换持有人为",
+      "newId": "REL-CO-V10-R062"
+    },
+    {
+      "oldId": "REL-CO-V10-R063",
+      "oldName": "偿付证券为",
+      "newId": "REL-CO-V10-R063"
+    },
+    {
+      "oldId": "REL-CO-V10-R064",
+      "oldName": "本次偿付义务主体为",
+      "newId": "REL-CO-V10-R064"
+    },
+    {
+      "oldId": "REL-CO-V10-R065",
+      "oldName": "披露受领主体为",
+      "newId": "REL-CO-V10-R065"
+    },
+    {
+      "oldId": "REL-CO-V10-R066",
+      "oldName": "相关主体为",
+      "newId": "REL-CO-V10-R066"
+    },
+    {
+      "oldId": "REL-CO-V10-R067",
+      "oldName": "相关标的为",
+      "newId": "REL-CO-V10-R067"
+    },
+    {
+      "oldId": "REL-CO-V10-R068",
+      "oldName": "原告为",
+      "newId": "REL-CO-V10-R068"
+    },
+    {
+      "oldId": "REL-CO-V10-R069",
+      "oldName": "被告为",
+      "newId": "REL-CO-V10-R069"
+    },
+    {
+      "oldId": "REL-CO-V10-R070",
+      "oldName": "审理法院为",
+      "newId": "REL-CO-V10-R070"
+    },
+    {
+      "oldId": "REL-CO-V10-R071",
+      "oldName": "前序程序为",
+      "newId": "REL-CO-V10-R071"
+    },
+    {
+      "oldId": "REL-CO-LEG-ARBITRATION-has-claimant",
+      "oldName": "申请人为",
+      "newId": "REL-CO-LEG-ARBITRATION-has-claimant"
+    },
+    {
+      "oldId": "REL-CO-LEG-ARBITRATION-has-respondent",
+      "oldName": "被申请人为",
+      "newId": "REL-CO-LEG-ARBITRATION-has-respondent"
+    },
+    {
+      "oldId": "REL-CO-LEG-ARBITRATION-has-tribunal",
+      "oldName": "仲裁机构为",
+      "newId": "REL-CO-LEG-ARBITRATION-has-tribunal"
+    },
+    {
+      "oldId": "REL-CO-LEG-PERMIT-has-applicant",
+      "oldName": "申请主体为",
+      "newId": "REL-CO-LEG-PERMIT-has-applicant"
+    },
+    {
+      "oldId": "REL-CO-LEG-PERMIT-has-authority",
+      "oldName": "许可机关为",
+      "newId": "REL-CO-LEG-PERMIT-has-authority"
+    },
+    {
+      "oldId": "REL-CO-V10-R077",
+      "oldName": "许可适用对象为",
+      "newId": "REL-CO-V10-R077"
+    },
+    {
+      "oldId": "REL-CO-V10-R078",
+      "oldName": "调查对象为",
+      "newId": "REL-CO-V10-R078"
+    },
+    {
+      "oldId": "REL-CO-V10-R079",
+      "oldName": "调查机构为",
+      "newId": "REL-CO-V10-R079"
+    },
+    {
+      "oldId": "REL-CO-V10-R080",
+      "oldName": "形成处罚事项",
+      "newId": "REL-CO-V10-R080"
+    },
+    {
+      "oldId": "REL-CO-LEG-PENALTY-has-subject",
+      "oldName": "被处罚主体为",
+      "newId": "REL-CO-LEG-PENALTY-has-subject"
+    },
+    {
+      "oldId": "REL-CO-LEG-PENALTY-has-authority",
+      "oldName": "处罚机关为",
+      "newId": "REL-CO-LEG-PENALTY-has-authority"
+    },
+    {
+      "oldId": "REL-CO-V10-R083",
+      "oldName": "被担保债权为",
+      "newId": "REL-CO-V10-R083"
+    },
+    {
+      "oldId": "REL-CO-V10-R084",
+      "oldName": "被担保债务主体为",
+      "newId": "REL-CO-V10-R084"
+    },
+    {
+      "oldId": "REL-CO-V10-R085",
+      "oldName": "明确受益债权方为",
+      "newId": "REL-CO-V10-R085"
+    },
+    {
+      "oldId": "REL-CO-V10-R086",
+      "oldName": "依据主协议",
+      "newId": "REL-CO-V10-R086"
+    },
+    {
+      "oldId": "REL-CO-V10-R087",
+      "oldName": "保证人为",
+      "newId": "REL-CO-V10-R087"
+    },
+    {
+      "oldId": "REL-CO-LEG-PLEDGE-has-pledgor",
+      "oldName": "出质人为",
+      "newId": "REL-CO-LEG-PLEDGE-has-pledgor"
+    },
+    {
+      "oldId": "REL-CO-LEG-PLEDGE-has-pledgee",
+      "oldName": "质权人为",
+      "newId": "REL-CO-LEG-PLEDGE-has-pledgee"
+    },
+    {
+      "oldId": "REL-CO-V10-R090",
+      "oldName": "出质标的为",
+      "newId": "REL-CO-V11-collateral"
+    },
+    {
+      "oldId": "REL-CO-V10-R091",
+      "oldName": "抵押人为",
+      "newId": "REL-CO-V10-R091"
+    },
+    {
+      "oldId": "REL-CO-V10-R092",
+      "oldName": "抵押权人为",
+      "newId": "REL-CO-V10-R092"
+    },
+    {
+      "oldId": "REL-CO-V10-R093",
+      "oldName": "抵押标的为",
+      "newId": "REL-CO-V11-collateral"
+    },
+    {
+      "oldId": "REL-CO-V10-R094",
+      "oldName": "重整公司为",
+      "newId": "REL-CO-V10-R094"
+    },
+    {
+      "oldId": "REL-CO-LEG-RESTRUCTURING-has-administrator",
+      "oldName": "管理人为",
+      "newId": "REL-CO-LEG-RESTRUCTURING-has-administrator"
+    },
+    {
+      "oldId": "REL-CO-LEG-RESTRUCTURING-has-court",
+      "oldName": "受理法院为",
+      "newId": "REL-CO-LEG-RESTRUCTURING-has-court"
+    },
+    {
+      "oldId": "REL-CO-V10-R097",
+      "oldName": "涉及已确认债权",
+      "newId": "REL-CO-V10-R097"
+    },
+    {
+      "oldId": "REL-CO-LEG-RESTRUCTURING-has-creditor",
+      "oldName": "债权相关方为",
+      "newId": "REL-CO-LEG-RESTRUCTURING-has-creditor"
+    },
+    {
+      "oldId": "REL-CO-LEG-OTHER-has-participant",
+      "oldName": "相关主体为",
+      "newId": "REL-CO-LEG-OTHER-has-participant"
+    },
+    {
+      "oldId": "REL-CO-ESG-company",
+      "oldName": "涉及公司",
+      "newId": "REL-CO-ESG-company"
+    },
+    {
+      "oldId": "REL-CO-V10-R101",
+      "oldName": "影响对象为",
+      "newId": "REL-CO-V10-R101"
+    },
+    {
+      "oldId": "REL-CO-ESG-legalMatters",
+      "oldName": "关联法律事项",
+      "newId": "REL-CO-ESG-legalMatters"
+    }
+  ],
+  "attributes": [
+    {
+      "oldTypeId": "OBJ-CO-PARTY",
+      "oldAttributeId": "ATTR-CO-PARTY-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-PARTY",
+      "newAttributeId": "ATTR-CO-PARTY-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PARTY",
+      "oldAttributeId": "ATTR-CO-PARTY-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-PARTY",
+      "newAttributeId": "ATTR-CO-PARTY-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PARTY",
+      "oldAttributeId": "ATTR-CO-PARTY-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-PARTY",
+      "newAttributeId": "ATTR-CO-PARTY-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PARTY",
+      "oldAttributeId": "ATTR-CO-PARTY-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-PARTY",
+      "newAttributeId": "ATTR-CO-PARTY-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PARTY",
+      "oldAttributeId": "ATTR-CO-V10-R013",
+      "oldName": "参与项目",
+      "newTypeId": "OBJ-CO-PARTY",
+      "newAttributeId": "ATTR-CO-V10-R013"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-name",
+      "oldName": "正式名称",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-shortName",
+      "oldName": "简称",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-shortName"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-englishName",
+      "oldName": "英文名称",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-englishName"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-formerNames",
+      "oldName": "曾用名称",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-formerNames"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-registrationScheme",
+      "oldName": "登记体系",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-registrationScheme"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-registrationNumber",
+      "oldName": "主要登记号",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-registrationNumber"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-unifiedCreditCode",
+      "oldName": "统一社会信用代码",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-unifiedCreditCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-lei",
+      "oldName": "法人机构识别编码",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-lei"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-registeredJurisdiction",
+      "oldName": "注册辖区",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-registeredJurisdiction"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-incorporationDate",
+      "oldName": "设立日期",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-incorporationDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-registeredAddress",
+      "oldName": "注册地址",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-registeredAddress"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-headquartersAddress",
+      "oldName": "总部地址",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-headquartersAddress"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-website",
+      "oldName": "官方网站",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-website"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-functions",
+      "oldName": "机构职能",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-functions"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-qualificationBasis",
+      "oldName": "资格及职能依据",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-qualificationBasis"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-ORGANIZATION-functionalJurisdiction",
+      "oldName": "职能适用法域",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-ORGANIZATION-functionalJurisdiction"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGANIZATION",
+      "oldAttributeId": "ATTR-CO-V10-R028",
+      "oldName": "运营交易场所",
+      "newTypeId": "OBJ-CO-ORGANIZATION",
+      "newAttributeId": "ATTR-CO-V10-R028"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-legalForm",
+      "oldName": "法律形式",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-legalForm"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-existenceStatus",
+      "oldName": "存续状态",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-existenceStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-businessSummary",
+      "oldName": "主营概述",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-businessSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-strategySummary",
+      "oldName": "战略计划",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-strategySummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-governanceSummary",
+      "oldName": "治理制度及决议概况",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-governanceSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-custodySummary",
+      "oldName": "名义持有及托管概况",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-custodySummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-riskSummary",
+      "oldName": "风险概况",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-riskSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-environmentSummary",
+      "oldName": "环境概况",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-environmentSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-employeeSummary",
+      "oldName": "员工及安全概况",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-employeeSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-communitySummary",
+      "oldName": "社会与社区概况",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-communitySummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-historySummary",
+      "oldName": "发展沿革",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-historySummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-industryName",
+      "oldName": "主要行业名称",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-industryName"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-industryCode",
+      "oldName": "主要行业代码",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-industryCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-industryScheme",
+      "oldName": "行业分类体系",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-industryScheme"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-industryVersion",
+      "oldName": "行业分类版本",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-industryVersion"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-majorMarkets",
+      "oldName": "主要市场",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-majorMarkets"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-policyEnvironmentSummary",
+      "oldName": "行业与政策环境",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-policyEnvironmentSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-V10-R001",
+      "oldName": "设立组织单元",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-V10-R001"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-V10-R003",
+      "oldName": "设立岗位",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-V10-R003"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-businessLines",
+      "oldName": "包含业务板块",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-businessLines"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-offerings",
+      "oldName": "提供产品服务",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-offerings"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-V10-R010",
+      "oldName": "运营经营设施",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-V10-R010"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORG",
+      "oldAttributeId": "ATTR-CO-ORG-ledProjects",
+      "oldName": "牵头项目",
+      "newTypeId": "OBJ-CO-ORG",
+      "newAttributeId": "ATTR-CO-ORG-ledProjects"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PER",
+      "oldAttributeId": "ATTR-CO-PER-name",
+      "oldName": "姓名",
+      "newTypeId": "OBJ-CO-PER",
+      "newAttributeId": "ATTR-CO-PER-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PER",
+      "oldAttributeId": "ATTR-CO-PER-englishName",
+      "oldName": "英文名称",
+      "newTypeId": "OBJ-CO-PER",
+      "newAttributeId": "ATTR-CO-PER-englishName"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PER",
+      "oldAttributeId": "ATTR-CO-PER-aliases",
+      "oldName": "公开别名",
+      "newTypeId": "OBJ-CO-PER",
+      "newAttributeId": "ATTR-CO-PER-aliases"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PER",
+      "oldAttributeId": "ATTR-CO-PER-biographySummary",
+      "oldName": "公开履历摘要",
+      "newTypeId": "OBJ-CO-PER",
+      "newAttributeId": "ATTR-CO-PER-biographySummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OTH",
+      "oldAttributeId": "ATTR-CO-OTH-organizationKind",
+      "oldName": "机构类别",
+      "newTypeId": null,
+      "newAttributeId": null,
+      "decision": "delete-unused",
+      "reason": "调试阶段按用户要求删除：当前没有直接业务关系、子类型、事实实例或下游引用，暂不预建兜底类型。"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-ORGUNIT-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-ORGUNIT-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-ORGUNIT-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-ORGUNIT-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-ORGUNIT-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-ORGUNIT-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-ORGUNIT-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-ORGUNIT-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-ORGUNIT-name",
+      "oldName": "单元名称",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-ORGUNIT-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-ORGUNIT-kind",
+      "oldName": "单元类别",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-ORGUNIT-kind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-ORGUNIT-duties",
+      "oldName": "单元职责",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-ORGUNIT-duties"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-ORGUNIT-validFrom",
+      "oldName": "有效开始日期",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-ORGUNIT-validFrom"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-ORGUNIT-validTo",
+      "oldName": "有效结束日期",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-ORGUNIT-validTo"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-V10-R002",
+      "oldName": "下设组织单元",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-V10-R002"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ORGUNIT",
+      "oldAttributeId": "ATTR-CO-V10-R004",
+      "oldName": "管理岗位",
+      "newTypeId": "OBJ-CO-ORGUNIT",
+      "newAttributeId": "ATTR-CO-V10-R004"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-name",
+      "oldName": "岗位名称",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-validFrom",
+      "oldName": "有效开始日期",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-validFrom"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-validTo",
+      "oldName": "有效结束日期",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-validTo"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-duties",
+      "oldName": "岗位职责",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-duties"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-kind",
+      "oldName": "岗位类别",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-kind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-POSITION",
+      "oldAttributeId": "ATTR-CO-POSITION-headcount",
+      "oldName": "岗位编制",
+      "newTypeId": "OBJ-CO-POSITION",
+      "newAttributeId": "ATTR-CO-POSITION-headcount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-positionNature",
+      "oldName": "任职性质",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-positionNature"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-startDate",
+      "oldName": "任期开始",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-startDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-endDate",
+      "oldName": "任期结束",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-endDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-appointmentBasis",
+      "oldName": "聘任依据",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-appointmentBasis"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-unresolvedBody",
+      "oldName": "原披露管理机构说明",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-unresolvedBody"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-APT-has-appointee",
+      "oldName": "任职人员为",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-APT-has-appointee"
+    },
+    {
+      "oldTypeId": "OBJ-CO-APT",
+      "oldAttributeId": "ATTR-CO-V10-R006",
+      "oldName": "任职岗位为",
+      "newTypeId": "OBJ-CO-APT",
+      "newAttributeId": "ATTR-CO-V10-R006"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-name",
+      "oldName": "板块名称",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-businessScope",
+      "oldName": "业务范围",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-businessScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-revenueModelKinds",
+      "oldName": "收入模式",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-revenueModelKinds"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-revenueMechanism",
+      "oldName": "收费说明",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-revenueMechanism"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-valueChainRoles",
+      "oldName": "价值链环节",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-valueChainRoles"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-competitiveAdvantageSummary",
+      "oldName": "优势摘要",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-competitiveAdvantageSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-riskSummary",
+      "oldName": "风险摘要",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-riskSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-planSummary",
+      "oldName": "经营计划",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-planSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-operatingSummary",
+      "oldName": "经营概况",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-operatingSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-industryName",
+      "oldName": "行业名称",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-industryName"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-industryCode",
+      "oldName": "行业代码",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-industryCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-industryScheme",
+      "oldName": "分类体系",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-industryScheme"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-industryVersion",
+      "oldName": "分类版本",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-industryVersion"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-majorMarkets",
+      "oldName": "主要市场",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-majorMarkets"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-BUS",
+      "oldAttributeId": "ATTR-CO-BUS-analysisScope",
+      "oldName": "板块分析口径",
+      "newTypeId": "OBJ-CO-BUS",
+      "newAttributeId": "ATTR-CO-BUS-analysisScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-name",
+      "oldName": "产品服务名称",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-offeringKind",
+      "oldName": "产品服务类别",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-offeringKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-description",
+      "oldName": "用途及特点",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-description"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-seriesName",
+      "oldName": "产品系列名称",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-seriesName"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-brandNames",
+      "oldName": "品牌名称",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-brandNames"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-brandAuthorizationSummary",
+      "oldName": "品牌及授权说明",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-brandAuthorizationSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-revenueModelKinds",
+      "oldName": "收入模式",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-revenueModelKinds"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-revenueMechanism",
+      "oldName": "收费说明",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-revenueMechanism"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-lifecycleStatus",
+      "oldName": "生命周期状态",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-lifecycleStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-targetCustomers",
+      "oldName": "目标客户",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-targetCustomers"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-majorMarkets",
+      "oldName": "主要市场",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-majorMarkets"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-technicalSummary",
+      "oldName": "技术及知识产权说明",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-technicalSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OFF",
+      "oldAttributeId": "ATTR-CO-OFF-businessLines",
+      "oldName": "归属业务板块",
+      "newTypeId": "OBJ-CO-OFF",
+      "newAttributeId": "ATTR-CO-OFF-businessLines"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-name",
+      "oldName": "设施名称",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-unitKind",
+      "oldName": "设施类别",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-unitKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-addresses",
+      "oldName": "详细地址",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-addresses"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-regionName",
+      "oldName": "地区名称",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-regionName"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-regionCode",
+      "oldName": "地区代码",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-regionCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-functionSummary",
+      "oldName": "职能说明",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-functionSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-operatingSummary",
+      "oldName": "经营概况",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-operatingSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-operatingStatus",
+      "oldName": "运营状态",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-operatingStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-openingDate",
+      "oldName": "启用日期",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-openingDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-closingDate",
+      "oldName": "关闭日期",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-closingDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-FACILITY-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-FACILITY-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FACILITY",
+      "oldAttributeId": "ATTR-CO-V10-R011",
+      "oldName": "支撑业务板块",
+      "newTypeId": "OBJ-CO-FACILITY",
+      "newAttributeId": "ATTR-CO-V10-R011"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-name",
+      "oldName": "项目名称",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-projectKind",
+      "oldName": "项目类别",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-projectKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-objective",
+      "oldName": "项目目标",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-objective"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-plannedStartDate",
+      "oldName": "计划开始日期",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-plannedStartDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-plannedEndDate",
+      "oldName": "计划结束日期",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-plannedEndDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-startDate",
+      "oldName": "实际开始日期",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-startDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-endDate",
+      "oldName": "实际结束日期",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-endDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-projectStatus",
+      "oldName": "项目状态",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-projectStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-approvedBudget",
+      "oldName": "批准预算",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-approvedBudget"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-budgetCurrency",
+      "oldName": "预算币种",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-budgetCurrency"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-budgetUnit",
+      "oldName": "预算金额倍率",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-budgetUnit"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-resultIpSummary",
+      "oldName": "成果及知识产权摘要",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-resultIpSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-riskSummary",
+      "oldName": "项目风险",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-riskSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-participantSummary",
+      "oldName": "其他参与者说明",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-participantSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-PRJ",
+      "oldAttributeId": "ATTR-CO-PRJ-offerings",
+      "oldName": "面向产品服务",
+      "newTypeId": "OBJ-CO-PRJ",
+      "newAttributeId": "ATTR-CO-PRJ-offerings"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-reportKind",
+      "oldName": "报告类别",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-reportKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-periodStart",
+      "oldName": "期间开始",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-periodStart"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-periodEnd",
+      "oldName": "期间结束",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-periodEnd"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-scopeKind",
+      "oldName": "报表范围",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-scopeKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-scopeDescription",
+      "oldName": "范围说明",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-scopeDescription"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-accountingStandard",
+      "oldName": "会计准则",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-accountingStandard"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-dataVersion",
+      "oldName": "数据版本",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-dataVersion"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-currency",
+      "oldName": "列报币种",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-currency"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-amountUnit",
+      "oldName": "金额倍率",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-amountUnit"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-revenue",
+      "oldName": "营业收入",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-revenue"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-netProfit",
+      "oldName": "净利润",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-netProfit"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-attributableNetProfit",
+      "oldName": "归母净利润",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-attributableNetProfit"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-operatingCashFlow",
+      "oldName": "经营现金净额",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-operatingCashFlow"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-totalAssets",
+      "oldName": "总资产",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-totalAssets"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-totalLiabilities",
+      "oldName": "总负债",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-totalLiabilities"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-totalEquity",
+      "oldName": "所有者权益",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-totalEquity"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-monetaryFunds",
+      "oldName": "货币资金",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-monetaryFunds"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-accountingPolicySummary",
+      "oldName": "会计政策摘要",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-accountingPolicySummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-auditStatus",
+      "oldName": "审计状态",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-auditStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-auditorNames",
+      "oldName": "审计机构披露原文",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-auditorNames"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-auditOpinion",
+      "oldName": "审计意见",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-auditOpinion"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-auditSummary",
+      "oldName": "审计说明",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-auditSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-auditReportDate",
+      "oldName": "审计报告日期",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-auditReportDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-reportTitle",
+      "oldName": "报告标题",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-reportTitle"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-publicationDate",
+      "oldName": "发布日期",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-publicationDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-reportUri",
+      "oldName": "报告文件地址",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-reportUri"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-FIN-company",
+      "oldName": "报告主体为",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-FIN-company"
+    },
+    {
+      "oldTypeId": "OBJ-CO-FIN",
+      "oldAttributeId": "ATTR-CO-V10-R016",
+      "oldName": "审计机构为",
+      "newTypeId": "OBJ-CO-FIN",
+      "newAttributeId": "ATTR-CO-V10-R016"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-name",
+      "oldName": "资产名称",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-scope",
+      "oldName": "权利范围",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-scope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-basis",
+      "oldName": "权利依据",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-basis"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-validFrom",
+      "oldName": "生效日期",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-validFrom"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-validTo",
+      "oldName": "终止日期",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-validTo"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-identificationBasis",
+      "oldName": "资产识别依据",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-identificationBasis"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ASSET",
+      "oldAttributeId": "ATTR-CO-ASSET-registrationReference",
+      "oldName": "资产登记或识别信息",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-ASSET-registrationReference"
+    },
+    {
+      "oldTypeId": "OBJ-CO-EQUITY",
+      "oldAttributeId": "ATTR-CO-EQUITY-equityClass",
+      "oldName": "股权类别",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-rightsClass"
+    },
+    {
+      "oldTypeId": "OBJ-CO-EQUITY",
+      "oldAttributeId": "ATTR-CO-V10-R017",
+      "oldName": "被投公司为",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-V10-R017"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-SEC-instrumentKind",
+      "oldName": "工具类别",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-instrumentKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-SEC-rightsClass",
+      "oldName": "权利类别",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-rightsClass"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-SEC-issueSeries",
+      "oldName": "工具条款期次",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-issueSeries"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-SEC-isin",
+      "oldName": "ISIN",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-isin"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-SEC-faceValue",
+      "oldName": "面值",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-faceValue"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-SEC-faceCurrency",
+      "oldName": "面值币种",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-faceCurrency"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-SEC-maturityDate",
+      "oldName": "到期日",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-maturityDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-SEC-issueStatus",
+      "oldName": "证券发行状态",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-issueStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-V10-R018",
+      "oldName": "发行主体为",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-V10-R018"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-V10-R019",
+      "oldName": "基础标的为",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-V10-R019"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SEC",
+      "oldAttributeId": "ATTR-CO-V10-R020",
+      "oldName": "条款义务主体为",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-V10-R020"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CLAIM",
+      "oldAttributeId": "ATTR-CO-CLAIM-claimKind",
+      "oldName": "债权性质",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-CLAIM-claimKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CLAIM",
+      "oldAttributeId": "ATTR-CO-CLAIM-obligationContent",
+      "oldName": "义务内容",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-CLAIM-obligationContent"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CLAIM",
+      "oldAttributeId": "ATTR-CO-CLAIM-amount",
+      "oldName": "债权金额",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-CLAIM-amount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CLAIM",
+      "oldAttributeId": "ATTR-CO-CLAIM-currency",
+      "oldName": "债权币种",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-CLAIM-currency"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CLAIM",
+      "oldAttributeId": "ATTR-CO-CLAIM-maturityDate",
+      "oldName": "债权到期日",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-SEC-maturityDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CLAIM",
+      "oldAttributeId": "ATTR-CO-V10-R021",
+      "oldName": "债务主体为",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-V10-R021"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CLAIM",
+      "oldAttributeId": "ATTR-CO-V10-R022",
+      "oldName": "依据协议",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-V10-R022"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OTHER_ASSET",
+      "oldAttributeId": "ATTR-CO-OTHER_ASSET-assetKind",
+      "oldName": "资产类别",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-V11-assetNature"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OTHER_ASSET",
+      "oldAttributeId": "ATTR-CO-OTHER_ASSET-assetStatus",
+      "oldName": "资产状态",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-OTHER_ASSET-assetStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OTHER_ASSET",
+      "oldAttributeId": "ATTR-CO-V10-R023",
+      "oldName": "对应经营设施",
+      "newTypeId": "OBJ-CO-ASSET",
+      "newAttributeId": "ATTR-CO-V10-R023"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-holdingMode",
+      "oldName": "权属口径",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-holdingMode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-rightsClass",
+      "oldName": "权利类别",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-rightsClass"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-ownershipPercent",
+      "oldName": "持有比例",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-ownershipPercent"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-denominatorDescription",
+      "oldName": "比例分母口径",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-denominatorDescription"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-measurementDate",
+      "oldName": "比例计量日期",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-measurementDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-validFrom",
+      "oldName": "开始日期",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-validFrom"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-validTo",
+      "oldName": "结束日期",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-validTo"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-quantity",
+      "oldName": "持有数量或份额",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-quantity"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-quantityUnit",
+      "oldName": "份额单位",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-quantityUnit"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-HOLDING-holdingBasis",
+      "oldName": "权属依据",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-HOLDING-holdingBasis"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-V10-R024",
+      "oldName": "持有人为",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-V10-R024"
+    },
+    {
+      "oldTypeId": "OBJ-CO-HOLDING",
+      "oldAttributeId": "ATTR-CO-V10-R025",
+      "oldName": "持有标的为",
+      "newTypeId": "OBJ-CO-HOLDING",
+      "newAttributeId": "ATTR-CO-V10-R025"
+    },
+    {
+      "oldTypeId": "OBJ-CO-VENUE",
+      "oldAttributeId": "ATTR-CO-VENUE-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-VENUE",
+      "newAttributeId": "ATTR-CO-VENUE-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-VENUE",
+      "oldAttributeId": "ATTR-CO-VENUE-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-VENUE",
+      "newAttributeId": "ATTR-CO-VENUE-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-VENUE",
+      "oldAttributeId": "ATTR-CO-VENUE-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-VENUE",
+      "newAttributeId": "ATTR-CO-VENUE-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-VENUE",
+      "oldAttributeId": "ATTR-CO-VENUE-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-VENUE",
+      "newAttributeId": "ATTR-CO-VENUE-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-VENUE",
+      "oldAttributeId": "ATTR-CO-VENUE-name",
+      "oldName": "场所名称",
+      "newTypeId": "OBJ-CO-VENUE",
+      "newAttributeId": "ATTR-CO-VENUE-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-VENUE",
+      "oldAttributeId": "ATTR-CO-VENUE-marketIdentifier",
+      "oldName": "市场识别",
+      "newTypeId": "OBJ-CO-VENUE",
+      "newAttributeId": "ATTR-CO-VENUE-marketIdentifier"
+    },
+    {
+      "oldTypeId": "OBJ-CO-VENUE",
+      "oldAttributeId": "ATTR-CO-VENUE-region",
+      "oldName": "场所地区",
+      "newTypeId": "OBJ-CO-VENUE",
+      "newAttributeId": "ATTR-CO-VENUE-region"
+    },
+    {
+      "oldTypeId": "OBJ-CO-VENUE",
+      "oldAttributeId": "ATTR-CO-VENUE-boardScheme",
+      "oldName": "板块体系",
+      "newTypeId": "OBJ-CO-VENUE",
+      "newAttributeId": "ATTR-CO-VENUE-boardScheme"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-marketCode",
+      "oldName": "市场代码",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-marketCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-tradingCurrency",
+      "oldName": "交易币种",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-tradingCurrency"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-boardName",
+      "oldName": "交易板块",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-boardName"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-listingDate",
+      "oldName": "上市或挂牌日期",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-listingDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-endDate",
+      "oldName": "结束日期",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-endDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-tradingStatus",
+      "oldName": "交易状态",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-tradingStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-TRD-security",
+      "oldName": "对应证券",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-TRD-security"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRD",
+      "oldAttributeId": "ATTR-CO-V10-R027",
+      "oldName": "挂牌场所为",
+      "newTypeId": "OBJ-CO-TRD",
+      "newAttributeId": "ATTR-CO-V10-R027"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-controlLevel",
+      "oldName": "控制层级",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-controlLevel"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-controlBases",
+      "oldName": "控制依据",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-controlBases"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-basisDescription",
+      "oldName": "依据说明",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-basisDescription"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-validFrom",
+      "oldName": "开始日期",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-validFrom"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-validTo",
+      "oldName": "结束日期",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-validTo"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL",
+      "oldAttributeId": "ATTR-CO-CTL-has-controlledCompany",
+      "oldName": "被控制公司为",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-has-controlledCompany"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL-SOLE",
+      "oldAttributeId": "ATTR-CO-CTL-SOLE-soleBasis",
+      "oldName": "单独控制认定依据",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-SOLE-soleBasis"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL-SOLE",
+      "oldAttributeId": "ATTR-CO-CTL-SOLE-has-controller",
+      "oldName": "控制方为",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-V11-controllers"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL-JOINT",
+      "oldAttributeId": "ATTR-CO-CTL-JOINT-groupIdentifier",
+      "oldName": "共同控制组标识",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-JOINT-groupIdentifier"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL-JOINT",
+      "oldAttributeId": "ATTR-CO-CTL-JOINT-jointAgreement",
+      "oldName": "共同控制约定",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-CTL-JOINT-jointAgreement"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CTL-JOINT",
+      "oldAttributeId": "ATTR-CO-CTL-JOINT-has-controller",
+      "oldName": "共同控制成员为",
+      "newTypeId": "OBJ-CO-CTL",
+      "newAttributeId": "ATTR-CO-V11-controllers"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-businessScope",
+      "oldName": "业务范围",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-businessScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-cooperationMode",
+      "oldName": "合作方式",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-cooperationMode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-importanceSummary",
+      "oldName": "重要性说明",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-importanceSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-termsSummary",
+      "oldName": "条款摘要",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-termsSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-validFrom",
+      "oldName": "开始日期",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-validFrom"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-validTo",
+      "oldName": "结束日期",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-validTo"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-COM-offerings",
+      "oldName": "涉及产品服务",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-offerings"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM",
+      "oldAttributeId": "ATTR-CO-V10-R037",
+      "oldName": "依据交易协议",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-V10-R037"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM-SUPPLY",
+      "oldAttributeId": "ATTR-CO-V10-R032",
+      "oldName": "供方为",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-V10-R032"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM-SUPPLY",
+      "oldAttributeId": "ATTR-CO-V10-R033",
+      "oldName": "采购方为",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-V10-R033"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM-COOPERATION",
+      "oldAttributeId": "ATTR-CO-V10-R034",
+      "oldName": "合作方为",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-V10-R034"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM-OTHER",
+      "oldAttributeId": "ATTR-CO-COM-OTHER-businessNature",
+      "oldName": "往来业务性质",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-COM-OTHER-businessNature"
+    },
+    {
+      "oldTypeId": "OBJ-CO-COM-OTHER",
+      "oldAttributeId": "ATTR-CO-V10-R035",
+      "oldName": "往来方为",
+      "newTypeId": "OBJ-CO-COM",
+      "newAttributeId": "ATTR-CO-V10-R035"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-name",
+      "oldName": "协议名称",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-agreementReference",
+      "oldName": "协议号",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-agreementReference"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-signatureDate",
+      "oldName": "签署日",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-signatureDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-maturityDate",
+      "oldName": "到期日",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-maturityDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-termsSummary",
+      "oldName": "协议条款摘要",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-termsSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-agreementStatus",
+      "oldName": "协议状态",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-agreementStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-effectiveDate",
+      "oldName": "协议生效日",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-effectiveDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGREEMENT",
+      "oldAttributeId": "ATTR-CO-AGREEMENT-terminationDate",
+      "oldName": "协议终止日",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGREEMENT-terminationDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-AGR-financingKind",
+      "oldName": "融资类型",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGR-financingKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-AGR-committedAmount",
+      "oldName": "约定额度",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGR-committedAmount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-AGR-currency",
+      "oldName": "额度币种",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGR-currency"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-AGR-amountUnit",
+      "oldName": "额度金额倍率",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGR-amountUnit"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-AGR-firstLegAmount",
+      "oldName": "首期资金金额",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGR-firstLegAmount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-AGR-maturityLegAmount",
+      "oldName": "到期资金金额",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGR-maturityLegAmount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-AGR-repoTerms",
+      "oldName": "回购融资资金及证券条款",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGR-repoTerms"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-V10-R039",
+      "oldName": "融资方为",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-V10-R039"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-AGR-has-funder",
+      "oldName": "资金提供方为",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGR-has-funder"
+    },
+    {
+      "oldTypeId": "OBJ-CO-AGR",
+      "oldAttributeId": "ATTR-CO-AGR-securities",
+      "oldName": "关联证券",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-AGR-securities"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRADE_AGREEMENT",
+      "oldAttributeId": "ATTR-CO-TRADE_AGREEMENT-agreementKind",
+      "oldName": "交易协议类别",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-TRADE_AGREEMENT-agreementKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRADE_AGREEMENT",
+      "oldAttributeId": "ATTR-CO-TRADE_AGREEMENT-agreementScope",
+      "oldName": "交易协议范围",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-TRADE_AGREEMENT-agreementScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRADE_AGREEMENT",
+      "oldAttributeId": "ATTR-CO-V10-R038",
+      "oldName": "签约主体为",
+      "newTypeId": "OBJ-CO-AGREEMENT",
+      "newAttributeId": "ATTR-CO-V10-R038"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-name",
+      "oldName": "交易名称",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-termsSummary",
+      "oldName": "主要条款",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-termsSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-coreAmount",
+      "oldName": "披露汇总金额",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-coreAmount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-amountMeaning",
+      "oldName": "金额性质",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-amountMeaning"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-currency",
+      "oldName": "金额币种",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-currency"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-amountUnit",
+      "oldName": "金额倍率",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-amountUnit"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-amountDate",
+      "oldName": "金额日期",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-amountDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-announcementDate",
+      "oldName": "公告日期",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-announcementDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-signatureDate",
+      "oldName": "签署日期",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-signatureDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-completionDate",
+      "oldName": "完成日期",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-completionDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-terminationDate",
+      "oldName": "终止日期",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-terminationDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-stage",
+      "oldName": "事项进展",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-stage"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-dataGranularity",
+      "oldName": "资料粒度",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-dataGranularity"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-TXN-detailCoverage",
+      "oldName": "明细完备范围说明",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-TXN-detailCoverage"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN",
+      "oldAttributeId": "ATTR-CO-V10-R042",
+      "oldName": "依据协议",
+      "newTypeId": "OBJ-CO-TXN",
+      "newAttributeId": "ATTR-CO-V10-R042"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-ISSUANCE",
+      "oldAttributeId": "ATTR-CO-TXN-ISSUANCE-issuanceMethod",
+      "oldName": "发行方式",
+      "newTypeId": "OBJ-CO-TXN-ISSUANCE",
+      "newAttributeId": "ATTR-CO-TXN-ISSUANCE-issuanceMethod"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-ISSUANCE",
+      "oldAttributeId": "ATTR-CO-TXN-ISSUANCE-fundraisingBatch",
+      "oldName": "募集批次",
+      "newTypeId": "OBJ-CO-TXN-ISSUANCE",
+      "newAttributeId": "ATTR-CO-TXN-ISSUANCE-fundraisingBatch"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-ISSUANCE",
+      "oldAttributeId": "ATTR-CO-TXN-ISSUANCE-targets",
+      "oldName": "发行证券",
+      "newTypeId": "OBJ-CO-TXN-ISSUANCE",
+      "newAttributeId": "ATTR-CO-TXN-ISSUANCE-targets"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-ISSUANCE",
+      "oldAttributeId": "ATTR-CO-TXN-ISSUANCE-has-subscriber",
+      "oldName": "披露认购主体为",
+      "newTypeId": "OBJ-CO-TXN-ISSUANCE",
+      "newAttributeId": "ATTR-CO-TXN-ISSUANCE-has-subscriber"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRANSFER",
+      "oldAttributeId": "ATTR-CO-TRANSFER-transferKind",
+      "oldName": "转让性质",
+      "newTypeId": "OBJ-CO-TRANSFER",
+      "newAttributeId": "ATTR-CO-TRANSFER-transferKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRANSFER",
+      "oldAttributeId": "ATTR-CO-TRANSFER-transactionReference",
+      "oldName": "统一交易或合同编号",
+      "newTypeId": "OBJ-CO-TRANSFER",
+      "newAttributeId": "ATTR-CO-TRANSFER-transactionReference"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRANSFER",
+      "oldAttributeId": "ATTR-CO-V10-R045",
+      "oldName": "披露出让方为",
+      "newTypeId": "OBJ-CO-TRANSFER",
+      "newAttributeId": "ATTR-CO-V10-R045"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRANSFER",
+      "oldAttributeId": "ATTR-CO-V10-R046",
+      "oldName": "披露受让方为",
+      "newTypeId": "OBJ-CO-TRANSFER",
+      "newAttributeId": "ATTR-CO-V10-R046"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TRANSFER",
+      "oldAttributeId": "ATTR-CO-V10-R047",
+      "oldName": "披露转让标的为",
+      "newTypeId": "OBJ-CO-TRANSFER",
+      "newAttributeId": "ATTR-CO-V10-R047"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MERGER",
+      "oldAttributeId": "ATTR-CO-MERGER-mergerKind",
+      "oldName": "合并方式",
+      "newTypeId": "OBJ-CO-MERGER",
+      "newAttributeId": "ATTR-CO-MERGER-mergerKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MERGER",
+      "oldAttributeId": "ATTR-CO-MERGER-successionSummary",
+      "oldName": "主体承继及股东对价说明",
+      "newTypeId": "OBJ-CO-MERGER",
+      "newAttributeId": "ATTR-CO-MERGER-successionSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MERGER",
+      "oldAttributeId": "ATTR-CO-V10-R048",
+      "oldName": "合并前公司为",
+      "newTypeId": "OBJ-CO-MERGER",
+      "newAttributeId": "ATTR-CO-V10-R048"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MERGER",
+      "oldAttributeId": "ATTR-CO-V10-R049",
+      "oldName": "合并后公司为",
+      "newTypeId": "OBJ-CO-MERGER",
+      "newAttributeId": "ATTR-CO-V10-R049"
+    },
+    {
+      "oldTypeId": "OBJ-CO-DISPOSAL",
+      "oldAttributeId": "ATTR-CO-DISPOSAL-disposalKind",
+      "oldName": "处置性质",
+      "newTypeId": "OBJ-CO-DISPOSAL",
+      "newAttributeId": "ATTR-CO-DISPOSAL-disposalKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-DISPOSAL",
+      "oldAttributeId": "ATTR-CO-DISPOSAL-rightsImpact",
+      "oldName": "账务与法律权利影响说明",
+      "newTypeId": "OBJ-CO-DISPOSAL",
+      "newAttributeId": "ATTR-CO-DISPOSAL-rightsImpact"
+    },
+    {
+      "oldTypeId": "OBJ-CO-DISPOSAL",
+      "oldAttributeId": "ATTR-CO-V10-R050",
+      "oldName": "处置主体为",
+      "newTypeId": "OBJ-CO-DISPOSAL",
+      "newAttributeId": "ATTR-CO-V10-R050"
+    },
+    {
+      "oldTypeId": "OBJ-CO-DISPOSAL",
+      "oldAttributeId": "ATTR-CO-V10-R051",
+      "oldName": "处置标的为",
+      "newTypeId": "OBJ-CO-DISPOSAL",
+      "newAttributeId": "ATTR-CO-V10-R051"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "oldAttributeId": "ATTR-CO-TXN-DIVIDEND-distributionKind",
+      "oldName": "分配方式",
+      "newTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "newAttributeId": "ATTR-CO-TXN-DIVIDEND-distributionKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "oldAttributeId": "ATTR-CO-TXN-DIVIDEND-recordDate",
+      "oldName": "分配登记日",
+      "newTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "newAttributeId": "ATTR-CO-TXN-DIVIDEND-recordDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "oldAttributeId": "ATTR-CO-TXN-DIVIDEND-has-distributor",
+      "oldName": "分配公司为",
+      "newTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "newAttributeId": "ATTR-CO-TXN-DIVIDEND-has-distributor"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "oldAttributeId": "ATTR-CO-TXN-DIVIDEND-has-recipient",
+      "oldName": "披露受领方为",
+      "newTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "newAttributeId": "ATTR-CO-TXN-DIVIDEND-has-recipient"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "oldAttributeId": "ATTR-CO-V10-R054",
+      "oldName": "披露分配财产为",
+      "newTypeId": "OBJ-CO-TXN-DIVIDEND",
+      "newAttributeId": "ATTR-CO-V10-R054"
+    },
+    {
+      "oldTypeId": "OBJ-CO-REPURCHASE",
+      "oldAttributeId": "ATTR-CO-REPURCHASE-periodDescription",
+      "oldName": "回购期间",
+      "newTypeId": "OBJ-CO-REPURCHASE",
+      "newAttributeId": "ATTR-CO-REPURCHASE-periodDescription"
+    },
+    {
+      "oldTypeId": "OBJ-CO-REPURCHASE",
+      "oldAttributeId": "ATTR-CO-REPURCHASE-plannedAmount",
+      "oldName": "计划回购金额",
+      "newTypeId": "OBJ-CO-REPURCHASE",
+      "newAttributeId": "ATTR-CO-REPURCHASE-plannedAmount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-REPURCHASE",
+      "oldAttributeId": "ATTR-CO-REPURCHASE-actualAmount",
+      "oldName": "实际回购金额",
+      "newTypeId": "OBJ-CO-REPURCHASE",
+      "newAttributeId": "ATTR-CO-REPURCHASE-actualAmount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-REPURCHASE",
+      "oldAttributeId": "ATTR-CO-REPURCHASE-plannedQuantity",
+      "oldName": "计划回购数量",
+      "newTypeId": "OBJ-CO-REPURCHASE",
+      "newAttributeId": "ATTR-CO-REPURCHASE-plannedQuantity"
+    },
+    {
+      "oldTypeId": "OBJ-CO-REPURCHASE",
+      "oldAttributeId": "ATTR-CO-REPURCHASE-actualQuantity",
+      "oldName": "实际回购数量",
+      "newTypeId": "OBJ-CO-REPURCHASE",
+      "newAttributeId": "ATTR-CO-REPURCHASE-actualQuantity"
+    },
+    {
+      "oldTypeId": "OBJ-CO-REPURCHASE",
+      "oldAttributeId": "ATTR-CO-V10-R055",
+      "oldName": "回购证券为",
+      "newTypeId": "OBJ-CO-REPURCHASE",
+      "newAttributeId": "ATTR-CO-V10-R055"
+    },
+    {
+      "oldTypeId": "OBJ-CO-REPURCHASE",
+      "oldAttributeId": "ATTR-CO-V10-R056",
+      "oldName": "披露出售方为",
+      "newTypeId": "OBJ-CO-REPURCHASE",
+      "newAttributeId": "ATTR-CO-V10-R056"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "oldAttributeId": "ATTR-CO-TXN-INCENTIVE-planReference",
+      "oldName": "激励计划编号",
+      "newTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "newAttributeId": "ATTR-CO-TXN-INCENTIVE-planReference"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "oldAttributeId": "ATTR-CO-TXN-INCENTIVE-incentiveKind",
+      "oldName": "激励方式",
+      "newTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "newAttributeId": "ATTR-CO-TXN-INCENTIVE-incentiveKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "oldAttributeId": "ATTR-CO-TXN-INCENTIVE-conditions",
+      "oldName": "激励条件",
+      "newTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "newAttributeId": "ATTR-CO-TXN-INCENTIVE-conditions"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "oldAttributeId": "ATTR-CO-TXN-INCENTIVE-has-grantor",
+      "oldName": "发起公司为",
+      "newTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "newAttributeId": "ATTR-CO-TXN-INCENTIVE-has-grantor"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "oldAttributeId": "ATTR-CO-V10-R058",
+      "oldName": "披露受激励人员为",
+      "newTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "newAttributeId": "ATTR-CO-V10-R058"
+    },
+    {
+      "oldTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "oldAttributeId": "ATTR-CO-V10-R059",
+      "oldName": "披露授予标的为",
+      "newTypeId": "OBJ-CO-TXN-INCENTIVE",
+      "newAttributeId": "ATTR-CO-V10-R059"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CONVERSION",
+      "oldAttributeId": "ATTR-CO-CONVERSION-conversionKind",
+      "oldName": "转换类别",
+      "newTypeId": "OBJ-CO-CONVERSION",
+      "newAttributeId": "ATTR-CO-CONVERSION-conversionKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CONVERSION",
+      "oldAttributeId": "ATTR-CO-CONVERSION-conversionPeriod",
+      "oldName": "转换期间",
+      "newTypeId": "OBJ-CO-CONVERSION",
+      "newAttributeId": "ATTR-CO-CONVERSION-conversionPeriod"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CONVERSION",
+      "oldAttributeId": "ATTR-CO-V10-R060",
+      "oldName": "转出证券为",
+      "newTypeId": "OBJ-CO-CONVERSION",
+      "newAttributeId": "ATTR-CO-V10-R060"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CONVERSION",
+      "oldAttributeId": "ATTR-CO-V10-R061",
+      "oldName": "转入证券为",
+      "newTypeId": "OBJ-CO-CONVERSION",
+      "newAttributeId": "ATTR-CO-V10-R061"
+    },
+    {
+      "oldTypeId": "OBJ-CO-CONVERSION",
+      "oldAttributeId": "ATTR-CO-V10-R062",
+      "oldName": "披露转换持有人为",
+      "newTypeId": "OBJ-CO-CONVERSION",
+      "newAttributeId": "ATTR-CO-V10-R062"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SETTLEMENT",
+      "oldAttributeId": "ATTR-CO-SETTLEMENT-settlementKind",
+      "oldName": "偿付类别",
+      "newTypeId": "OBJ-CO-SETTLEMENT",
+      "newAttributeId": "ATTR-CO-SETTLEMENT-settlementKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SETTLEMENT",
+      "oldAttributeId": "ATTR-CO-SETTLEMENT-dueDate",
+      "oldName": "本次应付日",
+      "newTypeId": "OBJ-CO-SETTLEMENT",
+      "newAttributeId": "ATTR-CO-SETTLEMENT-dueDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SETTLEMENT",
+      "oldAttributeId": "ATTR-CO-SETTLEMENT-obligationBasis",
+      "oldName": "本次义务依据",
+      "newTypeId": "OBJ-CO-SETTLEMENT",
+      "newAttributeId": "ATTR-CO-SETTLEMENT-obligationBasis"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SETTLEMENT",
+      "oldAttributeId": "ATTR-CO-V10-R063",
+      "oldName": "偿付证券为",
+      "newTypeId": "OBJ-CO-SETTLEMENT",
+      "newAttributeId": "ATTR-CO-V10-R063"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SETTLEMENT",
+      "oldAttributeId": "ATTR-CO-V10-R064",
+      "oldName": "本次偿付义务主体为",
+      "newTypeId": "OBJ-CO-SETTLEMENT",
+      "newAttributeId": "ATTR-CO-V10-R064"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SETTLEMENT",
+      "oldAttributeId": "ATTR-CO-V10-R065",
+      "oldName": "披露受领主体为",
+      "newTypeId": "OBJ-CO-SETTLEMENT",
+      "newAttributeId": "ATTR-CO-V10-R065"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OTHER_CAPITAL",
+      "oldAttributeId": "ATTR-CO-OTHER_CAPITAL-businessNature",
+      "oldName": "资本事项性质",
+      "newTypeId": "OBJ-CO-OTHER_CAPITAL",
+      "newAttributeId": "ATTR-CO-OTHER_CAPITAL-businessNature"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OTHER_CAPITAL",
+      "oldAttributeId": "ATTR-CO-V10-R066",
+      "oldName": "相关主体为",
+      "newTypeId": "OBJ-CO-OTHER_CAPITAL",
+      "newAttributeId": "ATTR-CO-V10-R066"
+    },
+    {
+      "oldTypeId": "OBJ-CO-OTHER_CAPITAL",
+      "oldAttributeId": "ATTR-CO-V10-R067",
+      "oldName": "相关标的为",
+      "newTypeId": "OBJ-CO-OTHER_CAPITAL",
+      "newAttributeId": "ATTR-CO-V10-R067"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-name",
+      "oldName": "事项名称",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-matterReference",
+      "oldName": "事项编号",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-matterReference"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-jurisdiction",
+      "oldName": "事项辖区",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-jurisdiction"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-startDate",
+      "oldName": "开始日期",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-startDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-endDate",
+      "oldName": "结束日期",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-endDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-description",
+      "oldName": "事项内容",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-description"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-impactSummary",
+      "oldName": "影响说明",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-impactSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-basisSummary",
+      "oldName": "依据摘要",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-basisSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-handlingSummary",
+      "oldName": "处置摘要",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-handlingSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG",
+      "oldAttributeId": "ATTR-CO-LEG-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-LEG",
+      "newAttributeId": "ATTR-CO-LEG-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LITIGATION",
+      "oldAttributeId": "ATTR-CO-LITIGATION-stage",
+      "oldName": "案件阶段",
+      "newTypeId": "OBJ-CO-LITIGATION",
+      "newAttributeId": "ATTR-CO-LITIGATION-stage"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LITIGATION",
+      "oldAttributeId": "ATTR-CO-LITIGATION-procedure",
+      "oldName": "审级或审理程序",
+      "newTypeId": "OBJ-CO-LITIGATION",
+      "newAttributeId": "ATTR-CO-LITIGATION-procedure"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LITIGATION",
+      "oldAttributeId": "ATTR-CO-LITIGATION-claimsScope",
+      "oldName": "诉讼请求范围",
+      "newTypeId": "OBJ-CO-LITIGATION",
+      "newAttributeId": "ATTR-CO-LITIGATION-claimsScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LITIGATION",
+      "oldAttributeId": "ATTR-CO-V10-R068",
+      "oldName": "原告为",
+      "newTypeId": "OBJ-CO-LITIGATION",
+      "newAttributeId": "ATTR-CO-V10-R068"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LITIGATION",
+      "oldAttributeId": "ATTR-CO-V10-R069",
+      "oldName": "被告为",
+      "newTypeId": "OBJ-CO-LITIGATION",
+      "newAttributeId": "ATTR-CO-V10-R069"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LITIGATION",
+      "oldAttributeId": "ATTR-CO-V10-R070",
+      "oldName": "审理法院为",
+      "newTypeId": "OBJ-CO-LITIGATION",
+      "newAttributeId": "ATTR-CO-V10-R070"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LITIGATION",
+      "oldAttributeId": "ATTR-CO-V10-R071",
+      "oldName": "前序程序为",
+      "newTypeId": "OBJ-CO-LITIGATION",
+      "newAttributeId": "ATTR-CO-V10-R071"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "oldAttributeId": "ATTR-CO-LEG-ARBITRATION-stage",
+      "oldName": "仲裁阶段",
+      "newTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "newAttributeId": "ATTR-CO-LEG-ARBITRATION-stage"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "oldAttributeId": "ATTR-CO-LEG-ARBITRATION-claimsScope",
+      "oldName": "仲裁请求范围",
+      "newTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "newAttributeId": "ATTR-CO-LEG-ARBITRATION-claimsScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "oldAttributeId": "ATTR-CO-LEG-ARBITRATION-has-claimant",
+      "oldName": "申请人为",
+      "newTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "newAttributeId": "ATTR-CO-LEG-ARBITRATION-has-claimant"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "oldAttributeId": "ATTR-CO-LEG-ARBITRATION-has-respondent",
+      "oldName": "被申请人为",
+      "newTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "newAttributeId": "ATTR-CO-LEG-ARBITRATION-has-respondent"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "oldAttributeId": "ATTR-CO-LEG-ARBITRATION-has-tribunal",
+      "oldName": "仲裁机构为",
+      "newTypeId": "OBJ-CO-LEG-ARBITRATION",
+      "newAttributeId": "ATTR-CO-LEG-ARBITRATION-has-tribunal"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PERMIT",
+      "oldAttributeId": "ATTR-CO-LEG-PERMIT-stage",
+      "oldName": "许可状态",
+      "newTypeId": "OBJ-CO-LEG-PERMIT",
+      "newAttributeId": "ATTR-CO-LEG-PERMIT-stage"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PERMIT",
+      "oldAttributeId": "ATTR-CO-LEG-PERMIT-permitScope",
+      "oldName": "许可范围",
+      "newTypeId": "OBJ-CO-LEG-PERMIT",
+      "newAttributeId": "ATTR-CO-LEG-PERMIT-permitScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PERMIT",
+      "oldAttributeId": "ATTR-CO-LEG-PERMIT-permitNumber",
+      "oldName": "许可编号",
+      "newTypeId": "OBJ-CO-LEG-PERMIT",
+      "newAttributeId": "ATTR-CO-LEG-PERMIT-permitNumber"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PERMIT",
+      "oldAttributeId": "ATTR-CO-LEG-PERMIT-validUntil",
+      "oldName": "许可有效至",
+      "newTypeId": "OBJ-CO-LEG-PERMIT",
+      "newAttributeId": "ATTR-CO-LEG-PERMIT-validUntil"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PERMIT",
+      "oldAttributeId": "ATTR-CO-LEG-PERMIT-has-applicant",
+      "oldName": "申请主体为",
+      "newTypeId": "OBJ-CO-LEG-PERMIT",
+      "newAttributeId": "ATTR-CO-LEG-PERMIT-has-applicant"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PERMIT",
+      "oldAttributeId": "ATTR-CO-LEG-PERMIT-has-authority",
+      "oldName": "许可机关为",
+      "newTypeId": "OBJ-CO-LEG-PERMIT",
+      "newAttributeId": "ATTR-CO-LEG-PERMIT-has-authority"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PERMIT",
+      "oldAttributeId": "ATTR-CO-V10-R077",
+      "oldName": "许可适用对象为",
+      "newTypeId": "OBJ-CO-LEG-PERMIT",
+      "newAttributeId": "ATTR-CO-V10-R077"
+    },
+    {
+      "oldTypeId": "OBJ-CO-INVESTIGATION",
+      "oldAttributeId": "ATTR-CO-INVESTIGATION-stage",
+      "oldName": "监管进展",
+      "newTypeId": "OBJ-CO-INVESTIGATION",
+      "newAttributeId": "ATTR-CO-INVESTIGATION-stage"
+    },
+    {
+      "oldTypeId": "OBJ-CO-INVESTIGATION",
+      "oldAttributeId": "ATTR-CO-INVESTIGATION-investigationScope",
+      "oldName": "调查范围",
+      "newTypeId": "OBJ-CO-INVESTIGATION",
+      "newAttributeId": "ATTR-CO-INVESTIGATION-investigationScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-INVESTIGATION",
+      "oldAttributeId": "ATTR-CO-INVESTIGATION-rectification",
+      "oldName": "整改要求",
+      "newTypeId": "OBJ-CO-INVESTIGATION",
+      "newAttributeId": "ATTR-CO-INVESTIGATION-rectification"
+    },
+    {
+      "oldTypeId": "OBJ-CO-INVESTIGATION",
+      "oldAttributeId": "ATTR-CO-V10-R078",
+      "oldName": "调查对象为",
+      "newTypeId": "OBJ-CO-INVESTIGATION",
+      "newAttributeId": "ATTR-CO-V10-R078"
+    },
+    {
+      "oldTypeId": "OBJ-CO-INVESTIGATION",
+      "oldAttributeId": "ATTR-CO-V10-R079",
+      "oldName": "调查机构为",
+      "newTypeId": "OBJ-CO-INVESTIGATION",
+      "newAttributeId": "ATTR-CO-V10-R079"
+    },
+    {
+      "oldTypeId": "OBJ-CO-INVESTIGATION",
+      "oldAttributeId": "ATTR-CO-V10-R080",
+      "oldName": "形成处罚事项",
+      "newTypeId": "OBJ-CO-INVESTIGATION",
+      "newAttributeId": "ATTR-CO-V10-R080"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PENALTY",
+      "oldAttributeId": "ATTR-CO-LEG-PENALTY-stage",
+      "oldName": "处罚状态",
+      "newTypeId": "OBJ-CO-LEG-PENALTY",
+      "newAttributeId": "ATTR-CO-LEG-PENALTY-stage"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PENALTY",
+      "oldAttributeId": "ATTR-CO-LEG-PENALTY-penaltyContent",
+      "oldName": "处罚内容",
+      "newTypeId": "OBJ-CO-LEG-PENALTY",
+      "newAttributeId": "ATTR-CO-LEG-PENALTY-penaltyContent"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PENALTY",
+      "oldAttributeId": "ATTR-CO-LEG-PENALTY-penaltyAmount",
+      "oldName": "处罚金额",
+      "newTypeId": "OBJ-CO-LEG-PENALTY",
+      "newAttributeId": "ATTR-CO-LEG-PENALTY-penaltyAmount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PENALTY",
+      "oldAttributeId": "ATTR-CO-LEG-PENALTY-penaltyCurrency",
+      "oldName": "处罚币种",
+      "newTypeId": "OBJ-CO-LEG-PENALTY",
+      "newAttributeId": "ATTR-CO-LEG-PENALTY-penaltyCurrency"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PENALTY",
+      "oldAttributeId": "ATTR-CO-LEG-PENALTY-has-subject",
+      "oldName": "被处罚主体为",
+      "newTypeId": "OBJ-CO-LEG-PENALTY",
+      "newAttributeId": "ATTR-CO-LEG-PENALTY-has-subject"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PENALTY",
+      "oldAttributeId": "ATTR-CO-LEG-PENALTY-has-authority",
+      "oldName": "处罚机关为",
+      "newTypeId": "OBJ-CO-LEG-PENALTY",
+      "newAttributeId": "ATTR-CO-LEG-PENALTY-has-authority"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-GUARANTEE-guaranteeScope",
+      "oldName": "担保范围",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-GUARANTEE-guaranteeScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-GUARANTEE-maximumAmount",
+      "oldName": "最高额或限额",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-GUARANTEE-maximumAmount"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-GUARANTEE-currency",
+      "oldName": "担保币种",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-GUARANTEE-currency"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-GUARANTEE-coverageFrom",
+      "oldName": "担保期间开始",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-GUARANTEE-coverageFrom"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-GUARANTEE-coverageTo",
+      "oldName": "担保期间结束",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-GUARANTEE-coverageTo"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-GUARANTEE-claimBasis",
+      "oldName": "主债权及未来债权依据",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-GUARANTEE-claimBasis"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-GUARANTEE-guaranteeStatus",
+      "oldName": "担保状态",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-GUARANTEE-guaranteeStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-V10-R083",
+      "oldName": "被担保债权为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-V10-R083"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-V10-R084",
+      "oldName": "被担保债务主体为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-V10-R084"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-V10-R085",
+      "oldName": "明确受益债权方为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-V10-R085"
+    },
+    {
+      "oldTypeId": "OBJ-CO-GUARANTEE",
+      "oldAttributeId": "ATTR-CO-V10-R086",
+      "oldName": "依据主协议",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-V10-R086"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SURETY",
+      "oldAttributeId": "ATTR-CO-SURETY-suretyMode",
+      "oldName": "保证方式",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-SURETY-suretyMode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-SURETY",
+      "oldAttributeId": "ATTR-CO-V10-R087",
+      "oldName": "保证人为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-V10-R087"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PLEDGE",
+      "oldAttributeId": "ATTR-CO-LEG-PLEDGE-pledgeScope",
+      "oldName": "出质范围",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-LEG-PLEDGE-pledgeScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PLEDGE",
+      "oldAttributeId": "ATTR-CO-LEG-PLEDGE-releaseDate",
+      "oldName": "质押解除日",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-LEG-PLEDGE-releaseDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PLEDGE",
+      "oldAttributeId": "ATTR-CO-LEG-PLEDGE-has-pledgor",
+      "oldName": "出质人为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-LEG-PLEDGE-has-pledgor"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PLEDGE",
+      "oldAttributeId": "ATTR-CO-LEG-PLEDGE-has-pledgee",
+      "oldName": "质权人为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-LEG-PLEDGE-has-pledgee"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-PLEDGE",
+      "oldAttributeId": "ATTR-CO-V10-R090",
+      "oldName": "出质标的为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-V11-collateral"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MORTGAGE",
+      "oldAttributeId": "ATTR-CO-MORTGAGE-mortgageScope",
+      "oldName": "抵押范围",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-LEG-PLEDGE-pledgeScope"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MORTGAGE",
+      "oldAttributeId": "ATTR-CO-MORTGAGE-registrationDate",
+      "oldName": "抵押登记日",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-MORTGAGE-registrationDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MORTGAGE",
+      "oldAttributeId": "ATTR-CO-MORTGAGE-releaseDate",
+      "oldName": "抵押解除日",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-LEG-PLEDGE-releaseDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MORTGAGE",
+      "oldAttributeId": "ATTR-CO-MORTGAGE-priority",
+      "oldName": "抵押顺位",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-MORTGAGE-priority"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MORTGAGE",
+      "oldAttributeId": "ATTR-CO-V10-R091",
+      "oldName": "抵押人为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-V10-R091"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MORTGAGE",
+      "oldAttributeId": "ATTR-CO-V10-R092",
+      "oldName": "抵押权人为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-V10-R092"
+    },
+    {
+      "oldTypeId": "OBJ-CO-MORTGAGE",
+      "oldAttributeId": "ATTR-CO-V10-R093",
+      "oldName": "抵押标的为",
+      "newTypeId": "OBJ-CO-GUARANTEE",
+      "newAttributeId": "ATTR-CO-V11-collateral"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "oldAttributeId": "ATTR-CO-LEG-RESTRUCTURING-stage",
+      "oldName": "重整进展",
+      "newTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "newAttributeId": "ATTR-CO-LEG-RESTRUCTURING-stage"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "oldAttributeId": "ATTR-CO-LEG-RESTRUCTURING-planSummary",
+      "oldName": "重整方案说明",
+      "newTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "newAttributeId": "ATTR-CO-LEG-RESTRUCTURING-planSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "oldAttributeId": "ATTR-CO-V10-R094",
+      "oldName": "重整公司为",
+      "newTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "newAttributeId": "ATTR-CO-V10-R094"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "oldAttributeId": "ATTR-CO-LEG-RESTRUCTURING-has-administrator",
+      "oldName": "管理人为",
+      "newTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "newAttributeId": "ATTR-CO-LEG-RESTRUCTURING-has-administrator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "oldAttributeId": "ATTR-CO-LEG-RESTRUCTURING-has-court",
+      "oldName": "受理法院为",
+      "newTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "newAttributeId": "ATTR-CO-LEG-RESTRUCTURING-has-court"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "oldAttributeId": "ATTR-CO-V10-R097",
+      "oldName": "涉及已确认债权",
+      "newTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "newAttributeId": "ATTR-CO-V10-R097"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "oldAttributeId": "ATTR-CO-LEG-RESTRUCTURING-has-creditor",
+      "oldName": "债权相关方为",
+      "newTypeId": "OBJ-CO-LEG-RESTRUCTURING",
+      "newAttributeId": "ATTR-CO-LEG-RESTRUCTURING-has-creditor"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-OTHER",
+      "oldAttributeId": "ATTR-CO-LEG-OTHER-stage",
+      "oldName": "事项状态",
+      "newTypeId": "OBJ-CO-LEG-OTHER",
+      "newAttributeId": "ATTR-CO-LEG-OTHER-stage"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-OTHER",
+      "oldAttributeId": "ATTR-CO-LEG-OTHER-businessNature",
+      "oldName": "法律事项性质",
+      "newTypeId": "OBJ-CO-LEG-OTHER",
+      "newAttributeId": "ATTR-CO-LEG-OTHER-businessNature"
+    },
+    {
+      "oldTypeId": "OBJ-CO-LEG-OTHER",
+      "oldAttributeId": "ATTR-CO-LEG-OTHER-has-participant",
+      "oldName": "相关主体为",
+      "newTypeId": "OBJ-CO-LEG-OTHER",
+      "newAttributeId": "ATTR-CO-LEG-OTHER-has-participant"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-recordCode",
+      "oldName": "业务标识",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-recordCode"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-remarks",
+      "oldName": "补充说明",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-remarks"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-name",
+      "oldName": "事件名称",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-name"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-eventKind",
+      "oldName": "事件类型",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-eventKind"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-eventDate",
+      "oldName": "发生日期",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-eventDate"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-impactSummary",
+      "oldName": "影响范围",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-impactSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-handlingStatus",
+      "oldName": "处理状态",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-handlingStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-responseSummary",
+      "oldName": "响应说明",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-responseSummary"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-sourceLocator",
+      "oldName": "来源定位",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-sourceLocator"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-verificationStatus",
+      "oldName": "核实状态",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-verificationStatus"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-company",
+      "oldName": "涉及公司",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-company"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-V10-R101",
+      "oldName": "影响对象为",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-V10-R101"
+    },
+    {
+      "oldTypeId": "OBJ-CO-ESG",
+      "oldAttributeId": "ATTR-CO-ESG-legalMatters",
+      "oldName": "关联法律事项",
+      "newTypeId": "OBJ-CO-ESG",
+      "newAttributeId": "ATTR-CO-ESG-legalMatters"
+    }
+  ],
+  "removedObjects": [
+    "OBJ-CO-AGR",
+    "OBJ-CO-CLAIM",
+    "OBJ-CO-COM-COOPERATION",
+    "OBJ-CO-COM-OTHER",
+    "OBJ-CO-COM-SUPPLY",
+    "OBJ-CO-CTL-JOINT",
+    "OBJ-CO-CTL-SOLE",
+    "OBJ-CO-EQUITY",
+    "OBJ-CO-LEG-PLEDGE",
+    "OBJ-CO-MORTGAGE",
+    "OBJ-CO-OTH",
+    "OBJ-CO-OTHER_ASSET",
+    "OBJ-CO-SEC",
+    "OBJ-CO-SURETY",
+    "OBJ-CO-TRADE_AGREEMENT"
+  ],
+  "removedRelations": [
+    "REL-CO-CTL-JOINT-has-controller",
+    "REL-CO-CTL-SOLE-has-controller",
+    "REL-CO-V10-R090",
+    "REL-CO-V10-R093"
+  ],
+  "classificationDefaults": {
+    "SOLE_CONTROL": {
+      "控制方式": "SOLE"
+    },
+    "JOINT_CONTROL": {
+      "控制方式": "JOINT"
+    },
+    "SUPPLY": {
+      "往来类别": "SUPPLY"
+    },
+    "COOPERATION": {
+      "往来类别": "COOPERATION"
+    },
+    "OTHER_COMMERCE": {
+      "往来类别": "OTHER"
+    },
+    "FINANCING": {
+      "协议类别": "FINANCING"
+    },
+    "TRADE_AGREEMENT": {
+      "协议类别": "TRADE"
+    },
+    "SURETY": {
+      "担保方式": "SURETY"
+    },
+    "PLEDGE": {
+      "担保方式": "PLEDGE"
+    },
+    "MORTGAGE": {
+      "担保方式": "MORTGAGE"
+    },
+    "EQUITY": {
+      "资产性质": "EQUITY",
+      "工具形式": "NON_SECURITIZED"
+    },
+    "CLAIM": {
+      "资产性质": "DEBT",
+      "工具形式": "NON_SECURITIZED"
+    }
+  },
+  "valueChanges": {
+    "证券.工具类别.OTHER": "资产.工具形式.OTHER_SECURITIZED",
+    "其他资产.资产类别": "资产.资产性质；PROPERTY/EQUIPMENT/IP/OTHER保留含义，工具形式为NON_SECURITIZED"
+  },
+  "factsMigrated": 0
+}

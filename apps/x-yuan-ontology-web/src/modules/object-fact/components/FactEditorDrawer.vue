@@ -12,7 +12,7 @@
 			<div>
 				<div class="fact-drawer-heading">
 					<i v-if="typeId" :style="{ background: headerColor }" aria-hidden="true" />
-					<strong>{{ creating ? "新建对象实例" : (detail?.displayName ?? "实例详情") }}</strong>
+					<strong :title="detail?.fullName">{{ creating ? "新建对象实例" : (detail?.displayName ?? "实例详情") }}</strong>
 					<ElTag v-if="editing" size="small" type="warning">{{ creating ? "新建" : "编辑模式" }}</ElTag>
 					<ElTag v-if="dirty" size="small" type="warning" effect="plain">有未保存修改</ElTag>
 				</div>
@@ -40,6 +40,11 @@
 				:closable="false"
 				class="fact-drawer-alert"
 			/>
+			<ElForm v-if="creating || editing" label-position="top">
+				<ElFormItem label="展示名称" required :error="displayNameError">
+					<ElInput v-model="displayName" maxlength="80" show-word-limit placeholder="填写简称或约定俗称，短名称可与全称一致" aria-label="展示名称" />
+				</ElFormItem>
+			</ElForm>
 			<ElTabs v-model="activeTab">
 				<ElTabPane label="概要" name="overview">
 					<template v-if="creating">
@@ -61,6 +66,8 @@
 						<p class="fact-help">按类型填写业务标识与属性值。创建后可在属性、关系页签继续编辑，或从画布连接到其他实例。</p>
 					</template>
 					<ElDescriptions v-else-if="detail" :column="1" border>
+						<ElDescriptionsItem label="展示名称">{{ detail.displayName }}</ElDescriptionsItem>
+						<ElDescriptionsItem v-if="detail.fullName && detail.fullName !== detail.displayName" label="原始名称">{{ detail.fullName }}</ElDescriptionsItem>
 						<ElDescriptionsItem label="业务标识">{{ detail.businessIdentityText }}</ElDescriptionsItem>
 						<ElDescriptionsItem label="稳定标识">{{ detail.instanceId }}</ElDescriptionsItem>
 						<ElDescriptionsItem label="对象类型">{{ detail.typeName }} · {{ detail.objectTypeRef }}</ElDescriptionsItem>
@@ -110,7 +117,7 @@
 							text
 							type="primary"
 							@click="emit('select', instance.instanceId)"
-							>{{ instance.businessIdentityText }}</ElButton
+							>{{ instance.displayName }}</ElButton
 						>
 						<span v-if="!detail?.referenceValues[attribute.name]?.length" class="fact-help">{{
 							nullMeaningLabels[attribute.nullMeaning ?? ""] ?? "未关联实例"
@@ -147,7 +154,7 @@
 								<strong>{{ relation.relationName }}</strong
 								><span class="fact-help">{{ direction === "outbound" ? "→" : "←" }}</span
 								><ElButton text size="small" @click="emit('select', relation.other.instanceId)">{{
-									relation.other.businessIdentityText
+									relation.other.displayName
 								}}</ElButton>
 							</div>
 							<ElButton
@@ -193,7 +200,7 @@
 								v-for="target in targetOptions"
 								:key="target.instanceId"
 								:value="target.instanceId"
-								:label="`${target.businessIdentityText} · ${target.displayName}`"
+								:label="`${target.displayName} · ${target.businessIdentityText}`"
 						/></ElSelect>
 						<ElButton size="small" plain :disabled="!newRelationType || !newTarget" @click="addRelation">加入修改集</ElButton>
 						<p class="fact-help">保存时按“现有关联 − 移除 + 新增”整体校验，失败时保留当前修改。</p>
@@ -234,6 +241,7 @@
 import { computed, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { relationTargetIds } from "@/modules/object-model/types";
+import { isSubtype } from "@/modules/object-model/type-hierarchy";
 import { factApi } from "../api";
 import { changedValues, displayValue, initialFields, nullMeaningLabels, propertyValues } from "../form";
 import { useFactOverlay } from "../fullscreen";
@@ -265,6 +273,10 @@ const activeTab = ref("overview"),
 	typeId = ref("");
 const editing = ref(false);
 const fields = ref<Record<string, unknown>>({});
+const displayName = ref("");
+const nameBaseline = ref("");
+const nameError = ref("");
+const displayNameError = computed(() => nameError.value || props.error?.details?.filter(item => item.fieldPath === "displayName").map(item => item.message).join("；"));
 const baseline = ref("");
 const removed = ref(new Set<string>());
 const removedProperties = ref(new Set<string>());
@@ -275,12 +287,14 @@ const targetOptions = ref<FactSummary[]>([]);
 const targetsLoading = ref(false);
 let targetRequest = 0;
 const type = computed(() => props.catalog.types.find(value => value.id === typeId.value));
+const typeGraph = computed(() => props.catalog.types.map(value => ({ ...value, identityAttrNames: [], layout: { x: 0, y: 0 } })));
+watch(newRelationType, () => { newTarget.value = ""; });
 const headerColor = computed(() => factTypeColor(typeId.value));
-const availableTypes = computed(() => props.catalog.types.filter(value => value.status !== "deprecated"));
+const availableTypes = computed(() => props.catalog.types.filter(value => value.status !== "deprecated" && !value.isAbstract && value.lifecycle !== "RETIRED"));
 const scalarAttributes = computed(() => type.value?.attributes.filter(value => value.dataType !== "Reference") ?? []);
 const referenceAttributes = computed(() => type.value?.attributes.filter(value => value.dataType === "Reference") ?? []);
 const outgoingTypes = computed(() =>
-	props.catalog.relations.filter(value => value.sourceType === typeId.value && value.status !== "deprecated")
+	props.catalog.relations.filter(value => isSubtype(typeGraph.value, typeId.value, value.sourceType) && value.status !== "deprecated")
 );
 const unknownFields = computed(() =>
 	Object.keys(props.detail?.propertyValues ?? {}).filter(name => !type.value?.attributes.some(value => value.name === name))
@@ -288,6 +302,7 @@ const unknownFields = computed(() =>
 const dirty = computed(
 	() =>
 		JSON.stringify(fields.value) !== baseline.value ||
+		displayName.value !== nameBaseline.value ||
 		removed.value.size > 0 ||
 		additions.value.length > 0 ||
 		removedProperties.value.size > 0
@@ -306,6 +321,9 @@ function reset() {
 	typeId.value = props.creating ? (availableTypes.value[0]?.id ?? "") : (props.detail?.objectTypeRef ?? "");
 	fields.value = initialFields(type.value, props.creating ? undefined : props.detail?.propertyValues);
 	baseline.value = JSON.stringify(fields.value);
+	displayName.value = props.creating ? "" : (props.detail?.displayName ?? "");
+	nameBaseline.value = displayName.value;
+	nameError.value = "";
 	removed.value = new Set();
 	removedProperties.value = new Set();
 	additions.value = [];
@@ -343,7 +361,7 @@ function relationName(id: string) {
 	return props.catalog.relations.find(value => value.id === id)?.name ?? id;
 }
 function targetName(id: string) {
-	return targetOptions.value.find(value => value.instanceId === id)?.businessIdentityText ?? id;
+	return targetOptions.value.find(value => value.instanceId === id)?.displayName ?? id;
 }
 function targetsVisible(visible: boolean) {
 	if (visible) void loadTargets("");
@@ -354,7 +372,7 @@ async function loadTargets(query: string) {
 	const token = ++targetRequest;
 	targetsLoading.value = true;
 	try {
-		const result = await factApi.list({ type: relationTargetIds(relation).join(","), q: query, pageSize: 100 });
+		const result = await factApi.list({ type: relationTargetIds(relation).join(","), q: query, pageSize: 100, includeSubtypes: true });
 		if (token === targetRequest) targetOptions.value = result.items;
 	} catch (error) {
 		ElMessage.error({ message: (error as FactError).message, appendTo: overlayTarget.value });
@@ -400,13 +418,16 @@ async function cancelEdit() {
 }
 function save() {
 	if (!props.writable || props.saving) return;
+	nameError.value = !displayName.value.trim() ? "请填写展示名称" : [...displayName.value.trim()].length > 80 ? "展示名称最多80个字符" : "";
+	if (nameError.value) return;
 	try {
 		const values = propertyValues(type.value, fields.value);
-		if (props.creating) emit("save", { objectTypeRef: typeId.value, propertyValues: values });
+		if (props.creating) emit("save", { objectTypeRef: typeId.value, displayName: displayName.value.trim(), propertyValues: values });
 		else {
 			const previous = { ...props.detail?.propertyValues };
 			for (const name of unknownFields.value) delete previous[name];
 			emit("save", {
+				...(displayName.value !== nameBaseline.value ? { displayName: displayName.value.trim() } : {}),
 				propertyValues: changedValues(previous, values, type.value),
 				unsetProperties: [...removedProperties.value],
 				relationOps: [...[...removed.value].map(relationId => ({ op: "remove" as const, relationId })), ...additions.value]

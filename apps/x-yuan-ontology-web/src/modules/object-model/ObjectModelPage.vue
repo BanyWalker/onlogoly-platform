@@ -1,12 +1,43 @@
 <template>
 	<div class="object-model-page">
 		<div class="model-body">
+			<aside class="type-browser" aria-label="类型树">
+				<strong>类型结构</strong>
+				<ElTree
+					:data="hierarchyTree"
+					node-key="id"
+					:current-node-key="store.selectedObjectId"
+					default-expand-all
+					:expand-on-click-node="false"
+					highlight-current
+					empty-text="暂无对象类型"
+					@node-click="openTreeType($event.id)"
+				/>
+			</aside>
 			<section class="canvas-panel">
 				<div class="canvas-toolbar">
+					<ElButton
+						v-if="modelView !== 'business'"
+						size="small"
+						plain
+						:icon="ArrowLeft"
+						class="return-main-button"
+						@click="returnToMainGraph"
+						>返回主图</ElButton
+					>
 					<ElButton size="small" type="primary" plain :icon="Plus" @click="store.startCreateObject()">新建对象</ElButton>
 					<div class="search-cluster">
-						<ElInput v-model="store.searchText" clearable size="small" class="model-search" placeholder="搜索对象 / 标识 / 属性名…" @keyup.enter="focusSearchResult(searchCursor)">
-							<template #prefix><ElIcon><Search /></ElIcon></template>
+						<ElInput
+							v-model="store.searchText"
+							clearable
+							size="small"
+							class="model-search"
+							placeholder="搜索对象 / 标识 / 属性名…"
+							@keyup.enter="focusSearchResult(searchCursor)"
+						>
+							<template #prefix
+								><ElIcon><Search /></ElIcon
+							></template>
 						</ElInput>
 						<template v-if="store.searchText.trim()">
 							<ElPopover placement="bottom-start" trigger="click" width="320">
@@ -20,27 +51,77 @@
 										<span>搜索结果</span>
 										<span class="search-results-count">{{ searchResults.length }} 项</span>
 									</div>
-									<button v-for="(result, index) in searchResults" :key="result.id" type="button" class="search-result-item" :class="{ 'is-current': index === searchCursor }" @click="focusSearchResult(index)">
+									<button
+										v-for="(result, index) in searchResults"
+										:key="result.id"
+										type="button"
+										class="search-result-item"
+										:class="{ 'is-current': index === searchCursor }"
+										@click="focusSearchResult(index)"
+									>
 										<SearchHighlight class="search-result-name" :text="result.name" :query="store.searchText" />
 										<SearchHighlight class="search-result-code" :text="result.id" :query="store.searchText" />
-										<SearchHighlight v-if="matchingIdentityNames(result.identityAttrNames).length" class="search-result-code" :text="matchingIdentityNames(result.identityAttrNames).join(' · ')" :query="store.searchText" />
+										<SearchHighlight
+											v-if="matchingIdentityNames(result.identityAttrNames).length"
+											class="search-result-code"
+											:text="matchingIdentityNames(result.identityAttrNames).join(' · ')"
+											:query="store.searchText"
+										/>
 									</button>
 									<div v-if="!searchResults.length" class="search-empty">未找到匹配对象，请尝试对象名称、编码或标识属性。</div>
 								</div>
 							</ElPopover>
 							<div class="search-navigation" role="group" aria-label="切换搜索结果">
-								<ElButton size="small" text :icon="ArrowUp" :disabled="!searchResults.length" aria-label="上一个搜索结果" @click="focusSearchResult(searchCursor - 1)" />
-								<ElButton size="small" text :icon="ArrowDown" :disabled="!searchResults.length" aria-label="下一个搜索结果" @click="focusSearchResult(searchCursor + 1)" />
+								<ElButton
+									size="small"
+									text
+									:icon="ArrowUp"
+									:disabled="!searchResults.length"
+									aria-label="上一个搜索结果"
+									@click="focusSearchResult(searchCursor - 1)"
+								/>
+								<ElButton
+									size="small"
+									text
+									:icon="ArrowDown"
+									:disabled="!searchResults.length"
+									aria-label="下一个搜索结果"
+									@click="focusSearchResult(searchCursor + 1)"
+								/>
 							</div>
 						</template>
 					</div>
 					<span class="toolbar-spacer" />
-					<ElSelect v-model="relationDisplay" size="small" class="relation-display-select" aria-label="关系显示方式" title="智能显示：1～3 条分开，4 条起折叠；总览聚合同向多关系">
-						<ElOption label="智能显示" value="auto" />
+					<ElSelect v-model="modelView" size="small" class="relation-display-select" aria-label="模型视图"
+						><ElOption label="业务关系" value="business" /><ElOption label="类型继承" value="hierarchy" /><ElOption
+							label="具体类型"
+							value="concrete"
+					/></ElSelect>
+					<ElCheckbox v-if="modelView === 'business' && collapsedBusinessTypeIds.size" v-model="expandBusinessTypes" size="small"
+						>展开业务子类型</ElCheckbox
+					>
+					<ElSelect
+						v-if="modelView !== 'hierarchy'"
+						v-model="relationDisplay"
+						size="small"
+						class="relation-display-select"
+						aria-label="关系显示方式"
+						title="同向2条及以上关系聚合为单端口、单线；悬停看明细，点击数量展开"
+					>
+						<ElOption label="聚合显示" value="auto" />
 						<ElOption label="全部展开" value="expanded" />
-						<ElOption label="总览聚合" value="overview" />
 					</ElSelect>
-					<ElDropdown class="layout-dropdown" split-button trigger="click" size="small" :disabled="store.layoutBusy" title="按关系聚类排列" @click="handleLayoutCommand(layoutDirection)" @command="handleLayoutCommand">
+					<ElDropdown
+						v-if="modelView !== 'hierarchy'"
+						class="layout-dropdown"
+						split-button
+						trigger="click"
+						size="small"
+						:disabled="store.layoutBusy || modelView !== 'business'"
+						title="按关系聚类排列"
+						@click="handleLayoutCommand(layoutDirection)"
+						@command="handleLayoutCommand"
+					>
 						<ElIcon><Sort /></ElIcon>自动布局
 						<template #dropdown>
 							<ElDropdownMenu>
@@ -50,13 +131,47 @@
 						</template>
 					</ElDropdown>
 					<ElButton size="small" text :icon="Refresh" :loading="store.loading" @click="refreshGraph()">刷新</ElButton>
-					<div class="layout-history-actions" role="group" aria-label="布局历史">
-						<ElButton size="small" text :disabled="!store.layoutUndoStack.length || store.layoutBusy" title="撤销布局（Ctrl/Cmd+Z）" @click="undoLayout">
-							<template #icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-5 5 5 5M4 9h9a6 6 0 0 1 0 12h-3" /></svg></template>
+					<div v-if="modelView === 'business'" class="layout-history-actions" role="group" aria-label="布局历史">
+						<ElButton
+							size="small"
+							text
+							:disabled="!store.layoutUndoStack.length || store.layoutBusy"
+							title="撤销布局（Ctrl/Cmd+Z）"
+							@click="undoLayout"
+						>
+							<template #icon
+								><svg
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.8"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path d="m9 4-5 5 5 5M4 9h9a6 6 0 0 1 0 12h-3" /></svg
+							></template>
 							撤销
 						</ElButton>
-						<ElButton size="small" text :disabled="!store.layoutRedoStack.length || store.layoutBusy" title="重做布局（Ctrl/Cmd+Shift+Z）" @click="redoLayout">
-							<template #icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4 5 5-5 5M20 9h-9a6 6 0 0 0 0 12h3" /></svg></template>
+						<ElButton
+							size="small"
+							text
+							:disabled="!store.layoutRedoStack.length || store.layoutBusy"
+							title="重做布局（Ctrl/Cmd+Shift+Z）"
+							@click="redoLayout"
+						>
+							<template #icon
+								><svg
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.8"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path d="m15 4 5 5-5 5M20 9h-9a6 6 0 0 0 0 12h3" /></svg
+							></template>
 							重做
 						</ElButton>
 					</div>
@@ -64,16 +179,19 @@
 				</div>
 				<div ref="canvasHostRef" v-loading="store.loading" class="canvas-host">
 					<ObjectCanvas
+						v-if="modelView !== 'hierarchy'"
+						:key="modelView"
 						ref="canvasRef"
-						:objects="store.visibleObjects"
-						:relations="store.visibleRelations"
+						:objects="canvasObjects"
+						:relations="canvasRelations"
+						:read-only="modelView === 'concrete'"
 						:relation-display="relationDisplay"
 						:domain-color-map="store.domainColorMap"
 						:domain-name-map="store.domainNameMap"
 						:highlighted-ids="store.highlightedIds"
 						:search-text="store.searchText"
 						:selected-object-ids="selectedObjectIds"
-						:selected-object-id="store.drawerVisible ? store.currentObject?.id : undefined"
+						:selected-object-id="store.selectedObjectId || undefined"
 						:selected-relation-id="store.drawerVisible ? store.currentRelation?.id : undefined"
 						@select-object="store.openObject"
 						@select-relation="store.openRelation"
@@ -83,7 +201,15 @@
 						@zoom-change="zoomPercent = $event"
 						@canvas-click="handleCanvasClick"
 					/>
-					<div v-if="selectedObjectIds.length > 1" class="selection-actions">
+					<TypeHierarchyPanel
+						v-else
+						ref="hierarchyRef"
+						:objects="store.visibleObjects"
+						:selected-id="store.selectedObjectId"
+						@select="store.openObject"
+					/>
+					<div v-if="modelView === 'concrete'" class="concrete-hint">具体类型视图包含继承关系的投影；点击关系维护原始定义。</div>
+					<div v-if="selectedObjectIds.length > 1 && modelView === 'business'" class="selection-actions">
 						<span class="selection-actions-label">已选 {{ selectedObjectIds.length }} 个</span>
 						<ElButtonGroup>
 							<ElButton size="small" text title="左对齐" @click="alignSelection('left')">左</ElButton>
@@ -92,11 +218,25 @@
 							<ElButton size="small" text title="上对齐" @click="alignSelection('top')">上</ElButton>
 							<ElButton size="small" text title="垂直居中" @click="alignSelection('middle')">中</ElButton>
 							<ElButton size="small" text title="下对齐" @click="alignSelection('bottom')">下</ElButton>
-							<ElButton size="small" text title="水平等距" :disabled="selectedObjectIds.length < 3" @click="alignSelection('distribute-x')">横向等距</ElButton>
-							<ElButton size="small" text title="垂直等距" :disabled="selectedObjectIds.length < 3" @click="alignSelection('distribute-y')">纵向等距</ElButton>
+							<ElButton
+								size="small"
+								text
+								title="水平等距"
+								:disabled="selectedObjectIds.length < 3"
+								@click="alignSelection('distribute-x')"
+								>横向等距</ElButton
+							>
+							<ElButton
+								size="small"
+								text
+								title="垂直等距"
+								:disabled="selectedObjectIds.length < 3"
+								@click="alignSelection('distribute-y')"
+								>纵向等距</ElButton
+							>
 						</ElButtonGroup>
 					</div>
-					<div class="canvas-footer">
+					<div v-if="modelView !== 'hierarchy'" class="canvas-footer">
 						<div class="canvas-status-bar">
 							<div class="domain-legend" role="list" aria-label="领域图例">
 								<span v-for="domain in store.domains" :key="domain.domainId" class="domain-legend-item" role="listitem">
@@ -105,36 +245,56 @@
 								</span>
 							</div>
 						</div>
-					<div class="canvas-bottom-right">
-						<div class="zoom-control" role="group" aria-label="画布缩放">
-							<button type="button" class="zoom-button" aria-label="缩小" @click="canvasRef?.zoomOut()"><ElIcon><ZoomOut /></ElIcon></button>
-							<ElDropdown placement="top" trigger="click" popper-class="zoom-dropdown-popper" @command="selectZoomPreset">
-								<div class="zoom-value-editor" role="combobox" tabindex="0" aria-haspopup="menu" aria-label="选择缩放比例">
-									<input
-										v-model="zoomInput"
-										class="zoom-input"
-										type="text"
-										inputmode="numeric"
-										aria-label="缩放比例"
-										@mousedown="focusZoomInput"
-										@click="focusZoomInput"
-										@keydown.enter.prevent="applyZoomInput"
-										@blur="applyZoomInput"
-									/>
-									<span class="zoom-percent-sign">%</span>
-								</div>
-								<template #dropdown>
-									<ElDropdownMenu>
-										<ElDropdownItem v-for="preset in zoomPresets" :key="preset" :command="preset" :class="{ 'is-active': preset === zoomPercent }">{{ preset }}%</ElDropdownItem>
-									</ElDropdownMenu>
-								</template>
-							</ElDropdown>
-							<button type="button" class="zoom-button" aria-label="放大" @click="canvasRef?.zoomIn()"><ElIcon><ZoomIn /></ElIcon></button>
+						<div class="canvas-bottom-right">
+							<div class="zoom-control" role="group" aria-label="画布缩放">
+								<button type="button" class="zoom-button" aria-label="缩小" @click="canvasRef?.zoomOut()">
+									<ElIcon><ZoomOut /></ElIcon>
+								</button>
+								<ElDropdown placement="top" trigger="click" popper-class="zoom-dropdown-popper" @command="selectZoomPreset">
+									<div class="zoom-value-editor" role="combobox" tabindex="0" aria-haspopup="menu" aria-label="选择缩放比例">
+										<input
+											v-model="zoomInput"
+											class="zoom-input"
+											type="text"
+											inputmode="numeric"
+											aria-label="缩放比例"
+											@mousedown="focusZoomInput"
+											@click="focusZoomInput"
+											@keydown.enter.prevent="applyZoomInput"
+											@blur="applyZoomInput"
+										/>
+										<span class="zoom-percent-sign">%</span>
+									</div>
+									<template #dropdown>
+										<ElDropdownMenu>
+											<ElDropdownItem
+												v-for="preset in zoomPresets"
+												:key="preset"
+												:command="preset"
+												:class="{ 'is-active': preset === zoomPercent }"
+												>{{ preset }}%</ElDropdownItem
+											>
+										</ElDropdownMenu>
+									</template>
+								</ElDropdown>
+								<button type="button" class="zoom-button" aria-label="放大" @click="canvasRef?.zoomIn()">
+									<ElIcon><ZoomIn /></ElIcon>
+								</button>
+							</div>
+							<ElButton
+								size="small"
+								text
+								class="fit-canvas-button"
+								:icon="Aim"
+								title="以可读比例定位到选中对象或核心节点"
+								@click="canvasRef?.focusReadable()"
+								>清晰视图</ElButton
+							>
+							<ElButton size="small" text title="缩放以查看所有节点" @click="fitCanvas">查看全图</ElButton>
+							<ElButton size="small" text :icon="FullScreen" @click="toggleFullscreen">{{
+								isFullscreen ? "退出全屏" : "全屏"
+							}}</ElButton>
 						</div>
-						<ElButton size="small" text class="fit-canvas-button" :icon="Aim" title="以可读比例定位到选中对象或核心节点" @click="canvasRef?.focusReadable()">清晰视图</ElButton>
-						<ElButton size="small" text title="缩放以查看所有节点" @click="fitCanvas">查看全图</ElButton>
-						<ElButton size="small" text :icon="FullScreen" @click="toggleFullscreen">{{ isFullscreen ? "退出全屏" : "全屏" }}</ElButton>
-					</div>
 					</div>
 					<div v-if="store.loadError && !store.loading" class="canvas-error">
 						<ElEmpty description="对象模型暂时无法加载">
@@ -145,10 +305,20 @@
 			</section>
 		</div>
 
-		<ElDrawer v-model="store.drawerVisible" :title="drawerTitle" direction="rtl" size="480px" destroy-on-close class="model-drawer" @closed="store.closeDrawer">
+		<ElDrawer
+			v-model="store.drawerVisible"
+			:title="drawerTitle"
+			direction="rtl"
+			size="480px"
+			destroy-on-close
+			class="model-drawer"
+			@close="store.closeDrawer"
+		>
 			<template #header>
 				<div class="drawer-header">
-					<ElButton v-if="navContext" size="small" text :icon="ArrowLeft" class="back-button" @click="goBack">{{ navContext }}</ElButton>
+					<ElButton v-if="navContext" size="small" text :icon="ArrowLeft" class="back-button" @click="goBack">{{
+						navContext
+					}}</ElButton>
 					<span class="drawer-title-text">{{ drawerTitle }}</span>
 				</div>
 			</template>
@@ -158,7 +328,9 @@
 					<template #title>保存失败 · {{ store.saveError.code }}</template>
 					<div class="save-error-body">
 						<span>{{ store.saveError.message }}</span>
-						<span v-if="store.saveError.details?.length" class="save-error-details">字段：{{ store.saveError.details.map(item => item.field).join("、") }}</span>
+						<span v-if="store.saveError.details?.length" class="save-error-details"
+							>字段：{{ store.saveError.details.map(item => item.field).join("、") }}</span
+						>
 						<ElButton v-if="store.saveError.retryable" size="small" text type="primary" @click="saveDrawer">重试</ElButton>
 					</div>
 				</ElAlert>
@@ -171,17 +343,42 @@
 							v-model="objectDraft"
 							:mode="store.drawerMode === 'create-object' ? 'create' : 'edit'"
 							:domains="store.domains"
-							:attributes="objectDetailDraft?.attributes ?? []"
+							:objects="store.objects"
+							:attributes="[...inheritedAttributes, ...(objectDetailDraft?.attributes ?? [])]"
+							:ancestor-ids="store.currentObject?.effective?.ancestorIds ?? []"
 							:relations="store.relations"
 							:revision="store.currentObject?.revision ?? 1"
 							:completeness="store.currentObject?.completeness ?? 'draft'"
 						/>
 					</ElTabPane>
 					<ElTabPane label="属性" name="attributes" :disabled="store.drawerMode === 'create-object'">
-						<AttributesEditor v-if="objectDetailDraft" ref="attributesRef" :object="objectDetailDraft" :objects="store.objects" :relations="store.relations" />
+						<div v-for="attribute in inheritedAttributes" :key="attribute.id" class="inherited-member">
+							<strong>{{ attribute.name }}</strong> · {{ attribute.dataType
+							}}<ElTag size="small" type="info">继承 · {{ typeName(attribute.originTypeId) }}</ElTag>
+							<ElButton text type="primary" size="small" @click="store.openObject(attribute.originTypeId!)"
+								>到父类型维护</ElButton
+							>
+						</div>
+						<AttributesEditor
+							v-if="objectDetailDraft"
+							ref="attributesRef"
+							:object="objectDetailDraft"
+							:objects="store.objects"
+							:relations="store.relations"
+						/>
 					</ElTabPane>
 					<ElTabPane label="关系" name="object-relations" :disabled="store.drawerMode === 'create-object'">
-						<RelationList v-if="store.currentObject" :object-id="store.currentObject.id" :relations="store.relations" @open="openRelationFromObject" />
+						<div v-for="relation in inheritedRelations" :key="relation.id" class="inherited-member">
+							<strong>{{ relation.name }}</strong
+							><ElTag size="small" type="info">继承关系</ElTag
+							><ElButton text type="primary" @click="openRelationFromObject(relation.id)">查看定义</ElButton>
+						</div>
+						<RelationList
+							v-if="store.currentObject"
+							:object-id="store.currentObject.id"
+							:relations="store.relations"
+							@open="openRelationFromObject"
+						/>
 					</ElTabPane>
 					<ElTabPane label="动作" name="actions" :disabled="store.drawerMode === 'create-object'">
 						<ActionsEditor
@@ -194,19 +391,32 @@
 					<ElTabPane label="状态机" name="state-machines" :disabled="store.drawerMode === 'create-object'">
 						<p style="margin: 16px 0; line-height: 1.8">从当前对象的单值枚举属性配置状态维度与合法转换。</p>
 						<p v-if="drawerDirty">请先保存或撤销当前对象的修改，再配置状态机。</p>
-						<RouterLink v-else-if="store.currentObject" :to="{ path: '/event-modeling', query: { objectType: store.currentObject.id } }">配置当前对象的状态机 →</RouterLink>
+						<RouterLink
+							v-else-if="store.currentObject"
+							:to="{ path: '/event-modeling', query: { objectType: store.currentObject.id } }"
+							>配置当前对象的状态机 →</RouterLink
+						>
 					</ElTabPane>
 				</ElTabs>
 			</template>
-			<RelationEditor v-else ref="relationEditorRef" :relation="relationDraft" :objects="store.objects" :creating="store.drawerMode === 'create-relation'" />
+			<RelationEditor
+				v-else
+				ref="relationEditorRef"
+				:relation="relationDraft"
+				:objects="store.objects"
+				:creating="store.drawerMode === 'create-relation'"
+			/>
 			<template #footer>
 				<div class="drawer-footer">
-					<ElPopconfirm v-if="store.drawerMode === 'object' && activeTab === 'overview'" title="废弃后对象将从画布隐藏，确认继续？" confirm-button-text="废弃" cancel-button-text="取消" @confirm="deprecateObject">
-						<template #reference><ElButton type="danger" plain :loading="store.saving">废弃对象</ElButton></template>
-					</ElPopconfirm>
-					<ElPopconfirm v-if="store.drawerMode === 'relation'" title="删除关系后将从模型中移除，确认继续？" confirm-button-text="删除" cancel-button-text="取消" @confirm="store.deleteCurrentRelation()">
-						<template #reference><ElButton type="danger" plain :loading="store.saving">删除关系</ElButton></template>
-					</ElPopconfirm>
+					<ElButton
+						v-if="(store.drawerMode === 'object' && activeTab === 'overview') || store.drawerMode === 'relation'"
+						type="danger"
+						plain
+						:loading="deletionLoading"
+						:disabled="drawerDirty"
+						@click="previewDeletion"
+						>{{ store.drawerMode === "relation" ? "删除关系" : "删除 / 废弃" }}</ElButton
+					>
 					<span class="footer-spacer" />
 					<ElButton v-if="drawerDirty" text :disabled="store.saving" @click="resetDrafts">撤销修改</ElButton>
 					<ElButton @click="store.closeDrawer">关闭</ElButton>
@@ -214,6 +424,39 @@
 				</div>
 			</template>
 		</ElDrawer>
+		<ElDialog v-model="deletionVisible" title="删除影响预览" width="560px" destroy-on-close>
+			<template v-if="deletion">
+				<ElAlert
+					:type="deletion.blockers.length ? 'warning' : 'info'"
+					:closable="false"
+					:title="
+						deletion.blockers.length
+							? '存在引用，请先明确处理后再操作。不会级联删除。'
+							: '未发现引用。提交时将重新检查；历史修订保留。'
+					"
+				/>
+				<ElTable :data="deletion.blockers" empty-text="没有阻断引用" max-height="320"
+					><ElTableColumn prop="kind" label="引用类型" width="110"
+						><template #default="{ row }">{{ referenceKind(row.kind) }}</template></ElTableColumn
+					><ElTableColumn prop="name" label="名称" show-overflow-tooltip /><ElTableColumn
+						prop="id"
+						label="标识"
+						show-overflow-tooltip
+				/></ElTable>
+			</template>
+			<template #footer
+				><ElButton @click="deletionVisible = false">取消</ElButton
+				><ElButton
+					v-if="deletionKind === 'object'"
+					:disabled="!deletion?.canDeprecate"
+					:loading="deletionLoading"
+					@click="applyDeletion(false)"
+					>废弃并隐藏</ElButton
+				><ElButton type="danger" :disabled="!deletion?.canDelete" :loading="deletionLoading" @click="applyDeletion(true)">{{
+					deletionKind === "object" ? "删除草稿类型" : "确认删除关系"
+				}}</ElButton></template
+			>
+		</ElDialog>
 	</div>
 </template>
 
@@ -243,6 +486,8 @@ import ActionsEditor from "./components/tabs/ActionsEditor.vue";
 import ObjectCanvas from "./components/ObjectCanvas.vue";
 import OverviewTab, { type OverviewDraft } from "./components/tabs/OverviewTab.vue";
 import RelationEditor from "./components/tabs/RelationEditor.vue";
+import TypeHierarchyPanel from "./components/TypeHierarchyPanel.vue";
+import { concreteRelations, isSubtype, typeTree } from "./type-hierarchy";
 import RelationList from "./components/tabs/RelationList.vue";
 import { useObjectModelStore } from "./store";
 import SearchHighlight from "./components/SearchHighlight.vue";
@@ -250,16 +495,117 @@ import { apiServiceApi } from "../service-integration/api";
 import { mcpApi } from "../service-integration/mcp-api";
 import type { ApiService } from "../service-integration/types";
 import type { McpServer } from "../service-integration/mcp-types";
-import type { ActionServiceOption, ActionServiceType, ObjectAction, ObjectTypeDetail, RelationDetail } from "./types";
+import type {
+	ActionServiceOption,
+	ActionServiceType,
+	ObjectAction,
+	ObjectTypeDetail,
+	RelationDetail,
+	DeletionPreview
+} from "./types";
 
 const store = useObjectModelStore();
 const canvasRef = ref<InstanceType<typeof ObjectCanvas>>();
 const canvasHostRef = ref<HTMLElement>();
+const hierarchyRef = ref<InstanceType<typeof TypeHierarchyPanel>>();
 const overviewRef = ref<InstanceType<typeof OverviewTab>>();
 const attributesRef = ref<InstanceType<typeof AttributesEditor>>();
 const relationEditorRef = ref<InstanceType<typeof RelationEditor>>();
 const activeTab = ref("overview");
-const objectDraft = reactive<OverviewDraft>({ id: "", name: "", definition: "", domainId: "" });
+function overviewFor(object?: ObjectTypeDetail | null): OverviewDraft {
+	return {
+		id: object?.id ?? "",
+		name: object?.name ?? "",
+		definition: object?.definition ?? "",
+		domainId: object?.domainId ?? "",
+		isAbstract: object?.isAbstract ?? false,
+		parentTypeId: object?.parentTypeId ?? "",
+		lifecycle: object?.lifecycle ?? "ACTIVE"
+	};
+}
+const objectDraft = reactive<OverviewDraft>(overviewFor());
+const modelView = ref<"business" | "hierarchy" | "concrete">("business");
+const expandBusinessTypes = ref(false);
+const collapsedBusinessTypeIds = computed(() => {
+	const families = new Set(
+		store.objects
+			.filter(
+				type =>
+					type.isAbstract &&
+					!type.parentTypeId &&
+					!store.objects.some(child => child.parentTypeId === type.id && child.isAbstract) &&
+					store.visibleRelations.some(relation => isSubtype(store.objects, relation.sourceType, type.id))
+			)
+			.map(type => type.id)
+	);
+	return new Set(
+		store.visibleObjects
+			.filter(type => {
+				// A subtype with its own business links must remain in the main
+				// graph; collapsing it would hide the company anchor or its peers.
+				if (store.visibleRelations.some(relation => relation.sourceType === type.id || [relation.targetType].flat().includes(type.id))) return false;
+				const visited = new Set<string>();
+				for (
+					let parent = type.parentTypeId;
+					parent && !visited.has(parent);
+					parent = store.objects.find(item => item.id === parent)?.parentTypeId
+				) {
+					if (families.has(parent)) return true;
+					visited.add(parent);
+				}
+				return false;
+			})
+			.map(type => type.id)
+	);
+});
+const hierarchyTree = computed(() => typeTree(store.visibleObjects));
+const canvasObjects = computed(() => {
+	if (modelView.value === "business" && !expandBusinessTypes.value)
+		return store.visibleObjects.filter(type => !collapsedBusinessTypeIds.value.has(type.id));
+	if (modelView.value !== "concrete") return store.visibleObjects;
+	const objects = store.visibleObjects.filter(type => !type.isAbstract);
+	const positions = relationshipLayout(objects, concreteRelations(store.visibleObjects, store.visibleRelations), "horizontal");
+	return objects.map(object => ({ ...object, layout: positions[object.id] ?? object.layout }));
+});
+const canvasRelations = computed(() => {
+	if (modelView.value === "concrete") return concreteRelations(store.visibleObjects, store.visibleRelations);
+	const visible = new Set(canvasObjects.value.map(type => type.id));
+	return store.visibleRelations.filter(
+		relation =>
+			visible.has(relation.sourceType) &&
+			(Array.isArray(relation.targetType) ? relation.targetType : [relation.targetType]).some(target => visible.has(target))
+	);
+});
+function openTreeType(id: string) {
+	if (!canvasObjects.value.some(type => type.id === id)) modelView.value = "hierarchy";
+	if (modelView.value === "hierarchy") void hierarchyRef.value?.focusType(id);
+	else {
+		selectedObjectIds.value = [id];
+		void nextTick(() => canvasRef.value?.focusReadable([id]));
+	}
+	void store.openObject(id);
+}
+async function returnToMainGraph() {
+	modelView.value = "business";
+	expandBusinessTypes.value = false;
+	let id = store.selectedObjectId;
+	const visited = new Set<string>();
+	while (id && !canvasObjects.value.some(type => type.id === id) && !visited.has(id)) {
+		visited.add(id);
+		id = store.objects.find(type => type.id === id)?.parentTypeId ?? "";
+	}
+	if (id) {
+		store.selectedObjectId = id;
+		selectedObjectIds.value = [id];
+	}
+	await nextTick();
+	canvasRef.value?.focusReadable(id ? [id] : undefined);
+}
+const inheritedAttributes = computed(() => store.currentObject?.effective?.attributes.filter(item => item.inherited) ?? []);
+const inheritedRelations = computed(() => store.currentObject?.effective?.relations.filter(item => item.inherited) ?? []);
+function typeName(id?: string) {
+	return store.objects.find(type => type.id === id)?.name ?? id;
+}
 const relationDraft = reactive<Partial<RelationDetail>>({});
 const objectDetailDraft = ref<ObjectTypeDetail | null>(null);
 const actionServices = ref<Record<ActionServiceType, ActionServiceOption[]>>({ API: [], MCP: [], FUNCTION: [] });
@@ -273,6 +619,27 @@ const zoomPresets = [50, 75, 100, 125, 150, 200];
 const isFullscreen = ref(false);
 const searchCursor = ref(0);
 
+let arrangedTopology = "";
+watch(
+	() => modelView.value === "business" ? JSON.stringify([
+		canvasObjects.value.map(object => object.id).sort(),
+		canvasRelations.value.map(relation => [relation.id, relation.sourceType,
+			[relation.targetType].flat().sort()]).sort((a, b) => String(a[0]).localeCompare(String(b[0])))
+	]) : "",
+	signature => {
+		if (!signature || signature === arrangedTopology || !canvasObjects.value.length) return;
+		arrangedTopology = signature;
+		const positions = relationshipLayout(canvasObjects.value, canvasRelations.value, layoutDirection.value);
+		for (const object of store.objects) {
+			if (positions[object.id]) object.layout = positions[object.id];
+		}
+		store.layoutUndoStack = [];
+		store.layoutRedoStack = [];
+		void nextTick(() => canvasRef.value?.showDefaultView());
+	},
+	{ immediate: true }
+);
+
 const objectActions = computed<ObjectAction[]>({
 	get: () => objectDetailDraft.value?.actions ?? [],
 	set: value => {
@@ -283,10 +650,11 @@ const objectActions = computed<ObjectAction[]>({
 const searchResults = computed(() => {
 	const keyword = store.searchText.trim().toLowerCase();
 	if (!keyword) return [];
-	return store.visibleObjects.filter(object =>
-		object.name.toLowerCase().includes(keyword) ||
-		object.id.toLowerCase().includes(keyword) ||
-		object.identityAttrNames.some(name => name.toLowerCase().includes(keyword))
+	return store.visibleObjects.filter(
+		object =>
+			object.name.toLowerCase().includes(keyword) ||
+			object.id.toLowerCase().includes(keyword) ||
+			object.identityAttrNames.some(name => name.toLowerCase().includes(keyword))
 	);
 });
 
@@ -322,7 +690,10 @@ function clone<T>(value: T): T {
 function stable(value: unknown): string {
 	if (Array.isArray(value)) return `[${value.map(item => stable(item)).join(",")}]`;
 	if (value && typeof value === "object") {
-		return `{${Object.keys(value as Record<string, unknown>).sort().map(key => `${JSON.stringify(key)}:${stable((value as Record<string, unknown>)[key])}`).join(",")}}`;
+		return `{${Object.keys(value as Record<string, unknown>)
+			.sort()
+			.map(key => `${JSON.stringify(key)}:${stable((value as Record<string, unknown>)[key])}`)
+			.join(",")}}`;
 	}
 	return JSON.stringify(value);
 }
@@ -330,22 +701,20 @@ function stable(value: unknown): string {
 const drawerDirty = computed(() => {
 	if (store.drawerMode === "create-object" || store.drawerMode === "create-relation") return true;
 	if (store.drawerMode === "object" && store.currentObject && objectDetailDraft.value) {
-		return stable({
-			overview: objectDraft,
-			attributes: objectDetailDraft.value.attributes,
-			identitySpec: objectDetailDraft.value.identitySpec,
-			actions: objectDetailDraft.value.actions ?? []
-		}) !== stable({
-			overview: {
-				id: store.currentObject.id,
-				name: store.currentObject.name,
-				definition: store.currentObject.definition,
-				domainId: store.currentObject.domainId
-			},
-			attributes: store.currentObject.attributes,
-			identitySpec: store.currentObject.identitySpec,
-			actions: store.currentObject.actions ?? []
-		});
+		return (
+			stable({
+				overview: objectDraft,
+				attributes: objectDetailDraft.value.attributes,
+				identitySpec: objectDetailDraft.value.identitySpec,
+				actions: objectDetailDraft.value.actions ?? []
+			}) !==
+			stable({
+				overview: overviewFor(store.currentObject),
+				attributes: store.currentObject.attributes,
+				identitySpec: store.currentObject.identitySpec,
+				actions: store.currentObject.actions ?? []
+			})
+		);
 	}
 	if (store.drawerMode === "relation" && store.currentRelation) {
 		return stable(relationDraft) !== stable(store.currentRelation);
@@ -357,20 +726,22 @@ watch(
 	() => store.currentObject,
 	object => {
 		if (object) {
-			Object.assign(objectDraft, { id: object.id, name: object.name, definition: object.definition, domainId: object.domainId });
+			Object.assign(objectDraft, overviewFor(object));
 			objectDetailDraft.value = clone(object);
-		}
-		else {
-			Object.assign(objectDraft, { id: "", name: "", definition: "", domainId: "" });
+		} else {
+			Object.assign(objectDraft, overviewFor());
 			objectDetailDraft.value = null;
 		}
 	},
 	{ immediate: true }
 );
-watch(() => store.currentRelation, relation => {
+watch(
+	() => store.currentRelation,
+	relation => {
 		for (const key of Object.keys(relationDraft)) delete relationDraft[key as keyof typeof relationDraft];
 		Object.assign(relationDraft, clone(relation ?? {}));
-});
+	}
+);
 watch(
 	() => store.drawerMode,
 	mode => {
@@ -418,8 +789,9 @@ async function refreshGraph(background = false) {
 			await nextTick();
 			canvasRef.value?.showDefaultView();
 		}
+	} finally {
+		refreshingGraph = false;
 	}
-	finally { refreshingGraph = false; }
 }
 
 function refreshVisibleGraph() {
@@ -466,16 +838,22 @@ onBeforeUnmount(() => {
 	document.removeEventListener("fullscreenchange", handleFullscreenChange);
 });
 
-watch(() => store.searchText, () => {
-	searchCursor.value = 0;
-});
+watch(
+	() => store.searchText,
+	() => {
+		searchCursor.value = 0;
+	}
+);
 watch(zoomPercent, value => {
 	zoomInput.value = String(value);
 });
-watch(() => searchResults.value.length, count => {
-	if (!count) searchCursor.value = 0;
-	else searchCursor.value = Math.min(searchCursor.value, count - 1);
-});
+watch(
+	() => searchResults.value.length,
+	count => {
+		if (!count) searchCursor.value = 0;
+		else searchCursor.value = Math.min(searchCursor.value, count - 1);
+	}
+);
 
 function fitCanvas() {
 	canvasRef.value?.zoomToFit();
@@ -506,10 +884,12 @@ function handleSelectionChange(ids: string[]) {
 
 function handleCanvasClick() {
 	selectedObjectIds.value = [];
+	store.selectedObjectId = "";
 	store.closeDrawer();
 }
 
 function handleNodesMoved(positions: Positions) {
+	if (modelView.value !== "business") return;
 	void store.saveNodePositions(positions);
 }
 
@@ -519,17 +899,24 @@ function focusSearchResult(index: number) {
 	searchCursor.value = (index + count) % count;
 	const result = searchResults.value[searchCursor.value];
 	if (!result) return;
+	if (modelView.value === "hierarchy" || !canvasObjects.value.some(type => type.id === result.id)) {
+		modelView.value = "hierarchy";
+		openTreeType(result.id);
+		return;
+	}
+	store.selectedObjectId = result.id;
 	selectedObjectIds.value = [result.id];
 	canvasRef.value?.centerOn(result.id);
 }
 
 async function handleLayoutCommand(direction: LayoutDirection) {
-	if (store.layoutBusy) return;
-	const selected = selectedObjectIds.value.length > 1
-		? store.visibleObjects.filter(object => selectedObjectIds.value.includes(object.id))
-		: store.visibleObjects;
+	if (store.layoutBusy || modelView.value !== "business") return;
+	const selected =
+		selectedObjectIds.value.length > 1
+			? canvasObjects.value.filter(object => selectedObjectIds.value.includes(object.id))
+			: canvasObjects.value;
 	const selectedIds = new Set(selected.map(object => object.id));
-	const relations = store.visibleRelations.filter(relation => {
+	const relations = canvasRelations.value.filter(relation => {
 		const targets = Array.isArray(relation.targetType) ? relation.targetType : [relation.targetType];
 		return selectedIds.has(relation.sourceType) && targets.some(target => selectedIds.has(target));
 	});
@@ -553,10 +940,12 @@ async function alignSelection(action: AlignAction) {
 }
 
 function undoLayout() {
+	if (modelView.value !== "business") return;
 	void store.undoLayout();
 }
 
 function redoLayout() {
+	if (modelView.value !== "business") return;
 	void store.redoLayout();
 }
 
@@ -567,12 +956,10 @@ function handleKeydown(event: KeyboardEvent) {
 		event.preventDefault();
 		if (event.shiftKey) redoLayout();
 		else undoLayout();
-	}
-	else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "y" && !editing) {
+	} else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "y" && !editing) {
 		event.preventDefault();
 		redoLayout();
-	}
-	else if (event.key === "Escape") {
+	} else if (event.key === "Escape") {
 		selectedObjectIds.value = [];
 	}
 }
@@ -589,22 +976,14 @@ function handleFullscreenChange() {
 
 function resetDrafts() {
 	if (store.drawerMode === "object" && store.currentObject) {
-		Object.assign(objectDraft, {
-			id: store.currentObject.id,
-			name: store.currentObject.name,
-			definition: store.currentObject.definition,
-			domainId: store.currentObject.domainId
-		});
+		Object.assign(objectDraft, overviewFor(store.currentObject));
 		objectDetailDraft.value = clone(store.currentObject);
-	}
-	else if (store.drawerMode === "relation" && store.currentRelation) {
+	} else if (store.drawerMode === "relation" && store.currentRelation) {
 		for (const key of Object.keys(relationDraft)) delete relationDraft[key as keyof typeof relationDraft];
 		Object.assign(relationDraft, clone(store.currentRelation));
-	}
-	else if (store.drawerMode === "create-object") {
-		Object.assign(objectDraft, { id: "", name: "", definition: "", domainId: "" });
-	}
-	else if (store.drawerMode === "create-relation") {
+	} else if (store.drawerMode === "create-object") {
+		Object.assign(objectDraft, overviewFor());
+	} else if (store.drawerMode === "create-relation") {
 		const source = store.pendingRelationSource || "";
 		Object.assign(relationDraft, {
 			id: undefined,
@@ -651,18 +1030,20 @@ async function saveDrawer() {
 				activeTab.value = "attributes";
 				return;
 			}
-			await store.saveObject({
-				...objectDraft,
-				...(objectDetailDraft.value
-					? {
-						attributes: objectDetailDraft.value.attributes,
-						identitySpec: objectDetailDraft.value.identitySpec,
-						actions: objectDetailDraft.value.actions ?? []
-					}
-					: {})
-			}, activeTab.value === "actions" ? "动作关联成功" : "保存成功");
-		}
-		else {
+			await store.saveObject(
+				{
+					...objectDraft,
+					...(objectDetailDraft.value
+						? {
+								attributes: objectDetailDraft.value.attributes,
+								identitySpec: objectDetailDraft.value.identitySpec,
+								actions: objectDetailDraft.value.actions ?? []
+							}
+						: {})
+				},
+				activeTab.value === "actions" ? "动作关联成功" : "保存成功"
+			);
+		} else {
 			const error = relationEditorRef.value?.validate();
 			if (error) {
 				ElMessage.warning(error);
@@ -670,14 +1051,63 @@ async function saveDrawer() {
 			}
 			await store.saveRelation({ ...relationDraft });
 		}
-	}
-	catch {
+	} catch {
 		/* API 已显示可定位错误 */
 	}
 }
 
-async function deprecateObject() {
-	await store.deprecateCurrentObject();
+const deletion = ref<DeletionPreview>();
+const deletionVisible = ref(false);
+const deletionLoading = ref(false);
+const deletionKind = ref<"object" | "relation">("object");
+function referenceKind(kind: string) {
+	return (
+		(
+			{
+				subtype: "子类型",
+				attribute: "引用属性",
+				relation: "业务关系",
+				facts: "事实实例",
+				"fact-history": "事实历史",
+				rule: "规则定义",
+				event: "事件与状态",
+				integration: "服务映射",
+				scenario: "场景定义"
+			} as Record<string, string>
+		)[kind] ?? kind
+	);
+}
+async function previewDeletion() {
+	deletionKind.value = store.drawerMode === "relation" ? "relation" : "object";
+	const id = deletionKind.value === "object" ? store.currentObject?.id : store.currentRelation?.id;
+	if (!id) return;
+	deletionLoading.value = true;
+	try {
+		deletion.value = await objectModelApi.deletionPreview(deletionKind.value, id);
+		deletionVisible.value = true;
+	} catch (error) {
+		ElMessage.error((error as { message: string }).message);
+	} finally {
+		deletionLoading.value = false;
+	}
+}
+async function applyDeletion(remove: boolean) {
+	if (!deletion.value) return;
+	deletionLoading.value = true;
+	try {
+		if (deletionKind.value === "relation") await objectModelApi.deleteRelation(deletion.value.id, deletion.value.revision);
+		else if (remove) await objectModelApi.deleteDraftObject(deletion.value.id, deletion.value.revision);
+		else await objectModelApi.deprecateObjectType(deletion.value.id, deletion.value.revision);
+		deletionVisible.value = false;
+		store.closeDrawer();
+		await store.loadGraph();
+		ElMessage.success("操作成功，历史修订已保留");
+	} catch (error) {
+		ElMessage.error((error as { message: string }).message);
+		await previewDeletion();
+	} finally {
+		deletionLoading.value = false;
+	}
 }
 
 async function exportModel() {
@@ -690,14 +1120,68 @@ async function exportModel() {
 		link.download = "object-model.json";
 		link.click();
 		URL.revokeObjectURL(url);
-	}
-	catch {
+	} catch {
 		ElMessage.error("导出失败");
 	}
 }
 </script>
 
 <style scoped>
+.type-browser {
+	box-sizing: border-box;
+	flex: 0 0 184px;
+	width: 184px;
+	min-height: 0;
+	padding: 12px 8px;
+	overflow: auto;
+	background: var(--el-bg-color);
+	border-right: 1px solid var(--el-border-color-lighter);
+}
+
+.type-browser > strong {
+	display: block;
+	margin: 0 8px 14px;
+	font-size: 13px;
+}
+
+.type-browser :deep(.el-tree-node__content) {
+	height: auto;
+	min-height: 26px;
+	padding-top: 2px;
+	padding-bottom: 2px;
+}
+
+.type-browser :deep(.el-tree-node__label) {
+	font-size: 12px;
+	line-height: 18px;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+
+.inherited-member {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	padding: 10px;
+	margin-bottom: 8px;
+	font-size: 12px;
+	background: var(--el-fill-color-light);
+	border: 1px dashed var(--el-border-color);
+	border-radius: 6px;
+}
+
+.concrete-hint {
+	position: absolute;
+	top: 12px;
+	left: 16px;
+	padding: 8px 12px;
+	font-size: 12px;
+	color: var(--el-text-color-secondary);
+	background: var(--el-bg-color);
+	border-radius: 6px;
+}
+
 :global(.ctff-workspace:has(.object-model-page)) {
 	display: flex;
 	flex-direction: column;
@@ -705,11 +1189,12 @@ async function exportModel() {
 }
 
 .object-model-page {
+	box-sizing: border-box;
+
 	/* 建模页占据工作区全部可用高度（外壳链路：app-shell → shell-main → workspace） */
 	display: flex;
 	flex: 1;
 	flex-direction: column;
-	box-sizing: border-box;
 	width: calc(100% + var(--ctff-page-padding-inline, 0px) + var(--ctff-page-padding-inline, 0px));
 	height: auto;
 	min-height: 0;
@@ -738,9 +1223,9 @@ async function exportModel() {
 	gap: 8px;
 	align-items: center;
 	padding: 8px 12px;
+	background: rgb(255 255 255 / 97%);
 	border-bottom: 1px solid #e6edf5;
-	background: rgba(255, 255, 255, 0.97);
-	box-shadow: 0 1px 14px rgba(37, 58, 92, 0.06);
+	box-shadow: 0 1px 14px rgb(37 58 92 / 6%);
 }
 
 .relation-display-select {
@@ -781,9 +1266,9 @@ async function exportModel() {
 	display: inline-flex;
 	align-items: center;
 	padding: 1px;
+	background: #f8fafc;
 	border: 1px solid #e6edf5;
 	border-radius: 5px;
-	background: #f8fafc;
 }
 
 .search-navigation :deep(.el-button) {
@@ -799,19 +1284,19 @@ async function exportModel() {
 	box-sizing: border-box;
 	height: 24px;
 	padding: 0 7px;
+	font-size: 11px;
+	color: #64748b;
+	cursor: pointer;
+	background: #f8fafc;
 	border: 1px solid #dbe5ef;
 	border-radius: 4px;
-	background: #f8fafc;
-	color: #64748b;
-	font-size: 11px;
-	cursor: pointer;
 }
 
 .search-results-trigger:hover,
 .search-results-trigger.is-empty {
-	border-color: #f0b6b6;
-	background: #fff5f5;
 	color: #c45656;
+	background: #fff5f5;
+	border-color: #f0b6b6;
 }
 
 .search-results-panel {
@@ -824,17 +1309,17 @@ async function exportModel() {
 	display: flex;
 	justify-content: space-between;
 	padding: 2px 4px 6px;
-	border-bottom: 1px solid #edf2f7;
-	color: #334155;
 	font-size: 12px;
 	font-weight: 600;
+	color: #334155;
+	border-bottom: 1px solid #edf2f7;
 }
 
 .search-results-count,
 .search-result-code {
-	color: #94a3b8;
 	font-size: 11px;
 	font-weight: 400;
+	color: #94a3b8;
 }
 
 .search-result-item {
@@ -843,11 +1328,11 @@ async function exportModel() {
 	gap: 2px;
 	align-items: flex-start;
 	padding: 7px 8px;
-	border: 0;
-	border-radius: 5px;
-	background: transparent;
 	text-align: left;
 	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: 5px;
 }
 
 .search-result-item:hover,
@@ -856,15 +1341,15 @@ async function exportModel() {
 }
 
 .search-result-name {
-	color: #27364b;
 	font-size: 12px;
 	font-weight: 600;
+	color: #27364b;
 }
 
 .search-empty {
 	padding: 12px 4px 4px;
-	color: #94a3b8;
 	font-size: 12px;
+	color: #94a3b8;
 }
 
 .toolbar-spacer {
@@ -874,11 +1359,11 @@ async function exportModel() {
 .canvas-host {
 	position: relative;
 	flex: 1;
-	min-height: 0;
 	min-width: 0;
+	min-height: 0;
+	container-type: inline-size;
 	overflow: hidden;
 	background: #f7f9fd;
-	container-type: inline-size;
 }
 
 .selection-actions {
@@ -902,21 +1387,21 @@ async function exportModel() {
 }
 
 .canvas-status-bar {
+	box-sizing: border-box;
 	display: flex;
-	grid-column: 2;
 	flex-wrap: nowrap;
+	grid-column: 2;
 	gap: 6px 14px;
 	align-items: center;
 	justify-content: center;
-	box-sizing: border-box;
 	max-width: 100%;
 	padding: 5px 12px;
+	pointer-events: auto;
+	background: rgb(251 252 254 / 94%);
 	border: 1px solid rgb(219 229 239 / 54%);
 	border-radius: 10px;
-	background: rgb(251 252 254 / 94%);
 	box-shadow: 0 4px 16px rgb(43 76 107 / 3%);
 	backdrop-filter: blur(8px);
-	pointer-events: auto;
 }
 
 .domain-legend {
@@ -935,8 +1420,8 @@ async function exportModel() {
 	gap: 7px;
 	align-items: center;
 	padding: 2px 7px;
-	color: #58718b;
 	font-size: 12px;
+	color: #58718b;
 	white-space: nowrap;
 }
 
@@ -957,9 +1442,9 @@ async function exportModel() {
 
 	.canvas-status-bar {
 		grid-column: 1;
+		justify-self: start;
 		width: fit-content;
 		max-width: 100%;
-		justify-self: start;
 	}
 
 	.canvas-bottom-right {
@@ -972,7 +1457,7 @@ async function exportModel() {
 }
 
 .canvas-bottom-right :deep(.el-button) {
-	padding: 4px 4px;
+	padding: 4px;
 	font-size: 11px;
 	font-weight: 500;
 	color: #71839a;
@@ -980,7 +1465,7 @@ async function exportModel() {
 
 .canvas-bottom-right :deep(.el-button:hover) {
 	color: #28658f;
-	background: rgba(255, 255, 255, 0.68);
+	background: rgb(255 255 255 / 68%);
 }
 
 .zoom-control {
@@ -988,10 +1473,10 @@ async function exportModel() {
 	align-items: center;
 	height: 28px;
 	overflow: hidden;
-	border: 1px solid rgba(191, 207, 223, 0.9);
+	background: rgb(255 255 255 / 82%);
+	border: 1px solid rgb(191 207 223 / 90%);
 	border-radius: 8px;
-	background: rgba(255, 255, 255, 0.82);
-	box-shadow: 0 4px 12px rgba(43, 76, 107, 0.08);
+	box-shadow: 0 4px 12px rgb(43 76 107 / 8%);
 	backdrop-filter: blur(8px);
 }
 
@@ -1001,16 +1486,18 @@ async function exportModel() {
 	width: 28px;
 	height: 28px;
 	padding: 0;
-	border: 0;
-	background: transparent;
 	color: #58718b;
 	cursor: pointer;
-	transition: background 0.16s ease, color 0.16s ease;
+	background: transparent;
+	border: 0;
+	transition:
+		background 0.16s ease,
+		color 0.16s ease;
 }
 
 .zoom-button:hover {
-	background: #edf5fb;
 	color: #24638e;
+	background: #edf5fb;
 }
 
 .zoom-dropdown {
@@ -1020,31 +1507,31 @@ async function exportModel() {
 }
 
 .zoom-value-editor {
+	box-sizing: border-box;
 	display: inline-flex;
 	gap: 1px;
 	align-items: center;
 	justify-content: center;
-	box-sizing: border-box;
 	width: 48px;
 	height: 20px;
-	border-right: 1px solid #e3ebf2;
-	border-left: 1px solid #e3ebf2;
 	color: #526b84;
 	cursor: text;
+	border-right: 1px solid #e3ebf2;
+	border-left: 1px solid #e3ebf2;
 }
 
 .zoom-input {
 	box-sizing: border-box;
 	width: 28px;
 	padding: 0;
-	border: 0;
-	outline: 0;
-	background: transparent;
-	color: #526b84;
 	font: inherit;
 	font-size: 10px;
 	font-variant-numeric: tabular-nums;
+	color: #526b84;
 	text-align: center;
+	outline: 0;
+	background: transparent;
+	border: 0;
 }
 
 .zoom-percent-sign {
@@ -1056,7 +1543,7 @@ async function exportModel() {
 	padding: 4px;
 	border-color: #d9e5ef;
 	border-radius: 8px;
-	box-shadow: 0 10px 24px rgba(42, 74, 105, 0.14);
+	box-shadow: 0 10px 24px rgb(42 74 105 / 14%);
 }
 
 :deep(.zoom-dropdown-popper .el-dropdown-menu) {
@@ -1068,21 +1555,21 @@ async function exportModel() {
 }
 
 :deep(.zoom-dropdown-popper .el-dropdown-menu__item) {
-	justify-content: center;
 	box-sizing: border-box;
-	min-height: 32px;
+	justify-content: center;
 	height: 32px;
+	min-height: 32px;
 	padding: 8px;
-	line-height: 16px;
-	border-radius: 5px;
-	color: #58718b;
 	font-size: 10px;
+	line-height: 16px;
+	color: #58718b;
+	border-radius: 5px;
 }
 
 :deep(.zoom-dropdown-popper .el-dropdown-menu__item:hover),
 :deep(.zoom-dropdown-popper .el-dropdown-menu__item.is-active) {
-	background: #edf7fe;
 	color: #28658f;
+	background: #edf7fe;
 }
 
 .selection-actions {
@@ -1093,9 +1580,9 @@ async function exportModel() {
 
 .selection-actions-label {
 	padding: 0 3px;
-	color: #554bb5;
 	font-size: 12px;
 	font-weight: 600;
+	color: #554bb5;
 	white-space: nowrap;
 }
 
@@ -1116,7 +1603,7 @@ async function exportModel() {
 	inset: 0;
 	display: grid;
 	place-items: center;
-	background: rgba(247, 249, 253, 0.9);
+	background: rgb(247 249 253 / 90%);
 }
 
 :deep(.canvas-toolbar .el-button.is-text) {
@@ -1142,7 +1629,7 @@ async function exportModel() {
 
 :deep(.canvas-toolbar .el-input__wrapper),
 :deep(.canvas-toolbar .el-select__wrapper) {
-	background: #ffffff;
+	background: #fff;
 	box-shadow: inset 0 0 0 1px #dbe5ef;
 }
 
@@ -1212,9 +1699,9 @@ async function exportModel() {
 .drawer-title-text {
 	flex: 1;
 	overflow: hidden;
+	text-overflow: ellipsis;
 	font-size: 16px;
 	font-weight: 600;
-	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
@@ -1226,28 +1713,28 @@ async function exportModel() {
 }
 
 .drawer-status {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		margin-bottom: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 12px;
 }
 
 .save-error-alert {
-		width: 100%;
-		box-sizing: border-box;
+	box-sizing: border-box;
+	width: 100%;
 }
 
 .save-error-body {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 8px;
-		align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	align-items: center;
 }
 
 .save-error-details {
-		width: 100%;
-		color: var(--ctff-text-color-secondary);
-		font-size: 12px;
+	width: 100%;
+	font-size: 12px;
+	color: var(--ctff-text-color-secondary);
 }
 
 .footer-spacer {
@@ -1257,5 +1744,4 @@ async function exportModel() {
 .model-tabs {
 	min-height: 520px;
 }
-
 </style>

@@ -1,0 +1,14 @@
+{
+  "schemaVersion":"1.0","execution":"OFFLINE_ONLY_NOT_PLATFORM_RULE_ENGINE",
+  "rules":[
+    {"id":"TREE_NO_SELF","kind":"irreflexive","relationRef":"REL-INV-R008","message":"行业细分禁止自引。"},
+    {"id":"TREE_NO_CYCLE","kind":"acyclic","relationRef":"REL-INV-R008","message":"行业细分禁止环路。"},
+    {"id":"COMPETITOR_NO_SELF","kind":"irreflexive","relationRef":"REL-INV-R011","message":"竞争禁止自连。"},
+    {"id":"LISTING_DATE_ORDER","kind":"ordered_fields","typeRef":"OBJ-INV-SECURITY","startRef":"ATTR-INV-SECURITY-listedOn","endRef":"ATTR-INV-SECURITY-delistedOn","message":"退市日期不得早于上市日期。"},
+    {"id":"POLICY_DATE_ORDER","kind":"ordered_fields","typeRef":"OBJ-INV-POLICY","startRef":"ATTR-INV-POLICY-effectiveOn","endRef":"ATTR-INV-POLICY-expiresOn","message":"失效日期不得早于生效日期。"},
+    {"id":"DIVIDEND_AMOUNT","kind":"requires_any","typeRef":"OBJ-INV-DIVIDEND","fieldRefs":["ATTR-INV-DIVIDEND-perShare","ATTR-INV-DIVIDEND-total"],"completeOnly":true,"message":"复核时至少提供每股派息或分红总额。"},
+    {"id":"EVENT_CURRENCY","kind":"requires_fields","typeRef":"OBJ-INV-COMPANY_EVENT","triggerFieldRefs":["ATTR-INV-COMPANY_EVENT-amount"],"requiredFieldRefs":["ATTR-INV-COMPANY_EVENT-currency"],"message":"事项金额须有币种。"},
+    {"id":"FINANCIAL_UNITS","kind":"requires_fields","typeRef":"OBJ-INV-FINANCIALS","triggerFieldRefs":["ATTR-INV-FINANCIALS-revenue","ATTR-INV-FINANCIALS-assets","ATTR-INV-FINANCIALS-netProfit","ATTR-INV-FINANCIALS-attributableProfit"],"requiredFieldRefs":["ATTR-INV-FINANCIALS-currency","ATTR-INV-FINANCIALS-unit"],"message":"财务金额须说明币种与金额单位。"},
+    {"id":"EMPLOYEE_RANGE","kind":"numeric_range","typeRef":"OBJ-INV-COMPANY","fieldRef":"ATTR-INV-COMPANY-employees","min":0,"max":1000000000,"message":"员工人数应为非负数。"}
+  ]
+}

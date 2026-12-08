@@ -1,0 +1,1754 @@
+{
+  "version": "0.3.0",
+  "status": "OBJECT_MODEL_ONLY",
+  "date": "2026-12-07",
+  "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+  "domains": [
+    {
+      "id": "IDENTITY",
+      "name": "主体信息",
+      "definition": "研究公司及相关自然人、组织的身份、登记和识别信息。",
+      "excludes": "股东、客户等相对角色；合并报表范围；资料及研究结论。"
+    },
+    {
+      "id": "GOVERNANCE",
+      "name": "股权与公司治理",
+      "definition": "主体对公司的直接持股、控制及自然人任职关系；具体事实认定在实例与规则层处理。",
+      "excludes": "共同控制组合、关系明细容器和自动控制判定不在本轮实现范围。"
+    },
+    {
+      "id": "BUSINESS",
+      "name": "业务与经营",
+      "definition": "公司业务组成、经营机制以及对应期间的经营表现。",
+      "excludes": "把研究划分的业务板块直接称为会计经营分部。"
+    },
+    {
+      "id": "FINANCE",
+      "name": "财务信息",
+      "definition": "特定报告期间、报告主体、报表范围和版本下的选定财务报表数据。",
+      "excludes": "估值价格、研究观点和无输入追溯的综合评分。"
+    },
+    {
+      "id": "MATTER",
+      "name": "公司事项与风险",
+      "definition": "可识别公司事项、有关进展和已披露影响；风险判断由研究报告承载。",
+      "excludes": "将事项的存在等同违法、责任或已经发生的损失。"
+    },
+    {
+      "id": "RESEARCH",
+      "name": "资料与研究",
+      "definition": "可识别资料及其版本，以及作为资料子类的公司研究报告。",
+      "excludes": "把下载渠道、URL、证据引用关系分别当成同一种资料对象。"
+    }
+  ],
+  "objects": [
+    {
+      "id": "PARTY",
+      "name": "主体",
+      "englishName": "Party",
+      "kind": "抽象",
+      "domain": "IDENTITY",
+      "parent": null,
+      "definition": "本轮公司投资研究范围内可独立识别的公司或自然人，可参与持股、控制及公司事项；非公司组织暂不纳入当前模型。",
+      "excludes": "不是所有本体对象的总称；不含资料、业务板块、财务数据；此处不是对民事主体法律资格的自动认定。",
+      "identity": "继承族内共享稳定记录标识；公司以登记身份、自然人以经核验的公开身份区分。",
+      "example": "一名自然人或一家公司通过其具体类型登记。",
+      "counterexample": "某份年报、某个业务板块。",
+      "standards": [
+        "LAW_CIVIL",
+        "ORG"
+      ],
+      "mapping": "范围参考；非自动owl:equivalentClass",
+      "fields": []
+    },
+    {
+      "id": "COMPANY",
+      "name": "公司",
+      "englishName": "Company",
+      "kind": "具体",
+      "domain": "IDENTITY",
+      "parent": "PARTY",
+      "definition": "依适用法域公司制度设立、具有可核验公司身份的组织；首版的主要研究对象。",
+      "excludes": "企业并非都为公司；分公司、部门和集团合并范围不作为新的公司法人登记；境外法律形式按本国制度解释。",
+      "identity": "登记法域、登记体系及登记号组合核验公司身份；不同业务身份复用同一公司标识。",
+      "example": "一家中国有限责任公司或有明确境外公司身份的组织。",
+      "counterexample": "合伙企业、契约型基金、集团合并范围。",
+      "standards": [
+        "LAW_COMPANY",
+        "LAW_CIVIL"
+      ],
+      "mapping": "范围参考；非自动owl:equivalentClass",
+      "fields": [
+        {
+          "key": "officialName",
+          "name": "正式名称",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "登记或设立依据中的名称；曾用名与简称另存。",
+          "displayAsName": true
+        },
+        {
+          "key": "registrationJurisdiction",
+          "name": "登记法域",
+          "logicalType": "String",
+          "requirement": "有登记则填",
+          "definition": "说明适用登记制度；不强制所有组织有相同法域编码。"
+        },
+        {
+          "key": "registrationScheme",
+          "name": "登记体系",
+          "logicalType": "String",
+          "requirement": "有登记号则填",
+          "definition": "统一社会信用代码、当地公司登记等具体体系。"
+        },
+        {
+          "key": "registrationNumber",
+          "name": "登记号",
+          "logicalType": "String",
+          "requirement": "有则填",
+          "definition": "与法域、体系成组；中国编码不强加给境外组织。"
+        },
+        {
+          "key": "formerNames",
+          "name": "曾用名称",
+          "logicalType": "String[]",
+          "requirement": "可选",
+          "definition": "同一身份的历史名称；重要名称变更另有适用时间。"
+        },
+        {
+          "key": "legalForm",
+          "name": "公司法律形式",
+          "logicalType": "String",
+          "requirement": "有则填",
+          "definition": "按登记法域保存具体形式；不以公司简称代替。"
+        },
+        {
+          "key": "incorporationDate",
+          "name": "成立日期",
+          "logicalType": "Date",
+          "requirement": "有则填",
+          "definition": "适用日历下的确切日期；部分日期保留精度。"
+        },
+        {
+          "key": "registrationStatus",
+          "name": "登记状态",
+          "logicalType": "String",
+          "requirement": "有依据则填",
+          "definition": "保留当地登记机关的状态及截至日；经营状态另行解释。"
+        },
+        {
+          "key": "businessDescription",
+          "name": "主营业务说明",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "说明披露的主要业务，不包括未经标注的研究判断。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "industryScheme",
+          "name": "行业分类体系",
+          "logicalType": "String",
+          "requirement": "有行业代码则填",
+          "definition": "与分类版本、代码对应；首版只结构化一套主分类。"
+        },
+        {
+          "key": "industryVersion",
+          "name": "行业分类版本",
+          "logicalType": "String",
+          "requirement": "代码依赖版本则填",
+          "definition": "采用明确有效版本，不只存裸代码。"
+        },
+        {
+          "key": "industryCode",
+          "name": "主要行业代码",
+          "logicalType": "String",
+          "requirement": "可选",
+          "definition": "在所选分类体系中的代码。"
+        },
+        {
+          "key": "industryName",
+          "name": "主要行业名称",
+          "logicalType": "String",
+          "requirement": "可选",
+          "definition": "所选分类名称；原披露可另作为证据。"
+        },
+        {
+          "key": "listingDescription",
+          "name": "上市情况说明",
+          "logicalType": "String",
+          "requirement": "可选",
+          "definition": "文本概况；上市、挂牌及具体证券代码不互相替代。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "profileAsOf",
+          "name": "信息截至日",
+          "logicalType": "Date",
+          "requirement": "分析前必填",
+          "definition": "整组概况的说明时点；不代替每个字段的生效或观察时间。"
+        },
+        {
+          "key": "shortName",
+          "name": "公司简称",
+          "logicalType": "String",
+          "requirement": "可选",
+          "definition": "便于检索的公开简称；与正式名称及曾用名称区分，不作为唯一身份依据。"
+        },
+        {
+          "key": "registeredAddress",
+          "name": "注册地址",
+          "logicalType": "String",
+          "requirement": "有则填",
+          "definition": "登记材料载明的住所或注册地址；不自动等同总部、办公地址或实际经营地。"
+        }
+      ]
+    },
+    {
+      "id": "NATURAL_PERSON",
+      "name": "自然人",
+      "englishName": "NaturalPerson",
+      "kind": "具体",
+      "domain": "IDENTITY",
+      "parent": "PARTY",
+      "definition": "可被独立识别的个人；首版只采集与公司研究有关的公开身份及履历。",
+      "excludes": "人员是业务称呼；股东、董事、法定代表人是关系中的身份，不另造同一个人的副本。",
+      "identity": "内部稳定标识及公开身份佐证；姓名相同不自动合并。",
+      "example": "有公开任职依据的一名董事。",
+      "counterexample": "一家法人机构、董事这个职位名称。",
+      "standards": [
+        "LAW_CIVIL"
+      ],
+      "mapping": "范围参考；非自动owl:equivalentClass",
+      "fields": [
+        {
+          "key": "name",
+          "name": "姓名",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "公开姓名；不为去重额外要求私人敏感身份信息。",
+          "displayAsName": true
+        },
+        {
+          "key": "aliases",
+          "name": "公开别名",
+          "logicalType": "String[]",
+          "requirement": "可选",
+          "definition": "只保存可佐证的公开别名。"
+        },
+        {
+          "key": "biography",
+          "name": "公开履历",
+          "logicalType": "String",
+          "requirement": "可选",
+          "definition": "保留披露内容及适用时间，评价进入研究报告。",
+          "textFormat": "multiline"
+        }
+      ]
+    },
+    {
+      "id": "BUSINESS_SEGMENT",
+      "name": "业务板块",
+      "englishName": "BusinessSegment",
+      "kind": "具体",
+      "domain": "BUSINESS",
+      "parent": null,
+      "definition": "在一家公司明确划分体系和口径版本下、用于描述其业务组成的一个经营分析单元。",
+      "excludes": "项目分析概念，不默认等同经营分部或报告分部；产品、地区分类及研究者自定义分类分开，不能全部相加。",
+      "identity": "所属公司＋划分体系＋板块标识＋口径版本；同名跨公司不合并。",
+      "example": "公司年报产品分类中的云服务业务；明确标注为经营分部的披露单元。",
+      "counterexample": "一家子公司作为法人身份；一个业务部门被直接认作会计经营分部。",
+      "standards": [
+        "CAS_INTERP3",
+        "IFRS8"
+      ],
+      "mapping": "范围参考；非自动owl:equivalentClass",
+      "fields": [
+        {
+          "key": "name",
+          "name": "板块名称",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "保留来源披露名称或标注研究者名称。",
+          "displayAsName": true
+        },
+        {
+          "key": "classificationKind",
+          "name": "划分类型",
+          "logicalType": "Enum",
+          "requirement": "分析前必填",
+          "definition": "经营分部、报告分部、产品服务类别、地区类别、研究分类等独立取值。",
+          "allowedValues": [
+            {
+              "code": "OPERATING_SEGMENT",
+              "label": "经营分部"
+            },
+            {
+              "code": "REPORTABLE_SEGMENT",
+              "label": "报告分部"
+            },
+            {
+              "code": "PRODUCT_SERVICE_CATEGORY",
+              "label": "产品服务类别"
+            },
+            {
+              "code": "GEOGRAPHIC_CATEGORY",
+              "label": "地区类别"
+            },
+            {
+              "code": "RESEARCH_CATEGORY",
+              "label": "研究分类"
+            },
+            {
+              "code": "OTHER_DISCLOSED",
+              "label": "其他明确披露分类"
+            }
+          ]
+        },
+        {
+          "key": "classificationScheme",
+          "name": "划分体系",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "同一公司可有产品与地区等多套体系；不混合汇总。"
+        },
+        {
+          "key": "classificationOrigin",
+          "name": "划分依据",
+          "logicalType": "Enum",
+          "requirement": "分析前必填",
+          "definition": "公司披露或研究划分；研究者重分类须在研究报告说明。",
+          "allowedValues": [
+            {
+              "code": "DISCLOSED",
+              "label": "公司披露"
+            },
+            {
+              "code": "RESEARCH_DEFINED",
+              "label": "研究划分"
+            }
+          ]
+        },
+        {
+          "key": "scopeDescription",
+          "name": "业务范围",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "包含与排除哪些业务。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "scopeVersion",
+          "name": "口径版本",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "边界实质变化保留版本和映射。"
+        },
+        {
+          "key": "productsServices",
+          "name": "主要产品与服务",
+          "logicalType": "String[]",
+          "requirement": "可选",
+          "definition": "名称列表不与另一组收入数组按序配对。"
+        },
+        {
+          "key": "revenueMechanism",
+          "name": "收入形成机制",
+          "logicalType": "String",
+          "requirement": "有资料则填",
+          "definition": "销售、订阅、佣金等实际收入机制，非未经验证的盈利能力判断。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "marketDescription",
+          "name": "市场与客户说明",
+          "logicalType": "String",
+          "requirement": "可选",
+          "definition": "有来源的经营描述；集中度精确计算需扩展。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "resourcesDescription",
+          "name": "经营资源说明",
+          "logicalType": "String",
+          "requirement": "可选",
+          "definition": "产能、设施、研发等原文摘要，不能代替设施级结构化记录。",
+          "textFormat": "multiline"
+        }
+      ]
+    },
+    {
+      "id": "FINANCIAL_DATA",
+      "name": "财务报表数据",
+      "englishName": "FinancialStatementData",
+      "kind": "具体",
+      "domain": "FINANCE",
+      "parent": null,
+      "definition": "一家公司在明确报告期间、报表范围、会计准则、列报币种及资料版本下的一组选定财务报表数值与必要口径说明。",
+      "excludes": "数据不是年报或财务报告文件本身；不把一组摘要等同完整报表；披露原值、重述值和计算指标分层。",
+      "identity": "报告公司＋报告期间＋报表范围＋准则＋币种单位＋数据版本；一个来源版本不是公司的新身份。",
+      "example": "某公司某年度合并报表中选取的收入、利润及期末资产负债数据。",
+      "counterexample": "一份PDF年报；把合并与单体数据混成一条。",
+      "standards": [
+        "CAS33",
+        "CAS31",
+        "CAS_FORMAT",
+        "AUDIT1502"
+      ],
+      "mapping": "范围参考；非自动owl:equivalentClass",
+      "fields": [
+        {
+          "key": "periodStart",
+          "name": "报告期间开始日期",
+          "logicalType": "Date",
+          "requirement": "分析前必填",
+          "definition": "收入、利润、现金流采用该期间。"
+        },
+        {
+          "key": "periodEnd",
+          "name": "报告期间结束日期",
+          "logicalType": "Date",
+          "requirement": "分析前必填",
+          "definition": "资产负债字段为该期末时点。"
+        },
+        {
+          "key": "periodKind",
+          "name": "期间口径",
+          "logicalType": "Enum",
+          "requirement": "分析前必填",
+          "definition": "年度、年初至报告期末累计、独立季度等明确口径；半年度与第二季度不同。",
+          "allowedValues": [
+            {
+              "code": "ANNUAL",
+              "label": "年度"
+            },
+            {
+              "code": "YEAR_TO_DATE",
+              "label": "年初至报告期末累计"
+            },
+            {
+              "code": "STANDALONE_QUARTER",
+              "label": "独立季度"
+            },
+            {
+              "code": "OTHER_DEFINED",
+              "label": "其他明确期间"
+            }
+          ]
+        },
+        {
+          "key": "scopeKind",
+          "name": "报表范围",
+          "logicalType": "Enum",
+          "requirement": "分析前必填",
+          "definition": "先区分合并与个别主体报表；个别或单体为范围描述，不无条件声明等同IAS27的Separate Financial Statements，具体按适用准则说明。",
+          "allowedValues": [
+            {
+              "code": "CONSOLIDATED",
+              "label": "合并财务报表"
+            },
+            {
+              "code": "INDIVIDUAL_ENTITY",
+              "label": "个别（单体）财务报表"
+            }
+          ]
+        },
+        {
+          "key": "scopeDescription",
+          "name": "合并范围及可比性说明",
+          "logicalType": "String",
+          "requirement": "有变化必填",
+          "definition": "用于跨期可比性判断。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "accountingStandard",
+          "name": "会计准则",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "明确准则体系及必要版本。"
+        },
+        {
+          "key": "dataVersion",
+          "name": "数据版本",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "原始、更正或重述；不能覆盖旧值。"
+        },
+        {
+          "key": "currency",
+          "name": "币种",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "金额原币；折算记录单独保留方法与汇率日。"
+        },
+        {
+          "key": "amountUnit",
+          "name": "金额单位",
+          "logicalType": "Enum",
+          "requirement": "分析前必填",
+          "definition": "元、千元、万元等统一换算后比较。",
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "label": "1（基本货币单位）"
+            },
+            {
+              "code": "THOUSAND",
+              "label": "1000"
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "label": "10000"
+            },
+            {
+              "code": "MILLION",
+              "label": "1000000"
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "label": "100000000"
+            }
+          ]
+        },
+        {
+          "key": "revenue",
+          "name": "营业收入",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "银行等特殊行业启用模板，缺值不代填0。"
+        },
+        {
+          "key": "costOfRevenue",
+          "name": "营业成本",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "与收入同口径才计算毛利率。"
+        },
+        {
+          "key": "operatingProfit",
+          "name": "营业利润",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "不能直接当EBIT或EBITDA。"
+        },
+        {
+          "key": "netProfit",
+          "name": "净利润",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "与归母净利润分开。"
+        },
+        {
+          "key": "profitAttributableToOwnersOfParent",
+          "name": "归属于母公司所有者的净利润",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "不可与总净利润混用于股东回报指标。"
+        },
+        {
+          "key": "operatingCashFlow",
+          "name": "经营活动产生的现金流量净额",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "与净利润同期间、同范围比较。"
+        },
+        {
+          "key": "cashPaidForLongTermAssetAcquisition",
+          "name": "购建固定资产、无形资产和其他长期资产支付的现金",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "按适用现金流量表的该项实际支付金额保存；不可无条件等同所有资本性支出，也不是FCFF。"
+        },
+        {
+          "key": "totalAssets",
+          "name": "总资产",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "期末存量。"
+        },
+        {
+          "key": "totalLiabilities",
+          "name": "总负债",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "不等同有息债务。"
+        },
+        {
+          "key": "totalEquity",
+          "name": "所有者权益合计",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "与资产负债做口径内勾稽。"
+        },
+        {
+          "key": "monetaryFunds",
+          "name": "货币资金",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "货币资金报表项目；与期末现金及现金等价物余额分别保存，不据此直接认定可用现金。"
+        },
+        {
+          "key": "cashAndCashEquivalentsAtEnd",
+          "name": "期末现金及现金等价物余额",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "不与货币资金字段合并。"
+        },
+        {
+          "key": "restrictedFunds",
+          "name": "受限资金",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "明确是货币资金子集还是其他范围，不重复扣减。"
+        },
+        {
+          "key": "interestBearingDebtDueWithinOneYear",
+          "name": "一年内到期的有息债务",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "项目分析指标，未必是报表单列项目；披露值或派生值须区分，组成、期限、租赁纳入政策与公式明确，避免重复计算。"
+        },
+        {
+          "key": "interestBearingDebtDueAfterOneYear",
+          "name": "一年后到期的有息债务",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "项目分析指标，未必是报表单列项目；披露值或派生值须区分，组成、期限、租赁纳入政策与公式明确，避免重复计算。"
+        },
+        {
+          "key": "accountsReceivable",
+          "name": "应收账款",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "原值与净额口径明确。"
+        },
+        {
+          "key": "inventory",
+          "name": "存货",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "无此业务与未披露分开标记。"
+        },
+        {
+          "key": "auditOpinion",
+          "name": "审计意见类型",
+          "logicalType": "Enum",
+          "requirement": "有审计则填",
+          "definition": "无保留、保留、否定或无法表示意见等适用分类；审计状态另存，未审计不是意见类型。",
+          "allowedValues": [
+            {
+              "code": "UNMODIFIED",
+              "label": "无保留意见"
+            },
+            {
+              "code": "QUALIFIED",
+              "label": "保留意见"
+            },
+            {
+              "code": "ADVERSE",
+              "label": "否定意见"
+            },
+            {
+              "code": "DISCLAIMER",
+              "label": "无法表示意见"
+            }
+          ]
+        },
+        {
+          "key": "auditorNames",
+          "name": "审计机构披露名称",
+          "logicalType": "String[]",
+          "requirement": "可选",
+          "definition": "只表示披露名称；首版不建立审计机构网络。"
+        },
+        {
+          "key": "auditStatus",
+          "name": "审计状态",
+          "logicalType": "Enum",
+          "requirement": "有则填",
+          "definition": "已审计、已审阅、未经审计等；不与审计意见、强调事项混为同一枚举。",
+          "allowedValues": [
+            {
+              "code": "AUDITED",
+              "label": "已审计"
+            },
+            {
+              "code": "REVIEWED",
+              "label": "已审阅"
+            },
+            {
+              "code": "UNAUDITED",
+              "label": "未经审计"
+            }
+          ]
+        },
+        {
+          "key": "otherAuditMatters",
+          "name": "审计报告其他事项说明",
+          "logicalType": "String",
+          "requirement": "可选",
+          "definition": "强调事项、持续经营相关重大不确定性、关键审计事项等按原文分清性质。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "currentAssets",
+          "name": "流动资产合计",
+          "logicalType": "Decimal",
+          "requirement": "有披露且适用则填",
+          "definition": "该报表期末流动资产，未按流动性分类的样本不强填。"
+        },
+        {
+          "key": "currentLiabilities",
+          "name": "流动负债合计",
+          "logicalType": "Decimal",
+          "requirement": "有披露且适用则填",
+          "definition": "该报表期末流动负债，与流动资产同范围；不等同一年内到期有息债务。"
+        },
+        {
+          "key": "equityAttributableToOwnersOfParent",
+          "name": "归属于母公司所有者权益合计",
+          "logicalType": "Decimal",
+          "requirement": "有披露且适用则填",
+          "definition": "合并报表期末归母权益；不与全部所有者权益混用，ROE仍需同口径平均权益。"
+        },
+        {
+          "key": "investingCashFlow",
+          "name": "投资活动产生的现金流量净额",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "该期间投资活动现金净流量，不等同长期资产购建支付额。"
+        },
+        {
+          "key": "financingCashFlow",
+          "name": "筹资活动产生的现金流量净额",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "该期间筹资活动现金净流量，不等同借款净增加额。"
+        },
+        {
+          "key": "interestExpense",
+          "name": "利息费用",
+          "logicalType": "Decimal",
+          "requirement": "有披露且适用则填",
+          "definition": "按财务报表或附注明确披露的利息费用口径；不当作现金支付利息或全部财务费用。"
+        },
+        {
+          "key": "measurementBasisDescription",
+          "name": "数据口径说明",
+          "logicalType": "String",
+          "requirement": "需要限定则填",
+          "definition": "逐项用字段名说明受限资金范围、应收原值或净额、有息债务组成、期限、租赁政策以及披露值或计算值；计算值须附公式及输入来源，不以笼统备注替代口径。",
+          "textFormat": "multiline"
+        }
+      ]
+    },
+    {
+      "id": "SEGMENT_DATA",
+      "name": "板块经营数据",
+      "englishName": "BusinessSegmentData",
+      "kind": "具体",
+      "domain": "BUSINESS",
+      "parent": null,
+      "definition": "一个业务板块在明确期间、划分体系、范围及数据版本下的选定经营数值。",
+      "excludes": "经营分部数据只是其中一种；分部利润不自动等于毛利或营业利润；不同划分体系不得混加。",
+      "identity": "业务板块＋期间＋划分体系和口径版本＋币种单位＋数据版本。",
+      "example": "某产品业务的年度对外收入及同口径毛利。",
+      "counterexample": "把地区收入与产品收入再次合计；把调整后分部利润视为毛利。",
+      "standards": [
+        "CAS_INTERP3",
+        "IFRS8"
+      ],
+      "mapping": "范围参考；非自动owl:equivalentClass",
+      "fields": [
+        {
+          "key": "periodStart",
+          "name": "期间开始",
+          "logicalType": "Date",
+          "requirement": "分析前必填",
+          "definition": "不把历年数值覆盖在板块静态身份上。"
+        },
+        {
+          "key": "periodEnd",
+          "name": "期间结束",
+          "logicalType": "Date",
+          "requirement": "分析前必填",
+          "definition": "与所对照财务摘要期间一致。"
+        },
+        {
+          "key": "periodKind",
+          "name": "期间口径",
+          "logicalType": "Enum",
+          "requirement": "分析前必填",
+          "definition": "明确累计或单季。",
+          "allowedValues": [
+            {
+              "code": "ANNUAL",
+              "label": "年度"
+            },
+            {
+              "code": "YEAR_TO_DATE",
+              "label": "年初至报告期末累计"
+            },
+            {
+              "code": "STANDALONE_QUARTER",
+              "label": "独立季度"
+            },
+            {
+              "code": "OTHER_DEFINED",
+              "label": "其他明确期间"
+            }
+          ]
+        },
+        {
+          "key": "scopeVersion",
+          "name": "板块口径版本",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "与板块和披露对齐。"
+        },
+        {
+          "key": "dataVersion",
+          "name": "数据版本",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "保留调整前后版本。"
+        },
+        {
+          "key": "currency",
+          "name": "币种",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "金额单位统一才汇总。"
+        },
+        {
+          "key": "amountUnit",
+          "name": "金额单位",
+          "logicalType": "Enum",
+          "requirement": "分析前必填",
+          "definition": "统一转换后比较。",
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "label": "1（基本货币单位）"
+            },
+            {
+              "code": "THOUSAND",
+              "label": "1000"
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "label": "10000"
+            },
+            {
+              "code": "MILLION",
+              "label": "1000000"
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "label": "100000000"
+            }
+          ]
+        },
+        {
+          "key": "externalRevenue",
+          "name": "对外收入",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "与分部间收入区分。"
+        },
+        {
+          "key": "intersegmentRevenue",
+          "name": "分部间收入",
+          "logicalType": "Decimal",
+          "requirement": "可选",
+          "definition": "不能再与公司合并收入直接相加。"
+        },
+        {
+          "key": "reportedSegmentProfit",
+          "name": "披露的板块利润指标",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "披露的毛利、营业利润或调整利润等一项明确利润指标，必须同时填写板块利润指标口径；多种指标不能相加或覆盖。"
+        },
+        {
+          "key": "profitDefinition",
+          "name": "板块利润指标口径",
+          "logicalType": "String",
+          "requirement": "有利润必填",
+          "definition": "毛利、营业利润、调整利润等分开。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "reconciliation",
+          "name": "与公司口径差异说明",
+          "logicalType": "String",
+          "requirement": "无法勾稽必填",
+          "definition": "抵销、未分配项目、类别不穷尽等；不强制所有板块相加等于公司收入。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "costOfRevenue",
+          "name": "板块营业成本",
+          "logicalType": "Decimal",
+          "requirement": "有披露则填",
+          "definition": "明确披露口径的板块营业成本；不为补齐毛利率而反推或分摊，只有与收入同范围时才能计算毛利。"
+        }
+      ]
+    },
+    {
+      "id": "COMPANY_MATTER",
+      "name": "公司事项",
+      "englishName": "CompanyMatter",
+      "kind": "具体",
+      "domain": "MATTER",
+      "parent": null,
+      "definition": "与一家或多家公司有关、具有可识别事项或程序身份、可按日期跟踪的一项交易、法律程序或经营变化。",
+      "excludes": "并非每项事项都是负面风险；研究重要性不自动等同法规重大性；不合并同纠纷的不同审级程序。",
+      "identity": "外部事项或程序标识＋事实粒度；无外部编号时使用参与范围、日期和资料佐证核验。",
+      "example": "一项融资、一项诉讼程序、一次产品召回。",
+      "counterexample": "公司风险较高这个研究判断；一份公告本身。",
+      "standards": [
+        "LAW_COMPANY",
+        "PROV"
+      ],
+      "mapping": "范围参考；非自动owl:equivalentClass",
+      "fields": [
+        {
+          "key": "name",
+          "name": "事项名称",
+          "logicalType": "String",
+          "requirement": "必填",
+          "definition": "中性描述已知事项。",
+          "displayAsName": true
+        },
+        {
+          "key": "kind",
+          "name": "事项类别",
+          "logicalType": "Enum",
+          "requirement": "分析前必填",
+          "definition": "融资、并购、担保、诉讼、处罚、经营变化、环境社会或其他明确类别。",
+          "allowedValues": [
+            {
+              "code": "FINANCING",
+              "label": "融资"
+            },
+            {
+              "code": "CAPITAL_TRANSACTION",
+              "label": "资本交易"
+            },
+            {
+              "code": "LEGAL_PROCEEDING",
+              "label": "法律程序"
+            },
+            {
+              "code": "REGULATORY_ACTION",
+              "label": "监管事项"
+            },
+            {
+              "code": "BUSINESS_CHANGE",
+              "label": "经营变化"
+            },
+            {
+              "code": "ENVIRONMENTAL_SOCIAL",
+              "label": "环境社会事件"
+            },
+            {
+              "code": "OTHER_IDENTIFIED",
+              "label": "其他已识别事项"
+            }
+          ]
+        },
+        {
+          "key": "externalReference",
+          "name": "外部编号",
+          "logicalType": "String",
+          "requirement": "有则填",
+          "definition": "案号、公告或协议编号；同编号不自动证明同一事实粒度。"
+        },
+        {
+          "key": "occurredOn",
+          "name": "发生日期",
+          "logicalType": "Date",
+          "requirement": "有完整日期则填",
+          "definition": "部分日期原文保留，不伪造精度。"
+        },
+        {
+          "key": "disclosedOn",
+          "name": "披露日期",
+          "logicalType": "Date",
+          "requirement": "分析前必填",
+          "definition": "区别于发生、生效和采集时间。"
+        },
+        {
+          "key": "status",
+          "name": "已披露进展",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "明确进展语义；不同类别不强套同一法律状态机。"
+        },
+        {
+          "key": "factSummary",
+          "name": "事项事实说明",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "说明哪一项交易、程序或经营变化及分类依据，保留指控、调查、决定、执行的区别；不预判责任或把多个独立事项混为一条。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "amount",
+          "name": "披露金额",
+          "logicalType": "Decimal",
+          "requirement": "可选",
+          "definition": "此事项摘要选取的一项披露金额，须同时注明性质、币种和单位；多项不同性质金额不得强塞同一值，需要逐项使用时扩展金额明细。"
+        },
+        {
+          "key": "amountMeaning",
+          "name": "金额性质",
+          "logicalType": "Enum",
+          "requirement": "有金额必填",
+          "definition": "额度、实际流入、交易对价、索赔额、处罚额、担保限额或其他明确性质。",
+          "allowedValues": [
+            {
+              "code": "FACILITY_LIMIT",
+              "label": "融资额度"
+            },
+            {
+              "code": "ACTUAL_PROCEEDS",
+              "label": "实际取得资金"
+            },
+            {
+              "code": "CONSIDERATION",
+              "label": "交易对价"
+            },
+            {
+              "code": "CLAIMED_AMOUNT",
+              "label": "索赔金额"
+            },
+            {
+              "code": "PENALTY",
+              "label": "处罚金额"
+            },
+            {
+              "code": "GUARANTEE_LIMIT",
+              "label": "担保限额"
+            },
+            {
+              "code": "OTHER_DEFINED",
+              "label": "其他明确金额性质"
+            }
+          ]
+        },
+        {
+          "key": "currency",
+          "name": "币种",
+          "logicalType": "String",
+          "requirement": "有金额必填",
+          "definition": "与倍率成组。"
+        },
+        {
+          "key": "amountUnit",
+          "name": "金额单位",
+          "logicalType": "Enum",
+          "requirement": "有金额必填",
+          "definition": "不直接跨币相加。",
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "label": "1（基本货币单位）"
+            },
+            {
+              "code": "THOUSAND",
+              "label": "1000"
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "label": "10000"
+            },
+            {
+              "code": "MILLION",
+              "label": "1000000"
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "label": "100000000"
+            }
+          ]
+        },
+        {
+          "key": "disclosedImpact",
+          "name": "披露的事项影响",
+          "logicalType": "String",
+          "requirement": "可选",
+          "definition": "与研究者推测的影响区分。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "asOf",
+          "name": "进展信息截至日",
+          "logicalType": "Date",
+          "requirement": "分析前必填",
+          "definition": "后续变化不覆盖旧证据；历史回看需保留变更记录。"
+        }
+      ]
+    },
+    {
+      "id": "DOCUMENT",
+      "name": "资料",
+      "englishName": "Document",
+      "kind": "具体",
+      "domain": "RESEARCH",
+      "parent": null,
+      "definition": "具有可识别内容和版本、能够被定位及引用的信息材料；首版包括报告、公告、网页材料和数据文件。",
+      "excludes": "资料不是获取渠道或URL；证据是资料片段相对于某项事实或判断所起的作用，不能因被收录就认定可靠。",
+      "identity": "内部资料版本标识＋外部材料标识或可核实的内容版本；同内容的下载镜像不重复建资料。字节哈希只证明文件版本，不单独决定语义等价。",
+      "example": "某公司年度报告的明确更正版；某日采集并留存内容的公告网页。",
+      "counterexample": "某交易所网站这个渠道；年报第80页支持某收入数值这一引用关系。",
+      "standards": [
+        "DCMI",
+        "PROV"
+      ],
+      "mapping": "范围参考；非自动owl:equivalentClass",
+      "fields": [
+        {
+          "key": "title",
+          "name": "标题",
+          "logicalType": "String",
+          "requirement": "必填",
+          "definition": "资料本身的标题，不以获取网站名称代替。",
+          "displayAsName": true
+        },
+        {
+          "key": "contentText",
+          "name": "资料内容",
+          "logicalType": "String",
+          "requirement": "正文与原件至少一项",
+          "definition": "当前资料版本的正文或可核对的原文提取文本；保留段落和必要页码，不用摘要、标题、网址或研究者结论替代。PDF、图片、表格等原始载体通过原件存放位置回查。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "originalFileLocation",
+          "name": "原件存放位置",
+          "logicalType": "URI",
+          "requirement": "正文与原件至少一项",
+          "definition": "已留存的PDF、Word、图片或数据文件的内部存储URI或文件URI；区别于可能变化的外部来源地址。当前只保存位置，不代表平台已提供上传、对象存储或OCR。"
+        },
+        {
+          "key": "documentCategory",
+          "name": "资料类别",
+          "logicalType": "Enum",
+          "requirement": "分析前必填",
+          "definition": "年度报告、公告、登记材料、研究报告、网页材料、数据文件等。",
+          "allowedValues": [
+            {
+              "code": "ANNUAL_REPORT",
+              "label": "年度报告"
+            },
+            {
+              "code": "ANNOUNCEMENT",
+              "label": "公告"
+            },
+            {
+              "code": "REGISTRATION",
+              "label": "登记材料"
+            },
+            {
+              "code": "RESEARCH_REPORT",
+              "label": "研究报告"
+            },
+            {
+              "code": "WEB_MATERIAL",
+              "label": "网页材料"
+            },
+            {
+              "code": "DATA_FILE",
+              "label": "数据文件"
+            },
+            {
+              "code": "OTHER_IDENTIFIED",
+              "label": "其他已识别资料"
+            }
+          ]
+        },
+        {
+          "key": "externalIdentifier",
+          "name": "外部资料标识",
+          "logicalType": "String",
+          "requirement": "有则填",
+          "definition": "公告编号、公开材料编号等，与材料发布方共同核验。"
+        },
+        {
+          "key": "publisherText",
+          "name": "发布者原文",
+          "logicalType": "String",
+          "requirement": "有则填",
+          "definition": "保留来源所载发布者名称原文；有独立身份及查询需要时再关联已有主体，不为未知发布者造对象。"
+        },
+        {
+          "key": "publicationDate",
+          "name": "发布日期",
+          "logicalType": "Date",
+          "requirement": "有则填",
+          "definition": "资料公开或发布的业务日期；内部未发布材料可为空。"
+        },
+        {
+          "key": "versionLabel",
+          "name": "版本说明",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "原始、更正或明确版本；未知版本保留数据缺口，不伪造版本号。"
+        },
+        {
+          "key": "retrievalAddress",
+          "name": "来源地址",
+          "logicalType": "URI",
+          "requirement": "有地址则填",
+          "definition": "取得该内容版本的外部来源URI或发布页面地址；与留存原件位置分开，外部链接不能替代内容留存。"
+        }
+      ]
+    },
+    {
+      "id": "RESEARCH_REPORT",
+      "name": "研究报告",
+      "englishName": "ResearchReport",
+      "kind": "具体",
+      "domain": "RESEARCH",
+      "parent": "DOCUMENT",
+      "definition": "以一家公司为主要研究对象、具有明确作者、分析截至日和版本的研究成果资料；可为内部草稿或正式报告。",
+      "excludes": "是资料的子类型，不为同一份报告再建一份平行的资料实例；不是自动评级或保证投资回报。外部未解析报告可先仅登记为资料。",
+      "identity": "继承资料版本身份；报告修订产生新的资料内容版本并记录派生关系。",
+      "example": "针对某公司基本面与风险形成的一版内部研究报告。",
+      "counterexample": "财务事实记录本身；没有作者或版本的公司永久综合分数。",
+      "standards": [
+        "DCMI",
+        "PROV"
+      ],
+      "mapping": "范围参考；非自动owl:equivalentClass",
+      "fields": [
+        {
+          "key": "analysisAsOf",
+          "name": "分析截至日",
+          "logicalType": "Date",
+          "requirement": "分析前必填",
+          "definition": "结论的信息截止点；当时尚不可得的资料不得悄悄进入历史分析。"
+        },
+        {
+          "key": "authorText",
+          "name": "作者",
+          "logicalType": "String",
+          "requirement": "分析前必填",
+          "definition": "研究责任人或机构原文；首版不为了作者名字额外创建自然人实例。"
+        },
+        {
+          "key": "methodVersion",
+          "name": "研究方法说明",
+          "logicalType": "String",
+          "requirement": "有则填",
+          "definition": "按需说明研究方法、指标口径、假设及采用版本；不为填写版本号而虚构尚不存在的方法体系。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "assumptions",
+          "name": "分析假设",
+          "logicalType": "String[]",
+          "requirement": "有则填",
+          "definition": "每项为完整独立假设，不与另组数值数组按位置配对。"
+        },
+        {
+          "key": "informationGaps",
+          "name": "资料缺口",
+          "logicalType": "String[]",
+          "requirement": "完成分析前核对",
+          "definition": "缺失、冲突、不可比和过期分别注明。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "conclusion",
+          "name": "研究结论",
+          "logicalType": "String",
+          "requirement": "完成分析前填",
+          "definition": "有据的综合判断，可为资料不足；不强制生成投资评级。",
+          "textFormat": "multiline"
+        },
+        {
+          "key": "reviewTriggers",
+          "name": "复核条件",
+          "logicalType": "String[]",
+          "requirement": "可选",
+          "definition": "财报更新、控制变化、重大事项进展等。",
+          "textFormat": "multiline"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "R009",
+      "source": "COMPANY",
+      "name": "包含",
+      "englishName": "containsSegment",
+      "target": "BUSINESS_SEGMENT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 1,
+        "max": 1
+      },
+      "definition": "源报告公司包含本套业务划分中的目标板块；板块可以是披露分类或研究分类，不因此成为行政部门。",
+      "constraints": "集团口径板块关联报告母公司，不据此推导母公司实际提供每项产品。"
+    },
+    {
+      "id": "R010",
+      "source": "COMPANY",
+      "name": "具有",
+      "englishName": "hasFinancialData",
+      "target": "FINANCIAL_DATA",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 1,
+        "max": 1
+      },
+      "definition": "源公司是目标财务报表数据的报告主体；数据的合并范围、报告期间、准则及版本分别限定，不据此认定发布者。",
+      "constraints": "合并范围与报告主体公司分别解释，不新建虚构集团公司。"
+    },
+    {
+      "id": "R011",
+      "source": "BUSINESS_SEGMENT",
+      "name": "具有",
+      "englishName": "hasSegmentData",
+      "target": "SEGMENT_DATA",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 1,
+        "max": 1
+      },
+      "definition": "源业务板块对应目标期间经营数据；数据的期间、划分体系和板块口径版本另行限定。",
+      "constraints": ""
+    },
+    {
+      "id": "R012",
+      "source": "FINANCIAL_DATA",
+      "name": "对照",
+      "englishName": "comparesWithSegmentData",
+      "target": "SEGMENT_DATA",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": 1
+      },
+      "definition": "源财务报表数据版本与目标板块经营数据进行口径核对；关联不代表已勾稽成功或数值相等。",
+      "constraints": "公司、期间、范围、币种单位、版本相容；不强制所有分类收入之和等于合并收入。"
+    },
+    {
+      "id": "R013",
+      "source": "PARTY",
+      "name": "涉及",
+      "englishName": "isInvolvedInMatter",
+      "target": "COMPANY_MATTER",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 1,
+        "max": "N"
+      },
+      "definition": "源公司或自然人是目标公司事项明确涉及的主体；本关系只表达主体与事项之间的关联。",
+      "constraints": "不在连线上保存参与身份、责任、金额或时间明细；关联不独立证明责任、因果或逐方配对。当前阶段不新增事实模型。"
+    },
+    {
+      "id": "R014",
+      "source": "BUSINESS_SEGMENT",
+      "name": "受影响于",
+      "englishName": "isAffectedByMatter",
+      "target": "COMPANY_MATTER",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "源业务板块受到目标公司事项的影响，须有明确披露依据；尚未证实的推测保存在研究报告中。",
+      "constraints": "研究者推测的影响在研究报告中表述，不静默作为已发生事实。"
+    },
+    {
+      "id": "R016",
+      "source": "PARTY",
+      "name": "发布",
+      "englishName": "publishes",
+      "target": "DOCUMENT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "经核实的公司或自然人作为发布者发布该资料内容版本；发布者、作者、上传者和网站运营者不自动等同。",
+      "constraints": "网站运营方、上传者、作者与发布者可能不同；未解析时保留发布者原文。"
+    },
+    {
+      "id": "R017",
+      "source": "DOCUMENT",
+      "name": "派生",
+      "englishName": "isDerivedFrom",
+      "target": "DOCUMENT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "一份资料内容版本派生自另一份已有资料内容版本，例如更正版依据原版、摘录稿依据原文、加工稿依据输入材料；两端表示不同资料实例，不是资料指向自身。",
+      "constraints": "源为派生后的资料，目标为作为依据的其他资料；禁止实例关联自身及派生链成环。相同内容的下载镜像不建立派生关系。该约束由离线检查器核对，不宣称已配置API自动推理。"
+    },
+    {
+      "id": "R018",
+      "source": "COMPANY",
+      "name": "关联",
+      "englishName": "hasResearchReport",
+      "target": "RESEARCH_REPORT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 1,
+        "max": 1
+      },
+      "definition": "源公司是目标研究报告的主要研究对象；不表示公司撰写或发布该报告。",
+      "constraints": "多公司行业报告作为后续扩展，不把多公司挤进此首版定义。"
+    },
+    {
+      "id": "R019",
+      "source": "RESEARCH_REPORT",
+      "name": "采用财务数据",
+      "englishName": "usesFinancialData",
+      "target": "FINANCIAL_DATA",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "该报告内容采用的明确财务报表数据版本；记录的是分析输入关联，不表示该数据自动证明报告结论。",
+      "constraints": "输入应与研究公司和分析范围一致，不能无说明引用未来重述值。"
+    },
+    {
+      "id": "R020",
+      "source": "RESEARCH_REPORT",
+      "name": "采用经营数据",
+      "englishName": "usesSegmentData",
+      "target": "SEGMENT_DATA",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "该报告内容采用的明确板块经营数据版本；保持公司、板块划分体系、期间及版本语境。",
+      "constraints": ""
+    },
+    {
+      "id": "R021",
+      "source": "RESEARCH_REPORT",
+      "name": "分析",
+      "englishName": "analyzesMatter",
+      "target": "COMPANY_MATTER",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "该报告内容明确分析的公司事项；事项是报告分析主题，不表示报告导致或参与该事项。",
+      "constraints": "事项后续状态变更不自动重写历史研究结论。"
+    },
+    {
+      "id": "R022",
+      "source": "RESEARCH_REPORT",
+      "name": "引用",
+      "englishName": "citesDocument",
+      "target": "DOCUMENT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "该报告引用的其他或已有资料内容版本；引用只表示内容关联，不能单独证明资料支持某个具体结论。",
+      "constraints": "不允许自引来满足证据完整度；资料是否支持某结论通过证据绑定表达。"
+    },
+    {
+      "id": "R023",
+      "source": "PARTY",
+      "name": "记载于",
+      "englishName": "isDocumentedIn",
+      "target": "DOCUMENT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "资料内容版本记载与该主体有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "constraints": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。"
+    },
+    {
+      "id": "R028",
+      "source": "BUSINESS_SEGMENT",
+      "name": "记载于",
+      "englishName": "isDocumentedIn",
+      "target": "DOCUMENT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "资料内容版本记载与该业务板块有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "constraints": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。"
+    },
+    {
+      "id": "R029",
+      "source": "FINANCIAL_DATA",
+      "name": "记载于",
+      "englishName": "isDocumentedIn",
+      "target": "DOCUMENT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "资料内容版本记载与该财务报表数据有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "constraints": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。"
+    },
+    {
+      "id": "R030",
+      "source": "SEGMENT_DATA",
+      "name": "记载于",
+      "englishName": "isDocumentedIn",
+      "target": "DOCUMENT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "资料内容版本记载与该板块经营数据有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "constraints": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。"
+    },
+    {
+      "id": "R031",
+      "source": "COMPANY_MATTER",
+      "name": "记载于",
+      "englishName": "isDocumentedIn",
+      "target": "DOCUMENT",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "资料内容版本记载与该公司事项有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "constraints": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。"
+    },
+    {
+      "id": "R032",
+      "source": "PARTY",
+      "name": "持股",
+      "target": "COMPANY",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "源主体直接持有目标公司的股权；仅定义主体与公司的有向关系，不描述持股条目。排除间接穿透持股、代持受益权的自动认定和公司库存股。关系实例须由经核实的股权事实及适用时点支持；不从公司法律形式或控制关系自动推导。",
+      "constraints": "公司和自然人继承主体端点；不允许公司以自身为持股目标。比例、数量、股份类别、观察日和证据不作为本关系属性，也不转存为公司普通属性。"
+    },
+    {
+      "id": "R033",
+      "source": "PARTY",
+      "name": "控制",
+      "target": "COMPANY",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "源主体在明确适用法域、公司治理认定口径及基准时点下实际支配目标公司；不等同持股、控股股东称谓或会计合并范围。仅定义关系语义，具体实例由有依据的认定或后续规则形成。",
+      "constraints": "禁止主体控制自身。不得仅以股份制或持股比例达到51%自动认定，不内置传递闭包；不得把共同控制拆为各参与方分别单独控制。资料不足或冲突时保持未知，不将缺边视为不存在控制。"
+    },
+    {
+      "id": "R034",
+      "source": "NATURAL_PERSON",
+      "name": "任职于",
+      "target": "COMPANY",
+      "outgoing": {
+        "min": 0,
+        "max": "N"
+      },
+      "incoming": {
+        "min": 0,
+        "max": "N"
+      },
+      "definition": "源自然人在目标公司承担职务；不将任职事实建成独立对象，也不据此自动认定雇佣关系。关系实例是否有效应结合任命事实、履历及基准时点确认。",
+      "constraints": "职务、任期及代行性质留待实例事实方案处理；不按每个职务新增对象子类或关系定义，不把历史任职直接变为当前在任。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "LAW_COMPANY",
+      "title": "中华人民共和国公司法（2023年修订）",
+      "url": "https://www.samr.gov.cn/xyjgs/flfg/art/2024/art_d4e84936a8a744f8928ac7aec7594345.html",
+      "scope": "公司、股东、控股股东、实际控制人；适用于其规定的中国公司，境外主体另按法域解释。"
+    },
+    {
+      "id": "LAW_CIVIL",
+      "title": "中华人民共和国民法典",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html",
+      "scope": "自然人、法人、非法人组织、合同；组织不等于法人，法人不等于公司。"
+    },
+    {
+      "id": "CAS33",
+      "title": "企业会计准则第33号——合并财务报表（2014年修订）",
+      "url": "https://www.mof.gov.cn/gkml/caizhengwengao/wg2014/wg201405/201412/t20141217_1168564.htm",
+      "scope": "会计控制与合并范围；不将会计控制自动等同公司法实际控制人认定。"
+    },
+    {
+      "id": "CAS40",
+      "title": "企业会计准则第40号——合营安排",
+      "url": "https://www.mof.gov.cn/gp/xxgkml/hjs/201402/t20140220_2512608.htm",
+      "scope": "共同控制和合营安排；参与人数不是充分条件。"
+    },
+    {
+      "id": "CAS_INTERP3",
+      "title": "企业会计准则解释第3号（财会〔2009〕8号）",
+      "url": "https://www.mofcom.gov.cn/zcfb/zgdwjjmywg/art/2009/art_82703a66a45743c7a976374f21014052.html",
+      "scope": "财政部文件，由商务部转载；经营分部与报告分部，结合第35号准则理解，避免只按2006年原文推断。"
+    },
+    {
+      "id": "CAS31",
+      "title": "企业会计准则第31号——现金流量表",
+      "url": "https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46250.htm",
+      "scope": "现金、现金等价物及现金流量表列报口径。"
+    },
+    {
+      "id": "IFRS8",
+      "title": "IFRS 8 Operating Segments",
+      "url": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-8-operating-segments/",
+      "scope": "分部披露要求及适用范围；不能要求所有非上市样本都具备完整分部披露。"
+    },
+    {
+      "id": "IFRS11",
+      "title": "IFRS 11 Joint Arrangements",
+      "url": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-11-joint-arrangements/",
+      "scope": "共同控制须有相关约定和一致同意条件；不是对整个项目模式的等同映射。"
+    },
+    {
+      "id": "ORG",
+      "title": "W3C Organization Ontology",
+      "url": "https://www.w3.org/TR/vocab-org/",
+      "scope": "组织、组织单元、岗位、成员关系；采用概念区分，不整体照搬ORG模型。"
+    },
+    {
+      "id": "DCMI",
+      "title": "DCMI Metadata Terms",
+      "url": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/",
+      "scope": "资料标题、发布方、版本及派生来源；获取渠道不等同dcterms:source。"
+    },
+    {
+      "id": "PROV",
+      "title": "W3C PROV-O",
+      "url": "https://www.w3.org/TR/prov-o/",
+      "scope": "资料和事实的派生及责任追溯；研究结论与外部事实分离。"
+    },
+    {
+      "id": "SKOS",
+      "title": "W3C SKOS Reference",
+      "url": "https://www.w3.org/TR/skos-reference/",
+      "scope": "首选名、别名、定义和范围说明；名词相近不直接声明语义等价。"
+    },
+    {
+      "id": "CAS_FORMAT",
+      "title": "2019年度一般企业财务报表格式（财会〔2019〕6号）",
+      "url": "https://kjs.mof.gov.cn/zhengcefabu/201905/t20190510_3254992.htm",
+      "scope": "基础报表项目命名参考，不视为所有法域、行业及年份唯一适用格式。"
+    },
+    {
+      "id": "AUDIT1502",
+      "title": "中国注册会计师审计准则第1502号",
+      "url": "https://m.mof.gov.cn/zcfb/201612/W020161229380915195622.pdf",
+      "scope": "审计意见类型与报告其他事项分开。"
+    }
+  ],
+  "commonMetadata": [
+    "displayName：实例顶层固定展示名称，由实例JSON提供，创建和导入必填；不是业务属性。",
+    "recordId：模型业务身份的稳定记录标识，不使用展示名称代替。",
+    "revision、createdAt、updatedAt：平台技术修订及系统时间，不替代业务版本或业务发生日期。"
+  ],
+  "technicalStructures": {
+    "EvidenceReference": "待设计：针对特定实例断言或结论绑定资料、定位及用途；当前对象至资料的记载于关系只提供资料索引，不能证明某条关系。",
+    "RelationFactContext": "待设计：在实例层管理关系适用时间、口径、比例、职务及来源；本轮不在业务对象模型中创建容器或关系属性。",
+    "RuleDerivation": "待接入：使用实例事实与版本化业务规则形成可追溯关系结论；现有静态规则定义或离线检查不能视为已实现自动推理。"
+  },
+  "implementationBoundary": "仅对象类型、属性、继承和21条直接关系定义。清空旧实例与旧实例数据包，不转换历史关系事实。普通关系无属性；不恢复角色能力，不新建事实对象，不新增平台推理执行能力。持股、控制和任职的具体时点、证据与认定结果属于后续实例和规则方案。",
+  "controlledVocabulariesNote": "所有枚举代码为项目编码，保留来源原文。OTHER须有具体已知性质，未知使用缺失原因；币种与金额倍率分别存储，例如CNY＋10000表示万元人民币，USD＋10000表示万美元，不将所有币种的单位都命名为元。",
+  "changeSummary": "删除股权持有、控制关系、共同控制关系、任职四类中间对象及12条依赖关系，新增主体持股公司、主体控制公司、自然人任职于公司三条关系；保留其余九类对象及18条关系。",
+  "deferred": [
+    "共同控制组合表达",
+    "关系实例的比例、职务、任期、口径及证据承载",
+    "规则到真实实例关系的推导与冲突处理",
+    "会计控制与公司治理控制的分口径处理"
+  ],
+  "expectedCounts": {
+    "objects": 9,
+    "relations": 21,
+    "domains": 6,
+    "attributes": 136,
+    "abstractTypes": 1,
+    "referenceAttributes": 21,
+    "scalarAttributes": 115,
+    "relationProperties": 0
+  }
+}

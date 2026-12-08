@@ -47,6 +47,15 @@ final class JsonModelSession implements ModelWriteSession, AutoCloseable {
 	}
 
 	@Override
+	public void saveModelProperties(Map<String, Object> properties) {
+		checkWritable();
+		WorkspaceMetadata previous = this.state.metadata;
+		Object workspace = properties.get("workspace");
+		if (!(workspace instanceof Map<?, ?> value) || !previous.workspaceId().equals(value.get("id"))) throw new IllegalArgumentException("Workspace identity cannot change");
+		this.state.metadata = new WorkspaceMetadata(previous.workspaceId(), previous.commitVersion(), previous.storageSchemaVersion(), properties);
+	}
+
+	@Override
 	public List<ElementIdentity> identities() {
 		checkOpen();
 		return List.copyOf(this.state.identities.values());

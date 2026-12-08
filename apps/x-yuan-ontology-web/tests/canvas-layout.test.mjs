@@ -77,8 +77,8 @@ test("readable navigation chooses a connected hub or the user's selection", () =
 test("routing avoids a card in the direct path and keeps self links outside their node", () => {
 	const positions = { a: { x: 0, y: 0 }, blocker: { x: 360, y: 0 }, b: { x: 720, y: 0 } };
 	const requests = [
-		{ id: "a-b", source: { x: 250, y: 56 }, target: { x: 720, y: 56 }, sourceSide: "p-right", targetSide: "p-left" },
-		{ id: "a-a", source: { x: 250, y: 70 }, target: { x: 125, y: 112 }, sourceSide: "p-right", targetSide: "p-bottom" }
+		{ id: "a-b", source: { x: layout.NODE_WIDTH, y: layout.NODE_HEIGHT / 2 }, target: { x: 720, y: layout.NODE_HEIGHT / 2 }, sourceSide: "p-right", targetSide: "p-left" },
+		{ id: "a-a", source: { x: layout.NODE_WIDTH, y: layout.NODE_HEIGHT - 30 }, target: { x: layout.NODE_WIDTH / 2, y: layout.NODE_HEIGHT }, sourceSide: "p-right", targetSide: "p-bottom" }
 	];
 	const routes = routing.routeConnections(positions, requests);
 	assert.equal(routes.size, 2);
@@ -90,8 +90,8 @@ test("routing avoids a card in the direct path and keeps self links outside thei
 			assert(a.x === b.x || a.y === b.y);
 			for (const p of Object.values(positions)) {
 				const hit = a.y === b.y
-					? a.y > p.y && a.y < p.y + 112 && Math.max(a.x, b.x) > p.x && Math.min(a.x, b.x) < p.x + 250
-					: a.x > p.x && a.x < p.x + 250 && Math.max(a.y, b.y) > p.y && Math.min(a.y, b.y) < p.y + 112;
+					? a.y > p.y && a.y < p.y + layout.NODE_HEIGHT && Math.max(a.x, b.x) > p.x && Math.min(a.x, b.x) < p.x + layout.NODE_WIDTH
+					: a.x > p.x && a.x < p.x + layout.NODE_WIDTH && Math.max(a.y, b.y) > p.y && Math.min(a.y, b.y) < p.y + layout.NODE_HEIGHT;
 				assert(!hit, `${id} crosses a card`);
 			}
 		}
@@ -158,15 +158,18 @@ test("port alignment cannot turn an obstructed path into a straight line or move
 
 test("parallel relationships have separate tracks around an intervening card", () => {
 	const positions = { a: { x: 0, y: 0 }, blocker: { x: 330, y: 0 }, b: { x: 660, y: 0 } };
-	const requests = [28, 56, 84].map(y => ({ id: `edge-${y}`, source: { x: 250, y }, target: { x: 660, y }, sourceSide: "p-right", targetSide: "p-left" }));
+	const requests = [0.25, 0.5, 0.75].map(ratio => {
+		const y = layout.NODE_HEIGHT * ratio;
+		return { id: `edge-${y}`, source: { x: layout.NODE_WIDTH, y }, target: { x: 660, y }, sourceSide: "p-right", targetSide: "p-left" };
+	});
 	const routes = routing.routeConnections(positions, requests);
 	assert.equal(routes.size, 3);
 	const horizontalTracks = new Set();
 	for (const route of routes.values()) {
 		for (let i = 1; i < route.points.length; i++) {
 			const a = route.points[i - 1], b = route.points[i];
-			if (a.y !== b.y || Math.abs(a.x - b.x) < 250) continue;
-			assert(a.y <= -24 || a.y >= 136, "a route crosses the intervening card");
+			if (a.y !== b.y || Math.abs(a.x - b.x) < layout.NODE_WIDTH) continue;
+			assert(a.y <= -24 || a.y >= layout.NODE_HEIGHT + 24, "a route crosses the intervening card");
 			assert(!horizontalTracks.has(a.y), "different relationships share the same corridor track");
 			horizontalTracks.add(a.y);
 		}
@@ -181,6 +184,28 @@ test("a short relationship label stays on its straight link instead of floating 
 	assert.deepEqual(routes.get("short-link").label.center, { x: 280, y: 56 });
 });
 
+test("crowded relationship labels stay on their own lines without callouts", () => {
+	const routes = new Map(Array.from({ length: 18 }, (_, i) => [
+		`crowded-${i}`, { vertices: [], points: [{ x: 250, y: 56 }, { x: 420, y: 56 }] }
+	]));
+	const labels = new Map([...routes.keys()].map((id, i) => [id, i % 2 ? "审计机构为" : "条款义务主体为"]));
+	routing.placeRouteLabels(routes, { a: { x: 0, y: 0 }, b: { x: 420, y: 0 } }, labels);
+	for (const route of routes.values()) {
+		assert.equal(route.label.offset, 0);
+		assert.equal(route.label.center.y, 56);
+		assert(route.label.center.x >= 250 && route.label.center.x <= 420);
+	}
+});
+
+test("labels use an unobstructed route segment before falling back to a card overlap", () => {
+	const points = [{ x: 250, y: 56 }, { x: 500, y: 56 }, { x: 500, y: 210 }, { x: 720, y: 210 }];
+	const routes = new Map([["around-card", { vertices: points.slice(1, -1), points }]]);
+	routing.placeRouteLabels(routes, { blocker: { x: 280, y: 0 } }, new Map([["around-card", "审计机构为"]]));
+	const center = routes.get("around-card").label.center;
+	assert(Math.abs(center.y - 210) <= 8, "prefer the free horizontal segment below the card");
+	assert(center.x >= 500 && center.x <= 720);
+});
+
 test("a crowded card spreads independent relationships across sides without dropping or merging any", () => {
 	const positions = { hub: { x: 0, y: 0 }, other: { x: 660, y: -196 } };
 	const requests = Array.from({ length: 10 }, (_, i) => ({ id: `role-${i}`, sourceId: "other", targetId: "hub", sourceSide: "p-left", targetSide: "p-right" }));
@@ -192,4 +217,72 @@ test("a crowded card spreads independent relationships across sides without drop
 	assert(balanced.filter(item => item.targetSide === "p-right").length <= 7);
 	assert(balanced.some(item => item.targetSide === "p-top"));
 	assert.deepEqual(routing.balanceConnectionSides(positions, [...requests].reverse()).reverse(), balanced);
+});
+
+test("direct connections keep parallel and reverse relations as separate straight segments", () => {
+	const requests = [
+		{ id: "forward", sourceId: "a", targetId: "b", source: { x: 250, y: 40 }, target: { x: 660, y: 240 } },
+		{ id: "parallel", sourceId: "a", targetId: "b", source: { x: 250, y: 68 }, target: { x: 660, y: 268 } },
+		{ id: "reverse", sourceId: "b", targetId: "a", source: { x: 660, y: 296 }, target: { x: 250, y: 96 } }
+	];
+	const original = structuredClone(requests);
+	const routes = routing.directConnectionRoutes(requests);
+	assert.equal(routes.size, 3);
+	for (const request of requests) {
+		assert.deepEqual(routes.get(request.id).vertices, []);
+		assert.deepEqual(routes.get(request.id).points, [request.source, request.target]);
+	}
+	assert.deepEqual(requests, original);
+});
+
+test("diagonal labels remain exactly on the line even when crowded", () => {
+	const a = { x: 0, y: 0 }, b = { x: 400, y: 300 };
+	const routes = new Map(Array.from({ length: 10 }, (_, i) => [String(i), { vertices: [], points: [a, b] }]));
+	routing.placeRouteLabels(routes, {}, new Map([...routes.keys()].map(id => [id, "关系名称"] )));
+	for (const { label } of routes.values()) {
+		const anchor = { x: a.x + (b.x - a.x) * label.distance, y: a.y + (b.y - a.y) * label.distance };
+		const dx = label.center.x - anchor.x, dy = label.center.y - anchor.y;
+		assert.equal(label.offset, 0);
+		assert(Math.hypot(dx, dy) < 1e-7);
+	}
+});
+
+test("self relationships start and end on the card boundary without extending into the preceding row", () => {
+	const { NODE_WIDTH: width, NODE_HEIGHT: height, LAYOUT_STEP_Y: step } = layout;
+	for (const [side, source, target] of [
+		["p-top", { x: 80, y: 0 }, { x: 104, y: 0 }],
+		["p-bottom", { x: 80, y: height }, { x: 104, y: height }],
+		["p-left", { x: 0, y: 28 }, { x: 0, y: 52 }],
+		["p-right", { x: width, y: 28 }, { x: width, y: 52 }]
+	]) {
+		const request = { id: "self", sourceId: "a", targetId: "a", source, target, sourceSide: side, targetSide: side };
+		const route = routing.directConnectionRoutes([request]).get("self");
+		assert.deepEqual(route.points[0], source);
+		assert.deepEqual(route.points.at(-1), target);
+		assert.equal(route.vertices.length, 2);
+		for (const point of route.vertices) {
+			assert(point.x <= 0 || point.x >= width || point.y <= 0 || point.y >= height, "loop stays outside its own card");
+			assert(point.y > height - step, "loop stays below the preceding row");
+		}
+		const display = routing.routeLabelText("基础标的为（同类型）", route.points);
+		assert.equal(display, "基础标的为（同类型）", "a short loop does not force the name into a tall column");
+	}
+});
+
+test("long names wrap on short lines without losing the authoritative text", () => {
+	const text = "条款义务主体为";
+	const display = routing.routeLabelText(text, [{ x: 0, y: 0 }, { x: 80, y: 0 }]);
+	assert(display.includes("\n"));
+	assert.equal(display.replaceAll("\n", ""), text);
+});
+
+test("short local labels reserve their gap before a long through-line label", () => {
+	const { NODE_WIDTH: width, NODE_HEIGHT: height, LAYOUT_STEP_Y: step } = layout;
+	const long = { vertices: [], points: [{ x: width / 2, y: step * 2 - 14 }, { x: width / 2, y: height }] };
+	const short = { vertices: [], points: [{ x: width / 2 + 20, y: height }, { x: width / 2 + 20, y: step }] };
+	const routes = new Map([["long", long], ["short", short]]);
+	routing.placeRouteLabels(routes, { party: { x: 0, y: 0 }, project: { x: 0, y: step }, commerce: { x: 0, y: step * 2 } }, new Map([["long", "4种关系"], ["short", "参与项目"]]));
+	const halfLabelHeight = (routing.RELATION_LABEL_LINE_HEIGHT + 12) / 2;
+	assert(short.label.center.y > height + halfLabelHeight && short.label.center.y < step - halfLabelHeight);
+	assert(long.label.center.y > step + height + halfLabelHeight && long.label.center.y < step * 2 - halfLabelHeight, "use the lower free gap instead of covering the local label");
 });

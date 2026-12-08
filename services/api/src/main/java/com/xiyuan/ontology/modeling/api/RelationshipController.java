@@ -45,9 +45,12 @@ public class RelationshipController {
 		return ApiResponses.ok(this.modelingService.updateRelation(id, body, ifMatch));
 	}
 
+	@GetMapping("/{id}/deletion-preview")
+	public Map<String, Object> deletionPreview(@PathVariable String id) { return ApiResponses.ok(this.modelingService.deletionPreview("relation", id)); }
+
 	@DeleteMapping("/{id}")
-	public Map<String, Object> delete(@PathVariable String id) {
-		return ApiResponses.ok(this.modelingService.deleteRelation(id));
+	public Map<String, Object> delete(@PathVariable String id, @RequestHeader(value = "If-Match", required = false) Integer revision) {
+		return ApiResponses.ok(this.modelingService.deleteRelation(id, revision));
 	}
 
 }

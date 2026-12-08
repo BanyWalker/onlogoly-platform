@@ -25,6 +25,17 @@ public final class FactCatalog {
 	}
 
 	public static boolean active(JsonNode node) { return node != null && !"deprecated".equals(node.path("status").asString()); }
+	public boolean assignable(String actual, String expected) {
+		if (actual.equals(expected)) return true;
+		JsonNode type = objects.get(actual);
+		if (type != null) for (JsonNode ancestor : type.path("ancestorIds")) if (expected.equals(ancestor.asString())) return true;
+		return false;
+	}
+	public String identityFamily(JsonNode instance) {
+		String id = instance.path("objectTypeRef").asString();
+		JsonNode type = objects.get(id);
+		return type == null ? id : type.path("identityFamilyRef").asString(id);
+	}
 	public static List<String> targets(JsonNode relation) {
 		JsonNode target = relation.path("targetType");
 		return target.isArray() ? java.util.stream.StreamSupport.stream(target.spliterator(), false).map(JsonNode::asString).toList() : List.of(target.asString());

@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { createServer } from "vite";
 import { renderToString } from "vue/server-renderer";
 
-let server, Drawer, TypeList, Canvas, form, api, useStore, fullscreen, graphs, presentation;
+let server, Drawer, TypeList, Canvas, form, api, useStore, fullscreen, graphs, presentation, typeHierarchy;
 const renderer = createRenderer({
 	insert() {},
 	remove() {},
@@ -117,6 +117,7 @@ before(async () => {
 	graphs = (await server.ssrLoadModule("@antv/x6")).graphs;
 	fullscreen = await server.ssrLoadModule("/src/modules/object-fact/fullscreen.ts");
 	presentation = await server.ssrLoadModule("/src/modules/object-fact/presentation.ts");
+	typeHierarchy = await server.ssrLoadModule("/src/modules/object-fact/type-hierarchy.ts");
 });
 after(async () => {
 	await server?.close();
@@ -184,6 +185,39 @@ test("whole-card save emits property differences and relation removals/additions
 	assert.equal(saved.relationOps[1].op, "add");
 	assert.equal(drawer.props.detail.outbound.length, 1);
 });
+
+test("adding an ordinary link sends only its endpoints even if a legacy catalog contains properties", async t => {
+	const drawer = mountDrawer(t);
+	await open(drawer);
+	const state = drawer.state;
+	drawer.props.catalog.relations = [
+		{
+			id: "REL-PARTICIPATES",
+			sourceType: "OBJ-SVC",
+			targetType: "OBJ-SVC",
+			status: "active",
+			properties: [
+				{ id: "AMOUNT", name: "amount", dataType: "Decimal", required: true, nullable: false, cardinality: { min: 1, max: 1 } }
+			]
+		}
+	];
+	state.editing.value = true;
+	state.newRelationType.value = "REL-PARTICIPATES";
+	await nextTick();
+	state.newTarget.value = "INST-000003";
+	assert.equal(state.relationFields, undefined);
+	state.addRelation();
+	state.save();
+	const operations = drawer.events.find(event => event.name === "save").value.relationOps;
+	assert.equal(operations.length, 1);
+	assert.deepEqual(operations[0], {
+		op: "add",
+		relationTypeRef: "REL-PARTICIPATES",
+		sourceInstanceId: detail.instanceId,
+		targetInstanceId: "INST-000003"
+	});
+	assert.equal(Object.hasOwn(operations[0], "roleId"), false);
+});
 test("restoring a staged relation removes it from the outgoing change set", async t => {
 	const drawer = mountDrawer(t);
 	await open(drawer);
@@ -197,9 +231,11 @@ test("creation permits initial read-only values and emits only facts for the sel
 	await open(drawer);
 	drawer.state.fields.value.code = "S2";
 	drawer.state.fields.value.name = "第二个服务";
+	drawer.state.displayName.value = "服务二";
 	drawer.state.save();
 	assert.deepEqual(drawer.events.find(event => event.name === "save").value, {
 		objectTypeRef: "OBJ-SVC",
+		displayName: "服务二",
 		propertyValues: { code: "S2", name: "第二个服务" }
 	});
 });
@@ -213,6 +249,28 @@ test("viewer mode and in-flight saves cannot emit a mutation", async t => {
 	drawer.props.saving = true;
 	drawer.state.save();
 	assert.equal(drawer.events.length, 0);
+});
+
+test("fixed display name is required and can be edited without touching business properties", async t => {
+	const drawer = mountDrawer(t);
+	await open(drawer);
+	drawer.state.displayName.value = "简称";
+	assert.equal(drawer.state.dirty.value, true);
+	drawer.state.save();
+	const saved = drawer.events.find(event => event.name === "save").value;
+	assert.equal(saved.displayName, "简称");
+	assert.deepEqual(saved.propertyValues, {});
+	assert.equal(drawer.props.detail.displayName, "服务一");
+	assert.equal(Object.hasOwn(saved.propertyValues, "displayName"), false);
+	const create = mountDrawer(t, { creating: true, detail: null });
+	await open(create);
+	create.state.displayName.value = "  ";
+	create.state.save();
+	assert.equal(
+		create.events.some(event => event.name === "save"),
+		false
+	);
+	assert.ok(create.state.displayNameError.value);
 });
 test("multi-value properties parse arrays, retain false/zero and reject invalid JSON", () => {
 	const type = {
@@ -535,6 +593,155 @@ test("types in one domain retain distinct colours and full counts when the graph
 	assert.ok(store.typeItems.some(type => type.id === "REMOVED-TYPE" && type.instanceCount === 1));
 });
 
+test("abstract counts include every descendant exactly once while concrete counts follow the subtype option", () => {
+	setActivePinia(createPinia());
+	const store = useStore();
+	const type = (id, parentTypeId, isAbstract, instanceCount) => ({
+		...structuredClone(objectType),
+		id,
+		name: id,
+		parentTypeId,
+		isAbstract,
+		instanceCount
+	});
+	store.catalog = {
+		...structuredClone(catalog),
+		instanceCount: 11,
+		types: [
+			type("root", "", true, 0),
+			type("branch", "root", true, 0),
+			type("parent", "branch", false, 5),
+			type("leaf", "parent", false, 2),
+			type("sibling", "root", false, 4)
+		]
+	};
+	const counts = () => Object.fromEntries(store.typeItems.map(type => [type.id, type.instanceCount]));
+	assert.deepEqual(counts(), { root: 11, branch: 7, parent: 5, leaf: 2, sibling: 4 });
+	assert.equal(store.typeItems.find(type => type.id === "root").directInstanceCount, 0);
+	assert.equal(store.typeItems.find(type => type.id === "leaf").parentTypeId, "parent");
+	store.graph.nodes = [];
+	store.filters.types = ["sibling"];
+	assert.equal(counts().root, 11, "catalog totals are independent of graph filters and truncation");
+	store.filters.includeSubtypes = true;
+	assert.deepEqual(counts(), { root: 11, branch: 7, parent: 7, leaf: 2, sibling: 4 });
+});
+
+test("the hierarchy attaches children even when reordered, retains orphan types and guards cycles", () => {
+	const type = (id, parentTypeId = "") => ({ id, name: id, parentTypeId, instanceCount: 0, color: "#38A6F2" });
+	const roots = typeHierarchy.factTypeTree([
+		type("leaf", "parent"),
+		type("orphan", "missing"),
+		type("parent"),
+		type("cycle-a", "cycle-b"),
+		type("cycle-b", "cycle-a")
+	]);
+	assert.deepEqual(
+		roots.map(branch => branch.type.id),
+		["orphan", "parent", "cycle-a", "cycle-b"]
+	);
+	assert.deepEqual(
+		roots.find(branch => branch.type.id === "parent").children.map(branch => branch.type.id),
+		["leaf"]
+	);
+	assert.deepEqual(typeHierarchy.factTypeFamily([type("a", "b"), type("b", "a")], "a"), ["a", "b"]);
+});
+
+test("the sidebar exposes abstract structure and collapsing a branch preserves selections", async t => {
+	const props = reactive({
+		types: [
+			{ id: "root", name: "参与方", color: "#FF7B72", isAbstract: true, instanceCount: 11 },
+			{ id: "child", name: "组织", color: "#3D8BF7", parentTypeId: "root", instanceCount: 7 },
+			{ id: "leaf", name: "研究团队", color: "#33C3D6", parentTypeId: "child", instanceCount: 2 }
+		],
+		selectedTypes: ["leaf"],
+		visibleCount: 2,
+		totalCount: 11
+	});
+	const html = await renderToString(h(TypeList, props));
+	assert.match(html, /抽象/);
+	assert.match(html, /包含所有子类实例/);
+	assert.match(html, /data-depth="2"/);
+	assert.match(html, /收起参与方的子类型/);
+	const events = [];
+	let state;
+	const app = renderer.createApp({
+		setup() {
+			state = TypeList.setup(props, { emit: (name, ids) => events.push({ name, ids }), expose() {} });
+			return () => h("div");
+		}
+	});
+	app.provide(ssrContextKey, { modules: new Set() });
+	app.mount({});
+	t.after(() => app.unmount());
+	assert.deepEqual(
+		state.rows.value.map(row => row.depth),
+		[0, 1, 2]
+	);
+	state.toggleBranch("root");
+	assert.deepEqual(
+		state.rows.value.map(row => row.type.id),
+		["root"]
+	);
+	assert.deepEqual(props.selectedTypes, ["leaf"]);
+	assert.deepEqual(events, []);
+	state.toggleBranch("root");
+	assert.deepEqual(
+		state.rows.value.map(row => row.type.id),
+		["root", "child", "leaf"]
+	);
+});
+
+test("abstract selections query all descendants without broadening concrete selections or duplicating IDs", async () => {
+	setActivePinia(createPinia());
+	const store = useStore();
+	const type = (id, parentTypeId, isAbstract = false) => ({
+		...structuredClone(objectType),
+		id,
+		parentTypeId,
+		isAbstract,
+		instanceCount: 0
+	});
+	const familyCatalog = {
+		...structuredClone(catalog),
+		types: [
+			type("root", "", true),
+			type("branch", "root", true),
+			type("leaf", "branch"),
+			type("sibling", "root"),
+			type("other", ""),
+			type("other-child", "other")
+		]
+	};
+	store.catalog = structuredClone(familyCatalog);
+	store.filters.types = ["root", "leaf", "other", "missing"];
+	const originals = { catalog: api.catalog, list: api.list, graph: api.graph };
+	let graphParams, listParams;
+	api.catalog = async () => structuredClone(familyCatalog);
+	api.list = async params => {
+		listParams = params;
+		return { items: [], total: 0, revision: 1 };
+	};
+	api.graph = async params => {
+		graphParams = params;
+		return { nodes: [], edges: [], total: 0, revision: 1 };
+	};
+	try {
+		await store.refresh();
+		assert.equal(graphParams.types, "root,branch,leaf,sibling,other,missing");
+		assert.equal(listParams.type, graphParams.types);
+		assert.equal(graphParams.includeSubtypes, false);
+		assert.deepEqual(store.filters.types, ["root", "leaf", "other", "missing"]);
+		store.filters.types = ["branch"];
+		await store.refresh();
+		assert.equal(graphParams.types, "branch,leaf");
+		store.filters.types = ["other"];
+		await store.refresh();
+		assert.equal(graphParams.types, "other");
+	} finally {
+		Object.assign(api, originals);
+	}
+});
+
 test("the sidebar supports independent type selections and deselection without changing the other selected types", async t => {
 	const props = reactive({
 		types: [
@@ -611,12 +818,17 @@ test("refresh applies multiple type filters to both graph and instance queries a
 			q: "ALT-001",
 			mark: "pendingReview",
 			focus: "",
-			hops: 1
+			hops: 1,
+			includeSubtypes: false
 		});
 		assert.equal(listParams.q, graphParams.q);
 		assert.equal(listParams.mark, graphParams.mark);
 		assert.equal(listParams.type, graphParams.types);
 		assert.equal(listParams.types, undefined);
+		store.filters.includeSubtypes = true;
+		await store.refresh();
+		assert.equal(graphParams.includeSubtypes, true);
+		assert.equal(listParams.includeSubtypes, true);
 		store.filters.types = [];
 		await store.refresh();
 		assert.equal(listParams.type, "");
@@ -683,6 +895,9 @@ test("instance borders stay in their type colour through hover and selection, wh
 	assert.equal(edge.labels[0].attrs.label.fill, "#86909C");
 	const drawn = {
 		id: "A",
+		getZIndex: () => 10,
+		setZIndex() {},
+		getPorts: () => [],
 		attr(path, value) {
 			if (typeof path === "string") this.stroke = value;
 			else this.stroke = path.body.stroke;
@@ -700,14 +915,23 @@ test("instance borders stay in their type colour through hover and selection, wh
 
 test("coordinate changes and rollbacks update the existing node while content changes rebuild the graph", async t => {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, "ResizeObserver");
-	Object.defineProperty(globalThis, "ResizeObserver", { configurable: true, value: class { observe() {} disconnect() {} } });
+	Object.defineProperty(globalThis, "ResizeObserver", {
+		configurable: true,
+		value: class {
+			observe() {}
+			disconnect() {}
+		}
+	});
 	t.after(() => {
 		if (previous) Object.defineProperty(globalThis, "ResizeObserver", previous);
 		else delete globalThis.ResizeObserver;
 	});
 	const props = reactive({
 		objects: [{ id: "A", name: "服务", domainId: "OPS", status: "active", layout: { x: 0, y: 0 } }],
-		relations: [], domainColorMap: new Map(), domainNameMap: new Map(), highlightedIds: new Set()
+		relations: [],
+		domainColorMap: new Map(),
+		domainNameMap: new Map(),
+		highlightedIds: new Set()
 	});
 	const app = renderer.createApp({
 		setup() {
@@ -720,9 +944,21 @@ test("coordinate changes and rollbacks update the existing node while content ch
 	t.after(() => app.unmount());
 	const graph = graphs.at(-1);
 	let position = { x: 0, y: 0 };
+	let ports = [];
 	const node = {
-		id: "A", isNode: () => true, getPosition: () => position,
-		setPosition: (x, y) => { position = { x, y }; }, getPorts: () => []
+		id: "A",
+		isNode: () => true,
+		getPosition: () => position,
+		setPosition: (x, y) => {
+			position = { x, y };
+		},
+		getPorts: () => ports,
+		setPropByPath: (_, value) => {
+			ports = value;
+		},
+		getZIndex: () => 10,
+		setZIndex() {},
+		attr() {}
 	};
 	graph.getCellById = () => node;
 	graph.testNodes = [node];

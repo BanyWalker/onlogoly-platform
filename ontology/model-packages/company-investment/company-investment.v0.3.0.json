@@ -1,0 +1,3799 @@
+{
+  "schemaVersion": "1.1",
+  "kind": "object-model",
+  "workspace": {
+    "id": "ENV-OM-001"
+  },
+  "meta": {
+    "version": "investment-v0.3.0",
+    "designVersion": "0.3.0",
+    "status": "draft",
+    "generator": "DATA_ONLY",
+    "sourceDocument": "ontology/model-packages/company-investment/company-investment-design.v0.3.0.json",
+    "sourceSha256": "e797b7992d954eb4a4f34327f79cbdbf677bcb99a557730c82ae35ffd8cadb16",
+    "typeCodeToObjectId": {
+      "PARTY": "OBJ-CI-PARTY",
+      "COMPANY": "OBJ-CI-COMPANY",
+      "NATURAL_PERSON": "OBJ-CI-NATURAL_PERSON",
+      "BUSINESS_SEGMENT": "OBJ-CI-BUSINESS_SEGMENT",
+      "FINANCIAL_DATA": "OBJ-CI-FINANCIAL_DATA",
+      "SEGMENT_DATA": "OBJ-CI-SEGMENT_DATA",
+      "COMPANY_MATTER": "OBJ-CI-COMPANY_MATTER",
+      "DOCUMENT": "OBJ-CI-DOCUMENT",
+      "RESEARCH_REPORT": "OBJ-CI-RESEARCH_REPORT"
+    },
+    "fieldCodeToAttributeId": {
+      "PARTY": {
+        "recordId": "ATTR-CI-PARTY-recordId"
+      },
+      "COMPANY": {
+        "officialName": "ATTR-CI-ORGANIZATION-officialName",
+        "registrationJurisdiction": "ATTR-CI-ORGANIZATION-registrationJurisdiction",
+        "registrationScheme": "ATTR-CI-ORGANIZATION-registrationScheme",
+        "registrationNumber": "ATTR-CI-ORGANIZATION-registrationNumber",
+        "formerNames": "ATTR-CI-ORGANIZATION-formerNames",
+        "legalForm": "ATTR-CI-COMPANY-legalForm",
+        "incorporationDate": "ATTR-CI-COMPANY-incorporationDate",
+        "registrationStatus": "ATTR-CI-COMPANY-registrationStatus",
+        "businessDescription": "ATTR-CI-COMPANY-businessDescription",
+        "industryScheme": "ATTR-CI-COMPANY-industryScheme",
+        "industryVersion": "ATTR-CI-COMPANY-industryVersion",
+        "industryCode": "ATTR-CI-COMPANY-industryCode",
+        "industryName": "ATTR-CI-COMPANY-industryName",
+        "listingDescription": "ATTR-CI-COMPANY-listingDescription",
+        "profileAsOf": "ATTR-CI-COMPANY-profileAsOf",
+        "shortName": "ATTR-CI-COMPANY-shortName",
+        "registeredAddress": "ATTR-CI-COMPANY-registeredAddress"
+      },
+      "NATURAL_PERSON": {
+        "name": "ATTR-CI-NATURAL_PERSON-name",
+        "aliases": "ATTR-CI-NATURAL_PERSON-aliases",
+        "biography": "ATTR-CI-NATURAL_PERSON-biography"
+      },
+      "BUSINESS_SEGMENT": {
+        "recordId": "ATTR-CI-BUSINESS_SEGMENT-recordId",
+        "name": "ATTR-CI-BUSINESS_SEGMENT-name",
+        "classificationKind": "ATTR-CI-BUSINESS_SEGMENT-classificationKind",
+        "classificationScheme": "ATTR-CI-BUSINESS_SEGMENT-classificationScheme",
+        "classificationOrigin": "ATTR-CI-BUSINESS_SEGMENT-classificationOrigin",
+        "scopeDescription": "ATTR-CI-BUSINESS_SEGMENT-scopeDescription",
+        "scopeVersion": "ATTR-CI-BUSINESS_SEGMENT-scopeVersion",
+        "productsServices": "ATTR-CI-BUSINESS_SEGMENT-productsServices",
+        "revenueMechanism": "ATTR-CI-BUSINESS_SEGMENT-revenueMechanism",
+        "marketDescription": "ATTR-CI-BUSINESS_SEGMENT-marketDescription",
+        "resourcesDescription": "ATTR-CI-BUSINESS_SEGMENT-resourcesDescription"
+      },
+      "FINANCIAL_DATA": {
+        "recordId": "ATTR-CI-FINANCIAL_DATA-recordId",
+        "periodStart": "ATTR-CI-FINANCIAL_DATA-periodStart",
+        "periodEnd": "ATTR-CI-FINANCIAL_DATA-periodEnd",
+        "periodKind": "ATTR-CI-FINANCIAL_DATA-periodKind",
+        "scopeKind": "ATTR-CI-FINANCIAL_DATA-scopeKind",
+        "scopeDescription": "ATTR-CI-FINANCIAL_DATA-scopeDescription",
+        "accountingStandard": "ATTR-CI-FINANCIAL_DATA-accountingStandard",
+        "dataVersion": "ATTR-CI-FINANCIAL_DATA-dataVersion",
+        "currency": "ATTR-CI-FINANCIAL_DATA-currency",
+        "amountUnit": "ATTR-CI-FINANCIAL_DATA-amountUnit",
+        "revenue": "ATTR-CI-FINANCIAL_DATA-revenue",
+        "costOfRevenue": "ATTR-CI-FINANCIAL_DATA-costOfRevenue",
+        "operatingProfit": "ATTR-CI-FINANCIAL_DATA-operatingProfit",
+        "netProfit": "ATTR-CI-FINANCIAL_DATA-netProfit",
+        "profitAttributableToOwnersOfParent": "ATTR-CI-FINANCIAL_DATA-profitAttributableToOwnersOfParent",
+        "operatingCashFlow": "ATTR-CI-FINANCIAL_DATA-operatingCashFlow",
+        "cashPaidForLongTermAssetAcquisition": "ATTR-CI-FINANCIAL_DATA-cashPaidForLongTermAssetAcquisition",
+        "totalAssets": "ATTR-CI-FINANCIAL_DATA-totalAssets",
+        "totalLiabilities": "ATTR-CI-FINANCIAL_DATA-totalLiabilities",
+        "totalEquity": "ATTR-CI-FINANCIAL_DATA-totalEquity",
+        "monetaryFunds": "ATTR-CI-FINANCIAL_DATA-monetaryFunds",
+        "cashAndCashEquivalentsAtEnd": "ATTR-CI-FINANCIAL_DATA-cashAndCashEquivalentsAtEnd",
+        "restrictedFunds": "ATTR-CI-FINANCIAL_DATA-restrictedFunds",
+        "interestBearingDebtDueWithinOneYear": "ATTR-CI-FINANCIAL_DATA-interestBearingDebtDueWithinOneYear",
+        "interestBearingDebtDueAfterOneYear": "ATTR-CI-FINANCIAL_DATA-interestBearingDebtDueAfterOneYear",
+        "accountsReceivable": "ATTR-CI-FINANCIAL_DATA-accountsReceivable",
+        "inventory": "ATTR-CI-FINANCIAL_DATA-inventory",
+        "auditOpinion": "ATTR-CI-FINANCIAL_DATA-auditOpinion",
+        "auditorNames": "ATTR-CI-FINANCIAL_DATA-auditorNames",
+        "auditStatus": "ATTR-CI-FINANCIAL_DATA-auditStatus",
+        "otherAuditMatters": "ATTR-CI-FINANCIAL_DATA-otherAuditMatters",
+        "currentAssets": "ATTR-CI-FINANCIAL_DATA-currentAssets",
+        "currentLiabilities": "ATTR-CI-FINANCIAL_DATA-currentLiabilities",
+        "equityAttributableToOwnersOfParent": "ATTR-CI-FINANCIAL_DATA-equityAttributableToOwnersOfParent",
+        "investingCashFlow": "ATTR-CI-FINANCIAL_DATA-investingCashFlow",
+        "financingCashFlow": "ATTR-CI-FINANCIAL_DATA-financingCashFlow",
+        "interestExpense": "ATTR-CI-FINANCIAL_DATA-interestExpense",
+        "measurementBasisDescription": "ATTR-CI-FINANCIAL_DATA-measurementBasisDescription"
+      },
+      "SEGMENT_DATA": {
+        "recordId": "ATTR-CI-SEGMENT_DATA-recordId",
+        "periodStart": "ATTR-CI-SEGMENT_DATA-periodStart",
+        "periodEnd": "ATTR-CI-SEGMENT_DATA-periodEnd",
+        "periodKind": "ATTR-CI-SEGMENT_DATA-periodKind",
+        "scopeVersion": "ATTR-CI-SEGMENT_DATA-scopeVersion",
+        "dataVersion": "ATTR-CI-SEGMENT_DATA-dataVersion",
+        "currency": "ATTR-CI-SEGMENT_DATA-currency",
+        "amountUnit": "ATTR-CI-SEGMENT_DATA-amountUnit",
+        "externalRevenue": "ATTR-CI-SEGMENT_DATA-externalRevenue",
+        "intersegmentRevenue": "ATTR-CI-SEGMENT_DATA-intersegmentRevenue",
+        "reportedSegmentProfit": "ATTR-CI-SEGMENT_DATA-reportedSegmentProfit",
+        "profitDefinition": "ATTR-CI-SEGMENT_DATA-profitDefinition",
+        "reconciliation": "ATTR-CI-SEGMENT_DATA-reconciliation",
+        "costOfRevenue": "ATTR-CI-SEGMENT_DATA-costOfRevenue"
+      },
+      "COMPANY_MATTER": {
+        "recordId": "ATTR-CI-COMPANY_MATTER-recordId",
+        "name": "ATTR-CI-COMPANY_MATTER-name",
+        "kind": "ATTR-CI-COMPANY_MATTER-kind",
+        "externalReference": "ATTR-CI-COMPANY_MATTER-externalReference",
+        "occurredOn": "ATTR-CI-COMPANY_MATTER-occurredOn",
+        "disclosedOn": "ATTR-CI-COMPANY_MATTER-disclosedOn",
+        "status": "ATTR-CI-COMPANY_MATTER-status",
+        "factSummary": "ATTR-CI-COMPANY_MATTER-factSummary",
+        "amount": "ATTR-CI-COMPANY_MATTER-amount",
+        "amountMeaning": "ATTR-CI-COMPANY_MATTER-amountMeaning",
+        "currency": "ATTR-CI-COMPANY_MATTER-currency",
+        "amountUnit": "ATTR-CI-COMPANY_MATTER-amountUnit",
+        "disclosedImpact": "ATTR-CI-COMPANY_MATTER-disclosedImpact",
+        "asOf": "ATTR-CI-COMPANY_MATTER-asOf"
+      },
+      "DOCUMENT": {
+        "recordId": "ATTR-CI-DOCUMENT-recordId",
+        "title": "ATTR-CI-DOCUMENT-title",
+        "documentCategory": "ATTR-CI-DOCUMENT-documentCategory",
+        "externalIdentifier": "ATTR-CI-DOCUMENT-externalIdentifier",
+        "publisherText": "ATTR-CI-DOCUMENT-publisherText",
+        "publicationDate": "ATTR-CI-DOCUMENT-publicationDate",
+        "versionLabel": "ATTR-CI-DOCUMENT-versionLabel",
+        "retrievalAddress": "ATTR-CI-DOCUMENT-retrievalAddress",
+        "contentText": "ATTR-CI-DOCUMENT-contentText",
+        "originalFileLocation": "ATTR-CI-DOCUMENT-originalFileLocation"
+      },
+      "RESEARCH_REPORT": {
+        "analysisAsOf": "ATTR-CI-RESEARCH_REPORT-analysisAsOf",
+        "authorText": "ATTR-CI-RESEARCH_REPORT-authorText",
+        "methodVersion": "ATTR-CI-RESEARCH_REPORT-methodVersion",
+        "assumptions": "ATTR-CI-RESEARCH_REPORT-assumptions",
+        "informationGaps": "ATTR-CI-RESEARCH_REPORT-informationGaps",
+        "conclusion": "ATTR-CI-RESEARCH_REPORT-conclusion",
+        "reviewTriggers": "ATTR-CI-RESEARCH_REPORT-reviewTriggers"
+      }
+    },
+    "relationCodeToId": {
+      "R009": "REL-CI-R009",
+      "R010": "REL-CI-R010",
+      "R011": "REL-CI-R011",
+      "R012": "REL-CI-R012",
+      "R013": "REL-CI-R013",
+      "R014": "REL-CI-R014",
+      "R016": "REL-CI-R016",
+      "R017": "REL-CI-R017",
+      "R018": "REL-CI-R018",
+      "R019": "REL-CI-R019",
+      "R020": "REL-CI-R020",
+      "R021": "REL-CI-R021",
+      "R022": "REL-CI-R022",
+      "R023": "REL-CI-R023",
+      "R028": "REL-CI-R028",
+      "R029": "REL-CI-R029",
+      "R030": "REL-CI-R030",
+      "R031": "REL-CI-R031",
+      "R032": "REL-CI-R032",
+      "R033": "REL-CI-R033",
+      "R034": "REL-CI-R034"
+    },
+    "technicalStructures": {
+      "EvidenceReference": "待设计：针对特定实例断言或结论绑定资料、定位及用途；当前对象至资料的记载于关系只提供资料索引，不能证明某条关系。",
+      "RelationFactContext": "待设计：在实例层管理关系适用时间、口径、比例、职务及来源；本轮不在业务对象模型中创建容器或关系属性。",
+      "RuleDerivation": "待接入：使用实例事实与版本化业务规则形成可追溯关系结论；现有静态规则定义或离线检查不能视为已实现自动推理。"
+    },
+    "standards": [
+      {
+        "id": "LAW_COMPANY",
+        "title": "中华人民共和国公司法（2023年修订）",
+        "url": "https://www.samr.gov.cn/xyjgs/flfg/art/2024/art_d4e84936a8a744f8928ac7aec7594345.html",
+        "scope": "公司、股东、控股股东、实际控制人；适用于其规定的中国公司，境外主体另按法域解释。"
+      },
+      {
+        "id": "LAW_CIVIL",
+        "title": "中华人民共和国民法典",
+        "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html",
+        "scope": "自然人、法人、非法人组织、合同；组织不等于法人，法人不等于公司。"
+      },
+      {
+        "id": "CAS33",
+        "title": "企业会计准则第33号——合并财务报表（2014年修订）",
+        "url": "https://www.mof.gov.cn/gkml/caizhengwengao/wg2014/wg201405/201412/t20141217_1168564.htm",
+        "scope": "会计控制与合并范围；不将会计控制自动等同公司法实际控制人认定。"
+      },
+      {
+        "id": "CAS40",
+        "title": "企业会计准则第40号——合营安排",
+        "url": "https://www.mof.gov.cn/gp/xxgkml/hjs/201402/t20140220_2512608.htm",
+        "scope": "共同控制和合营安排；参与人数不是充分条件。"
+      },
+      {
+        "id": "CAS_INTERP3",
+        "title": "企业会计准则解释第3号（财会〔2009〕8号）",
+        "url": "https://www.mofcom.gov.cn/zcfb/zgdwjjmywg/art/2009/art_82703a66a45743c7a976374f21014052.html",
+        "scope": "财政部文件，由商务部转载；经营分部与报告分部，结合第35号准则理解，避免只按2006年原文推断。"
+      },
+      {
+        "id": "CAS31",
+        "title": "企业会计准则第31号——现金流量表",
+        "url": "https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46250.htm",
+        "scope": "现金、现金等价物及现金流量表列报口径。"
+      },
+      {
+        "id": "IFRS8",
+        "title": "IFRS 8 Operating Segments",
+        "url": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-8-operating-segments/",
+        "scope": "分部披露要求及适用范围；不能要求所有非上市样本都具备完整分部披露。"
+      },
+      {
+        "id": "IFRS11",
+        "title": "IFRS 11 Joint Arrangements",
+        "url": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-11-joint-arrangements/",
+        "scope": "共同控制须有相关约定和一致同意条件；不是对整个项目模式的等同映射。"
+      },
+      {
+        "id": "ORG",
+        "title": "W3C Organization Ontology",
+        "url": "https://www.w3.org/TR/vocab-org/",
+        "scope": "组织、组织单元、岗位、成员关系；采用概念区分，不整体照搬ORG模型。"
+      },
+      {
+        "id": "DCMI",
+        "title": "DCMI Metadata Terms",
+        "url": "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/",
+        "scope": "资料标题、发布方、版本及派生来源；获取渠道不等同dcterms:source。"
+      },
+      {
+        "id": "PROV",
+        "title": "W3C PROV-O",
+        "url": "https://www.w3.org/TR/prov-o/",
+        "scope": "资料和事实的派生及责任追溯；研究结论与外部事实分离。"
+      },
+      {
+        "id": "SKOS",
+        "title": "W3C SKOS Reference",
+        "url": "https://www.w3.org/TR/skos-reference/",
+        "scope": "首选名、别名、定义和范围说明；名词相近不直接声明语义等价。"
+      },
+      {
+        "id": "CAS_FORMAT",
+        "title": "2019年度一般企业财务报表格式（财会〔2019〕6号）",
+        "url": "https://kjs.mof.gov.cn/zhengcefabu/201905/t20190510_3254992.htm",
+        "scope": "基础报表项目命名参考，不视为所有法域、行业及年份唯一适用格式。"
+      },
+      {
+        "id": "AUDIT1502",
+        "title": "中国注册会计师审计准则第1502号",
+        "url": "https://m.mof.gov.cn/zcfb/201612/W020161229380915195622.pdf",
+        "scope": "审计意见类型与报告其他事项分开。"
+      }
+    ],
+    "runtimeCapabilities": {
+      "typeInheritance": true,
+      "ordinaryRelationProperties": false,
+      "enumValidation": true,
+      "fixedInstanceDisplayName": true,
+      "automaticEvidenceBinding": false,
+      "automaticHistoricalAnalysis": false,
+      "automaticRelationDerivation": false,
+      "crossFieldBusinessRules": "OFFLINE_CHECKER_NOT_API_ENGINE"
+    },
+    "modelingScope": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+    "logicalTypeMapping": {
+      "Date": "String + valueFormat=date",
+      "URI": "String + valueFormat=uri",
+      "collection": "cardinality.max=N",
+      "analysisRequirement": "业务适用说明；不将分析前条件无条件设为草稿必填"
+    },
+    "counts": {
+      "objects": 9,
+      "relations": 21,
+      "domains": 6,
+      "attributes": 136,
+      "abstractTypes": 1,
+      "referenceAttributes": 21,
+      "scalarAttributes": 115,
+      "relationProperties": 0
+    },
+    "rebuild": {
+      "date": "2026-12-07",
+      "removedObjectIds": [
+        "OBJ-CI-EQUITY_HOLDING",
+        "OBJ-CI-CONTROL_RELATIONSHIP",
+        "OBJ-CI-JOINT_CONTROL_RELATIONSHIP",
+        "OBJ-CI-APPOINTMENT"
+      ],
+      "removedRelationIds": [
+        "REL-CI-R001",
+        "REL-CI-R002",
+        "REL-CI-R003",
+        "REL-CI-R004",
+        "REL-CI-R005",
+        "REL-CI-R006",
+        "REL-CI-R007",
+        "REL-CI-R008",
+        "REL-CI-R024",
+        "REL-CI-R025",
+        "REL-CI-R026",
+        "REL-CI-R027"
+      ],
+      "createsFacts": false,
+      "clearsOldFacts": true,
+      "backupCreated": false,
+      "deferred": [
+        "共同控制组合表达",
+        "关系实例的比例、职务、任期、口径及证据承载",
+        "规则到真实实例关系的推导与冲突处理",
+        "会计控制与公司治理控制的分口径处理"
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "OBJ-CI-PARTY",
+      "name": "主体",
+      "definition": "本轮公司投资研究范围内可独立识别的公司或自然人，可参与持股、控制及公司事项；非公司组织暂不纳入当前模型。",
+      "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+      "boundary": {
+        "includes": "本轮公司投资研究范围内可独立识别的公司或自然人，可参与持股、控制及公司事项；非公司组织暂不纳入当前模型。",
+        "excludes": "不是所有本体对象的总称；不含资料、业务板块、财务数据；此处不是对民事主体法律资格的自动认定。"
+      },
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "isAbstract": true,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-CI-PARTY-recordId"
+        ],
+        "uniqueScope": "同一继承族内",
+        "source": "稳定记录标识；外部身份及语义去重按定义核对",
+        "missingMeaning": "创建实例时提供，不能使用名称代替"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CI-PARTY-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "继承族内稳定唯一的记录编码；兼容现有平台业务标识契约，不替代登记号、资料版本或真实业务去重。 要求：必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "必填"
+        },
+        {
+          "id": "ATTR-CI-REF-R013",
+          "name": "公司事项",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-COMPANY_MATTER"
+          ],
+          "relationRef": "REL-CI-R013",
+          "valueSemantics": "主体—涉及→公司事项。源公司或自然人是目标公司事项明确涉及的主体；本关系只表达主体与事项之间的关联。 不在连线上保存参与身份、责任、金额或时间明细；关联不独立证明责任、因果或逐方配对。当前阶段不新增事实模型。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R016",
+          "name": "已发布资料",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-DOCUMENT"
+          ],
+          "relationRef": "REL-CI-R016",
+          "valueSemantics": "主体—发布→资料。经核实的公司或自然人作为发布者发布该资料内容版本；发布者、作者、上传者和网站运营者不自动等同。 网站运营方、上传者、作者与发布者可能不同；未解析时保留发布者原文。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R023",
+          "name": "相关资料",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-DOCUMENT"
+          ],
+          "relationRef": "REL-CI-R023",
+          "valueSemantics": "主体—记载于→资料。资料内容版本记载与该主体有关的身份、数据或业务事实；本关系只提供资料索引。 仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R032",
+          "name": "持股公司",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-COMPANY"
+          ],
+          "relationRef": "REL-CI-R032",
+          "valueSemantics": "由源主体出向持股关系派生的目标公司集合；只读，不单独保存引用事实。公司继承后表示对外持股公司，目标公司的股东由入向关系查询。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R033",
+          "name": "控制公司",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-COMPANY"
+          ],
+          "relationRef": "REL-CI-R033",
+          "valueSemantics": "由源主体出向控制关系派生的目标公司集合；不自行计算控制结论。控制该主体的其他主体由入向关系查询，不维护镜像连线。",
+          "termRefs": []
+        }
+      ],
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [],
+      "completeness": "draft",
+      "status": "active",
+      "owner": "公司投资研究建模",
+      "source": [
+        "investment-v0.3.0"
+      ],
+      "changeReason": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+      "revision": 1,
+      "graph": {
+        "x": 40,
+        "y": 40
+      },
+      "businessIdentitySemantics": "继承族内共享稳定记录标识；公司以登记身份、自然人以经核验的公开身份区分。",
+      "positiveExample": "一名自然人或一家公司通过其具体类型登记。",
+      "counterExample": "某份年报、某个业务板块。",
+      "standardRefs": [
+        "LAW_CIVIL",
+        "ORG"
+      ]
+    },
+    {
+      "id": "OBJ-CI-COMPANY",
+      "name": "公司",
+      "definition": "依适用法域公司制度设立、具有可核验公司身份的组织；首版的主要研究对象。",
+      "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+      "boundary": {
+        "includes": "依适用法域公司制度设立、具有可核验公司身份的组织；首版的主要研究对象。",
+        "excludes": "企业并非都为公司；分公司、部门和集团合并范围不作为新的公司法人登记；境外法律形式按本国制度解释。"
+      },
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "isAbstract": false,
+      "parentTypeId": "OBJ-CI-PARTY",
+      "lifecycle": "ACTIVE",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [],
+        "uniqueScope": "同一继承族内",
+        "source": "稳定记录标识；外部身份及语义去重按定义核对",
+        "missingMeaning": "创建实例时提供，不能使用名称代替"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CI-ORGANIZATION-officialName",
+          "name": "正式名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "登记或设立依据中的名称；曾用名与简称另存。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填",
+          "displayAsName": true
+        },
+        {
+          "id": "ATTR-CI-ORGANIZATION-registrationJurisdiction",
+          "name": "登记法域",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "说明适用登记制度；不强制所有组织有相同法域编码。 要求：有登记则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有登记则填"
+        },
+        {
+          "id": "ATTR-CI-ORGANIZATION-registrationScheme",
+          "name": "登记体系",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "统一社会信用代码、当地公司登记等具体体系。 要求：有登记号则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有登记号则填"
+        },
+        {
+          "id": "ATTR-CI-ORGANIZATION-registrationNumber",
+          "name": "登记号",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与法域、体系成组；中国编码不强加给境外组织。 要求：有则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有则填"
+        },
+        {
+          "id": "ATTR-CI-ORGANIZATION-formerNames",
+          "name": "曾用名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "同一身份的历史名称；重要名称变更另有适用时间。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String[]",
+          "businessRequirement": "可选"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-legalForm",
+          "name": "公司法律形式",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "按登记法域保存具体形式；不以公司简称代替。 要求：有则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有则填"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-incorporationDate",
+          "name": "成立日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "适用日历下的确切日期；部分日期保留精度。 要求：有则填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "有则填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-registrationStatus",
+          "name": "登记状态",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "保留当地登记机关的状态及截至日；经营状态另行解释。 要求：有依据则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有依据则填"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-businessDescription",
+          "name": "主营业务说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "说明披露的主要业务，不包括未经标注的研究判断。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-industryScheme",
+          "name": "行业分类体系",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与分类版本、代码对应；首版只结构化一套主分类。 要求：有行业代码则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有行业代码则填"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-industryVersion",
+          "name": "行业分类版本",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "采用明确有效版本，不只存裸代码。 要求：代码依赖版本则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "代码依赖版本则填"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-industryCode",
+          "name": "主要行业代码",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "在所选分类体系中的代码。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "可选"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-industryName",
+          "name": "主要行业名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "所选分类名称；原披露可另作为证据。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "可选"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-listingDescription",
+          "name": "上市情况说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "文本概况；上市、挂牌及具体证券代码不互相替代。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "可选",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-profileAsOf",
+          "name": "信息截至日",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "整组概况的说明时点；不代替每个字段的生效或观察时间。 要求：分析前必填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "分析前必填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-shortName",
+          "name": "公司简称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "便于检索的公开简称；与正式名称及曾用名称区分，不作为唯一身份依据。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "可选"
+        },
+        {
+          "id": "ATTR-CI-COMPANY-registeredAddress",
+          "name": "注册地址",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "登记材料载明的住所或注册地址；不自动等同总部、办公地址或实际经营地。 要求：有则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有则填"
+        },
+        {
+          "id": "ATTR-CI-REF-R009",
+          "name": "业务板块",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-BUSINESS_SEGMENT"
+          ],
+          "relationRef": "REL-CI-R009",
+          "valueSemantics": "公司—包含→业务板块。源报告公司包含本套业务划分中的目标板块；板块可以是披露分类或研究分类，不因此成为行政部门。 集团口径板块关联报告母公司，不据此推导母公司实际提供每项产品。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R010",
+          "name": "财务报表数据",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-FINANCIAL_DATA"
+          ],
+          "relationRef": "REL-CI-R010",
+          "valueSemantics": "公司—具有→财务报表数据。源公司是目标财务报表数据的报告主体；数据的合并范围、报告期间、准则及版本分别限定，不据此认定发布者。 合并范围与报告主体公司分别解释，不新建虚构集团公司。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R018",
+          "name": "研究报告",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-RESEARCH_REPORT"
+          ],
+          "relationRef": "REL-CI-R018",
+          "valueSemantics": "公司—关联→研究报告。源公司是目标研究报告的主要研究对象；不表示公司撰写或发布该报告。 多公司行业报告作为后续扩展，不把多公司挤进此首版定义。",
+          "termRefs": []
+        }
+      ],
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [],
+      "completeness": "draft",
+      "status": "active",
+      "owner": "公司投资研究建模",
+      "source": [
+        "investment-v0.3.0"
+      ],
+      "changeReason": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+      "revision": 1,
+      "graph": {
+        "x": 350,
+        "y": 340
+      },
+      "businessIdentitySemantics": "登记法域、登记体系及登记号组合核验公司身份；不同业务身份复用同一公司标识。",
+      "positiveExample": "一家中国有限责任公司或有明确境外公司身份的组织。",
+      "counterExample": "合伙企业、契约型基金、集团合并范围。",
+      "standardRefs": [
+        "LAW_COMPANY",
+        "LAW_CIVIL"
+      ]
+    },
+    {
+      "id": "OBJ-CI-NATURAL_PERSON",
+      "name": "自然人",
+      "definition": "可被独立识别的个人；首版只采集与公司研究有关的公开身份及履历。",
+      "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+      "boundary": {
+        "includes": "可被独立识别的个人；首版只采集与公司研究有关的公开身份及履历。",
+        "excludes": "人员是业务称呼；股东、董事、法定代表人是关系中的身份，不另造同一个人的副本。"
+      },
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "isAbstract": false,
+      "parentTypeId": "OBJ-CI-PARTY",
+      "lifecycle": "ACTIVE",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [],
+        "uniqueScope": "同一继承族内",
+        "source": "稳定记录标识；外部身份及语义去重按定义核对",
+        "missingMeaning": "创建实例时提供，不能使用名称代替"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CI-NATURAL_PERSON-name",
+          "name": "姓名",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "公开姓名；不为去重额外要求私人敏感身份信息。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填",
+          "displayAsName": true
+        },
+        {
+          "id": "ATTR-CI-NATURAL_PERSON-aliases",
+          "name": "公开别名",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "只保存可佐证的公开别名。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String[]",
+          "businessRequirement": "可选"
+        },
+        {
+          "id": "ATTR-CI-NATURAL_PERSON-biography",
+          "name": "公开履历",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "保留披露内容及适用时间，评价进入研究报告。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "可选",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-REF-R034",
+          "name": "任职公司",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-COMPANY"
+          ],
+          "relationRef": "REL-CI-R034",
+          "valueSemantics": "由自然人出向任职于关系派生的公司集合；公司人员由入向关系查询。集合不承载职务与任期明细。",
+          "termRefs": []
+        }
+      ],
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [],
+      "completeness": "draft",
+      "status": "active",
+      "owner": "公司投资研究建模",
+      "source": [
+        "investment-v0.3.0"
+      ],
+      "changeReason": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+      "revision": 1,
+      "graph": {
+        "x": 660,
+        "y": 40
+      },
+      "businessIdentitySemantics": "内部稳定标识及公开身份佐证；姓名相同不自动合并。",
+      "positiveExample": "有公开任职依据的一名董事。",
+      "counterExample": "一家法人机构、董事这个职位名称。",
+      "standardRefs": [
+        "LAW_CIVIL"
+      ]
+    },
+    {
+      "id": "OBJ-CI-BUSINESS_SEGMENT",
+      "name": "业务板块",
+      "definition": "在一家公司明确划分体系和口径版本下、用于描述其业务组成的一个经营分析单元。",
+      "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+      "boundary": {
+        "includes": "在一家公司明确划分体系和口径版本下、用于描述其业务组成的一个经营分析单元。",
+        "excludes": "项目分析概念，不默认等同经营分部或报告分部；产品、地区分类及研究者自定义分类分开，不能全部相加。"
+      },
+      "domainId": "TM-b15ab9da-a57e-539e-bcbd-f4f26a42b5d7",
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-CI-BUSINESS_SEGMENT-recordId"
+        ],
+        "uniqueScope": "同一继承族内",
+        "source": "稳定记录标识；外部身份及语义去重按定义核对",
+        "missingMeaning": "创建实例时提供，不能使用名称代替"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "继承族内稳定唯一的记录编码；兼容现有平台业务标识契约，不替代登记号、资料版本或真实业务去重。 要求：必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "必填"
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-name",
+          "name": "板块名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "保留来源披露名称或标注研究者名称。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填",
+          "displayAsName": true
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-classificationKind",
+          "name": "划分类型",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "经营分部、报告分部、产品服务类别、地区类别、研究分类等独立取值。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "分析前必填",
+          "allowedValues": [
+            {
+              "code": "OPERATING_SEGMENT",
+              "meaning": "经营分部",
+              "deprecated": false
+            },
+            {
+              "code": "REPORTABLE_SEGMENT",
+              "meaning": "报告分部",
+              "deprecated": false
+            },
+            {
+              "code": "PRODUCT_SERVICE_CATEGORY",
+              "meaning": "产品服务类别",
+              "deprecated": false
+            },
+            {
+              "code": "GEOGRAPHIC_CATEGORY",
+              "meaning": "地区类别",
+              "deprecated": false
+            },
+            {
+              "code": "RESEARCH_CATEGORY",
+              "meaning": "研究分类",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER_DISCLOSED",
+              "meaning": "其他明确披露分类",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-classificationScheme",
+          "name": "划分体系",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "同一公司可有产品与地区等多套体系；不混合汇总。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-classificationOrigin",
+          "name": "划分依据",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "公司披露或研究划分；研究者重分类须在研究报告说明。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "分析前必填",
+          "allowedValues": [
+            {
+              "code": "DISCLOSED",
+              "meaning": "公司披露",
+              "deprecated": false
+            },
+            {
+              "code": "RESEARCH_DEFINED",
+              "meaning": "研究划分",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-scopeDescription",
+          "name": "业务范围",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "包含与排除哪些业务。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-scopeVersion",
+          "name": "口径版本",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "边界实质变化保留版本和映射。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-productsServices",
+          "name": "主要产品与服务",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "名称列表不与另一组收入数组按序配对。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String[]",
+          "businessRequirement": "可选"
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-revenueMechanism",
+          "name": "收入形成机制",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "销售、订阅、佣金等实际收入机制，非未经验证的盈利能力判断。 要求：有资料则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有资料则填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-marketDescription",
+          "name": "市场与客户说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "有来源的经营描述；集中度精确计算需扩展。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "可选",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-BUSINESS_SEGMENT-resourcesDescription",
+          "name": "经营资源说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "产能、设施、研发等原文摘要，不能代替设施级结构化记录。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "可选",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-REF-R011",
+          "name": "经营数据",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-SEGMENT_DATA"
+          ],
+          "relationRef": "REL-CI-R011",
+          "valueSemantics": "业务板块—具有→板块经营数据。源业务板块对应目标期间经营数据；数据的期间、划分体系和板块口径版本另行限定。 ",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R014",
+          "name": "影响事项",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-COMPANY_MATTER"
+          ],
+          "relationRef": "REL-CI-R014",
+          "valueSemantics": "业务板块—受影响于→公司事项。源业务板块受到目标公司事项的影响，须有明确披露依据；尚未证实的推测保存在研究报告中。 研究者推测的影响在研究报告中表述，不静默作为已发生事实。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R028",
+          "name": "相关资料",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-DOCUMENT"
+          ],
+          "relationRef": "REL-CI-R028",
+          "valueSemantics": "业务板块—记载于→资料。资料内容版本记载与该业务板块有关的身份、数据或业务事实；本关系只提供资料索引。 仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+          "termRefs": []
+        }
+      ],
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [],
+      "completeness": "draft",
+      "status": "active",
+      "owner": "公司投资研究建模",
+      "source": [
+        "investment-v0.3.0"
+      ],
+      "changeReason": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+      "revision": 1,
+      "graph": {
+        "x": 40,
+        "y": 640
+      },
+      "businessIdentitySemantics": "所属公司＋划分体系＋板块标识＋口径版本；同名跨公司不合并。",
+      "positiveExample": "公司年报产品分类中的云服务业务；明确标注为经营分部的披露单元。",
+      "counterExample": "一家子公司作为法人身份；一个业务部门被直接认作会计经营分部。",
+      "standardRefs": [
+        "CAS_INTERP3",
+        "IFRS8"
+      ]
+    },
+    {
+      "id": "OBJ-CI-FINANCIAL_DATA",
+      "name": "财务报表数据",
+      "definition": "一家公司在明确报告期间、报表范围、会计准则、列报币种及资料版本下的一组选定财务报表数值与必要口径说明。",
+      "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+      "boundary": {
+        "includes": "一家公司在明确报告期间、报表范围、会计准则、列报币种及资料版本下的一组选定财务报表数值与必要口径说明。",
+        "excludes": "数据不是年报或财务报告文件本身；不把一组摘要等同完整报表；披露原值、重述值和计算指标分层。"
+      },
+      "domainId": "TM-16e4a481-e817-5c80-a462-0a8fe9712b68",
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-CI-FINANCIAL_DATA-recordId"
+        ],
+        "uniqueScope": "同一继承族内",
+        "source": "稳定记录标识；外部身份及语义去重按定义核对",
+        "missingMeaning": "创建实例时提供，不能使用名称代替"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "继承族内稳定唯一的记录编码；兼容现有平台业务标识契约，不替代登记号、资料版本或真实业务去重。 要求：必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "必填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-periodStart",
+          "name": "报告期间开始日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "收入、利润、现金流采用该期间。 要求：分析前必填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "分析前必填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-periodEnd",
+          "name": "报告期间结束日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "资产负债字段为该期末时点。 要求：分析前必填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "分析前必填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-periodKind",
+          "name": "期间口径",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "年度、年初至报告期末累计、独立季度等明确口径；半年度与第二季度不同。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "分析前必填",
+          "allowedValues": [
+            {
+              "code": "ANNUAL",
+              "meaning": "年度",
+              "deprecated": false
+            },
+            {
+              "code": "YEAR_TO_DATE",
+              "meaning": "年初至报告期末累计",
+              "deprecated": false
+            },
+            {
+              "code": "STANDALONE_QUARTER",
+              "meaning": "独立季度",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER_DEFINED",
+              "meaning": "其他明确期间",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-scopeKind",
+          "name": "报表范围",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "先区分合并与个别主体报表；个别或单体为范围描述，不无条件声明等同IAS27的Separate Financial Statements，具体按适用准则说明。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "分析前必填",
+          "allowedValues": [
+            {
+              "code": "CONSOLIDATED",
+              "meaning": "合并财务报表",
+              "deprecated": false
+            },
+            {
+              "code": "INDIVIDUAL_ENTITY",
+              "meaning": "个别（单体）财务报表",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-scopeDescription",
+          "name": "合并范围及可比性说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "用于跨期可比性判断。 要求：有变化必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有变化必填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-accountingStandard",
+          "name": "会计准则",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "明确准则体系及必要版本。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-dataVersion",
+          "name": "数据版本",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "原始、更正或重述；不能覆盖旧值。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-currency",
+          "name": "币种",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "金额原币；折算记录单独保留方法与汇率日。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-amountUnit",
+          "name": "金额单位",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "元、千元、万元等统一换算后比较。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "分析前必填",
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "meaning": "1（基本货币单位）",
+              "deprecated": false
+            },
+            {
+              "code": "THOUSAND",
+              "meaning": "1000",
+              "deprecated": false
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "meaning": "10000",
+              "deprecated": false
+            },
+            {
+              "code": "MILLION",
+              "meaning": "1000000",
+              "deprecated": false
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "meaning": "100000000",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-revenue",
+          "name": "营业收入",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "银行等特殊行业启用模板，缺值不代填0。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-costOfRevenue",
+          "name": "营业成本",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与收入同口径才计算毛利率。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-operatingProfit",
+          "name": "营业利润",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "不能直接当EBIT或EBITDA。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-netProfit",
+          "name": "净利润",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与归母净利润分开。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-profitAttributableToOwnersOfParent",
+          "name": "归属于母公司所有者的净利润",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "不可与总净利润混用于股东回报指标。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-operatingCashFlow",
+          "name": "经营活动产生的现金流量净额",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与净利润同期间、同范围比较。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-cashPaidForLongTermAssetAcquisition",
+          "name": "购建固定资产、无形资产和其他长期资产支付的现金",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "按适用现金流量表的该项实际支付金额保存；不可无条件等同所有资本性支出，也不是FCFF。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-totalAssets",
+          "name": "总资产",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "期末存量。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-totalLiabilities",
+          "name": "总负债",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "不等同有息债务。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-totalEquity",
+          "name": "所有者权益合计",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与资产负债做口径内勾稽。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-monetaryFunds",
+          "name": "货币资金",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "货币资金报表项目；与期末现金及现金等价物余额分别保存，不据此直接认定可用现金。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-cashAndCashEquivalentsAtEnd",
+          "name": "期末现金及现金等价物余额",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "不与货币资金字段合并。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-restrictedFunds",
+          "name": "受限资金",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "明确是货币资金子集还是其他范围，不重复扣减。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-interestBearingDebtDueWithinOneYear",
+          "name": "一年内到期的有息债务",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "项目分析指标，未必是报表单列项目；披露值或派生值须区分，组成、期限、租赁纳入政策与公式明确，避免重复计算。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-interestBearingDebtDueAfterOneYear",
+          "name": "一年后到期的有息债务",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "项目分析指标，未必是报表单列项目；披露值或派生值须区分，组成、期限、租赁纳入政策与公式明确，避免重复计算。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-accountsReceivable",
+          "name": "应收账款",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "原值与净额口径明确。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-inventory",
+          "name": "存货",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "无此业务与未披露分开标记。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-auditOpinion",
+          "name": "审计意见类型",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "无保留、保留、否定或无法表示意见等适用分类；审计状态另存，未审计不是意见类型。 要求：有审计则填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "有审计则填",
+          "allowedValues": [
+            {
+              "code": "UNMODIFIED",
+              "meaning": "无保留意见",
+              "deprecated": false
+            },
+            {
+              "code": "QUALIFIED",
+              "meaning": "保留意见",
+              "deprecated": false
+            },
+            {
+              "code": "ADVERSE",
+              "meaning": "否定意见",
+              "deprecated": false
+            },
+            {
+              "code": "DISCLAIMER",
+              "meaning": "无法表示意见",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-auditorNames",
+          "name": "审计机构披露名称",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "只表示披露名称；首版不建立审计机构网络。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String[]",
+          "businessRequirement": "可选"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-auditStatus",
+          "name": "审计状态",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "已审计、已审阅、未经审计等；不与审计意见、强调事项混为同一枚举。 要求：有则填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "有则填",
+          "allowedValues": [
+            {
+              "code": "AUDITED",
+              "meaning": "已审计",
+              "deprecated": false
+            },
+            {
+              "code": "REVIEWED",
+              "meaning": "已审阅",
+              "deprecated": false
+            },
+            {
+              "code": "UNAUDITED",
+              "meaning": "未经审计",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-otherAuditMatters",
+          "name": "审计报告其他事项说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "强调事项、持续经营相关重大不确定性、关键审计事项等按原文分清性质。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "可选",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-currentAssets",
+          "name": "流动资产合计",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "该报表期末流动资产，未按流动性分类的样本不强填。 要求：有披露且适用则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露且适用则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-currentLiabilities",
+          "name": "流动负债合计",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "该报表期末流动负债，与流动资产同范围；不等同一年内到期有息债务。 要求：有披露且适用则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露且适用则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-equityAttributableToOwnersOfParent",
+          "name": "归属于母公司所有者权益合计",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "合并报表期末归母权益；不与全部所有者权益混用，ROE仍需同口径平均权益。 要求：有披露且适用则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露且适用则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-investingCashFlow",
+          "name": "投资活动产生的现金流量净额",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "该期间投资活动现金净流量，不等同长期资产购建支付额。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-financingCashFlow",
+          "name": "筹资活动产生的现金流量净额",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "该期间筹资活动现金净流量，不等同借款净增加额。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-interestExpense",
+          "name": "利息费用",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "按财务报表或附注明确披露的利息费用口径；不当作现金支付利息或全部财务费用。 要求：有披露且适用则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露且适用则填"
+        },
+        {
+          "id": "ATTR-CI-FINANCIAL_DATA-measurementBasisDescription",
+          "name": "数据口径说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "逐项用字段名说明受限资金范围、应收原值或净额、有息债务组成、期限、租赁政策以及披露值或计算值；计算值须附公式及输入来源，不以笼统备注替代口径。 要求：需要限定则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "需要限定则填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-REF-R012",
+          "name": "板块经营数据",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-SEGMENT_DATA"
+          ],
+          "relationRef": "REL-CI-R012",
+          "valueSemantics": "财务报表数据—对照→板块经营数据。源财务报表数据版本与目标板块经营数据进行口径核对；关联不代表已勾稽成功或数值相等。 公司、期间、范围、币种单位、版本相容；不强制所有分类收入之和等于合并收入。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R029",
+          "name": "相关资料",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-DOCUMENT"
+          ],
+          "relationRef": "REL-CI-R029",
+          "valueSemantics": "财务报表数据—记载于→资料。资料内容版本记载与该财务报表数据有关的身份、数据或业务事实；本关系只提供资料索引。 仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+          "termRefs": []
+        }
+      ],
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [],
+      "completeness": "draft",
+      "status": "active",
+      "owner": "公司投资研究建模",
+      "source": [
+        "investment-v0.3.0"
+      ],
+      "changeReason": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+      "revision": 1,
+      "graph": {
+        "x": 660,
+        "y": 640
+      },
+      "businessIdentitySemantics": "报告公司＋报告期间＋报表范围＋准则＋币种单位＋数据版本；一个来源版本不是公司的新身份。",
+      "positiveExample": "某公司某年度合并报表中选取的收入、利润及期末资产负债数据。",
+      "counterExample": "一份PDF年报；把合并与单体数据混成一条。",
+      "standardRefs": [
+        "CAS33",
+        "CAS31",
+        "CAS_FORMAT",
+        "AUDIT1502"
+      ]
+    },
+    {
+      "id": "OBJ-CI-SEGMENT_DATA",
+      "name": "板块经营数据",
+      "definition": "一个业务板块在明确期间、划分体系、范围及数据版本下的选定经营数值。",
+      "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+      "boundary": {
+        "includes": "一个业务板块在明确期间、划分体系、范围及数据版本下的选定经营数值。",
+        "excludes": "经营分部数据只是其中一种；分部利润不自动等于毛利或营业利润；不同划分体系不得混加。"
+      },
+      "domainId": "TM-b15ab9da-a57e-539e-bcbd-f4f26a42b5d7",
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-CI-SEGMENT_DATA-recordId"
+        ],
+        "uniqueScope": "同一继承族内",
+        "source": "稳定记录标识；外部身份及语义去重按定义核对",
+        "missingMeaning": "创建实例时提供，不能使用名称代替"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "继承族内稳定唯一的记录编码；兼容现有平台业务标识契约，不替代登记号、资料版本或真实业务去重。 要求：必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "必填"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-periodStart",
+          "name": "期间开始",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "不把历年数值覆盖在板块静态身份上。 要求：分析前必填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "分析前必填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-periodEnd",
+          "name": "期间结束",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与所对照财务摘要期间一致。 要求：分析前必填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "分析前必填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-periodKind",
+          "name": "期间口径",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "明确累计或单季。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "分析前必填",
+          "allowedValues": [
+            {
+              "code": "ANNUAL",
+              "meaning": "年度",
+              "deprecated": false
+            },
+            {
+              "code": "YEAR_TO_DATE",
+              "meaning": "年初至报告期末累计",
+              "deprecated": false
+            },
+            {
+              "code": "STANDALONE_QUARTER",
+              "meaning": "独立季度",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER_DEFINED",
+              "meaning": "其他明确期间",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-scopeVersion",
+          "name": "板块口径版本",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与板块和披露对齐。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-dataVersion",
+          "name": "数据版本",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "保留调整前后版本。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-currency",
+          "name": "币种",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "金额单位统一才汇总。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-amountUnit",
+          "name": "金额单位",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "统一转换后比较。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "分析前必填",
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "meaning": "1（基本货币单位）",
+              "deprecated": false
+            },
+            {
+              "code": "THOUSAND",
+              "meaning": "1000",
+              "deprecated": false
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "meaning": "10000",
+              "deprecated": false
+            },
+            {
+              "code": "MILLION",
+              "meaning": "1000000",
+              "deprecated": false
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "meaning": "100000000",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-externalRevenue",
+          "name": "对外收入",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与分部间收入区分。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-intersegmentRevenue",
+          "name": "分部间收入",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "不能再与公司合并收入直接相加。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "可选"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-reportedSegmentProfit",
+          "name": "披露的板块利润指标",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "披露的毛利、营业利润或调整利润等一项明确利润指标，必须同时填写板块利润指标口径；多种指标不能相加或覆盖。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-profitDefinition",
+          "name": "板块利润指标口径",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "毛利、营业利润、调整利润等分开。 要求：有利润必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有利润必填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-reconciliation",
+          "name": "与公司口径差异说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "抵销、未分配项目、类别不穷尽等；不强制所有板块相加等于公司收入。 要求：无法勾稽必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "无法勾稽必填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-SEGMENT_DATA-costOfRevenue",
+          "name": "板块营业成本",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "明确披露口径的板块营业成本；不为补齐毛利率而反推或分摊，只有与收入同范围时才能计算毛利。 要求：有披露则填。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "有披露则填"
+        },
+        {
+          "id": "ATTR-CI-REF-R030",
+          "name": "相关资料",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-DOCUMENT"
+          ],
+          "relationRef": "REL-CI-R030",
+          "valueSemantics": "板块经营数据—记载于→资料。资料内容版本记载与该板块经营数据有关的身份、数据或业务事实；本关系只提供资料索引。 仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+          "termRefs": []
+        }
+      ],
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [],
+      "completeness": "draft",
+      "status": "active",
+      "owner": "公司投资研究建模",
+      "source": [
+        "investment-v0.3.0"
+      ],
+      "changeReason": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+      "revision": 1,
+      "graph": {
+        "x": 350,
+        "y": 640
+      },
+      "businessIdentitySemantics": "业务板块＋期间＋划分体系和口径版本＋币种单位＋数据版本。",
+      "positiveExample": "某产品业务的年度对外收入及同口径毛利。",
+      "counterExample": "把地区收入与产品收入再次合计；把调整后分部利润视为毛利。",
+      "standardRefs": [
+        "CAS_INTERP3",
+        "IFRS8"
+      ]
+    },
+    {
+      "id": "OBJ-CI-COMPANY_MATTER",
+      "name": "公司事项",
+      "definition": "与一家或多家公司有关、具有可识别事项或程序身份、可按日期跟踪的一项交易、法律程序或经营变化。",
+      "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+      "boundary": {
+        "includes": "与一家或多家公司有关、具有可识别事项或程序身份、可按日期跟踪的一项交易、法律程序或经营变化。",
+        "excludes": "并非每项事项都是负面风险；研究重要性不自动等同法规重大性；不合并同纠纷的不同审级程序。"
+      },
+      "domainId": "TM-9a40a7b0-a763-5194-b810-69bb95fd252c",
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-CI-COMPANY_MATTER-recordId"
+        ],
+        "uniqueScope": "同一继承族内",
+        "source": "稳定记录标识；外部身份及语义去重按定义核对",
+        "missingMeaning": "创建实例时提供，不能使用名称代替"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "继承族内稳定唯一的记录编码；兼容现有平台业务标识契约，不替代登记号、资料版本或真实业务去重。 要求：必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "必填"
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-name",
+          "name": "事项名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "中性描述已知事项。 要求：必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "必填",
+          "displayAsName": true
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-kind",
+          "name": "事项类别",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "融资、并购、担保、诉讼、处罚、经营变化、环境社会或其他明确类别。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "分析前必填",
+          "allowedValues": [
+            {
+              "code": "FINANCING",
+              "meaning": "融资",
+              "deprecated": false
+            },
+            {
+              "code": "CAPITAL_TRANSACTION",
+              "meaning": "资本交易",
+              "deprecated": false
+            },
+            {
+              "code": "LEGAL_PROCEEDING",
+              "meaning": "法律程序",
+              "deprecated": false
+            },
+            {
+              "code": "REGULATORY_ACTION",
+              "meaning": "监管事项",
+              "deprecated": false
+            },
+            {
+              "code": "BUSINESS_CHANGE",
+              "meaning": "经营变化",
+              "deprecated": false
+            },
+            {
+              "code": "ENVIRONMENTAL_SOCIAL",
+              "meaning": "环境社会事件",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER_IDENTIFIED",
+              "meaning": "其他已识别事项",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-externalReference",
+          "name": "外部编号",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "案号、公告或协议编号；同编号不自动证明同一事实粒度。 要求：有则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有则填"
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-occurredOn",
+          "name": "发生日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "部分日期原文保留，不伪造精度。 要求：有完整日期则填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "有完整日期则填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-disclosedOn",
+          "name": "披露日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "区别于发生、生效和采集时间。 要求：分析前必填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "分析前必填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-status",
+          "name": "已披露进展",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "明确进展语义；不同类别不强套同一法律状态机。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-factSummary",
+          "name": "事项事实说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "说明哪一项交易、程序或经营变化及分类依据，保留指控、调查、决定、执行的区别；不预判责任或把多个独立事项混为一条。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-amount",
+          "name": "披露金额",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "此事项摘要选取的一项披露金额，须同时注明性质、币种和单位；多项不同性质金额不得强塞同一值，需要逐项使用时扩展金额明细。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "Decimal",
+          "businessRequirement": "可选"
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-amountMeaning",
+          "name": "金额性质",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "额度、实际流入、交易对价、索赔额、处罚额、担保限额或其他明确性质。 要求：有金额必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "有金额必填",
+          "allowedValues": [
+            {
+              "code": "FACILITY_LIMIT",
+              "meaning": "融资额度",
+              "deprecated": false
+            },
+            {
+              "code": "ACTUAL_PROCEEDS",
+              "meaning": "实际取得资金",
+              "deprecated": false
+            },
+            {
+              "code": "CONSIDERATION",
+              "meaning": "交易对价",
+              "deprecated": false
+            },
+            {
+              "code": "CLAIMED_AMOUNT",
+              "meaning": "索赔金额",
+              "deprecated": false
+            },
+            {
+              "code": "PENALTY",
+              "meaning": "处罚金额",
+              "deprecated": false
+            },
+            {
+              "code": "GUARANTEE_LIMIT",
+              "meaning": "担保限额",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER_DEFINED",
+              "meaning": "其他明确金额性质",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-currency",
+          "name": "币种",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与倍率成组。 要求：有金额必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有金额必填"
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-amountUnit",
+          "name": "金额单位",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "不直接跨币相加。 要求：有金额必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "有金额必填",
+          "allowedValues": [
+            {
+              "code": "ONE",
+              "meaning": "1（基本货币单位）",
+              "deprecated": false
+            },
+            {
+              "code": "THOUSAND",
+              "meaning": "1000",
+              "deprecated": false
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "meaning": "10000",
+              "deprecated": false
+            },
+            {
+              "code": "MILLION",
+              "meaning": "1000000",
+              "deprecated": false
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "meaning": "100000000",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-disclosedImpact",
+          "name": "披露的事项影响",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "与研究者推测的影响区分。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "可选",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-COMPANY_MATTER-asOf",
+          "name": "进展信息截至日",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "后续变化不覆盖旧证据；历史回看需保留变更记录。 要求：分析前必填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "分析前必填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-REF-R031",
+          "name": "相关资料",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-DOCUMENT"
+          ],
+          "relationRef": "REL-CI-R031",
+          "valueSemantics": "公司事项—记载于→资料。资料内容版本记载与该公司事项有关的身份、数据或业务事实；本关系只提供资料索引。 仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+          "termRefs": []
+        }
+      ],
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [],
+      "completeness": "draft",
+      "status": "active",
+      "owner": "公司投资研究建模",
+      "source": [
+        "investment-v0.3.0"
+      ],
+      "changeReason": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+      "revision": 1,
+      "graph": {
+        "x": 970,
+        "y": 640
+      },
+      "businessIdentitySemantics": "外部事项或程序标识＋事实粒度；无外部编号时使用参与范围、日期和资料佐证核验。",
+      "positiveExample": "一项融资、一项诉讼程序、一次产品召回。",
+      "counterExample": "公司风险较高这个研究判断；一份公告本身。",
+      "standardRefs": [
+        "LAW_COMPANY",
+        "PROV"
+      ]
+    },
+    {
+      "id": "OBJ-CI-DOCUMENT",
+      "name": "资料",
+      "definition": "具有可识别内容和版本、能够被定位及引用的信息材料；首版包括报告、公告、网页材料和数据文件。",
+      "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+      "boundary": {
+        "includes": "具有可识别内容和版本、能够被定位及引用的信息材料；首版包括报告、公告、网页材料和数据文件。",
+        "excludes": "资料不是获取渠道或URL；证据是资料片段相对于某项事实或判断所起的作用，不能因被收录就认定可靠。"
+      },
+      "domainId": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db",
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-CI-DOCUMENT-recordId"
+        ],
+        "uniqueScope": "同一继承族内",
+        "source": "稳定记录标识；外部身份及语义去重按定义核对",
+        "missingMeaning": "创建实例时提供，不能使用名称代替"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CI-DOCUMENT-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "继承族内稳定唯一的记录编码；兼容现有平台业务标识契约，不替代登记号、资料版本或真实业务去重。 要求：必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "必填"
+        },
+        {
+          "id": "ATTR-CI-DOCUMENT-title",
+          "name": "标题",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "valueSemantics": "资料本身的标题，不以获取网站名称代替。 要求：必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "必填",
+          "displayAsName": true
+        },
+        {
+          "id": "ATTR-CI-DOCUMENT-contentText",
+          "name": "资料内容",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "当前资料版本的正文或可核对的原文提取文本；保留段落和必要页码，不用摘要、标题、网址或研究者结论替代。PDF、图片、表格等原始载体通过原件存放位置回查。 要求：正文与原件至少一项。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "正文与原件至少一项",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-DOCUMENT-originalFileLocation",
+          "name": "原件存放位置",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "已留存的PDF、Word、图片或数据文件的内部存储URI或文件URI；区别于可能变化的外部来源地址。当前只保存位置，不代表平台已提供上传、对象存储或OCR。 要求：正文与原件至少一项。",
+          "termRefs": [],
+          "logicalType": "URI",
+          "businessRequirement": "正文与原件至少一项",
+          "valueFormat": "uri"
+        },
+        {
+          "id": "ATTR-CI-DOCUMENT-documentCategory",
+          "name": "资料类别",
+          "dataType": "Enumeration",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "年度报告、公告、登记材料、研究报告、网页材料、数据文件等。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "Enum",
+          "businessRequirement": "分析前必填",
+          "allowedValues": [
+            {
+              "code": "ANNUAL_REPORT",
+              "meaning": "年度报告",
+              "deprecated": false
+            },
+            {
+              "code": "ANNOUNCEMENT",
+              "meaning": "公告",
+              "deprecated": false
+            },
+            {
+              "code": "REGISTRATION",
+              "meaning": "登记材料",
+              "deprecated": false
+            },
+            {
+              "code": "RESEARCH_REPORT",
+              "meaning": "研究报告",
+              "deprecated": false
+            },
+            {
+              "code": "WEB_MATERIAL",
+              "meaning": "网页材料",
+              "deprecated": false
+            },
+            {
+              "code": "DATA_FILE",
+              "meaning": "数据文件",
+              "deprecated": false
+            },
+            {
+              "code": "OTHER_IDENTIFIED",
+              "meaning": "其他已识别资料",
+              "deprecated": false
+            }
+          ]
+        },
+        {
+          "id": "ATTR-CI-DOCUMENT-externalIdentifier",
+          "name": "外部资料标识",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "公告编号、公开材料编号等，与材料发布方共同核验。 要求：有则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有则填"
+        },
+        {
+          "id": "ATTR-CI-DOCUMENT-publisherText",
+          "name": "发布者原文",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "保留来源所载发布者名称原文；有独立身份及查询需要时再关联已有主体，不为未知发布者造对象。 要求：有则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有则填"
+        },
+        {
+          "id": "ATTR-CI-DOCUMENT-publicationDate",
+          "name": "发布日期",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "资料公开或发布的业务日期；内部未发布材料可为空。 要求：有则填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "有则填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-DOCUMENT-versionLabel",
+          "name": "版本说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "原始、更正或明确版本；未知版本保留数据缺口，不伪造版本号。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-DOCUMENT-retrievalAddress",
+          "name": "来源地址",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "取得该内容版本的外部来源URI或发布页面地址；与留存原件位置分开，外部链接不能替代内容留存。 要求：有地址则填。",
+          "termRefs": [],
+          "logicalType": "URI",
+          "businessRequirement": "有地址则填",
+          "valueFormat": "uri"
+        },
+        {
+          "id": "ATTR-CI-REF-R017",
+          "name": "派生来源",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-DOCUMENT"
+          ],
+          "relationRef": "REL-CI-R017",
+          "valueSemantics": "资料—派生→资料。一份资料内容版本派生自另一份已有资料内容版本，例如更正版依据原版、摘录稿依据原文、加工稿依据输入材料；两端表示不同资料实例，不是资料指向自身。 源为派生后的资料，目标为作为依据的其他资料；禁止实例关联自身及派生链成环。相同内容的下载镜像不建立派生关系。该约束由离线检查器核对，不宣称已配置API自动推理。",
+          "termRefs": []
+        }
+      ],
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [],
+      "completeness": "draft",
+      "status": "active",
+      "owner": "公司投资研究建模",
+      "source": [
+        "investment-v0.3.0"
+      ],
+      "changeReason": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+      "revision": 1,
+      "graph": {
+        "x": 1280,
+        "y": 640
+      },
+      "businessIdentitySemantics": "内部资料版本标识＋外部材料标识或可核实的内容版本；同内容的下载镜像不重复建资料。字节哈希只证明文件版本，不单独决定语义等价。",
+      "positiveExample": "某公司年度报告的明确更正版；某日采集并留存内容的公告网页。",
+      "counterExample": "某交易所网站这个渠道；年报第80页支持某收入数值这一引用关系。",
+      "standardRefs": [
+        "DCMI",
+        "PROV"
+      ]
+    },
+    {
+      "id": "OBJ-CI-RESEARCH_REPORT",
+      "name": "研究报告",
+      "definition": "以一家公司为主要研究对象、具有明确作者、分析截至日和版本的研究成果资料；可为内部草稿或正式报告。",
+      "scope": "上市及非上市公司基本面与风险研究；一般非金融企业基础模板，行业适用性另行控制。",
+      "boundary": {
+        "includes": "以一家公司为主要研究对象、具有明确作者、分析截至日和版本的研究成果资料；可为内部草稿或正式报告。",
+        "excludes": "是资料的子类型，不为同一份报告再建一份平行的资料实例；不是自动评级或保证投资回报。外部未解析报告可先仅登记为资料。"
+      },
+      "domainId": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db",
+      "isAbstract": false,
+      "parentTypeId": "OBJ-CI-DOCUMENT",
+      "lifecycle": "ACTIVE",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [],
+        "uniqueScope": "同一继承族内",
+        "source": "稳定记录标识；外部身份及语义去重按定义核对",
+        "missingMeaning": "创建实例时提供，不能使用名称代替"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-CI-RESEARCH_REPORT-analysisAsOf",
+          "name": "分析截至日",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "结论的信息截止点；当时尚不可得的资料不得悄悄进入历史分析。 要求：分析前必填。 当前以文本承载逻辑类型；业务格式由专项检查核对，不声称API已有Date或URI原生类型。",
+          "termRefs": [],
+          "logicalType": "Date",
+          "businessRequirement": "分析前必填",
+          "valueFormat": "date"
+        },
+        {
+          "id": "ATTR-CI-RESEARCH_REPORT-authorText",
+          "name": "作者",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "研究责任人或机构原文；首版不为了作者名字额外创建自然人实例。 要求：分析前必填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "分析前必填"
+        },
+        {
+          "id": "ATTR-CI-RESEARCH_REPORT-methodVersion",
+          "name": "研究方法说明",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "按需说明研究方法、指标口径、假设及采用版本；不为填写版本号而虚构尚不存在的方法体系。 要求：有则填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "有则填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-RESEARCH_REPORT-assumptions",
+          "name": "分析假设",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "每项为完整独立假设，不与另组数值数组按位置配对。 要求：有则填。",
+          "termRefs": [],
+          "logicalType": "String[]",
+          "businessRequirement": "有则填"
+        },
+        {
+          "id": "ATTR-CI-RESEARCH_REPORT-informationGaps",
+          "name": "资料缺口",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "缺失、冲突、不可比和过期分别注明。 要求：完成分析前核对。",
+          "termRefs": [],
+          "logicalType": "String[]",
+          "businessRequirement": "完成分析前核对",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-RESEARCH_REPORT-conclusion",
+          "name": "研究结论",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "有据的综合判断，可为资料不足；不强制生成投资评级。 要求：完成分析前填。",
+          "termRefs": [],
+          "logicalType": "String",
+          "businessRequirement": "完成分析前填",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-RESEARCH_REPORT-reviewTriggers",
+          "name": "复核条件",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "valueSemantics": "财报更新、控制变化、重大事项进展等。 要求：可选。",
+          "termRefs": [],
+          "logicalType": "String[]",
+          "businessRequirement": "可选",
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-CI-REF-R019",
+          "name": "财务分析数据",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-FINANCIAL_DATA"
+          ],
+          "relationRef": "REL-CI-R019",
+          "valueSemantics": "研究报告—采用财务数据→财务报表数据。该报告内容采用的明确财务报表数据版本；记录的是分析输入关联，不表示该数据自动证明报告结论。 输入应与研究公司和分析范围一致，不能无说明引用未来重述值。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R020",
+          "name": "经营分析数据",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-SEGMENT_DATA"
+          ],
+          "relationRef": "REL-CI-R020",
+          "valueSemantics": "研究报告—采用经营数据→板块经营数据。该报告内容采用的明确板块经营数据版本；保持公司、板块划分体系、期间及版本语境。 ",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R021",
+          "name": "分析事项",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-COMPANY_MATTER"
+          ],
+          "relationRef": "REL-CI-R021",
+          "valueSemantics": "研究报告—分析→公司事项。该报告内容明确分析的公司事项；事项是报告分析主题，不表示报告导致或参与该事项。 事项后续状态变更不自动重写历史研究结论。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-CI-REF-R022",
+          "name": "引用资料",
+          "dataType": "Reference",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "referenceTarget": [
+            "OBJ-CI-DOCUMENT"
+          ],
+          "relationRef": "REL-CI-R022",
+          "valueSemantics": "研究报告—引用→资料。该报告引用的其他或已有资料内容版本；引用只表示内容关联，不能单独证明资料支持某个具体结论。 不允许自引来满足证据完整度；资料是否支持某结论通过证据绑定表达。",
+          "termRefs": []
+        }
+      ],
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [],
+      "completeness": "draft",
+      "status": "active",
+      "owner": "公司投资研究建模",
+      "source": [
+        "investment-v0.3.0"
+      ],
+      "changeReason": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+      "revision": 1,
+      "graph": {
+        "x": 1280,
+        "y": 340
+      },
+      "businessIdentitySemantics": "继承资料版本身份；报告修订产生新的资料内容版本并记录派生关系。",
+      "positiveExample": "针对某公司基本面与风险形成的一版内部研究报告。",
+      "counterExample": "财务事实记录本身；没有作者或版本的公司永久综合分数。",
+      "standardRefs": [
+        "DCMI",
+        "PROV"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "REL-CI-R009",
+      "name": "包含",
+      "definition": "源报告公司包含本套业务划分中的目标板块；板块可以是披露分类或研究分类，不因此成为行政部门。",
+      "sourceType": "OBJ-CI-COMPANY",
+      "targetType": "OBJ-CI-BUSINESS_SEGMENT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "集团口径板块关联报告母公司，不据此推导母公司实际提供每项产品。",
+      "annotation": {
+        "label": "包含",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R010",
+      "name": "具有",
+      "definition": "源公司是目标财务报表数据的报告主体；数据的合并范围、报告期间、准则及版本分别限定，不据此认定发布者。",
+      "sourceType": "OBJ-CI-COMPANY",
+      "targetType": "OBJ-CI-FINANCIAL_DATA",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "合并范围与报告主体公司分别解释，不新建虚构集团公司。",
+      "annotation": {
+        "label": "具有",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R011",
+      "name": "具有",
+      "definition": "源业务板块对应目标期间经营数据；数据的期间、划分体系和板块口径版本另行限定。",
+      "sourceType": "OBJ-CI-BUSINESS_SEGMENT",
+      "targetType": "OBJ-CI-SEGMENT_DATA",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-b15ab9da-a57e-539e-bcbd-f4f26a42b5d7",
+      "crossDomainDeclared": false,
+      "inverse": null,
+      "condition": "",
+      "annotation": {
+        "label": "具有",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R012",
+      "name": "对照",
+      "definition": "源财务报表数据版本与目标板块经营数据进行口径核对；关联不代表已勾稽成功或数值相等。",
+      "sourceType": "OBJ-CI-FINANCIAL_DATA",
+      "targetType": "OBJ-CI-SEGMENT_DATA",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-16e4a481-e817-5c80-a462-0a8fe9712b68",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "公司、期间、范围、币种单位、版本相容；不强制所有分类收入之和等于合并收入。",
+      "annotation": {
+        "label": "对照",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R013",
+      "name": "涉及",
+      "definition": "源公司或自然人是目标公司事项明确涉及的主体；本关系只表达主体与事项之间的关联。",
+      "sourceType": "OBJ-CI-PARTY",
+      "targetType": "OBJ-CI-COMPANY_MATTER",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "不在连线上保存参与身份、责任、金额或时间明细；关联不独立证明责任、因果或逐方配对。当前阶段不新增事实模型。",
+      "annotation": {
+        "label": "涉及",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R014",
+      "name": "受影响于",
+      "definition": "源业务板块受到目标公司事项的影响，须有明确披露依据；尚未证实的推测保存在研究报告中。",
+      "sourceType": "OBJ-CI-BUSINESS_SEGMENT",
+      "targetType": "OBJ-CI-COMPANY_MATTER",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-b15ab9da-a57e-539e-bcbd-f4f26a42b5d7",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "研究者推测的影响在研究报告中表述，不静默作为已发生事实。",
+      "annotation": {
+        "label": "受影响于",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R016",
+      "name": "发布",
+      "definition": "经核实的公司或自然人作为发布者发布该资料内容版本；发布者、作者、上传者和网站运营者不自动等同。",
+      "sourceType": "OBJ-CI-PARTY",
+      "targetType": "OBJ-CI-DOCUMENT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "网站运营方、上传者、作者与发布者可能不同；未解析时保留发布者原文。",
+      "annotation": {
+        "label": "发布",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R017",
+      "name": "派生",
+      "definition": "一份资料内容版本派生自另一份已有资料内容版本，例如更正版依据原版、摘录稿依据原文、加工稿依据输入材料；两端表示不同资料实例，不是资料指向自身。",
+      "sourceType": "OBJ-CI-DOCUMENT",
+      "targetType": "OBJ-CI-DOCUMENT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db",
+      "crossDomainDeclared": false,
+      "inverse": null,
+      "condition": "源为派生后的资料，目标为作为依据的其他资料；禁止实例关联自身及派生链成环。相同内容的下载镜像不建立派生关系。该约束由离线检查器核对，不宣称已配置API自动推理。",
+      "annotation": {
+        "label": "派生",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R018",
+      "name": "关联",
+      "definition": "源公司是目标研究报告的主要研究对象；不表示公司撰写或发布该报告。",
+      "sourceType": "OBJ-CI-COMPANY",
+      "targetType": "OBJ-CI-RESEARCH_REPORT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "多公司行业报告作为后续扩展，不把多公司挤进此首版定义。",
+      "annotation": {
+        "label": "关联",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R019",
+      "name": "采用财务数据",
+      "definition": "该报告内容采用的明确财务报表数据版本；记录的是分析输入关联，不表示该数据自动证明报告结论。",
+      "sourceType": "OBJ-CI-RESEARCH_REPORT",
+      "targetType": "OBJ-CI-FINANCIAL_DATA",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "输入应与研究公司和分析范围一致，不能无说明引用未来重述值。",
+      "annotation": {
+        "label": "采用财务数据",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R020",
+      "name": "采用经营数据",
+      "definition": "该报告内容采用的明确板块经营数据版本；保持公司、板块划分体系、期间及版本语境。",
+      "sourceType": "OBJ-CI-RESEARCH_REPORT",
+      "targetType": "OBJ-CI-SEGMENT_DATA",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "",
+      "annotation": {
+        "label": "采用经营数据",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R021",
+      "name": "分析",
+      "definition": "该报告内容明确分析的公司事项；事项是报告分析主题，不表示报告导致或参与该事项。",
+      "sourceType": "OBJ-CI-RESEARCH_REPORT",
+      "targetType": "OBJ-CI-COMPANY_MATTER",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "事项后续状态变更不自动重写历史研究结论。",
+      "annotation": {
+        "label": "分析",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R022",
+      "name": "引用",
+      "definition": "该报告引用的其他或已有资料内容版本；引用只表示内容关联，不能单独证明资料支持某个具体结论。",
+      "sourceType": "OBJ-CI-RESEARCH_REPORT",
+      "targetType": "OBJ-CI-DOCUMENT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db",
+      "crossDomainDeclared": false,
+      "inverse": null,
+      "condition": "不允许自引来满足证据完整度；资料是否支持某结论通过证据绑定表达。",
+      "annotation": {
+        "label": "引用",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R023",
+      "name": "记载于",
+      "definition": "资料内容版本记载与该主体有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "sourceType": "OBJ-CI-PARTY",
+      "targetType": "OBJ-CI-DOCUMENT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+      "annotation": {
+        "label": "记载于",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R028",
+      "name": "记载于",
+      "definition": "资料内容版本记载与该业务板块有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "sourceType": "OBJ-CI-BUSINESS_SEGMENT",
+      "targetType": "OBJ-CI-DOCUMENT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-b15ab9da-a57e-539e-bcbd-f4f26a42b5d7",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+      "annotation": {
+        "label": "记载于",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R029",
+      "name": "记载于",
+      "definition": "资料内容版本记载与该财务报表数据有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "sourceType": "OBJ-CI-FINANCIAL_DATA",
+      "targetType": "OBJ-CI-DOCUMENT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-16e4a481-e817-5c80-a462-0a8fe9712b68",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+      "annotation": {
+        "label": "记载于",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R030",
+      "name": "记载于",
+      "definition": "资料内容版本记载与该板块经营数据有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "sourceType": "OBJ-CI-SEGMENT_DATA",
+      "targetType": "OBJ-CI-DOCUMENT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-b15ab9da-a57e-539e-bcbd-f4f26a42b5d7",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+      "annotation": {
+        "label": "记载于",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R031",
+      "name": "记载于",
+      "definition": "资料内容版本记载与该公司事项有关的身份、数据或业务事实；本关系只提供资料索引。",
+      "sourceType": "OBJ-CI-COMPANY_MATTER",
+      "targetType": "OBJ-CI-DOCUMENT",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-9a40a7b0-a763-5194-b810-69bb95fd252c",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "仅为资料索引，不保证全部属性都被该资料支持；分析所用关键字段须有规范证据引用。",
+      "annotation": {
+        "label": "记载于",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R032",
+      "name": "持股",
+      "definition": "源主体直接持有目标公司的股权；仅定义主体与公司的有向关系，不描述持股条目。排除间接穿透持股、代持受益权的自动认定和公司库存股。关系实例须由经核实的股权事实及适用时点支持；不从公司法律形式或控制关系自动推导。",
+      "sourceType": "OBJ-CI-PARTY",
+      "targetType": "OBJ-CI-COMPANY",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-4afadde3-e2d0-5a07-a343-29fd3a1dcad1",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "公司和自然人继承主体端点；不允许公司以自身为持股目标。比例、数量、股份类别、观察日和证据不作为本关系属性，也不转存为公司普通属性。",
+      "annotation": {
+        "label": "持股",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R033",
+      "name": "控制",
+      "definition": "源主体在明确适用法域、公司治理认定口径及基准时点下实际支配目标公司；不等同持股、控股股东称谓或会计合并范围。仅定义关系语义，具体实例由有依据的认定或后续规则形成。",
+      "sourceType": "OBJ-CI-PARTY",
+      "targetType": "OBJ-CI-COMPANY",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-4afadde3-e2d0-5a07-a343-29fd3a1dcad1",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "禁止主体控制自身。不得仅以股份制或持股比例达到51%自动认定，不内置传递闭包；不得把共同控制拆为各参与方分别单独控制。资料不足或冲突时保持未知，不将缺边视为不存在控制。",
+      "annotation": {
+        "label": "控制",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R034",
+      "name": "任职于",
+      "definition": "源自然人在目标公司承担职务；不将任职事实建成独立对象，也不据此自动认定雇佣关系。关系实例是否有效应结合任命事实、履历及基准时点确认。",
+      "sourceType": "OBJ-CI-NATURAL_PERSON",
+      "targetType": "OBJ-CI-COMPANY",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "domainId": "TM-4afadde3-e2d0-5a07-a343-29fd3a1dcad1",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "职务、任期及代行性质留待实例事实方案处理；不按每个职务新增对象子类或关系定义，不把历史任职直接变为当前在任。",
+      "annotation": {
+        "label": "任职于",
+        "showLabel": true
+      },
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    }
+  ],
+  "domains": [
+    {
+      "domainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "terminologyDomainId": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2"
+    },
+    {
+      "domainId": "TM-4afadde3-e2d0-5a07-a343-29fd3a1dcad1",
+      "terminologyDomainId": "TM-4afadde3-e2d0-5a07-a343-29fd3a1dcad1"
+    },
+    {
+      "domainId": "TM-b15ab9da-a57e-539e-bcbd-f4f26a42b5d7",
+      "terminologyDomainId": "TM-b15ab9da-a57e-539e-bcbd-f4f26a42b5d7"
+    },
+    {
+      "domainId": "TM-16e4a481-e817-5c80-a462-0a8fe9712b68",
+      "terminologyDomainId": "TM-16e4a481-e817-5c80-a462-0a8fe9712b68"
+    },
+    {
+      "domainId": "TM-9a40a7b0-a763-5194-b810-69bb95fd252c",
+      "terminologyDomainId": "TM-9a40a7b0-a763-5194-b810-69bb95fd252c"
+    },
+    {
+      "domainId": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db",
+      "terminologyDomainId": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db"
+    }
+  ]
+}

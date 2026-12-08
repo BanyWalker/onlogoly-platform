@@ -2,6 +2,24 @@
 
 对象建模的领域统一来自术语管理。画布、领域查询、模型导出和对象事实目录均实时读取术语目录名称、编码及说明；模型仅保存领域稳定ID引用。启动时幂等迁移旧模型领域和对象/关系引用，保留历史、内部键及布局。领域维护使用 `/api/v1/workspaces/{workspaceId}/terminology/domains`；旧 `/api/v1/domains` 仅保留查询，写方法返回 `409 DOMAIN_MANAGED_BY_TERMINOLOGY`。删除仍被对象或关系引用的目录领域会返回 `409 TM_DOMAIN_IN_USE`。详情见[公司模型录入说明](../../tools/company-modeling/README.md)。
 
+## 类型继承与普通关系
+
+支持 `isAbstract`、单一 `parentTypeId`（最多 8 层）及 `lifecycle`。抽象类型不能实例化，子类型继承属性、业务标识和普通关系；只读 `effective` 返回有效定义及来源。继承族业务标识唯一、循环/属性冲突保护、删除预览、实例查询 `includeSubtypes` 继续有效。
+
+专用关系角色能力已删除：不再提供角色定义、策略、角色基数、互斥组、实例角色录入或角色名称解析。对象/关系写请求携带 `relationRoles`、`rolePolicy`、`roleId`、`roleName` 时返回 `400 FIELD_REMOVED`；事实写请求返回 `400 OF_FIELD_REMOVED`，失败不写数据。
+
+关系属性能力已删除。关系写请求携带 `properties`（包括空数组）返回 `400 FIELD_REMOVED`；实例连线及导入携带 `propertyValues` 返回 `400 OF_FIELD_REMOVED`，失败不写数据或操作记录。运行目录及详情过滤旧关系属性定义和实例边取值，不再执行其必填、类型或枚举校验。对象属性及对象实例的 `propertyValues` 继续可用；普通关系仍保留端点、方向、双向基数与关系类型。身份认证的权限角色与本次删除的业务建模功能无关。
+
+平台升级兼容存储中的旧字段及历史修订，正常编辑不会静默清除。运行目录、有效模型及详情响应过滤旧字段；原始模型导出保留归档内容，供显式数据迁移使用。旧字段不再触发专用校验或引用阻断，`RetiredRelationFieldsIntegrationTests` 验证该边界。当前调试模型为`investment-v0.3.0`：6个领域、9类对象（1类抽象）、21条有向关系、136项对象本层属性和0项关系属性。持股、控制、任职改为直接关系，未新增平台业务分支或推理执行。资料正文、派生链及自持股／自控制等业务约束仍由离线检查器核对，未作为API自动执行。详见[模型数据说明](../../ontology/model-packages/company-investment/README.md)。
+
+String属性支持`textFormat=singleline/multiline`和`displayAsName`。文本格式只改变输入方式，正文仍作为纯文本存储；每个有效类型含继承成员最多配置一个单值文本作为完整业务名称来源，摘要查询据此提供只读`fullName`。原件位置只保存URI，没有新增上传或OCR。
+
+实例顶层固定字段`displayName`是平台展示名称，独立于`propertyValues`、业务标识及完整名称。新建和拓扑导入必填非空字符串，最多80个字符，首尾空白会去除；PATCH可单独修改，省略则保留。名称由数据提供，平台不内置公司简称或资料缩写规则。列表、画布、引用、详情统一返回该字段，搜索同时匹配展示名称和完整名称；历史缺字段的只读查询暂回退原名称，一致性检查会提示补齐。格式见[实例JSON Schema](src/main/resources/schemas/instance-topology.schema.json)，以及OpenAPI的`FactCreate`、`TopologyInstance`、`FactPatch`。
+
+整体保存对象属性时，按属性稳定ID合并现有定义，保留请求中未携带的扩展元数据；`logicalType`、`businessRequirement`和`valueFormat`支持保存往返。引用属性名称可独立于关系动词配置，改名不修改对应关系及其方向，继承成员同步采用父类型中的名称。`TypeInheritanceIntegrationTests`覆盖该保存及继承行为。
+
+2026-12-07对象模型重建时，按用户要求清空旧64个实例、142条关系及旧实例操作记录，移除旧实例JSON包，不备份、不迁移为当前关系。当前只保留对象类型模型，实例与规则处理后续另行建设。
+
 ## 平台 API 文档与在线调试
 
 已接入 `springdoc-openapi 3.2.1` / Swagger UI。前端菜单 **API 文档**（`http://127.0.0.1:5174/api-docs`）内可查看，或直接打开 `http://127.0.0.1:8080/swagger-ui/index.html`。页面右上角可选择全部接口或单个模块，展开接口查看中文说明、参数、请求 Schema、示例和响应格式，点击 **Try it out → Execute** 调用当前服务。

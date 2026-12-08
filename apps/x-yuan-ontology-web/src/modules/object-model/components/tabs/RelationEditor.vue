@@ -15,7 +15,7 @@
 				</ElSelect>
 			</ElFormItem>
 			<ElFormItem label="目标对象" required>
-					<ElSelect v-model="targetIds" multiple>
+				<ElSelect v-model="targetIds" multiple>
 					<ElOption v-for="item in objects" :key="item.id" :label="item.name" :value="item.id" />
 				</ElSelect>
 			</ElFormItem>
@@ -56,9 +56,12 @@ import type { Cardinality, CompositionKind, GraphObject, RelationDetail } from "
 const props = defineProps<{ relation: Partial<RelationDetail>; objects: GraphObject[]; creating: boolean }>();
 const draft = props.relation;
 const validationError = ref("");
-watch(() => draft.id, () => {
-	validationError.value = "";
-});
+watch(
+	() => draft.id,
+	() => {
+		validationError.value = "";
+	}
+);
 const relationKinds: { value: CompositionKind; label: string; description: string }[] = [
 	{ value: "Association", label: "关联", description: "对象之间存在业务联系，各自独立，没有整体与部分的从属关系。" },
 	{ value: "Aggregation", label: "聚合", description: "整体由部分构成，部分可以脱离整体独立存在。" },
@@ -136,68 +139,81 @@ defineExpose({ validate });
 .relation-editor {
 	padding: 4px 0;
 }
+
 .endpoint-grid {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 12px;
 }
+
 .whole-part-block {
 	padding: 12px;
 	margin-bottom: 16px;
+	background: var(--ctff-brand-color-background);
 	border: 1px solid var(--ctff-border-color-grid);
 	border-radius: 6px;
-	background: var(--ctff-brand-color-background);
 }
+
 .relation-editor :deep(.el-alert) {
 	margin-bottom: 16px;
 }
+
 .cardinality-select {
 	width: 100%;
 }
+
 .field-hint {
 	width: 100%;
 	margin-top: 6px;
-	color: var(--ctff-text-color-secondary, var(--el-text-color-secondary));
 	font-size: 12px;
 	line-height: 1.6;
+	color: var(--ctff-text-color-secondary, var(--el-text-color-secondary));
 }
+
 .relation-type-options {
 	display: flex;
 	flex-direction: column;
-	align-items: stretch;
 	gap: 8px;
+	align-items: stretch;
 	width: 100%;
 }
+
 .relation-type-option {
 	align-items: flex-start;
 	height: auto;
 	padding: 10px 12px;
 	margin-right: 0;
+	white-space: normal;
 	border: 1px solid var(--ctff-border-color-grid);
 	border-radius: 6px;
-	white-space: normal;
 }
+
 .relation-type-option.is-checked {
-	border-color: var(--el-color-primary);
 	background: var(--ctff-brand-color-background);
+	border-color: var(--el-color-primary);
 }
+
 .relation-type-option :deep(.el-radio__input) {
 	margin-top: 3px;
 }
+
 .relation-type-option :deep(.el-radio__label) {
 	min-width: 0;
 	line-height: 1.5;
 }
+
 .relation-type-label,
 .relation-type-description {
 	display: block;
 }
+
 .relation-type-label {
 	font-weight: 500;
 }
+
 .relation-type-description {
 	margin-top: 3px;
-	color: var(--ctff-text-color-secondary, var(--el-text-color-secondary));
 	font-size: 12px;
+	color: var(--ctff-text-color-secondary, var(--el-text-color-secondary));
 }
 </style>

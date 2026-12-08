@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { domains, vocabularies, terms } from "../../terminology/fixtures/demo.mjs";
+import { readFileSync } from "node:fs";
+const { domains, vocabularies, terms } = JSON.parse(readFileSync(new URL("../../terminology/fixtures/demo.json", import.meta.url), "utf8"));
 
 let baseUrl = "http://127.0.0.1:8080", dryRun = false;
 const args = process.argv.slice(2);

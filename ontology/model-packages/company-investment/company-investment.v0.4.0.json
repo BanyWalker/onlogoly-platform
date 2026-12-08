@@ -1,0 +1,5493 @@
+{
+  "schemaVersion": "1.1",
+  "kind": "object-model",
+  "workspace": {
+    "id": "ENV-OM-001"
+  },
+  "meta": {
+    "version": "investment-v0.4.0",
+    "designVersion": "0.4.0",
+    "status": "draft",
+    "generator": "DATA_ONLY",
+    "sourceDocument": "公司本体建模/建模方案/投资公司本体_领域与对象建模_v0.4.md",
+    "enumDefinitions": {
+      "登记状态": [
+        {
+          "code": "SURVIVING",
+          "label": "存续"
+        },
+        {
+          "code": "CANCELLED",
+          "label": "注销"
+        },
+        {
+          "code": "REVOKED",
+          "label": "吊销"
+        },
+        {
+          "code": "MOVED_OUT",
+          "label": "迁出"
+        }
+      ],
+      "法律形式": [
+        {
+          "code": "LLC",
+          "label": "有限责任公司"
+        },
+        {
+          "code": "JSC",
+          "label": "股份有限公司"
+        },
+        {
+          "code": "FOREIGN_INVESTED",
+          "label": "外商投资企业"
+        },
+        {
+          "code": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "注册地法域": [
+        {
+          "code": "CN_MAINLAND",
+          "label": "中国内地"
+        },
+        {
+          "code": "CN_HK",
+          "label": "中国香港"
+        },
+        {
+          "code": "CN_MO",
+          "label": "中国澳门"
+        },
+        {
+          "code": "CN_TW",
+          "label": "中国台湾"
+        },
+        {
+          "code": "OVERSEAS",
+          "label": "境外"
+        }
+      ],
+      "企业规模": [
+        {
+          "code": "LARGE",
+          "label": "大型"
+        },
+        {
+          "code": "MEDIUM",
+          "label": "中型"
+        },
+        {
+          "code": "SMALL",
+          "label": "小型"
+        },
+        {
+          "code": "MICRO",
+          "label": "微型"
+        }
+      ],
+      "上市状态": [
+        {
+          "code": "UNLISTED",
+          "label": "未上市"
+        },
+        {
+          "code": "LISTED",
+          "label": "已上市"
+        },
+        {
+          "code": "DELISTED",
+          "label": "已退市"
+        }
+      ],
+      "性别": [
+        {
+          "code": "MALE",
+          "label": "男"
+        },
+        {
+          "code": "FEMALE",
+          "label": "女"
+        }
+      ],
+      "学历": [
+        {
+          "code": "DOCTOR",
+          "label": "博士"
+        },
+        {
+          "code": "MASTER",
+          "label": "硕士"
+        },
+        {
+          "code": "BACHELOR",
+          "label": "本科"
+        },
+        {
+          "code": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "机构类型": [
+        {
+          "code": "GOV",
+          "label": "政府机关"
+        },
+        {
+          "code": "PUBLIC_INSTITUTION",
+          "label": "事业单位"
+        },
+        {
+          "code": "FUND_PRODUCT",
+          "label": "基金产品"
+        },
+        {
+          "code": "PARTNERSHIP",
+          "label": "合伙企业"
+        },
+        {
+          "code": "ASSOCIATION",
+          "label": "社会团体"
+        }
+      ],
+      "证券类型": [
+        {
+          "code": "STOCK",
+          "label": "股票"
+        },
+        {
+          "code": "BOND",
+          "label": "债券"
+        },
+        {
+          "code": "FUND",
+          "label": "基金"
+        },
+        {
+          "code": "CB",
+          "label": "可转债"
+        }
+      ],
+      "交易所": [
+        {
+          "code": "SSE",
+          "label": "上交所"
+        },
+        {
+          "code": "SZSE",
+          "label": "深交所"
+        },
+        {
+          "code": "BSE",
+          "label": "北交所"
+        },
+        {
+          "code": "HKEX",
+          "label": "港交所"
+        },
+        {
+          "code": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "上市板块": [
+        {
+          "code": "MAIN_BOARD",
+          "label": "主板"
+        },
+        {
+          "code": "CHINEXT",
+          "label": "创业板"
+        },
+        {
+          "code": "STAR",
+          "label": "科创板"
+        },
+        {
+          "code": "BSE_BOARD",
+          "label": "北交所"
+        },
+        {
+          "code": "HK_MAIN",
+          "label": "港股主板"
+        },
+        {
+          "code": "HK_GEM",
+          "label": "港股创业板"
+        }
+      ],
+      "交易状态": [
+        {
+          "code": "TRADING",
+          "label": "在市"
+        },
+        {
+          "code": "SUSPENDED",
+          "label": "停牌"
+        },
+        {
+          "code": "DELISTED",
+          "label": "退市"
+        }
+      ],
+      "币种": [
+        {
+          "code": "CNY",
+          "label": "人民币"
+        },
+        {
+          "code": "HKD",
+          "label": "港币"
+        },
+        {
+          "code": "USD",
+          "label": "美元"
+        },
+        {
+          "code": "EUR",
+          "label": "欧元"
+        },
+        {
+          "code": "JPY",
+          "label": "日元"
+        },
+        {
+          "code": "OTHER",
+          "label": "其他"
+        }
+      ],
+      "分类标准": [
+        {
+          "code": "SW",
+          "label": "申万"
+        },
+        {
+          "code": "CITIC",
+          "label": "中信"
+        },
+        {
+          "code": "CSRC",
+          "label": "证监会"
+        },
+        {
+          "code": "GICS",
+          "label": "GICS"
+        }
+      ],
+      "行业层级": [
+        {
+          "code": "L1",
+          "label": "一级"
+        },
+        {
+          "code": "L2",
+          "label": "二级"
+        },
+        {
+          "code": "L3",
+          "label": "三级"
+        },
+        {
+          "code": "SECTOR",
+          "label": "GICS部门"
+        },
+        {
+          "code": "INDUSTRY_GROUP",
+          "label": "GICS行业组"
+        },
+        {
+          "code": "INDUSTRY",
+          "label": "GICS行业"
+        },
+        {
+          "code": "SUB_INDUSTRY",
+          "label": "GICS子行业"
+        }
+      ],
+      "行业阶段": [
+        {
+          "code": "EMERGING",
+          "label": "导入期"
+        },
+        {
+          "code": "GROWTH",
+          "label": "成长期"
+        },
+        {
+          "code": "MATURITY",
+          "label": "成熟期"
+        },
+        {
+          "code": "DECLINE",
+          "label": "衰退期"
+        }
+      ],
+      "经营状态": [
+        {
+          "code": "OPERATING",
+          "label": "经营中"
+        },
+        {
+          "code": "PREPARING",
+          "label": "筹建"
+        },
+        {
+          "code": "DIVESTED",
+          "label": "已剥离"
+        }
+      ],
+      "竞争地位": [
+        {
+          "code": "LEADER",
+          "label": "领导者"
+        },
+        {
+          "code": "CHALLENGER",
+          "label": "挑战者"
+        },
+        {
+          "code": "FOLLOWER",
+          "label": "跟随者"
+        },
+        {
+          "code": "NICHE",
+          "label": "补缺者"
+        }
+      ],
+      "产品类型": [
+        {
+          "code": "GOODS",
+          "label": "商品"
+        },
+        {
+          "code": "SERVICE",
+          "label": "服务"
+        },
+        {
+          "code": "SOLUTION",
+          "label": "方案"
+        }
+      ],
+      "生命周期": [
+        {
+          "code": "INTRODUCTORY",
+          "label": "导入"
+        },
+        {
+          "code": "GROWTH",
+          "label": "成长"
+        },
+        {
+          "code": "MATURE",
+          "label": "成熟"
+        },
+        {
+          "code": "DECLINE",
+          "label": "衰退"
+        }
+      ],
+      "期间类型": [
+        {
+          "code": "ANNUAL",
+          "label": "年报"
+        },
+        {
+          "code": "SEMI_ANNUAL",
+          "label": "半年报"
+        },
+        {
+          "code": "Q1",
+          "label": "一季报"
+        },
+        {
+          "code": "Q3",
+          "label": "三季报"
+        }
+      ],
+      "报告范围": [
+        {
+          "code": "CONSOLIDATED",
+          "label": "合并"
+        },
+        {
+          "code": "PARENT_ONLY",
+          "label": "母公司"
+        }
+      ],
+      "数据版本": [
+        {
+          "code": "ORIGINAL",
+          "label": "首次披露"
+        },
+        {
+          "code": "REVISED",
+          "label": "调整后"
+        }
+      ],
+      "金额单位": [
+        {
+          "code": "YUAN",
+          "label": "元"
+        },
+        {
+          "code": "TEN_THOUSAND",
+          "label": "万元"
+        },
+        {
+          "code": "HUNDRED_MILLION",
+          "label": "亿元"
+        }
+      ],
+      "审计意见类型": [
+        {
+          "code": "STANDARD",
+          "label": "标准无保留"
+        },
+        {
+          "code": "EMPHASIS",
+          "label": "带强调事项段"
+        },
+        {
+          "code": "QUALIFIED",
+          "label": "保留意见"
+        },
+        {
+          "code": "DISCLAIMER",
+          "label": "无法表示意见"
+        },
+        {
+          "code": "ADVERSE",
+          "label": "否定意见"
+        }
+      ],
+      "方案状态": [
+        {
+          "code": "PROPOSAL",
+          "label": "预案"
+        },
+        {
+          "code": "IMPLEMENTED",
+          "label": "实施"
+        },
+        {
+          "code": "CANCELLED",
+          "label": "取消"
+        }
+      ],
+      "预测指标": [
+        {
+          "code": "REVENUE",
+          "label": "营业收入"
+        },
+        {
+          "code": "NET_PROFIT",
+          "label": "净利润"
+        },
+        {
+          "code": "NP_ATTRIBUTABLE",
+          "label": "归母净利润"
+        },
+        {
+          "code": "EPS",
+          "label": "每股收益"
+        }
+      ],
+      "事项类型": [
+        {
+          "code": "LITIGATION",
+          "label": "诉讼仲裁"
+        },
+        {
+          "code": "PENALTY",
+          "label": "行政处罚"
+        },
+        {
+          "code": "PLEDGE",
+          "label": "股权质押"
+        },
+        {
+          "code": "SHARE_CHANGE",
+          "label": "股份增减持"
+        },
+        {
+          "code": "MNA",
+          "label": "并购重组"
+        },
+        {
+          "code": "GUARANTEE",
+          "label": "对外担保"
+        },
+        {
+          "code": "RELATED_TX",
+          "label": "关联交易"
+        },
+        {
+          "code": "MANAGEMENT_CHANGE",
+          "label": "高管变动"
+        },
+        {
+          "code": "REFINANCING",
+          "label": "再融资"
+        },
+        {
+          "code": "INCENTIVE",
+          "label": "股权激励"
+        },
+        {
+          "code": "MAJOR_CONTRACT",
+          "label": "重大合同"
+        },
+        {
+          "code": "GUIDANCE",
+          "label": "业绩指引"
+        },
+        {
+          "code": "PRODUCT_SAFETY",
+          "label": "产品安全"
+        }
+      ],
+      "事项状态": [
+        {
+          "code": "ONGOING",
+          "label": "进行中"
+        },
+        {
+          "code": "CLOSED",
+          "label": "已完结"
+        },
+        {
+          "code": "DISCLOSED",
+          "label": "已披露"
+        }
+      ],
+      "影响方向": [
+        {
+          "code": "POSITIVE",
+          "label": "利好"
+        },
+        {
+          "code": "NEGATIVE",
+          "label": "利空"
+        },
+        {
+          "code": "NEUTRAL",
+          "label": "中性"
+        }
+      ],
+      "效力状态": [
+        {
+          "code": "DRAFT",
+          "label": "草案"
+        },
+        {
+          "code": "PUBLISHED",
+          "label": "已发布"
+        },
+        {
+          "code": "EFFECTIVE",
+          "label": "已生效"
+        },
+        {
+          "code": "REPEALED",
+          "label": "已废止"
+        }
+      ],
+      "政策层级": [
+        {
+          "code": "LAW",
+          "label": "法律"
+        },
+        {
+          "code": "ADMIN_REG",
+          "label": "行政法规"
+        },
+        {
+          "code": "MINISTERIAL_RULE",
+          "label": "部门规章"
+        },
+        {
+          "code": "NORMATIVE",
+          "label": "规范性文件"
+        },
+        {
+          "code": "PLAN",
+          "label": "规划"
+        }
+      ],
+      "政策类型": [
+        {
+          "code": "INDUSTRIAL",
+          "label": "产业政策"
+        },
+        {
+          "code": "REGULATION",
+          "label": "监管规定"
+        },
+        {
+          "code": "FISCAL_FIN",
+          "label": "财税金融"
+        },
+        {
+          "code": "TRADE",
+          "label": "贸易"
+        },
+        {
+          "code": "EHS",
+          "label": "环保安全"
+        }
+      ],
+      "地区": [
+        {
+          "code": "CN",
+          "label": "中国"
+        },
+        {
+          "code": "CN-11",
+          "label": "北京"
+        },
+        {
+          "code": "CN-12",
+          "label": "天津"
+        },
+        {
+          "code": "CN-13",
+          "label": "河北"
+        },
+        {
+          "code": "CN-14",
+          "label": "山西"
+        },
+        {
+          "code": "CN-15",
+          "label": "内蒙古"
+        },
+        {
+          "code": "CN-21",
+          "label": "辽宁"
+        },
+        {
+          "code": "CN-22",
+          "label": "吉林"
+        },
+        {
+          "code": "CN-23",
+          "label": "黑龙江"
+        },
+        {
+          "code": "CN-31",
+          "label": "上海"
+        },
+        {
+          "code": "CN-32",
+          "label": "江苏"
+        },
+        {
+          "code": "CN-33",
+          "label": "浙江"
+        },
+        {
+          "code": "CN-34",
+          "label": "安徽"
+        },
+        {
+          "code": "CN-35",
+          "label": "福建"
+        },
+        {
+          "code": "CN-36",
+          "label": "江西"
+        },
+        {
+          "code": "CN-37",
+          "label": "山东"
+        },
+        {
+          "code": "CN-41",
+          "label": "河南"
+        },
+        {
+          "code": "CN-42",
+          "label": "湖北"
+        },
+        {
+          "code": "CN-43",
+          "label": "湖南"
+        },
+        {
+          "code": "CN-44",
+          "label": "广东"
+        },
+        {
+          "code": "CN-45",
+          "label": "广西"
+        },
+        {
+          "code": "CN-46",
+          "label": "海南"
+        },
+        {
+          "code": "CN-50",
+          "label": "重庆"
+        },
+        {
+          "code": "CN-51",
+          "label": "四川"
+        },
+        {
+          "code": "CN-52",
+          "label": "贵州"
+        },
+        {
+          "code": "CN-53",
+          "label": "云南"
+        },
+        {
+          "code": "CN-54",
+          "label": "西藏"
+        },
+        {
+          "code": "CN-61",
+          "label": "陕西"
+        },
+        {
+          "code": "CN-62",
+          "label": "甘肃"
+        },
+        {
+          "code": "CN-63",
+          "label": "青海"
+        },
+        {
+          "code": "CN-64",
+          "label": "宁夏"
+        },
+        {
+          "code": "CN-65",
+          "label": "新疆"
+        },
+        {
+          "code": "CN-71",
+          "label": "台湾"
+        },
+        {
+          "code": "CN-81",
+          "label": "香港"
+        },
+        {
+          "code": "CN-82",
+          "label": "澳门"
+        }
+      ],
+      "所属行业代码": [
+        {
+          "code": "801740",
+          "label": "国防军工"
+        },
+        {
+          "code": "801742",
+          "label": "航空装备Ⅱ"
+        },
+        {
+          "code": "857421",
+          "label": "航空装备Ⅲ"
+        }
+      ]
+    },
+    "glossaryNotes": [
+      {
+        "术语组": "持股 / 控制 / 实际控制人",
+        "辨析": "持股是股权事实；控制是认定结论，独立成边；实际控制人是穿透后的最终控制人（本轮延后，认定靠规则）"
+      },
+      {
+        "术语组": "盈利预测 / 业绩指引",
+        "辨析": "前者是机构预测（盈利预测对象）；后者是公司自己的表态（记入公司事项，GUIDANCE）"
+      },
+      {
+        "术语组": "业务板块 / 行业",
+        "辨析": "板块是公司内部划分，挂在公司下；行业是市场级分类，公司通过\"属于\"关系挂入"
+      },
+      {
+        "术语组": "公司事项 / 宏观事件",
+        "辨析": "有具体主体发生的记公司事项；市场级、行业级的不记（宏观事件本轮延后）"
+      },
+      {
+        "术语组": "直接持股 / 间接持股",
+        "辨析": "本轮持股边不区分层级，中间层级公司同样建实例和持股边，间接链路沿图查询"
+      },
+      {
+        "术语组": "销售 / 采购视角",
+        "辨析": "同一事实只从披露方录一条边，不建镜像"
+      },
+      {
+        "术语组": "属于 / 细分",
+        "辨析": "\"属于\"连公司到行业；\"细分\"连行业到行业，两者不可混用"
+      }
+    ],
+    "sourceSha256": "4012c0a943bf26f69da296480d112595d0ffb0bbdf98f38bc19ed078e99a5747"
+  },
+  "domains": [
+    {
+      "domainId": "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+      "terminologyDomainId": "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4"
+    },
+    {
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "terminologyDomainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+    },
+    {
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "terminologyDomainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+    },
+    {
+      "domainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "terminologyDomainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+    },
+    {
+      "domainId": "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+      "terminologyDomainId": "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+    },
+    {
+      "domainId": "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8",
+      "terminologyDomainId": "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+    }
+  ],
+  "objects": [
+    {
+      "id": "OBJ-INV-AGENT",
+      "name": "主体",
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "isAbstract": true,
+      "parentTypeId": "",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-AGENT-recordId"
+        ],
+        "uniqueScope": "同一继承族"
+      },
+      "definition": "可参与持股、控制、任职等业务联系的主体；抽象类型，不直接创建实例。包括公司、自然人、机构；不包括资料、业务板块和数据记录。",
+      "graph": {
+        "x": 640,
+        "y": 40
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-AGENT-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "valueSemantics": "继承族共用唯一性；公司CO-、自然人PS-、机构OG-前缀。",
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-REF-R001",
+          "name": "持股公司",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R001",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "持股公司；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-COMPANY"
+          ]
+        },
+        {
+          "id": "ATTR-INV-REF-R002",
+          "name": "控制公司",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R002",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "控制公司；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-COMPANY"
+          ]
+        }
+      ],
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-e78ce0e2-b29a-452b-9ea4-e8192325d7fd"
+      ]
+    },
+    {
+      "id": "OBJ-INV-COMPANY",
+      "name": "公司",
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "parentTypeId": "OBJ-INV-AGENT",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": []
+      },
+      "definition": "法律意义上的企业；通过统一社会信用代码（境外用登记编号或自编码）区分；包括上市与未上市企业；不包括品牌、集团合并口径和上市证券。",
+      "graph": {
+        "x": 640,
+        "y": 320
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-COMPANY-officialName",
+          "name": "正式名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "正式名称；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-COMPANY-creditCode",
+          "name": "统一社会信用代码",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "valueSemantics": "境内企业复核必填，境外可省略；保留前导零。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-COMPANY-formerNames",
+          "name": "曾用名",
+          "dataType": "String",
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "required": false,
+          "nullable": false,
+          "businessRequirement": "分析可选",
+          "valueSemantics": "曾用名；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-COMPANY-incorporatedOn",
+          "name": "成立日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "成立日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-COMPANY-registrationStatus",
+          "name": "登记状态",
+          "dataType": "Enumeration",
+          "enumerationRef": "登记状态",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "登记状态；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "SURVIVING",
+              "label": "存续"
+            },
+            {
+              "code": "CANCELLED",
+              "label": "注销"
+            },
+            {
+              "code": "REVOKED",
+              "label": "吊销"
+            },
+            {
+              "code": "MOVED_OUT",
+              "label": "迁出"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY-legalForm",
+          "name": "法律形式",
+          "dataType": "Enumeration",
+          "enumerationRef": "法律形式",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "法律形式；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "LLC",
+              "label": "有限责任公司"
+            },
+            {
+              "code": "JSC",
+              "label": "股份有限公司"
+            },
+            {
+              "code": "FOREIGN_INVESTED",
+              "label": "外商投资企业"
+            },
+            {
+              "code": "OTHER",
+              "label": "其他"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY-jurisdiction",
+          "name": "注册地法域",
+          "dataType": "Enumeration",
+          "enumerationRef": "注册地法域",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "注册地法域；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CN_MAINLAND",
+              "label": "中国内地"
+            },
+            {
+              "code": "CN_HK",
+              "label": "中国香港"
+            },
+            {
+              "code": "CN_MO",
+              "label": "中国澳门"
+            },
+            {
+              "code": "CN_TW",
+              "label": "中国台湾"
+            },
+            {
+              "code": "OVERSEAS",
+              "label": "境外"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY-address",
+          "name": "注册地址",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "注册地址；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-COMPANY-capital",
+          "name": "注册资本",
+          "dataType": "Decimal",
+          "valueSemantics": "单位为元，币种另填。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-COMPANY-capitalCurrency",
+          "name": "注册资本币种",
+          "dataType": "Enumeration",
+          "enumerationRef": "币种",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "注册资本币种；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CNY",
+              "label": "人民币"
+            },
+            {
+              "code": "HKD",
+              "label": "港币"
+            },
+            {
+              "code": "USD",
+              "label": "美元"
+            },
+            {
+              "code": "EUR",
+              "label": "欧元"
+            },
+            {
+              "code": "JPY",
+              "label": "日元"
+            },
+            {
+              "code": "OTHER",
+              "label": "其他"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY-size",
+          "name": "企业规模",
+          "dataType": "Enumeration",
+          "enumerationRef": "企业规模",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "企业规模；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-9bd789a7-a06c-49c9-a09d-a9c8f5ea8d1e"
+          ],
+          "allowedValues": [
+            {
+              "code": "LARGE",
+              "label": "大型"
+            },
+            {
+              "code": "MEDIUM",
+              "label": "中型"
+            },
+            {
+              "code": "SMALL",
+              "label": "小型"
+            },
+            {
+              "code": "MICRO",
+              "label": "微型"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY-industryCode",
+          "name": "所属行业",
+          "dataType": "Enumeration",
+          "enumerationRef": "所属行业代码",
+          "businessRequirement": "分析前必填",
+          "valueSemantics": "快速筛选的行业代码；本批登记申万航发行业代码，新增取值先改模型；正式归属由属于关系表达。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "801740",
+              "label": "国防军工"
+            },
+            {
+              "code": "801742",
+              "label": "航空装备Ⅱ"
+            },
+            {
+              "code": "857421",
+              "label": "航空装备Ⅲ"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY-listingStatus",
+          "name": "上市状态",
+          "dataType": "Enumeration",
+          "enumerationRef": "上市状态",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "上市状态；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "UNLISTED",
+              "label": "未上市"
+            },
+            {
+              "code": "LISTED",
+              "label": "已上市"
+            },
+            {
+              "code": "DELISTED",
+              "label": "已退市"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY-employees",
+          "name": "员工人数",
+          "dataType": "Decimal",
+          "valueSemantics": "人数，整数；本批统计时点为2024年末，不自动解释为当前人数。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-COMPANY-business",
+          "name": "主营业务",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "主营业务；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-COMPANY-website",
+          "name": "官网",
+          "dataType": "String",
+          "valueFormat": "uri",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "官网；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-REF-R004",
+          "name": "上市证券",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R004",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "上市证券；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-SECURITY"
+          ]
+        },
+        {
+          "id": "ATTR-INV-REF-R005",
+          "name": "业务板块",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R005",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "业务板块；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [
+            "TM-245c25f8-5ed8-4fb9-8741-c7aeca386fe4"
+          ],
+          "referenceTarget": [
+            "OBJ-INV-BUSINESS_SEGMENT"
+          ]
+        },
+        {
+          "id": "ATTR-INV-REF-R007",
+          "name": "所属行业对象",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R007",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "所属行业对象；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-INDUSTRY"
+          ]
+        },
+        {
+          "id": "ATTR-INV-REF-R009",
+          "name": "客户公司",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R009",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "客户公司；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-COMPANY"
+          ]
+        },
+        {
+          "id": "ATTR-INV-REF-R010",
+          "name": "供应商公司",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R010",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "供应商公司；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-COMPANY"
+          ]
+        },
+        {
+          "id": "ATTR-INV-REF-R011",
+          "name": "竞争对手",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R011",
+          "valueSemantics": "仅投影出向竞争边；完整竞争对手名单需合并入向查询，不补存镜像。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-COMPANY"
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-3274cd3c-3768-49fe-b522-3c7861bbd778"
+      ]
+    },
+    {
+      "id": "OBJ-INV-NATURAL_PERSON",
+      "name": "自然人",
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "parentTypeId": "OBJ-INV-AGENT",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": []
+      },
+      "definition": "真实的人，以股东、董事、监事、高管等身份参与关系；通过记录标识区分；不包括虚构人物，不合并同名不同人。",
+      "graph": {
+        "x": 360,
+        "y": 40
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-NATURAL_PERSON-name",
+          "name": "姓名",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "姓名；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-NATURAL_PERSON-gender",
+          "name": "性别",
+          "dataType": "Enumeration",
+          "enumerationRef": "性别",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "性别；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "MALE",
+              "label": "男"
+            },
+            {
+              "code": "FEMALE",
+              "label": "女"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-NATURAL_PERSON-bornYear",
+          "name": "出生年份",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "出生年份；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-NATURAL_PERSON-education",
+          "name": "学历",
+          "dataType": "Enumeration",
+          "enumerationRef": "学历",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "学历；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "DOCTOR",
+              "label": "博士"
+            },
+            {
+              "code": "MASTER",
+              "label": "硕士"
+            },
+            {
+              "code": "BACHELOR",
+              "label": "本科"
+            },
+            {
+              "code": "OTHER",
+              "label": "其他"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-NATURAL_PERSON-biography",
+          "name": "公开简介",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "businessRequirement": "条件必填",
+          "valueSemantics": "参与治理分析时复核必填；仅公开履历摘要。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-REF-R003",
+          "name": "任职公司",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R003",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "任职公司；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-COMPANY"
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-826ea801-1e90-46b8-8f1c-0ab3e5f49124"
+      ]
+    },
+    {
+      "id": "OBJ-INV-ORGANIZATION",
+      "name": "机构",
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "parentTypeId": "OBJ-INV-AGENT",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": []
+      },
+      "definition": "非公司制的持股或管理主体；通过登记标识或自编码区分；包括政府机关、事业单位、基金产品、合伙企业、社会团体；不包括公司制企业。",
+      "graph": {
+        "x": 920,
+        "y": 40
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-ORGANIZATION-name",
+          "name": "机构名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "机构名称；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-ORGANIZATION-kind",
+          "name": "机构类型",
+          "dataType": "Enumeration",
+          "enumerationRef": "机构类型",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "机构类型；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "GOV",
+              "label": "政府机关"
+            },
+            {
+              "code": "PUBLIC_INSTITUTION",
+              "label": "事业单位"
+            },
+            {
+              "code": "FUND_PRODUCT",
+              "label": "基金产品"
+            },
+            {
+              "code": "PARTNERSHIP",
+              "label": "合伙企业"
+            },
+            {
+              "code": "ASSOCIATION",
+              "label": "社会团体"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-ORGANIZATION-registrationId",
+          "name": "登记标识",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "登记标识；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-ORGANIZATION-establishedOn",
+          "name": "成立日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "成立日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        }
+      ],
+      "isAbstract": false,
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-f134548b-10c2-4248-bc48-3d186b534f45"
+      ]
+    },
+    {
+      "id": "OBJ-INV-SECURITY",
+      "name": "证券",
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-SECURITY-recordId"
+        ]
+      },
+      "definition": "公司在某交易所上市交易的一只证券；通过交易所+证券代码区分；包括股票、债券、基金、可转债；不包括场外协议转让份额。",
+      "graph": {
+        "x": 1200,
+        "y": 320
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-SECURITY-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "valueSemantics": "交易所-证券代码。",
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-SECURITY-code",
+          "name": "证券代码",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "证券代码；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-SECURITY-kind",
+          "name": "证券类型",
+          "dataType": "Enumeration",
+          "enumerationRef": "证券类型",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "证券类型；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "STOCK",
+              "label": "股票"
+            },
+            {
+              "code": "BOND",
+              "label": "债券"
+            },
+            {
+              "code": "FUND",
+              "label": "基金"
+            },
+            {
+              "code": "CB",
+              "label": "可转债"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-SECURITY-exchange",
+          "name": "交易所",
+          "dataType": "Enumeration",
+          "enumerationRef": "交易所",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "交易所；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "SSE",
+              "label": "上交所"
+            },
+            {
+              "code": "SZSE",
+              "label": "深交所"
+            },
+            {
+              "code": "BSE",
+              "label": "北交所"
+            },
+            {
+              "code": "HKEX",
+              "label": "港交所"
+            },
+            {
+              "code": "OTHER",
+              "label": "其他"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-SECURITY-board",
+          "name": "上市板块",
+          "dataType": "Enumeration",
+          "enumerationRef": "上市板块",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "上市板块；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "MAIN_BOARD",
+              "label": "主板"
+            },
+            {
+              "code": "CHINEXT",
+              "label": "创业板"
+            },
+            {
+              "code": "STAR",
+              "label": "科创板"
+            },
+            {
+              "code": "BSE_BOARD",
+              "label": "北交所"
+            },
+            {
+              "code": "HK_MAIN",
+              "label": "港股主板"
+            },
+            {
+              "code": "HK_GEM",
+              "label": "港股创业板"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-SECURITY-listedOn",
+          "name": "上市日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "上市日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-SECURITY-delistedOn",
+          "name": "退市日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "退市日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-SECURITY-status",
+          "name": "交易状态",
+          "dataType": "Enumeration",
+          "enumerationRef": "交易状态",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "交易状态；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "TRADING",
+              "label": "在市"
+            },
+            {
+              "code": "SUSPENDED",
+              "label": "停牌"
+            },
+            {
+              "code": "DELISTED",
+              "label": "退市"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-SECURITY-currency",
+          "name": "计价币种",
+          "dataType": "Enumeration",
+          "enumerationRef": "币种",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "计价币种；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CNY",
+              "label": "人民币"
+            },
+            {
+              "code": "HKD",
+              "label": "港币"
+            },
+            {
+              "code": "USD",
+              "label": "美元"
+            },
+            {
+              "code": "EUR",
+              "label": "欧元"
+            },
+            {
+              "code": "JPY",
+              "label": "日元"
+            },
+            {
+              "code": "OTHER",
+              "label": "其他"
+            }
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-511e56d3-828a-4c82-83a2-542784a0bf7f"
+      ]
+    },
+    {
+      "id": "OBJ-INV-INDUSTRY",
+      "name": "行业",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-INDUSTRY-recordId"
+        ]
+      },
+      "definition": "某套分类标准下的行业节点；通过分类标准+行业代码区分；包括申万、中信、证监会、GICS各级节点及上下级；不包括主题概念赛道。",
+      "graph": {
+        "x": 40,
+        "y": 320
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-INDUSTRY-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "valueSemantics": "分类标准代码-行业代码。",
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY-name",
+          "name": "行业名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "行业名称；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY-code",
+          "name": "行业代码",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "行业代码；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY-standard",
+          "name": "分类标准",
+          "dataType": "Enumeration",
+          "enumerationRef": "分类标准",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "分类标准；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "SW",
+              "label": "申万"
+            },
+            {
+              "code": "CITIC",
+              "label": "中信"
+            },
+            {
+              "code": "CSRC",
+              "label": "证监会"
+            },
+            {
+              "code": "GICS",
+              "label": "GICS"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY-level",
+          "name": "行业层级",
+          "dataType": "Enumeration",
+          "enumerationRef": "行业层级",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "行业层级；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "L1",
+              "label": "一级"
+            },
+            {
+              "code": "L2",
+              "label": "二级"
+            },
+            {
+              "code": "L3",
+              "label": "三级"
+            },
+            {
+              "code": "SECTOR",
+              "label": "GICS部门"
+            },
+            {
+              "code": "INDUSTRY_GROUP",
+              "label": "GICS行业组"
+            },
+            {
+              "code": "INDUSTRY",
+              "label": "GICS行业"
+            },
+            {
+              "code": "SUB_INDUSTRY",
+              "label": "GICS子行业"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY-phase",
+          "name": "行业阶段",
+          "dataType": "Enumeration",
+          "enumerationRef": "行业阶段",
+          "businessRequirement": "条件必填",
+          "valueSemantics": "进行行业分析时复核必填。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "EMERGING",
+              "label": "导入期"
+            },
+            {
+              "code": "GROWTH",
+              "label": "成长期"
+            },
+            {
+              "code": "MATURITY",
+              "label": "成熟期"
+            },
+            {
+              "code": "DECLINE",
+              "label": "衰退期"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY-description",
+          "name": "行业说明",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "行业说明；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-REF-R008",
+          "name": "下级行业",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R008",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "下级行业；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-INDUSTRY"
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-d46d183e-607a-48c6-a0ef-c1ed4c512526"
+      ]
+    },
+    {
+      "id": "OBJ-INV-BUSINESS_SEGMENT",
+      "name": "业务板块",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-BUSINESS_SEGMENT-recordId"
+        ]
+      },
+      "definition": "公司内可单独描述、有独立收入来源的业务；通过公司+板块名称区分；包括产品线、区域或客户类型板块；不包括公司整体和不可拆分的费用中心。",
+      "graph": {
+        "x": 360,
+        "y": 600
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-BUSINESS_SEGMENT-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "valueSemantics": "公司标识-SEG-序号。",
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-BUSINESS_SEGMENT-name",
+          "name": "板块名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "板块名称；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-BUSINESS_SEGMENT-description",
+          "name": "板块说明",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "板块说明；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-BUSINESS_SEGMENT-revenueModel",
+          "name": "收入模式",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "收入模式；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-BUSINESS_SEGMENT-position",
+          "name": "竞争地位",
+          "dataType": "Enumeration",
+          "enumerationRef": "竞争地位",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "竞争地位；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "LEADER",
+              "label": "领导者"
+            },
+            {
+              "code": "CHALLENGER",
+              "label": "挑战者"
+            },
+            {
+              "code": "FOLLOWER",
+              "label": "跟随者"
+            },
+            {
+              "code": "NICHE",
+              "label": "补缺者"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-BUSINESS_SEGMENT-status",
+          "name": "经营状态",
+          "dataType": "Enumeration",
+          "enumerationRef": "经营状态",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "经营状态；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "OPERATING",
+              "label": "经营中"
+            },
+            {
+              "code": "PREPARING",
+              "label": "筹建"
+            },
+            {
+              "code": "DIVESTED",
+              "label": "已剥离"
+            }
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-245c25f8-5ed8-4fb9-8741-c7aeca386fe4"
+      ]
+    },
+    {
+      "id": "OBJ-INV-PRODUCT",
+      "name": "产品",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-PRODUCT-recordId"
+        ]
+      },
+      "definition": "可对外销售且有独立名称的产品或服务；通过产品编码区分；包括商品、服务、解决方案；不包括尚无名称的在研管线和内部工具。",
+      "graph": {
+        "x": 40,
+        "y": 600
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-PRODUCT-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "valueSemantics": "PRD-公司标识-序号；跨公司共用产品另行约定。",
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-PRODUCT-name",
+          "name": "产品名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "产品名称；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-PRODUCT-kind",
+          "name": "产品类型",
+          "dataType": "Enumeration",
+          "enumerationRef": "产品类型",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "产品类型；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "GOODS",
+              "label": "商品"
+            },
+            {
+              "code": "SERVICE",
+              "label": "服务"
+            },
+            {
+              "code": "SOLUTION",
+              "label": "方案"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-PRODUCT-phase",
+          "name": "生命周期",
+          "dataType": "Enumeration",
+          "enumerationRef": "生命周期",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "生命周期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "INTRODUCTORY",
+              "label": "导入"
+            },
+            {
+              "code": "GROWTH",
+              "label": "成长"
+            },
+            {
+              "code": "MATURE",
+              "label": "成熟"
+            },
+            {
+              "code": "DECLINE",
+              "label": "衰退"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-PRODUCT-description",
+          "name": "产品说明",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "产品说明；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-d245c7cf-8249-474a-8f84-a0ca23945724"
+      ]
+    },
+    {
+      "id": "OBJ-INV-FINANCIALS",
+      "name": "财务数据",
+      "domainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-FINANCIALS-recordId"
+        ]
+      },
+      "definition": "公司在明确报告期间、范围、币种、单位和版本下的一组报表数据；通过公司+期末日期+范围+版本区分；包括三大报表关键科目；不包括比率、增速等派生指标。",
+      "graph": {
+        "x": 920,
+        "y": 600
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-FINANCIALS-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "valueSemantics": "公司标识-期末日期-范围-版本。",
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-periodEnd",
+          "name": "报告期末日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "报告期末日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-periodKind",
+          "name": "期间类型",
+          "dataType": "Enumeration",
+          "enumerationRef": "期间类型",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "期间类型；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ANNUAL",
+              "label": "年报"
+            },
+            {
+              "code": "SEMI_ANNUAL",
+              "label": "半年报"
+            },
+            {
+              "code": "Q1",
+              "label": "一季报"
+            },
+            {
+              "code": "Q3",
+              "label": "三季报"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-scope",
+          "name": "报告范围",
+          "dataType": "Enumeration",
+          "enumerationRef": "报告范围",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "报告范围；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CONSOLIDATED",
+              "label": "合并"
+            },
+            {
+              "code": "PARENT_ONLY",
+              "label": "母公司"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-version",
+          "name": "数据版本",
+          "dataType": "Enumeration",
+          "enumerationRef": "数据版本",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "数据版本；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ORIGINAL",
+              "label": "首次披露"
+            },
+            {
+              "code": "REVISED",
+              "label": "调整后"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-currency",
+          "name": "币种",
+          "dataType": "Enumeration",
+          "enumerationRef": "币种",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "币种；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CNY",
+              "label": "人民币"
+            },
+            {
+              "code": "HKD",
+              "label": "港币"
+            },
+            {
+              "code": "USD",
+              "label": "美元"
+            },
+            {
+              "code": "EUR",
+              "label": "欧元"
+            },
+            {
+              "code": "JPY",
+              "label": "日元"
+            },
+            {
+              "code": "OTHER",
+              "label": "其他"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-unit",
+          "name": "金额单位",
+          "dataType": "Enumeration",
+          "enumerationRef": "金额单位",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "金额单位；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "YUAN",
+              "label": "元"
+            },
+            {
+              "code": "TEN_THOUSAND",
+              "label": "万元"
+            },
+            {
+              "code": "HUNDRED_MILLION",
+              "label": "亿元"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-revenue",
+          "name": "营业收入",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "营业收入；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-cost",
+          "name": "营业成本",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "营业成本；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-netProfit",
+          "name": "净利润",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "净利润；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-attributableProfit",
+          "name": "归母净利润",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "归母净利润；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-e8e1a0a1-c5bc-4fd0-bf89-7e154a125e1c"
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-adjustedProfit",
+          "name": "扣非归母净利润",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "扣非归母净利润；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-f48016e2-ad03-4dab-876f-45cc620fd03e"
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-eps",
+          "name": "基本每股收益",
+          "dataType": "Decimal",
+          "valueSemantics": "元/股，不随报表金额单位缩放。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": [
+            "TM-fbf6c71e-0e71-46b4-a4e6-70f954ff9e19"
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-operatingCashflow",
+          "name": "经营活动现金流净额",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "经营活动现金流净额；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-1c023f9c-e397-4c0e-b2e9-7b7b914b4d65"
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-investingCashflow",
+          "name": "投资活动现金流净额",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "投资活动现金流净额；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-9e6bbd79-1000-4bfc-9fdc-979490053544"
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-financingCashflow",
+          "name": "筹资活动现金流净额",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "筹资活动现金流净额；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-63899502-4eaa-4b7f-81cd-3330c4cf7de3"
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-assets",
+          "name": "总资产",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "总资产；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-liabilities",
+          "name": "总负债",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "总负债；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-cash",
+          "name": "货币资金",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "货币资金；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-debt",
+          "name": "有息负债",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "有息负债；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-84da6d29-cd33-4733-935e-ad7ba22e873d"
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-equity",
+          "name": "归母净资产",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "valueSemantics": "披露值优先；本批航发动力、航发科技为折算待复核值，见随附实例方案。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-rd",
+          "name": "研发费用",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "研发费用；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-selling",
+          "name": "销售费用",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "销售费用；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-management",
+          "name": "管理费用",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "管理费用；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-financing",
+          "name": "财务费用",
+          "dataType": "Decimal",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "财务费用；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-auditOpinion",
+          "name": "审计意见类型",
+          "dataType": "Enumeration",
+          "enumerationRef": "审计意见类型",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "审计意见类型；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-794d2938-3775-47f8-8b83-d6c9c328c16b"
+          ],
+          "allowedValues": [
+            {
+              "code": "STANDARD",
+              "label": "标准无保留"
+            },
+            {
+              "code": "EMPHASIS",
+              "label": "带强调事项段"
+            },
+            {
+              "code": "QUALIFIED",
+              "label": "保留意见"
+            },
+            {
+              "code": "DISCLAIMER",
+              "label": "无法表示意见"
+            },
+            {
+              "code": "ADVERSE",
+              "label": "否定意见"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-FINANCIALS-auditor",
+          "name": "审计机构",
+          "dataType": "String",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "审计机构；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-937c42b9-dbda-4e8e-917a-a1e3d4f4b765"
+      ]
+    },
+    {
+      "id": "OBJ-INV-OPERATING_METRIC",
+      "name": "经营数据",
+      "domainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-OPERATING_METRIC-recordId"
+        ]
+      },
+      "definition": "公司在某期间某经营指标的取值；通过公司+统计期间+指标名称区分；包括销量、产能、门店数、用户数；不包括财务报表科目。",
+      "graph": {
+        "x": 640,
+        "y": 880
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-OPERATING_METRIC-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "记录标识；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-OPERATING_METRIC-name",
+          "name": "指标名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "指标名称；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-OPERATING_METRIC-period",
+          "name": "统计期间",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "统计期间；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-OPERATING_METRIC-value",
+          "name": "指标值",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "指标值；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-OPERATING_METRIC-unit",
+          "name": "单位",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "单位；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-OPERATING_METRIC-yoy",
+          "name": "同比变化",
+          "dataType": "Decimal",
+          "valueSemantics": "按数据源披露口径，百分比单位为%。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-OPERATING_METRIC-basis",
+          "name": "统计口径",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "统计口径；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-9d67894c-b004-4e1d-b9d3-0102b20286bf"
+      ]
+    },
+    {
+      "id": "OBJ-INV-DIVIDEND",
+      "name": "分红记录",
+      "domainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-DIVIDEND-recordId"
+        ]
+      },
+      "definition": "公司一次利润分配方案；通过公司+分红年度+方案序号区分；包括现金分红和送转方案；不包括回购。",
+      "graph": {
+        "x": 920,
+        "y": 880
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-DIVIDEND-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "记录标识；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-DIVIDEND-year",
+          "name": "分红年度",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "分红年度；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-DIVIDEND-perShare",
+          "name": "每股派息",
+          "dataType": "Decimal",
+          "businessRequirement": "条件必填",
+          "valueSemantics": "税前，币种单位/股；与分红总额至少一项在复核时提供。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": [
+            "TM-550131ad-a32d-45b6-b48b-9d1f3325dd32"
+          ]
+        },
+        {
+          "id": "ATTR-INV-DIVIDEND-total",
+          "name": "分红总额",
+          "dataType": "Decimal",
+          "businessRequirement": "条件必填",
+          "valueSemantics": "币种单位；与每股派息至少一项在复核时提供。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-DIVIDEND-currency",
+          "name": "币种",
+          "dataType": "Enumeration",
+          "enumerationRef": "币种",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "币种；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CNY",
+              "label": "人民币"
+            },
+            {
+              "code": "HKD",
+              "label": "港币"
+            },
+            {
+              "code": "USD",
+              "label": "美元"
+            },
+            {
+              "code": "EUR",
+              "label": "欧元"
+            },
+            {
+              "code": "JPY",
+              "label": "日元"
+            },
+            {
+              "code": "OTHER",
+              "label": "其他"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-DIVIDEND-exDate",
+          "name": "除权除息日",
+          "dataType": "String",
+          "valueFormat": "date",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "除权除息日；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-24acd853-926f-4be4-b302-e3ce1f1c70f9"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-DIVIDEND-status",
+          "name": "方案状态",
+          "dataType": "Enumeration",
+          "enumerationRef": "方案状态",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "方案状态；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "PROPOSAL",
+              "label": "预案"
+            },
+            {
+              "code": "IMPLEMENTED",
+              "label": "实施"
+            },
+            {
+              "code": "CANCELLED",
+              "label": "取消"
+            }
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-dba018db-94a9-4376-8fd5-a6f4926abdda"
+      ]
+    },
+    {
+      "id": "OBJ-INV-FORECAST",
+      "name": "盈利预测",
+      "domainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-FORECAST-recordId"
+        ]
+      },
+      "definition": "机构对公司某年度某指标的预测值；通过公司+机构+年度+指标区分；包括公开卖方和买方预测；不包括公司业绩指引。",
+      "graph": {
+        "x": 360,
+        "y": 880
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-FORECAST-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "记录标识；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-FORECAST-institution",
+          "name": "预测机构",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "预测机构；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-FORECAST-year",
+          "name": "预测年度",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "预测年度；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-FORECAST-indicator",
+          "name": "预测指标",
+          "dataType": "Enumeration",
+          "enumerationRef": "预测指标",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "预测指标；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "REVENUE",
+              "label": "营业收入"
+            },
+            {
+              "code": "NET_PROFIT",
+              "label": "净利润"
+            },
+            {
+              "code": "NP_ATTRIBUTABLE",
+              "label": "归母净利润"
+            },
+            {
+              "code": "EPS",
+              "label": "每股收益"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-FORECAST-value",
+          "name": "预测值",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "valueSemantics": "金额采用币种基本单位，EPS采用币种单位/股；不得混用亿元。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-FORECAST-currency",
+          "name": "币种",
+          "dataType": "Enumeration",
+          "enumerationRef": "币种",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "币种；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CNY",
+              "label": "人民币"
+            },
+            {
+              "code": "HKD",
+              "label": "港币"
+            },
+            {
+              "code": "USD",
+              "label": "美元"
+            },
+            {
+              "code": "EUR",
+              "label": "欧元"
+            },
+            {
+              "code": "JPY",
+              "label": "日元"
+            },
+            {
+              "code": "OTHER",
+              "label": "其他"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-FORECAST-publishedOn",
+          "name": "预测发布日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "预测发布日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-REF-R015",
+          "name": "预测对象",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R015",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "预测对象；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-COMPANY"
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-f84b0579-adc9-4c0f-9b54-7d9e6c81981c"
+      ]
+    },
+    {
+      "id": "OBJ-INV-MARKET_DATA",
+      "name": "市场数据",
+      "domainId": "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-MARKET_DATA-recordId"
+        ]
+      },
+      "definition": "证券在一个交易日的行情与估值快照；通过证券+交易日期区分；包括日线行情与估值倍数；不包括高频序列和历史分时。",
+      "graph": {
+        "x": 1480,
+        "y": 600
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-MARKET_DATA-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "记录标识；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-date",
+          "name": "交易日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "交易日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-open",
+          "name": "开盘价",
+          "dataType": "Decimal",
+          "valueSemantics": "证券计价币种单位/股；本批为元/股。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-close",
+          "name": "收盘价",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "valueSemantics": "证券计价币种单位/股；本批为元/股。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-high",
+          "name": "最高价",
+          "dataType": "Decimal",
+          "valueSemantics": "证券计价币种单位/股。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-low",
+          "name": "最低价",
+          "dataType": "Decimal",
+          "valueSemantics": "证券计价币种单位/股。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-volume",
+          "name": "成交量",
+          "dataType": "Decimal",
+          "valueSemantics": "股。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-turnover",
+          "name": "成交额",
+          "dataType": "Decimal",
+          "valueSemantics": "证券计价币种基本单位，本批为元。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-turnoverRate",
+          "name": "换手率",
+          "dataType": "Decimal",
+          "valueSemantics": "%，按数据源口径。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": [
+            "TM-f99b788e-ad13-4e1c-84a0-664e6760d971"
+          ]
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-totalShares",
+          "name": "总股本",
+          "dataType": "Decimal",
+          "valueSemantics": "亿股。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": [
+            "TM-fc3bc356-5daf-4d2b-bc0e-d1892d931262"
+          ]
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-floatShares",
+          "name": "流通股本",
+          "dataType": "Decimal",
+          "valueSemantics": "亿股。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": [
+            "TM-1a2f7668-e71a-4abb-a62f-0d7b474c9fd5"
+          ]
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-cap",
+          "name": "总市值",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "valueSemantics": "证券计价币种的一亿单位，本批为亿元。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "termRefs": [
+            "TM-44b1e7f0-13e5-4a0d-8d61-6d935fa61e02"
+          ]
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-floatCap",
+          "name": "流通市值",
+          "dataType": "Decimal",
+          "valueSemantics": "证券计价币种的一亿单位，本批为亿元。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": [
+            "TM-6e651b1d-5b69-4a79-9955-544b36c479b0"
+          ]
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-pe",
+          "name": "市盈率",
+          "dataType": "Decimal",
+          "valueSemantics": "倍；本批动力为动态、控制和科技为TTM，横向分析前须统一口径。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": [
+            "TM-30ef7110-c17d-40c3-aca3-19e4171b9857"
+          ]
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-pb",
+          "name": "市净率",
+          "dataType": "Decimal",
+          "valueSemantics": "倍。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": [
+            "TM-239a5dc8-a7c0-486e-bc02-841a3800bc21"
+          ]
+        },
+        {
+          "id": "ATTR-INV-MARKET_DATA-yield",
+          "name": "股息率",
+          "dataType": "Decimal",
+          "valueSemantics": "%，按数据源口径。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": [
+            "TM-b8e5e7e2-6156-459f-a83c-e68fc1c4e3ff"
+          ]
+        },
+        {
+          "id": "ATTR-INV-REF-R016",
+          "name": "所属证券",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R016",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "所属证券；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-SECURITY"
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-a23a975d-1fb0-492e-b647-3843cfa4efe9"
+      ]
+    },
+    {
+      "id": "OBJ-INV-COMPANY_EVENT",
+      "name": "公司事项",
+      "domainId": "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-COMPANY_EVENT-recordId"
+        ]
+      },
+      "definition": "发生在主体身上、有日期且可引用的具体事项；通过记录标识区分；包括诉讼、处罚、质押、并购和人事变动；不包括宏观事件和政策发布。",
+      "graph": {
+        "x": 1200,
+        "y": 40
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-COMPANY_EVENT-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "记录标识；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-COMPANY_EVENT-title",
+          "name": "标题",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "标题；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-COMPANY_EVENT-kind",
+          "name": "事项类型",
+          "dataType": "Enumeration",
+          "enumerationRef": "事项类型",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "事项类型；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "LITIGATION",
+              "label": "诉讼仲裁"
+            },
+            {
+              "code": "PENALTY",
+              "label": "行政处罚"
+            },
+            {
+              "code": "PLEDGE",
+              "label": "股权质押"
+            },
+            {
+              "code": "SHARE_CHANGE",
+              "label": "股份增减持"
+            },
+            {
+              "code": "MNA",
+              "label": "并购重组"
+            },
+            {
+              "code": "GUARANTEE",
+              "label": "对外担保"
+            },
+            {
+              "code": "RELATED_TX",
+              "label": "关联交易"
+            },
+            {
+              "code": "MANAGEMENT_CHANGE",
+              "label": "高管变动"
+            },
+            {
+              "code": "REFINANCING",
+              "label": "再融资"
+            },
+            {
+              "code": "INCENTIVE",
+              "label": "股权激励"
+            },
+            {
+              "code": "MAJOR_CONTRACT",
+              "label": "重大合同"
+            },
+            {
+              "code": "GUIDANCE",
+              "label": "业绩指引"
+            },
+            {
+              "code": "PRODUCT_SAFETY",
+              "label": "产品安全"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY_EVENT-date",
+          "name": "发生日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "发生日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-COMPANY_EVENT-summary",
+          "name": "事项摘要",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "事项摘要；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-COMPANY_EVENT-amount",
+          "name": "涉及金额",
+          "dataType": "Decimal",
+          "valueSemantics": "币种基本单位；未知省略。业绩指引金额表示目标值，含义在摘要中说明。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-COMPANY_EVENT-currency",
+          "name": "涉及金额币种",
+          "dataType": "Enumeration",
+          "enumerationRef": "币种",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "涉及金额币种；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CNY",
+              "label": "人民币"
+            },
+            {
+              "code": "HKD",
+              "label": "港币"
+            },
+            {
+              "code": "USD",
+              "label": "美元"
+            },
+            {
+              "code": "EUR",
+              "label": "欧元"
+            },
+            {
+              "code": "JPY",
+              "label": "日元"
+            },
+            {
+              "code": "OTHER",
+              "label": "其他"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY_EVENT-status",
+          "name": "事项状态",
+          "dataType": "Enumeration",
+          "enumerationRef": "事项状态",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "事项状态；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "ONGOING",
+              "label": "进行中"
+            },
+            {
+              "code": "CLOSED",
+              "label": "已完结"
+            },
+            {
+              "code": "DISCLOSED",
+              "label": "已披露"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-COMPANY_EVENT-impact",
+          "name": "影响方向",
+          "dataType": "Enumeration",
+          "enumerationRef": "影响方向",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "影响方向；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "POSITIVE",
+              "label": "利好"
+            },
+            {
+              "code": "NEGATIVE",
+              "label": "利空"
+            },
+            {
+              "code": "NEUTRAL",
+              "label": "中性"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-REF-R017",
+          "name": "涉及主体",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R017",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "涉及主体；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-AGENT"
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-7b591cd3-a604-486d-b86b-3be5f91ec912"
+      ]
+    },
+    {
+      "id": "OBJ-INV-MACRO_INDICATOR",
+      "name": "宏观经济指标",
+      "domainId": "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-MACRO_INDICATOR-recordId"
+        ]
+      },
+      "definition": "某地区某宏观统计指标在某期间的取值；通过地区+指标名称+统计期间区分；包括官方或权威机构发布的GDP、CPI、社融、利率；不包括机构内部预测。",
+      "graph": {
+        "x": 40,
+        "y": 40
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-MACRO_INDICATOR-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "记录标识；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-MACRO_INDICATOR-region",
+          "name": "地区",
+          "dataType": "Enumeration",
+          "enumerationRef": "地区",
+          "required": true,
+          "valueSemantics": "初始登记中国及省级行政区；其他国家先修订枚举再录入。",
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "CN",
+              "label": "中国"
+            },
+            {
+              "code": "CN-11",
+              "label": "北京"
+            },
+            {
+              "code": "CN-12",
+              "label": "天津"
+            },
+            {
+              "code": "CN-13",
+              "label": "河北"
+            },
+            {
+              "code": "CN-14",
+              "label": "山西"
+            },
+            {
+              "code": "CN-15",
+              "label": "内蒙古"
+            },
+            {
+              "code": "CN-21",
+              "label": "辽宁"
+            },
+            {
+              "code": "CN-22",
+              "label": "吉林"
+            },
+            {
+              "code": "CN-23",
+              "label": "黑龙江"
+            },
+            {
+              "code": "CN-31",
+              "label": "上海"
+            },
+            {
+              "code": "CN-32",
+              "label": "江苏"
+            },
+            {
+              "code": "CN-33",
+              "label": "浙江"
+            },
+            {
+              "code": "CN-34",
+              "label": "安徽"
+            },
+            {
+              "code": "CN-35",
+              "label": "福建"
+            },
+            {
+              "code": "CN-36",
+              "label": "江西"
+            },
+            {
+              "code": "CN-37",
+              "label": "山东"
+            },
+            {
+              "code": "CN-41",
+              "label": "河南"
+            },
+            {
+              "code": "CN-42",
+              "label": "湖北"
+            },
+            {
+              "code": "CN-43",
+              "label": "湖南"
+            },
+            {
+              "code": "CN-44",
+              "label": "广东"
+            },
+            {
+              "code": "CN-45",
+              "label": "广西"
+            },
+            {
+              "code": "CN-46",
+              "label": "海南"
+            },
+            {
+              "code": "CN-50",
+              "label": "重庆"
+            },
+            {
+              "code": "CN-51",
+              "label": "四川"
+            },
+            {
+              "code": "CN-52",
+              "label": "贵州"
+            },
+            {
+              "code": "CN-53",
+              "label": "云南"
+            },
+            {
+              "code": "CN-54",
+              "label": "西藏"
+            },
+            {
+              "code": "CN-61",
+              "label": "陕西"
+            },
+            {
+              "code": "CN-62",
+              "label": "甘肃"
+            },
+            {
+              "code": "CN-63",
+              "label": "青海"
+            },
+            {
+              "code": "CN-64",
+              "label": "宁夏"
+            },
+            {
+              "code": "CN-65",
+              "label": "新疆"
+            },
+            {
+              "code": "CN-71",
+              "label": "台湾"
+            },
+            {
+              "code": "CN-81",
+              "label": "香港"
+            },
+            {
+              "code": "CN-82",
+              "label": "澳门"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-MACRO_INDICATOR-name",
+          "name": "指标名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "指标名称；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-MACRO_INDICATOR-period",
+          "name": "统计期间",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "统计期间；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-MACRO_INDICATOR-value",
+          "name": "指标值",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "指标值；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-MACRO_INDICATOR-unit",
+          "name": "单位",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "单位；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-MACRO_INDICATOR-yoy",
+          "name": "同比变化",
+          "dataType": "Decimal",
+          "valueSemantics": "按数据源口径。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-MACRO_INDICATOR-source",
+          "name": "数据来源说明",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "数据来源说明；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-285cb0f2-d45a-458b-848d-f5e7ab924e97"
+      ]
+    },
+    {
+      "id": "OBJ-INV-INDUSTRY_METRIC",
+      "name": "行业指标",
+      "domainId": "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-INDUSTRY_METRIC-recordId"
+        ]
+      },
+      "definition": "行业某量化指标在某期间的取值；通过行业+指标名称+统计期间区分；包括产量、价格指数、装机量、渗透率；不包括公司经营数据。",
+      "graph": {
+        "x": 40,
+        "y": 880
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-INDUSTRY_METRIC-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "记录标识；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY_METRIC-name",
+          "name": "指标名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "指标名称；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY_METRIC-period",
+          "name": "统计期间",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "统计期间；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY_METRIC-value",
+          "name": "指标值",
+          "dataType": "Decimal",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "指标值；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY_METRIC-unit",
+          "name": "单位",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "单位；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY_METRIC-yoy",
+          "name": "同比变化",
+          "dataType": "Decimal",
+          "valueSemantics": "按数据源口径。",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-INDUSTRY_METRIC-basis",
+          "name": "统计口径",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "统计口径；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-REF-R018",
+          "name": "所属行业",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R018",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "所属行业；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-INDUSTRY"
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-b150ae8b-a5c3-4af2-9d05-e7ffc80adfb9"
+      ]
+    },
+    {
+      "id": "OBJ-INV-POLICY",
+      "name": "政策法规",
+      "domainId": "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": [
+          "ATTR-INV-POLICY-recordId"
+        ]
+      },
+      "definition": "有权机关发布、影响行业或公司的政策法规文件；通过发文机关+发文字号区分；包括法律、行政法规、部门规章、规划和产业政策；不包括媒体解读和新闻报道。",
+      "graph": {
+        "x": 360,
+        "y": 320
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-POLICY-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "记录标识；未知时省略，0必须有事实依据。",
+          "termRefs": [
+            "TM-70947d9d-6529-4440-a52e-2407d0bb85cf"
+          ],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POLICY-name",
+          "name": "文件名称",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "文件名称；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POLICY-issuer",
+          "name": "发文机关",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "发文机关；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POLICY-number",
+          "name": "发文字号",
+          "dataType": "String",
+          "required": true,
+          "nullable": false,
+          "cardinality": {
+            "min": 1,
+            "max": 1
+          },
+          "businessRequirement": "必填",
+          "valueSemantics": "发文字号；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POLICY-issuedOn",
+          "name": "发文日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "发文日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POLICY-effectiveOn",
+          "name": "生效日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "生效日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POLICY-expiresOn",
+          "name": "失效日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "失效日期；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POLICY-status",
+          "name": "效力状态",
+          "dataType": "Enumeration",
+          "enumerationRef": "效力状态",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "效力状态；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "DRAFT",
+              "label": "草案"
+            },
+            {
+              "code": "PUBLISHED",
+              "label": "已发布"
+            },
+            {
+              "code": "EFFECTIVE",
+              "label": "已生效"
+            },
+            {
+              "code": "REPEALED",
+              "label": "已废止"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-POLICY-level",
+          "name": "政策层级",
+          "dataType": "Enumeration",
+          "enumerationRef": "政策层级",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "政策层级；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "LAW",
+              "label": "法律"
+            },
+            {
+              "code": "ADMIN_REG",
+              "label": "行政法规"
+            },
+            {
+              "code": "MINISTERIAL_RULE",
+              "label": "部门规章"
+            },
+            {
+              "code": "NORMATIVE",
+              "label": "规范性文件"
+            },
+            {
+              "code": "PLAN",
+              "label": "规划"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-POLICY-kind",
+          "name": "政策类型",
+          "dataType": "Enumeration",
+          "enumerationRef": "政策类型",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "政策类型；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "INDUSTRIAL",
+              "label": "产业政策"
+            },
+            {
+              "code": "REGULATION",
+              "label": "监管规定"
+            },
+            {
+              "code": "FISCAL_FIN",
+              "label": "财税金融"
+            },
+            {
+              "code": "TRADE",
+              "label": "贸易"
+            },
+            {
+              "code": "EHS",
+              "label": "环保安全"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-POLICY-impact",
+          "name": "影响方向",
+          "dataType": "Enumeration",
+          "enumerationRef": "影响方向",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "影响方向；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "allowedValues": [
+            {
+              "code": "POSITIVE",
+              "label": "利好"
+            },
+            {
+              "code": "NEGATIVE",
+              "label": "利空"
+            },
+            {
+              "code": "NEUTRAL",
+              "label": "中性"
+            }
+          ]
+        },
+        {
+          "id": "ATTR-INV-POLICY-summary",
+          "name": "政策要点",
+          "dataType": "String",
+          "textFormat": "multiline",
+          "businessRequirement": "分析前必填",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "valueSemantics": "政策要点；未知时省略，0必须有事实依据。",
+          "termRefs": []
+        },
+        {
+          "id": "ATTR-INV-POLICY-url",
+          "name": "原文链接",
+          "dataType": "String",
+          "valueFormat": "uri",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": 1
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "原文链接；未知时省略，0必须有事实依据。",
+          "termRefs": [],
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-REF-R019",
+          "name": "作用行业",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R019",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "作用行业；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-INDUSTRY"
+          ]
+        },
+        {
+          "id": "ATTR-INV-REF-R020",
+          "name": "影响公司",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R020",
+          "required": false,
+          "nullable": false,
+          "cardinality": {
+            "min": 0,
+            "max": "N"
+          },
+          "businessRequirement": "分析可选",
+          "valueSemantics": "影响公司；未知时省略，0必须有事实依据。 由出向关系只读投影，不手工填写，完整反向角色使用入向查询。",
+          "termRefs": [],
+          "referenceTarget": [
+            "OBJ-INV-COMPANY"
+          ]
+        }
+      ],
+      "isAbstract": false,
+      "parentTypeId": "",
+      "lifecycle": "ACTIVE",
+      "status": "active",
+      "revision": 1,
+      "completeness": "draft",
+      "staticConstraints": [],
+      "actions": [],
+      "termRefs": [
+        "TM-2d53e418-6a53-42b7-b9b4-4793378ea015"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "REL-INV-R001",
+      "name": "持股",
+      "sourceType": "OBJ-INV-AGENT",
+      "targetType": "OBJ-INV-COMPANY",
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "definition": "依公开披露或登记文件，源主体持有目标公司股权；本批仅存直接边，间接持股沿图查询；比例和观察日不承载。",
+      "positiveExample": "公开股东名单中的股东持有目标公司。",
+      "counterExample": "仅一致行动但无股权。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-f5868327-68e1-4c92-9532-d456d2cdb5ea"
+      ],
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "持股",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R002",
+      "name": "控制",
+      "sourceType": "OBJ-INV-AGENT",
+      "targetType": "OBJ-INV-COMPANY",
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "definition": "经业务认定源主体通过表决权或协议安排控制目标公司；不从持股自动生成。",
+      "positiveExample": "经复核认定控股股东。",
+      "counterExample": "持股5%但无控制依据。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-19cd54a1-7704-43bf-bf45-abdb736d1d28"
+      ],
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "控制",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R003",
+      "name": "任职于",
+      "sourceType": "OBJ-INV-NATURAL_PERSON",
+      "targetType": "OBJ-INV-COMPANY",
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "definition": "公开披露自然人担任公司董事、监事或高级管理人员；不承载职务任期，离任时解除。",
+      "positiveExample": "公开披露现任总经理。",
+      "counterExample": "已离任人员或外部顾问。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-35eefa23-5201-43fe-baff-27f8ff2f9df3"
+      ],
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "任职于",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R004",
+      "name": "发行",
+      "sourceType": "OBJ-INV-COMPANY",
+      "targetType": "OBJ-INV-SECURITY",
+      "domainId": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "definition": "证券由该公司公开发行并上市，一只证券只归属一家公司。",
+      "positiveExample": "一家公司分别发行A股和H股。",
+      "counterExample": "用公司属性代替独立证券。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-6f0416fb-ae4a-4ffa-bec4-e64bb280e123"
+      ],
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "发行",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R005",
+      "name": "包含",
+      "sourceType": "OBJ-INV-COMPANY",
+      "targetType": "OBJ-INV-BUSINESS_SEGMENT",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "compositionKind": "Composition",
+      "definition": "板块是该公司业务的可识别组成部分，身份依赖公司；不承诺级联删除。",
+      "positiveExample": "公司内制造板块。",
+      "counterExample": "行业节点。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-645e8fb2-d412-4e96-8159-89f990be8d04"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "包含",
+        "showLabel": true
+      },
+      "wholePart": {
+        "whole": "source",
+        "part": "target"
+      }
+    },
+    {
+      "id": "REL-INV-R006",
+      "name": "提供",
+      "sourceType": "OBJ-INV-BUSINESS_SEGMENT",
+      "targetType": "OBJ-INV-PRODUCT",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "definition": "产品由板块生产或交付。",
+      "positiveExample": "板块交付商业化产品。",
+      "counterExample": "无独立名称的在研管线。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-a5c43518-11c4-4433-8f59-d2b1ec4bf940"
+      ],
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "提供",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R007",
+      "name": "属于",
+      "sourceType": "OBJ-INV-COMPANY",
+      "targetType": "OBJ-INV-INDUSTRY",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "definition": "按分类标准，公司主营业务归入行业节点；允许多标准并存。",
+      "positiveExample": "同时归入申万和GICS节点。",
+      "counterExample": "主题概念赛道。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-c931c6f2-2339-43e6-be6c-a024a483d2a2"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "属于",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R008",
+      "name": "细分",
+      "sourceType": "OBJ-INV-INDUSTRY",
+      "targetType": "OBJ-INV-INDUSTRY",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "definition": "同一分类标准中，源节点是目标节点的直接上级；无自引、无环；一个上级可有多个下级，一个下级最多一个上级。",
+      "positiveExample": "一级行业细分出多个二级行业。",
+      "counterExample": "跨标准连边或循环。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-40e07e4f-4c51-40d4-bc13-47ac3d12743a"
+      ],
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "细分",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R009",
+      "name": "销售给",
+      "sourceType": "OBJ-INV-COMPANY",
+      "targetType": "OBJ-INV-COMPANY",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "definition": "依披露方信息，源公司向目标公司销售商品或服务；不承载金额集中度，同一事实不存镜像采购边。",
+      "positiveExample": "具名披露客户。",
+      "counterExample": "传闻中的交易关系。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-abdf4bf3-8ce3-47f1-b046-24af6a6cea35"
+      ],
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "销售给",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R010",
+      "name": "采购自",
+      "sourceType": "OBJ-INV-COMPANY",
+      "targetType": "OBJ-INV-COMPANY",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "definition": "依披露方信息，源公司向目标公司采购商品或服务；同一事实不重复存反向销售边。",
+      "positiveExample": "具名披露供应商。",
+      "counterExample": "同一销售事实的镜像。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-ea5aa5c9-65da-4ae3-af77-34bfd46a44ce"
+      ],
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "采购自",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R011",
+      "name": "竞争",
+      "sourceType": "OBJ-INV-COMPANY",
+      "targetType": "OBJ-INV-COMPANY",
+      "domainId": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "definition": "双方在同类产品或服务市场直接竞争；语义对称，同对只存一边，禁止自连。",
+      "positiveExample": "同类产品直接竞争者。",
+      "counterExample": "仅上下游或集团内分工。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-565392ef-56f3-4d07-b4ec-a9f1cf37b17b"
+      ],
+      "crossDomainDeclared": false,
+      "annotation": {
+        "label": "竞争",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R012",
+      "name": "披露",
+      "sourceType": "OBJ-INV-COMPANY",
+      "targetType": "OBJ-INV-FINANCIALS",
+      "domainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "definition": "该财务数据是公司的对应报告期、范围与版本报表数据，一条数据必属一家公司。",
+      "positiveExample": "公司年报合并口径首次披露版。",
+      "counterExample": "参股公司承接不属于自己的集团报表。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-031ebdef-9c7b-4a21-8a0b-0a84906aee32"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "披露",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R013",
+      "name": "产生",
+      "sourceType": "OBJ-INV-COMPANY",
+      "targetType": "OBJ-INV-OPERATING_METRIC",
+      "domainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "definition": "公司的经营活动形成目标经营数据所描述的业务量，该数据明确对应公司的统计期间、指标与口径。一条经营数据必属一家公司。",
+      "positiveExample": "公司年末门店数。",
+      "counterExample": "行业整体产量。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 2,
+      "termRefs": [
+        "TM-a9a4d6e8-50b5-42ed-ac2d-257ecf3086ea"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "产生",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R014",
+      "name": "分配",
+      "sourceType": "OBJ-INV-COMPANY",
+      "targetType": "OBJ-INV-DIVIDEND",
+      "domainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "definition": "该方案是公司对股东的利润分配，一条方案必属一家公司。",
+      "positiveExample": "年度派息方案。",
+      "counterExample": "挂在证券上的公司利润分配。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-8a91c048-5cc5-4de6-a09d-74f782021ab2"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "分配",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R015",
+      "name": "预测",
+      "sourceType": "OBJ-INV-FORECAST",
+      "targetType": "OBJ-INV-COMPANY",
+      "domainId": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "definition": "盈利预测针对目标公司的经营成果，一条预测必属一家公司。",
+      "positiveExample": "机构对公司年度归母净利润预测。",
+      "counterExample": "行业景气判断。",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-dc3e0ee9-3413-48f1-863e-39c02d4a88a5"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "预测",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R016",
+      "name": "衡量",
+      "sourceType": "OBJ-INV-MARKET_DATA",
+      "targetType": "OBJ-INV-SECURITY",
+      "domainId": "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+      "definition": "行情快照是证券在该交易日的表现，一条快照必属一只证券。",
+      "positiveExample": "A股对应交易日行情。",
+      "counterExample": "把H股价格记到A股。",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-0de8bc42-c7ef-4ddd-be2a-81a6c98a4bb2"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "衡量",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R017",
+      "name": "发生于",
+      "sourceType": "OBJ-INV-COMPANY_EVENT",
+      "targetType": "OBJ-INV-AGENT",
+      "domainId": "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8",
+      "definition": "事项直接涉及该主体；一项事项至少一个主体，可有多个。",
+      "positiveExample": "并购同时涉及收购方和标的。",
+      "counterExample": "仅间接行业影响。",
+      "sourceCardinality": {
+        "min": 1,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-302d928b-a1ff-414d-b40a-37cdef566f50"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "发生于",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R018",
+      "name": "度量",
+      "sourceType": "OBJ-INV-INDUSTRY_METRIC",
+      "targetType": "OBJ-INV-INDUSTRY",
+      "domainId": "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+      "definition": "指标度量行业整体状况，一条指标必属一个行业节点。",
+      "positiveExample": "行业年度产量。",
+      "counterExample": "单个公司销量。",
+      "sourceCardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-e4c05370-676a-409c-a184-c340cb78a104"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "度量",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R019",
+      "name": "作用于",
+      "sourceType": "OBJ-INV-POLICY",
+      "targetType": "OBJ-INV-INDUSTRY",
+      "domainId": "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+      "definition": "政策影响行业整体供需、格局或准入。",
+      "positiveExample": "集采政策影响医药行业。",
+      "counterExample": "仅公司个案影响。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-aecacec7-9cf5-4da4-a0d3-4c5b62e0167e"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "作用于",
+        "showLabel": true
+      }
+    },
+    {
+      "id": "REL-INV-R020",
+      "name": "影响",
+      "sourceType": "OBJ-INV-POLICY",
+      "targetType": "OBJ-INV-COMPANY",
+      "domainId": "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+      "definition": "政策直接影响具体公司的经营，如名单、资质、补贴或处罚依据。",
+      "positiveExample": "具体公司被列入名单。",
+      "counterExample": "行业普适政策给每家公司复制边。",
+      "sourceCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "targetCardinality": {
+        "min": 0,
+        "max": "N"
+      },
+      "compositionKind": "Association",
+      "status": "active",
+      "revision": 1,
+      "termRefs": [
+        "TM-f1c13f27-27f0-4be2-b3ff-68d4a1078316"
+      ],
+      "crossDomainDeclared": true,
+      "annotation": {
+        "label": "影响",
+        "showLabel": true
+      }
+    }
+  ]
+}

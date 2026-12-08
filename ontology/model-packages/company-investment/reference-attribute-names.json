@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "1.0",
+  "description": "当前21项引用属性与有向关系一一对应；引用只读派生，不单独存事实，不生成镜像关系。",
+  "attributes": [
+    {
+      "objectTypeRef": "OBJ-CI-PARTY",
+      "attributeId": "ATTR-CI-REF-R013",
+      "name": "公司事项",
+      "relationRef": "REL-CI-R013",
+      "referenceTarget": [
+        "OBJ-CI-COMPANY_MATTER"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-PARTY",
+      "attributeId": "ATTR-CI-REF-R016",
+      "name": "已发布资料",
+      "relationRef": "REL-CI-R016",
+      "referenceTarget": [
+        "OBJ-CI-DOCUMENT"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-PARTY",
+      "attributeId": "ATTR-CI-REF-R023",
+      "name": "相关资料",
+      "relationRef": "REL-CI-R023",
+      "referenceTarget": [
+        "OBJ-CI-DOCUMENT"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-PARTY",
+      "attributeId": "ATTR-CI-REF-R032",
+      "name": "持股公司",
+      "relationRef": "REL-CI-R032",
+      "referenceTarget": [
+        "OBJ-CI-COMPANY"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-PARTY",
+      "attributeId": "ATTR-CI-REF-R033",
+      "name": "控制公司",
+      "relationRef": "REL-CI-R033",
+      "referenceTarget": [
+        "OBJ-CI-COMPANY"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-COMPANY",
+      "attributeId": "ATTR-CI-REF-R009",
+      "name": "业务板块",
+      "relationRef": "REL-CI-R009",
+      "referenceTarget": [
+        "OBJ-CI-BUSINESS_SEGMENT"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-COMPANY",
+      "attributeId": "ATTR-CI-REF-R010",
+      "name": "财务报表数据",
+      "relationRef": "REL-CI-R010",
+      "referenceTarget": [
+        "OBJ-CI-FINANCIAL_DATA"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-COMPANY",
+      "attributeId": "ATTR-CI-REF-R018",
+      "name": "研究报告",
+      "relationRef": "REL-CI-R018",
+      "referenceTarget": [
+        "OBJ-CI-RESEARCH_REPORT"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-NATURAL_PERSON",
+      "attributeId": "ATTR-CI-REF-R034",
+      "name": "任职公司",
+      "relationRef": "REL-CI-R034",
+      "referenceTarget": [
+        "OBJ-CI-COMPANY"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-BUSINESS_SEGMENT",
+      "attributeId": "ATTR-CI-REF-R011",
+      "name": "经营数据",
+      "relationRef": "REL-CI-R011",
+      "referenceTarget": [
+        "OBJ-CI-SEGMENT_DATA"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-BUSINESS_SEGMENT",
+      "attributeId": "ATTR-CI-REF-R014",
+      "name": "影响事项",
+      "relationRef": "REL-CI-R014",
+      "referenceTarget": [
+        "OBJ-CI-COMPANY_MATTER"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-BUSINESS_SEGMENT",
+      "attributeId": "ATTR-CI-REF-R028",
+      "name": "相关资料",
+      "relationRef": "REL-CI-R028",
+      "referenceTarget": [
+        "OBJ-CI-DOCUMENT"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-FINANCIAL_DATA",
+      "attributeId": "ATTR-CI-REF-R012",
+      "name": "板块经营数据",
+      "relationRef": "REL-CI-R012",
+      "referenceTarget": [
+        "OBJ-CI-SEGMENT_DATA"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-FINANCIAL_DATA",
+      "attributeId": "ATTR-CI-REF-R029",
+      "name": "相关资料",
+      "relationRef": "REL-CI-R029",
+      "referenceTarget": [
+        "OBJ-CI-DOCUMENT"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-SEGMENT_DATA",
+      "attributeId": "ATTR-CI-REF-R030",
+      "name": "相关资料",
+      "relationRef": "REL-CI-R030",
+      "referenceTarget": [
+        "OBJ-CI-DOCUMENT"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-COMPANY_MATTER",
+      "attributeId": "ATTR-CI-REF-R031",
+      "name": "相关资料",
+      "relationRef": "REL-CI-R031",
+      "referenceTarget": [
+        "OBJ-CI-DOCUMENT"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-DOCUMENT",
+      "attributeId": "ATTR-CI-REF-R017",
+      "name": "派生来源",
+      "relationRef": "REL-CI-R017",
+      "referenceTarget": [
+        "OBJ-CI-DOCUMENT"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-RESEARCH_REPORT",
+      "attributeId": "ATTR-CI-REF-R019",
+      "name": "财务分析数据",
+      "relationRef": "REL-CI-R019",
+      "referenceTarget": [
+        "OBJ-CI-FINANCIAL_DATA"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-RESEARCH_REPORT",
+      "attributeId": "ATTR-CI-REF-R020",
+      "name": "经营分析数据",
+      "relationRef": "REL-CI-R020",
+      "referenceTarget": [
+        "OBJ-CI-SEGMENT_DATA"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-RESEARCH_REPORT",
+      "attributeId": "ATTR-CI-REF-R021",
+      "name": "分析事项",
+      "relationRef": "REL-CI-R021",
+      "referenceTarget": [
+        "OBJ-CI-COMPANY_MATTER"
+      ]
+    },
+    {
+      "objectTypeRef": "OBJ-CI-RESEARCH_REPORT",
+      "attributeId": "ATTR-CI-REF-R022",
+      "name": "引用资料",
+      "relationRef": "REL-CI-R022",
+      "referenceTarget": [
+        "OBJ-CI-DOCUMENT"
+      ]
+    }
+  ]
+}

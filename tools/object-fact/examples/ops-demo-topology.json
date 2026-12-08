@@ -12,7 +12,8 @@
         "criticality": "P0",
         "lifecycleStatus": "RUNNING",
         "ownerTeam": "支付平台组（示例）"
-      }
+      },
+      "displayName": "app-payment"
     },
     {
       "instanceKey": "app-settlement",
@@ -23,7 +24,8 @@
         "criticality": "P1",
         "lifecycleStatus": "RUNNING",
         "ownerTeam": "清结算组（示例）"
-      }
+      },
+      "displayName": "app-settlement"
     },
     {
       "instanceKey": "app-notification",
@@ -34,7 +36,8 @@
         "criticality": "P2",
         "lifecycleStatus": "MAINTENANCE",
         "ownerTeam": "消息平台组（示例）"
-      }
+      },
+      "displayName": "app-notification"
     },
     {
       "instanceKey": "svc-payment",
@@ -46,7 +49,8 @@
         "currentVersion": "2.4.1",
         "availabilitySla": 99.99,
         "ownerTeam": "支付平台组（示例）"
-      }
+      },
+      "displayName": "svc-payment"
     },
     {
       "instanceKey": "svc-settlement",
@@ -58,7 +62,8 @@
         "currentVersion": "1.8.0",
         "availabilitySla": 99.95,
         "ownerTeam": "清结算组（示例）"
-      }
+      },
+      "displayName": "svc-settlement"
     },
     {
       "instanceKey": "svc-notification",
@@ -70,7 +75,8 @@
         "currentVersion": "3.2.0",
         "availabilitySla": 99.9,
         "ownerTeam": "消息平台组（示例）"
-      }
+      },
+      "displayName": "svc-notification"
     },
     {
       "instanceKey": "runtime-payment",
@@ -81,7 +87,8 @@
         "runtimeStatus": "DEGRADED",
         "deployedVersion": "2.4.1",
         "listenPort": 8080
-      }
+      },
+      "displayName": "runtime-payment"
     },
     {
       "instanceKey": "runtime-settlement",
@@ -92,7 +99,8 @@
         "runtimeStatus": "HEALTHY",
         "deployedVersion": "1.8.0",
         "listenPort": 9090
-      }
+      },
+      "displayName": "runtime-settlement"
     },
     {
       "instanceKey": "runtime-notification",
@@ -103,7 +111,8 @@
         "runtimeStatus": "STOPPED",
         "deployedVersion": "3.2.0",
         "listenPort": 3000
-      }
+      },
+      "displayName": "runtime-notification"
     },
     {
       "instanceKey": "host-payment",
@@ -115,7 +124,8 @@
         "environment": "PROD",
         "hostStatus": "ONLINE",
         "availabilityZone": "demo-zone-a"
-      }
+      },
+      "displayName": "demo-pay-node-01"
     },
     {
       "instanceKey": "host-settlement",
@@ -127,7 +137,8 @@
         "environment": "PROD",
         "hostStatus": "ONLINE",
         "availabilityZone": "demo-zone-b"
-      }
+      },
+      "displayName": "demo-settle-node-01"
     },
     {
       "instanceKey": "host-notification",
@@ -139,7 +150,8 @@
         "environment": "STAGING",
         "hostStatus": "MAINTENANCE",
         "availabilityZone": "demo-zone-a"
-      }
+      },
+      "displayName": "demo-notify-node-01"
     },
     {
       "instanceKey": "alert-payment",
@@ -151,7 +163,8 @@
         "alertStatus": "FIRING",
         "firedAt": "2026-10-15T09:10:00+08:00",
         "sourceSystem": "合成监控示例"
-      }
+      },
+      "displayName": "alert-payment"
     },
     {
       "instanceKey": "alert-settlement",
@@ -163,7 +176,8 @@
         "alertStatus": "ACKNOWLEDGED",
         "firedAt": "2026-10-15T09:15:00+08:00",
         "sourceSystem": "合成监控示例"
-      }
+      },
+      "displayName": "alert-settlement"
     },
     {
       "instanceKey": "alert-notification",
@@ -175,7 +189,8 @@
         "alertStatus": "RESOLVED",
         "firedAt": "2026-10-15T08:30:00+08:00",
         "sourceSystem": "合成监控示例"
-      }
+      },
+      "displayName": "alert-notification"
     },
     {
       "instanceKey": "wo-payment",
@@ -187,8 +202,12 @@
         "workOrderStatus": "IN_PROGRESS",
         "assignee": "示例值班员甲",
         "createdAt": "2026-10-15T09:12:00+08:00",
-        "resolvedAt": { "value": null, "nullReason": "NOT_APPLICABLE" }
-      }
+        "resolvedAt": {
+          "value": null,
+          "nullReason": "NOT_APPLICABLE"
+        }
+      },
+      "displayName": "wo-payment"
     },
     {
       "instanceKey": "wo-settlement",
@@ -200,8 +219,12 @@
         "workOrderStatus": "OPEN",
         "assignee": "示例值班员乙",
         "createdAt": "2026-10-15T09:20:00+08:00",
-        "resolvedAt": { "value": null, "nullReason": "NOT_APPLICABLE" }
-      }
+        "resolvedAt": {
+          "value": null,
+          "nullReason": "NOT_APPLICABLE"
+        }
+      },
+      "displayName": "wo-settlement"
     },
     {
       "instanceKey": "wo-notification",
@@ -214,31 +237,120 @@
         "assignee": "示例值班员丙",
         "createdAt": "2026-10-15T08:00:00+08:00",
         "resolvedAt": "2026-10-15T08:45:00+08:00"
-      }
+      },
+      "displayName": "wo-notification"
     }
   ],
   "relations": [
-    { "relationTypeRef": "REL-APP-CONTAINS-SVC", "sourceKey": "app-payment", "targetKey": "svc-payment" },
-    { "relationTypeRef": "REL-APP-CONTAINS-SVC", "sourceKey": "app-settlement", "targetKey": "svc-settlement" },
-    { "relationTypeRef": "REL-APP-CONTAINS-SVC", "sourceKey": "app-notification", "targetKey": "svc-notification" },
-    { "relationTypeRef": "REL-SVC-RUNS-INSTANCE", "sourceKey": "svc-payment", "targetKey": "runtime-payment" },
-    { "relationTypeRef": "REL-SVC-RUNS-INSTANCE", "sourceKey": "svc-settlement", "targetKey": "runtime-settlement" },
-    { "relationTypeRef": "REL-SVC-RUNS-INSTANCE", "sourceKey": "svc-notification", "targetKey": "runtime-notification" },
-    { "relationTypeRef": "REL-INSTANCE-RUNS-ON-HOST", "sourceKey": "runtime-payment", "targetKey": "host-payment" },
-    { "relationTypeRef": "REL-INSTANCE-RUNS-ON-HOST", "sourceKey": "runtime-settlement", "targetKey": "host-settlement" },
-    { "relationTypeRef": "REL-INSTANCE-RUNS-ON-HOST", "sourceKey": "runtime-notification", "targetKey": "host-notification" },
-    { "relationTypeRef": "REL-ALERT-AFFECTS-INSTANCE", "sourceKey": "alert-payment", "targetKey": "runtime-payment" },
-    { "relationTypeRef": "REL-ALERT-AFFECTS-INSTANCE", "sourceKey": "alert-settlement", "targetKey": "runtime-settlement" },
-    { "relationTypeRef": "REL-ALERT-AFFECTS-INSTANCE", "sourceKey": "alert-notification", "targetKey": "runtime-notification" },
-    { "relationTypeRef": "REL-WO-HANDLES-ALERT", "sourceKey": "wo-payment", "targetKey": "alert-payment" },
-    { "relationTypeRef": "REL-WO-HANDLES-ALERT", "sourceKey": "wo-settlement", "targetKey": "alert-settlement" },
-    { "relationTypeRef": "REL-WO-HANDLES-ALERT", "sourceKey": "wo-notification", "targetKey": "alert-notification" },
-    { "relationTypeRef": "REL-WO-ASSOCIATED-SVC", "sourceKey": "wo-payment", "targetKey": "svc-payment" },
-    { "relationTypeRef": "REL-WO-ASSOCIATED-SVC", "sourceKey": "wo-payment", "targetKey": "svc-settlement" },
-    { "relationTypeRef": "REL-WO-ASSOCIATED-SVC", "sourceKey": "wo-payment", "targetKey": "svc-notification" },
-    { "relationTypeRef": "REL-WO-ASSOCIATED-SVC", "sourceKey": "wo-settlement", "targetKey": "svc-payment" },
-    { "relationTypeRef": "REL-WO-ASSOCIATED-SVC", "sourceKey": "wo-settlement", "targetKey": "svc-settlement" },
-    { "relationTypeRef": "REL-WO-ASSOCIATED-SVC", "sourceKey": "wo-notification", "targetKey": "svc-payment" },
-    { "relationTypeRef": "REL-WO-ASSOCIATED-SVC", "sourceKey": "wo-notification", "targetKey": "svc-notification" }
+    {
+      "relationTypeRef": "REL-APP-CONTAINS-SVC",
+      "sourceKey": "app-payment",
+      "targetKey": "svc-payment"
+    },
+    {
+      "relationTypeRef": "REL-APP-CONTAINS-SVC",
+      "sourceKey": "app-settlement",
+      "targetKey": "svc-settlement"
+    },
+    {
+      "relationTypeRef": "REL-APP-CONTAINS-SVC",
+      "sourceKey": "app-notification",
+      "targetKey": "svc-notification"
+    },
+    {
+      "relationTypeRef": "REL-SVC-RUNS-INSTANCE",
+      "sourceKey": "svc-payment",
+      "targetKey": "runtime-payment"
+    },
+    {
+      "relationTypeRef": "REL-SVC-RUNS-INSTANCE",
+      "sourceKey": "svc-settlement",
+      "targetKey": "runtime-settlement"
+    },
+    {
+      "relationTypeRef": "REL-SVC-RUNS-INSTANCE",
+      "sourceKey": "svc-notification",
+      "targetKey": "runtime-notification"
+    },
+    {
+      "relationTypeRef": "REL-INSTANCE-RUNS-ON-HOST",
+      "sourceKey": "runtime-payment",
+      "targetKey": "host-payment"
+    },
+    {
+      "relationTypeRef": "REL-INSTANCE-RUNS-ON-HOST",
+      "sourceKey": "runtime-settlement",
+      "targetKey": "host-settlement"
+    },
+    {
+      "relationTypeRef": "REL-INSTANCE-RUNS-ON-HOST",
+      "sourceKey": "runtime-notification",
+      "targetKey": "host-notification"
+    },
+    {
+      "relationTypeRef": "REL-ALERT-AFFECTS-INSTANCE",
+      "sourceKey": "alert-payment",
+      "targetKey": "runtime-payment"
+    },
+    {
+      "relationTypeRef": "REL-ALERT-AFFECTS-INSTANCE",
+      "sourceKey": "alert-settlement",
+      "targetKey": "runtime-settlement"
+    },
+    {
+      "relationTypeRef": "REL-ALERT-AFFECTS-INSTANCE",
+      "sourceKey": "alert-notification",
+      "targetKey": "runtime-notification"
+    },
+    {
+      "relationTypeRef": "REL-WO-HANDLES-ALERT",
+      "sourceKey": "wo-payment",
+      "targetKey": "alert-payment"
+    },
+    {
+      "relationTypeRef": "REL-WO-HANDLES-ALERT",
+      "sourceKey": "wo-settlement",
+      "targetKey": "alert-settlement"
+    },
+    {
+      "relationTypeRef": "REL-WO-HANDLES-ALERT",
+      "sourceKey": "wo-notification",
+      "targetKey": "alert-notification"
+    },
+    {
+      "relationTypeRef": "REL-WO-ASSOCIATED-SVC",
+      "sourceKey": "wo-payment",
+      "targetKey": "svc-payment"
+    },
+    {
+      "relationTypeRef": "REL-WO-ASSOCIATED-SVC",
+      "sourceKey": "wo-payment",
+      "targetKey": "svc-settlement"
+    },
+    {
+      "relationTypeRef": "REL-WO-ASSOCIATED-SVC",
+      "sourceKey": "wo-payment",
+      "targetKey": "svc-notification"
+    },
+    {
+      "relationTypeRef": "REL-WO-ASSOCIATED-SVC",
+      "sourceKey": "wo-settlement",
+      "targetKey": "svc-payment"
+    },
+    {
+      "relationTypeRef": "REL-WO-ASSOCIATED-SVC",
+      "sourceKey": "wo-settlement",
+      "targetKey": "svc-settlement"
+    },
+    {
+      "relationTypeRef": "REL-WO-ASSOCIATED-SVC",
+      "sourceKey": "wo-notification",
+      "targetKey": "svc-payment"
+    },
+    {
+      "relationTypeRef": "REL-WO-ASSOCIATED-SVC",
+      "sourceKey": "wo-notification",
+      "targetKey": "svc-notification"
+    }
   ]
 }

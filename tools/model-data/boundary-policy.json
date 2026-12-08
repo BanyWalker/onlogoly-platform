@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "runtimeSourceRoots": [
+    "apps/x-yuan-ontology-web/src",
+    "services/api/src/main/java"
+  ],
+  "dataRoots": [
+    "ontology/model-packages",
+    "terminology/fixtures",
+    "tools/model-data/fixtures"
+  ],
+  "allowedDataExtensions": [
+    ".json",
+    ".jsonl",
+    ".csv",
+    ".yaml",
+    ".yml",
+    ".md",
+    ".txt"
+  ],
+  "allowedDataFilenames": [
+    ".gitkeep",
+    ".gitignore"
+  ],
+  "retiredToolRoots": [
+    "tools/company-modeling"
+  ],
+  "genericToolRoots": [
+    "tools/model-data"
+  ],
+  "sourceExtensions": [
+    ".ts",
+    ".tsx",
+    ".vue",
+    ".java",
+    ".py",
+    ".ps1",
+    ".js",
+    ".mjs",
+    ".cjs"
+  ],
+  "modelFile": "ontology/model-packages/company-investment/company-investment.v0.6.0.json",
+  "workspacePointer": "services/workspace-data/workspaces/ENV-OM-001/.store/current.json"
+}

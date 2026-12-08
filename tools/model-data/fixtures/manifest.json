@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "packageId": "independent-measurement-example",
+  "modelFile": "model.json",
+  "constraintsFile": "constraints.json",
+  "validationCasesFile": "cases.json",
+  "expectedCounts": {"objects": 2, "relations": 1, "attributes": 3}
+}

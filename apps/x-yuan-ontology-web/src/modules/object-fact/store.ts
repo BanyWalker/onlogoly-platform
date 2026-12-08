@@ -4,6 +4,7 @@ import type { GraphObject, GraphRelation } from "@/modules/object-model/types";
 import { relationshipLayout, type Positions } from "@/modules/object-model/canvas-layout";
 import { factApi } from "./api";
 import { factTypeColor } from "./presentation";
+import { factTypeFamily, factTypeFilter } from "./type-hierarchy";
 import type { FactCatalog, FactDetail, FactError, FactGraph, FactList, FactRole, FactTypeItem } from "./types";
 
 export const useObjectFactStore = defineStore("object-fact", () => {
@@ -23,7 +24,7 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 	const detailLoading = ref(false);
 	const error = ref<FactError | null>(null);
 	const role = ref<FactRole>("MODELER");
-	const filters = ref({ types: [] as string[], domain: "", q: "", mark: "", page: 1 });
+	const filters = ref({ types: [] as string[], domain: "", q: "", mark: "", page: 1, includeSubtypes: false });
 	const focus = ref("");
 	const hops = ref(1);
 	const positions = ref<Positions>({});
@@ -42,6 +43,7 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 	);
 	const domains = computed(() => new Map(catalog.value.domains.map(domain => [domain.domainId, domain.name])));
 	const typeItems = computed<FactTypeItem[]>(() => {
+		const directCounts = new Map(catalog.value.types.map(type => [type.id, type.instanceCount ?? 0]));
 		const items = new Map(
 			catalog.value.types.map(type => [
 				type.id,
@@ -49,7 +51,13 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 					id: type.id,
 					name: type.name,
 					color: factTypeColor(type.id),
-					instanceCount: type.instanceCount ?? 0
+					isAbstract: type.isAbstract,
+					parentTypeId: type.parentTypeId,
+					directInstanceCount: directCounts.get(type.id) ?? 0,
+					instanceCount:
+						type.isAbstract || filters.value.includeSubtypes
+							? factTypeFamily(catalog.value.types, type.id).reduce((total, id) => total + (directCounts.get(id) ?? 0), 0)
+							: (directCounts.get(type.id) ?? 0)
 				}
 			])
 		);
@@ -60,6 +68,9 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 				id: node.objectTypeRef,
 				name: node.typeName,
 				color: factTypeColor(node.objectTypeRef),
+				isAbstract: false,
+				parentTypeId: undefined,
+				directInstanceCount: graph.value.nodes.filter(item => item.objectTypeRef === node.objectTypeRef).length,
 				instanceCount: graph.value.nodes.filter(item => item.objectTypeRef === node.objectTypeRef).length
 			});
 		}
@@ -69,6 +80,7 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 		graph.value.nodes.map((node, index) => ({
 			id: node.instanceId,
 			name: node.displayName,
+			tooltip: node.fullName ?? node.displayName,
 			displayCode: node.businessIdentityText,
 			color: factTypeColor(node.objectTypeRef),
 			badgeLabel: node.typeName,
@@ -103,7 +115,11 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 		const q = filters.value.q.trim().toLowerCase();
 		return new Set(
 			graph.value.nodes
-				.filter(node => q && `${node.displayName} ${node.businessIdentityText} ${node.instanceId}`.toLowerCase().includes(q))
+				.filter(
+					node =>
+						q &&
+						`${node.displayName} ${node.fullName ?? ""} ${node.businessIdentityText} ${node.instanceId}`.toLowerCase().includes(q)
+				)
 				.map(node => node.instanceId)
 		);
 	});
@@ -116,7 +132,7 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 		error.value = null;
 		try {
 			const { types, ...queryFilters } = filters.value;
-			const typeFilter = types.join(",");
+			const typeFilter = factTypeFilter(catalog.value.types, types).join(",");
 			const [nextCatalog, nextList, nextGraph] = await Promise.all([
 				factApi.catalog(),
 				factApi.list({ ...queryFilters, type: typeFilter, pageSize: 50 }),
@@ -126,7 +142,8 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 					q: filters.value.q,
 					mark: filters.value.mark,
 					focus: focus.value,
-					hops: hops.value
+					hops: hops.value,
+					includeSubtypes: filters.value.includeSubtypes
 				})
 			]);
 			if (token !== generation) return;

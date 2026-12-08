@@ -9,6 +9,42 @@ const CLEARANCE = 24;
 const PORT_GAP = 12;
 const BEND_COST = 36;
 const CROSSING_COST = 72;
+export const RELATION_LABEL_FONT_SIZE = 10;
+export const RELATION_LABEL_LINE_HEIGHT = 12;
+const labelCharacterWidth = (char: string) => char.charCodeAt(0) > 255 ? RELATION_LABEL_FONT_SIZE : RELATION_LABEL_FONT_SIZE * 0.6;
+
+/** Distinct objects use straight links. Self relationships return to a second
+ * real boundary port through a compact outside loop, never a floating endpoint. */
+export function directConnectionRoutes(requests: PortAlignmentRequest[]): Map<string, ConnectionRoute> {
+	return new Map(requests.map(request => {
+		if (request.sourceId !== request.targetId) return [request.id, { vertices: [], points: [request.source, request.target] }];
+		const { source, target, targetSide } = request;
+		const outside = stub(target, targetSide);
+		const vertical = targetSide === "p-left" || targetSide === "p-right";
+		const vertices = vertical
+			? [{ x: outside.x, y: source.y }, { x: outside.x, y: target.y }]
+			: [{ x: source.x, y: outside.y }, { x: target.x, y: outside.y }];
+		return [request.id, { vertices, points: [source, ...vertices, target] }];
+	}));
+}
+
+/** Wrap the displayed name without changing its authoritative relation name. */
+export function routeLabelText(text: string, points: Point[]) {
+	const a = points[0], b = points[points.length - 1];
+	const length = a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 132;
+	const width = points.length <= 2 && a && b && Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? Math.max(40, Math.min(132, length - 24)) : 132;
+	return text.split("\n").flatMap(line => {
+		const lines: string[] = [];
+		let part = "", used = 0;
+		for (const char of line) {
+			const size = labelCharacterWidth(char);
+			if (part && used + size > width) { lines.push(part); part = ""; used = 0; }
+			part += char; used += size;
+		}
+		lines.push(part);
+		return lines;
+	}).join("\n");
+}
 
 /** Keep distinct relationship ports far enough apart by using another card side
  * when a crowded side cannot hold them. Prefer the side facing the other node. */
@@ -259,40 +295,53 @@ function routeConnectionsAttempt(positions: Positions, requests: RouteRequest[],
 	return { routes };
 }
 
-function intersects(a: Rect, b: Rect) {
-	return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+function overlapArea(a: Rect, b: Rect) {
+	return Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+		Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 }
 
-/** Place every relation label near its path. Zoom never suppresses semantics. */
+/** Labels may move along their own path, never away from it. */
 export function placeRouteLabels(routes: Map<string, ConnectionRoute>, positions: Positions, labels: Map<string, string>, fontScale = 1) {
-	const occupied: Rect[] = Object.values(positions).map(point => ({ x: point.x - 4, y: point.y - 4, width: NODE_WIDTH + 8, height: NODE_HEIGHT + 8 }));
-	for (const [id, route] of routes) {
+	const cards: Rect[] = Object.values(positions).map(point => ({ x: point.x - 4, y: point.y - 4, width: NODE_WIDTH + 8, height: NODE_HEIGHT + 8 }));
+	const occupied: Rect[] = [];
+	const lengthOf = (route: ConnectionRoute) => route.points.slice(1).reduce((sum, point, i) => sum + Math.hypot(point.x - route.points[i].x, point.y - route.points[i].y), 0);
+	// Short connections have few legal positions. Reserve their label space
+	// first, then place long through-lines in another free part of their path.
+	for (const [id, route] of [...routes].sort((a, b) => lengthOf(a[1]) - lengthOf(b[1]))) {
 		const text = labels.get(id);
 		if (!text) continue;
 		const lines = text.split("\n");
-		const width = Math.max(...lines.map(line => [...line].reduce((sum, char) => sum + (char.charCodeAt(0) > 255 ? 12 : 7), 24))) * fontScale;
-		const height = (lines.length * 16 + 16) * fontScale;
-		const lengths = route.points.slice(1).map((point, i) => Math.abs(point.x - route.points[i].x) + Math.abs(point.y - route.points[i].y));
+		const width = Math.max(...lines.map(line => [...line].reduce((sum, char) => sum + labelCharacterWidth(char), 12))) * fontScale;
+		const height = (lines.length * RELATION_LABEL_LINE_HEIGHT + 8) * fontScale;
+		const lengths = route.points.slice(1).map((point, i) => Math.hypot(point.x - route.points[i].x, point.y - route.points[i].y));
 		const total = lengths.reduce((sum, length) => sum + length, 0);
-		const candidates: { distance: number; offset: number; rect: Rect; score: number }[] = [];
+		const candidates: { distance: number; offset: number; rect: Rect; cardOverlap: number; labelOverlap: number; score: number }[] = [];
 		let travelled = 0;
 		lengths.forEach((length, i) => {
 			const a = route.points[i], b = route.points[i + 1];
 			const horizontal = a.y === b.y;
-			if (length >= 12) {
-				for (const fraction of [0.5, 0.3, 0.7]) for (const offset of [0, -24, 24, -48, 48, -80, 80, -120, 120, -180, 180, -260, 260, -380, 380]) {
-					const x = a.x + (b.x - a.x) * fraction + (horizontal ? 0 : a.y < b.y ? -offset : offset);
-					const y = a.y + (b.y - a.y) * fraction + (horizontal ? a.x < b.x ? offset : -offset : 0);
+			if (length > 0) {
+				// Resolve crowding along the segment. No callout offsets or leaders.
+				const fractions = new Set([0.5, 0.3, 0.7, 0.15, 0.85]);
+				for (let along = 24; along < length; along += 48) fractions.add(along / length);
+				for (const fraction of fractions) {
+					const offset = 0;
+					const x = a.x + (b.x - a.x) * fraction;
+					const y = a.y + (b.y - a.y) * fraction;
 					const rect = { x: x - width / 2, y: y - height / 2, width, height };
-					if (occupied.some(other => intersects(rect, other))) continue;
+					const cardOverlap = cards.reduce((sum, other) => sum + overlapArea(rect, other), 0);
+					const labelOverlap = occupied.reduce((sum, other) => sum + overlapArea(rect, other), 0);
 					const distance = total ? (travelled + length * fraction) / total : 0.5;
-					candidates.push({ distance, offset, rect, score: (horizontal ? 0 : 100) + Math.abs(distance - 0.5) * 60 + Math.abs(offset) });
+					candidates.push({ distance, offset, rect, cardOverlap, labelOverlap, score: (horizontal ? 0 : 100) + Math.abs(distance - 0.5) * 60 + Math.abs(offset) });
 				}
 			}
 			travelled += length;
 		});
-		const best = candidates.sort((a, b) => a.score - b.score)[0];
+		// If no collision-free space exists, keep the least overlapping on-line
+		// placement. Count area rather than cards:
+		// two tiny corner overlaps are preferable to burying text inside one card.
+		const best = candidates.sort((a, b) => a.cardOverlap - b.cardOverlap || a.labelOverlap - b.labelOverlap || a.score - b.score)[0];
 		if (best) { route.label = { distance: best.distance, offset: best.offset, center: { x: best.rect.x + width / 2, y: best.rect.y + height / 2 } }; occupied.push(best.rect); }
-		else route.label = { distance: 0.5, offset: 0 };
+		else route.label = { distance: 0.5, offset: 0, center: route.points[0] };
 	}
 }

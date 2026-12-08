@@ -1,10 +1,10 @@
 // Uses in-memory API responses: running this test never writes to the user's scenario workspace.
 // SCENARIO_TEST_URL points to Vite; PLAYWRIGHT_MODULE can point to an existing local installation.
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import { scenarios } from "../../../ontology/model-packages/ops/fixtures/scenarios.mjs";
+const { scenarios } = JSON.parse(await readFile(new URL("../../../ontology/model-packages/ops/fixtures/scenarios.json", import.meta.url), "utf8"));
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const baseUrl = process.env.SCENARIO_TEST_URL || "http://127.0.0.1:5173";

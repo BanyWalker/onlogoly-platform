@@ -6,6 +6,9 @@ export interface FactTypeItem {
 	name: string;
 	color: string;
 	instanceCount: number;
+	directInstanceCount?: number;
+	parentTypeId?: string;
+	isAbstract?: boolean;
 }
 export interface FactMark {
 	markKind: "pendingReview" | "invalidRef";
@@ -22,6 +25,7 @@ export interface FactSummary {
 	domainName: string;
 	domainColor: string;
 	displayName: string;
+	fullName?: string;
 	businessIdentity: Record<string, unknown>;
 	businessIdentityText: string;
 	sourceRef: string;
@@ -89,6 +93,7 @@ export type RelationOp =
 	| { op: "add"; relationTypeRef: string; sourceInstanceId?: string; targetInstanceId: string }
 	| { op: "remove"; relationId: string };
 export interface FactEdit {
+	displayName?: string;
 	propertyValues?: Record<string, unknown>;
 	unsetProperties?: string[];
 	relationOps?: RelationOp[];
@@ -96,6 +101,7 @@ export interface FactEdit {
 }
 export interface FactCreate {
 	objectTypeRef: string;
+	displayName: string;
 	propertyValues: Record<string, unknown>;
 }
 export interface FactImport {

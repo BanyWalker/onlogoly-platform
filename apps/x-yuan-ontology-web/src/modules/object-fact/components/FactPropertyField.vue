@@ -89,6 +89,8 @@
 			/>
 			<ElInput
 				v-else
+				:type="attribute.textFormat === 'multiline' ? 'textarea' : 'text'"
+				:autosize="attribute.textFormat === 'multiline' ? { minRows: 6, maxRows: 18 } : undefined"
 				:model-value="String(modelValue ?? '')"
 				:disabled="locked"
 				:placeholder="attribute.dataType === 'DateTime' ? '2026-10-15T10:00:00+08:00' : '请输入属性值'"

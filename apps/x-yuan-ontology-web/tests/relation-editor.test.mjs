@@ -108,3 +108,15 @@ test("saving a forward relation clears a legacy inverse name", () => {
 	assert.equal(relation.sourceType, "appointment");
 	assert.equal(relation.targetType, "company");
 });
+
+test("a plain relation validates without properties or dedicated participation configuration", () => {
+	const relation = {
+		id: "participation", name: "参与", sourceType: "case", targetType: "party", compositionKind: "Association",
+		sourceCardinality: { min: 0, max: "N" }, targetCardinality: { min: 0, max: "N" }
+	};
+	const state = editor(relation);
+	assert.equal(state.validate(), null);
+	assert.equal(Object.hasOwn(relation, "properties"), false);
+	assert.equal(state.addProperty, undefined);
+	assert.equal(Object.hasOwn(relation, "rolePolicy"), false);
+});

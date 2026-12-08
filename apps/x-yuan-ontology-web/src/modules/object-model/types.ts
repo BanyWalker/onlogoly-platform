@@ -38,6 +38,10 @@ export interface AllowedValue {
 }
 
 export interface AttributeDef {
+	textFormat?: "singleline" | "multiline";
+	displayAsName?: boolean;
+	originTypeId?: string;
+	inherited?: boolean;
 	id: string;
 	name: string;
 	dataType: DataType;
@@ -94,6 +98,10 @@ export interface StaticConstraint {
 }
 
 export interface ObjectTypeDetail {
+	isAbstract?: boolean;
+	parentTypeId?: string;
+	lifecycle?: "ACTIVE" | "RETIRED";
+	effective?: EffectiveTypeSchema;
 	id: string;
 	name: string;
 	definition: string;
@@ -124,6 +132,11 @@ export interface WholePart {
 	partIndependent: boolean;
 }
 
+export interface RelationAnnotation {
+	label?: string;
+	showLabel?: boolean;
+}
+
 export interface RelationDetail {
 	id: string;
 	name: string;
@@ -141,16 +154,20 @@ export interface RelationDetail {
 	crossDomainDeclared?: boolean;
 	domainId: string;
 	termRefs?: string[];
-	annotation?: { label?: string; showLabel?: boolean } | null;
+	annotation?: RelationAnnotation | null;
 	status: "active" | "deprecated";
 	revision: number;
 	changeReason?: string | null;
 }
 
 export interface GraphObject {
+	isAbstract?: boolean;
+	parentTypeId?: string;
+	lifecycle?: "ACTIVE" | "RETIRED";
 	id: string;
 	name: string;
 	displayCode?: string;
+	tooltip?: string;
 	color?: string;
 	badgeLabel?: string;
 	markLabel?: string;
@@ -167,13 +184,14 @@ export interface GraphRelation {
 	id: string;
 	showCardinality?: boolean;
 	name: string;
+	definition?: string | null;
 	sourceType: string;
 	targetType: string | string[];
 	sourceCardinality: Cardinality;
 	targetCardinality: Cardinality;
 	compositionKind: CompositionKind;
 	inverse?: string;
-	annotation?: { label?: string; showLabel?: boolean } | null;
+	annotation?: RelationAnnotation | null;
 	status: "active" | "deprecated";
 	revision: number;
 }
@@ -183,6 +201,25 @@ export interface GraphData {
 	domains: DomainDef[];
 	objects: GraphObject[];
 	relations: GraphRelation[];
+}
+
+export interface EffectiveTypeSchema {
+	typeId: string;
+	parentTypeId: string;
+	ancestorIds: string[];
+	depth: number;
+	attributes: AttributeDef[];
+	identitySpec: IdentitySpec;
+	identityFamilyRef: string;
+	relations: (RelationDetail & { inherited?: boolean })[];
+}
+
+export interface DeletionPreview {
+	id: string;
+	revision: number;
+	canDelete: boolean;
+	canDeprecate: boolean;
+	blockers: { kind: string; id: string; name: string }[];
 }
 
 export interface ApiError {

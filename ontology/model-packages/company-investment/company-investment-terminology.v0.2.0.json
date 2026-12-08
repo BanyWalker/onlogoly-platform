@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "terms": [],
+  "vocabularies": [],
+  "domains": [
+    {
+      "id": "TM-aaaebe11-aa84-5c0a-88cc-9acf42a968f2",
+      "name": "主体信息",
+      "code": "CI-IDENTITY",
+      "description": "研究公司及相关自然人、组织的身份、登记和识别信息。 排除：股东、客户等相对角色；合并报表范围；资料及研究结论。"
+    },
+    {
+      "id": "TM-4afadde3-e2d0-5a07-a343-29fd3a1dcad1",
+      "name": "股权与公司治理",
+      "code": "CI-GOVERNANCE",
+      "description": "公司股权、控制或共同控制关系及关键人员任职。 排除：一般资产组合、股价交易和逐岗位编制管理。"
+    },
+    {
+      "id": "TM-b15ab9da-a57e-539e-bcbd-f4f26a42b5d7",
+      "name": "业务与经营",
+      "code": "CI-BUSINESS",
+      "description": "公司业务组成、经营机制以及对应期间的经营表现。 排除：把研究划分的业务板块直接称为会计经营分部。"
+    },
+    {
+      "id": "TM-16e4a481-e817-5c80-a462-0a8fe9712b68",
+      "name": "财务信息",
+      "code": "CI-FINANCE",
+      "description": "特定报告期间、报告主体、报表范围和版本下的选定财务报表数据。 排除：估值价格、研究观点和无输入追溯的综合评分。"
+    },
+    {
+      "id": "TM-9a40a7b0-a763-5194-b810-69bb95fd252c",
+      "name": "公司事项与风险",
+      "code": "CI-MATTER",
+      "description": "可识别公司事项、有关进展和已披露影响；风险判断由研究报告承载。 排除：将事项的存在等同违法、责任或已经发生的损失。"
+    },
+    {
+      "id": "TM-8a2b3eff-08c0-58b6-80b7-456d99a0f3db",
+      "name": "资料与研究",
+      "code": "CI-RESEARCH",
+      "description": "可识别资料及其版本，以及作为资料子类的公司研究报告。 排除：把下载渠道、URL、证据引用关系分别当成同一种资料对象。"
+    }
+  ]
+}

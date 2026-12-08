@@ -11,7 +11,7 @@ const TYPE_COLORS: Record<string, string> = {
 };
 const PALETTE = ["#3D8BF7", "#A97BF0", "#F5A524", "#FF7B72", "#17C3A2", "#33C3D6", "#DB86BE", "#7E91C8"];
 
-export const FACT_EDGE_COLOR = "#C9D4E4";
+export const FACT_EDGE_COLOR = "#8395AD";
 
 export function factTypeColor(typeId: string) {
 	const name = typeId

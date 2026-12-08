@@ -1,0 +1,7330 @@
+{
+  "summary": {
+    "status": "APPROVED_FOR_IMPLEMENTATION",
+    "sourceVersion": "v0.9",
+    "sourceCommit": 368,
+    "types": 62,
+    "abstractTypes": 9,
+    "detailTypes": 7,
+    "maintainedRelations": 124,
+    "derivedViews": 17,
+    "businessRules": 28,
+    "oldTypesMapped": 44,
+    "oldRelationsMapped": 84,
+    "oldPropertiesMapped": 328,
+    "baseTypes": 55,
+    "baseRelations": 102,
+    "detailRelations": 22,
+    "summaryRelations": 11,
+    "workspaceFilesUnchanged": 2800
+  },
+  "types": [
+    {
+      "code": "PARTY",
+      "name": "主体",
+      "parent": "",
+      "kind": "抽象",
+      "grain": "人员与组织统一身份的父类型",
+      "fields": "业务标识、来源定位、核实状态"
+    },
+    {
+      "code": "ORGANIZATION",
+      "name": "组织",
+      "parent": "PARTY",
+      "kind": "抽象",
+      "grain": "具有独立组织身份的主体；不包括公司内部部门",
+      "fields": "正式名称、登记体系、登记号、机构职能、法域"
+    },
+    {
+      "code": "COMPANY",
+      "name": "公司",
+      "parent": "ORGANIZATION",
+      "kind": "实体",
+      "grain": "一个公司主体，不因股东、客户或供应商身份重复建档",
+      "fields": "法律形式、存续状态、主营及治理概况"
+    },
+    {
+      "code": "PERSON",
+      "name": "人员",
+      "parent": "PARTY",
+      "kind": "实体",
+      "grain": "一个自然人，不按任职公司重复创建",
+      "fields": "姓名、公开别名、身份核对依据"
+    },
+    {
+      "code": "INSTITUTION",
+      "name": "其他机构",
+      "parent": "ORGANIZATION",
+      "kind": "实体",
+      "grain": "一个非公司组织；公司制银行或交易所仍归公司",
+      "fields": "组织性质、机构职能、资格依据"
+    },
+    {
+      "code": "ORGUNIT",
+      "name": "组织单元",
+      "parent": "",
+      "kind": "实体",
+      "grain": "某公司内部一个有明确范围的部门、事业部、董事会或委员会",
+      "fields": "单元名称、单元类别、职责、有效期间"
+    },
+    {
+      "code": "POSITION",
+      "name": "岗位",
+      "parent": "",
+      "kind": "实体",
+      "grain": "某公司内一项职责明确的人事或治理岗位，可按编制容纳一人或多人；同名岗位不自动合并",
+      "fields": "岗位名称、职责、岗位类别、编制、有效期间"
+    },
+    {
+      "code": "APPOINTMENT",
+      "name": "任职经历",
+      "parent": "",
+      "kind": "关系事实",
+      "grain": "某人担任某岗位的一段连续任期",
+      "fields": "任职性质、任期开始、任期结束、聘任依据"
+    },
+    {
+      "code": "SEGMENT",
+      "name": "业务板块",
+      "parent": "",
+      "kind": "实体",
+      "grain": "一家公司的一个经营分析板块，不等同部门",
+      "fields": "板块名称、经营范围、分析口径、收入模式"
+    },
+    {
+      "code": "OFFERING",
+      "name": "产品服务",
+      "parent": "",
+      "kind": "实体",
+      "grain": "一个可识别产品或服务，不按同名自动合并",
+      "fields": "类别、用途、品牌说明、供应状态"
+    },
+    {
+      "code": "FACILITY",
+      "name": "经营设施",
+      "parent": "",
+      "kind": "实体",
+      "grain": "一处工厂、门店、产线、研发设施等经营资源，不包括内部部门",
+      "fields": "设施类别、地址、职能、运营状态、启闭日期"
+    },
+    {
+      "code": "PROJECT",
+      "name": "项目",
+      "parent": "",
+      "kind": "事项",
+      "grain": "一个独立研发、建设或改进项目",
+      "fields": "目标、项目类别、周期、预算及币种、状态"
+    },
+    {
+      "code": "FINANCIAL",
+      "name": "财务摘要",
+      "parent": "",
+      "kind": "资料",
+      "grain": "一家公司在一个期间、范围、准则和版本下的一组主要财务数据",
+      "fields": "期间、合并/单体、准则、版本、币种、倍率、主要指标"
+    },
+    {
+      "code": "ASSET",
+      "name": "资产标的",
+      "parent": "",
+      "kind": "抽象",
+      "grain": "可被持有、转让或用于担保的可识别财产标的，不包含持有事实",
+      "fields": "资产标识、名称、权利范围、识别依据"
+    },
+    {
+      "code": "EQUITY",
+      "name": "公司股权",
+      "parent": "ASSET",
+      "kind": "实体",
+      "grain": "一家公司的某类未单独作为证券管理的股权；已建为股票证券时不再重复创建",
+      "fields": "股权类别、权利范围、适用期间"
+    },
+    {
+      "code": "SECURITY",
+      "name": "证券",
+      "parent": "ASSET",
+      "kind": "实体",
+      "grain": "一个公司发行的可识别证券工具；同一股票增发不自动创建第二份证券",
+      "fields": "工具类别、权利类别、证券识别码、面值及币种、条款期次、发行状态"
+    },
+    {
+      "code": "CLAIM",
+      "name": "债权",
+      "parent": "ASSET",
+      "kind": "实体",
+      "grain": "一项有明确债务主体和义务内容的非证券化债权；不重复建立债券所代表的同一项证券资产",
+      "fields": "债权性质、义务内容、金额及币种、到期日、权利依据"
+    },
+    {
+      "code": "OTHER_ASSET",
+      "name": "其他资产",
+      "parent": "ASSET",
+      "kind": "实体",
+      "grain": "一项可识别房产、设备、知识产权或其他财产权利，不因持有人变化复制",
+      "fields": "资产类别、登记/识别信息、权利范围、状态"
+    },
+    {
+      "code": "HOLDING",
+      "name": "资产持有",
+      "parent": "",
+      "kind": "关系事实",
+      "grain": "某主体对某一资产的一段直接持有事实；不把间接持有计算值混入原始权属",
+      "fields": "权利性质、份额/数量、比例分母、计量日、有效期间、来源"
+    },
+    {
+      "code": "VENUE",
+      "name": "交易场所",
+      "parent": "",
+      "kind": "实体",
+      "grain": "一个真实交易市场或交易场所；不是其运营公司",
+      "fields": "场所名称、市场识别、地区、板块体系"
+    },
+    {
+      "code": "LISTING",
+      "name": "证券挂牌",
+      "parent": "",
+      "kind": "关系事实",
+      "grain": "某证券在某场所、交易代码、币种和期间下的一项挂牌",
+      "fields": "交易代码、板块、交易币种、挂牌起止、状态"
+    },
+    {
+      "code": "CONTROL",
+      "name": "控制关系",
+      "parent": "",
+      "kind": "抽象",
+      "grain": "控制方对一家公司的控制事实的共性定义；持股不自动等于控制",
+      "fields": "控制依据、控制层级、认定说明、有效期间"
+    },
+    {
+      "code": "SOLE_CONTROL",
+      "name": "单独控制",
+      "parent": "CONTROL",
+      "kind": "关系事实",
+      "grain": "一个主体单独控制一家公司的一段期间",
+      "fields": "单独控制认定依据"
+    },
+    {
+      "code": "JOINT_CONTROL",
+      "name": "共同控制",
+      "parent": "CONTROL",
+      "kind": "关系事实",
+      "grain": "两个及以上主体共同控制一家公司的同一组事实",
+      "fields": "共同控制组标识、共同约定、认定依据"
+    },
+    {
+      "code": "COMMERCE",
+      "name": "商业往来",
+      "parent": "",
+      "kind": "抽象",
+      "grain": "按业务范围与期间识别的一项往来，不按本方/对方视角复制",
+      "fields": "业务范围、重要性、条款摘要、期间"
+    },
+    {
+      "code": "SUPPLY",
+      "name": "供销往来",
+      "parent": "COMMERCE",
+      "kind": "关系事实",
+      "grain": "一个供方与一个采购方之间明确业务范围和期间的供销关系；联合合同不自动展开成所有两两组合",
+      "fields": "供销范围、期间、往来状态"
+    },
+    {
+      "code": "COOPERATION",
+      "name": "业务合作",
+      "parent": "COMMERCE",
+      "kind": "关系事实",
+      "grain": "两个及以上主体共同参与的一项合作",
+      "fields": "合作范围、分工说明、期间"
+    },
+    {
+      "code": "OTHER_COMMERCE",
+      "name": "其他商业往来",
+      "parent": "COMMERCE",
+      "kind": "关系事实",
+      "grain": "尚不能归入供销或合作的具体往来，必须说明业务性质",
+      "fields": "业务性质、识别依据"
+    },
+    {
+      "code": "AGREEMENT",
+      "name": "协议",
+      "parent": "",
+      "kind": "抽象",
+      "grain": "有独立合同身份、条款和有效期间的协议共性",
+      "fields": "名称、外部编号、签署/生效/终止日、状态、来源"
+    },
+    {
+      "code": "FINANCING",
+      "name": "融资协议",
+      "parent": "AGREEMENT",
+      "kind": "协议",
+      "grain": "一项公司关联的借款、授信、回购融资等明确协议；公司可为融资方或出资方，不等于放款流水",
+      "fields": "融资类别、额度及币种倍率、期限、融资条款"
+    },
+    {
+      "code": "TRADE_AGREEMENT",
+      "name": "交易协议",
+      "parent": "AGREEMENT",
+      "kind": "协议",
+      "grain": "一项转让、供销、合作、分配或激励等非融资交易协议",
+      "fields": "协议类别、签约条款、范围"
+    },
+    {
+      "code": "CAPITAL",
+      "name": "资本事项",
+      "parent": "",
+      "kind": "抽象",
+      "grain": "一个独立资本事项及进展的共性定义；明细不按观察方另建第二份事项",
+      "fields": "事项标识、名称、条款、进展、披露总额及性质、币种倍率、资料粒度、明细完备性"
+    },
+    {
+      "code": "ISSUANCE",
+      "name": "证券发行",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "一次发行或增发事项，可涉及同一发行公司的多项证券",
+      "fields": "发行方式、募集批次、发行进展、披露总额"
+    },
+    {
+      "code": "TRANSFER",
+      "name": "资产转让",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "一笔统一交易身份下的股权或资产转让，收购/出售是参与方视角",
+      "fields": "交易性质、统一方案/合同编号、条款、总对价及币种"
+    },
+    {
+      "code": "MERGER",
+      "name": "公司合并",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "一次吸收合并或新设合并的法定公司主体承继，不把公司主体当资产买卖",
+      "fields": "合并方式、生效日、参与公司范围、主体承继与股东对价说明"
+    },
+    {
+      "code": "DISPOSAL",
+      "name": "非转让资产处置",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "报废、权利终止或账务核销等不转给另一主体的处置；转让类统一归资产转让",
+      "fields": "处置性质、范围、时点、账务与法律权利影响说明"
+    },
+    {
+      "code": "DIVIDEND",
+      "name": "利润分配",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "一家公司一次利润分配决议或实施事项，可包含现金或财产分配",
+      "fields": "分配方式、决议日、登记/实施日、分配总额"
+    },
+    {
+      "code": "REPURCHASE",
+      "name": "发行人证券回购",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "发行人购回自身发行证券的事项；不包括普通买入他人证券或回购融资",
+      "fields": "回购进展、期间、计划与实际金额/数量"
+    },
+    {
+      "code": "INCENTIVE",
+      "name": "股权激励",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "一家公司发起的一项面向人员的股权激励计划；不把承接平台当受激励员工",
+      "fields": "激励方式、计划编号、条件、期间、状态"
+    },
+    {
+      "code": "CONVERSION",
+      "name": "证券转换",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "一组明确转出/转入证券的转股或换股事项；类别必须区分",
+      "fields": "转换类别、条款、转换期间、状态"
+    },
+    {
+      "code": "SETTLEMENT",
+      "name": "证券偿付",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "针对一项证券的一次兑付或赎回事项；义务主体不混同支付代理",
+      "fields": "偿付类别、应付日、披露金额/数量、进展"
+    },
+    {
+      "code": "OTHER_CAPITAL",
+      "name": "其他资本事项",
+      "parent": "CAPITAL",
+      "kind": "事项",
+      "grain": "无法归入既有类型、但有独立依据的资本事项，不作为通用垃圾箱",
+      "fields": "业务性质、边界、来源"
+    },
+    {
+      "code": "SUBSCRIPTION",
+      "name": "认购明细",
+      "parent": "",
+      "kind": "明细事实",
+      "grain": "一项发行下，一个认购主体针对一项证券的一条认购/配售事实",
+      "fields": "数量、金额、币种、认购/缴款状态、来源行标识"
+    },
+    {
+      "code": "TRANSFER_LINE",
+      "name": "转让明细",
+      "parent": "",
+      "kind": "明细事实",
+      "grain": "一项转让下，一个出让方、一个受让方、一个标的的一条可识别转让",
+      "fields": "数量/份额、对价、币种、交割时间、来源行标识"
+    },
+    {
+      "code": "DISTRIBUTION",
+      "name": "分配明细",
+      "parent": "",
+      "kind": "明细事实",
+      "grain": "一项分配下，一个受领方的一条现金或财产分配",
+      "fields": "分配类别、金额或数量、币种、权利登记日、来源行标识"
+    },
+    {
+      "code": "REPURCHASE_TRADE",
+      "name": "回购成交",
+      "parent": "",
+      "kind": "明细事实",
+      "grain": "一项回购的一笔成交或一条明确披露批次；两种粒度必须标明且不得重复合计",
+      "fields": "成交粒度、数量、单价、金额、交易日、来源行标识"
+    },
+    {
+      "code": "GRANT",
+      "name": "激励授予",
+      "parent": "",
+      "kind": "明细事实",
+      "grain": "一项计划下，一个人员、一个权益标的、一批次的授予",
+      "fields": "授予数量、授予/归属/行权条件及日期、来源行标识"
+    },
+    {
+      "code": "CONVERSION_LINE",
+      "name": "转换明细",
+      "parent": "",
+      "kind": "明细事实",
+      "grain": "一项转换下，一条真实执行或明确披露批次；未知持有人不虚构主体",
+      "fields": "粒度、转出/转入数量、执行日、来源行标识"
+    },
+    {
+      "code": "SETTLEMENT_LINE",
+      "name": "偿付明细",
+      "parent": "",
+      "kind": "明细事实",
+      "grain": "一项偿付下的一条付款或明确披露批次；付款者与债务义务人分开",
+      "fields": "粒度、金额、币种、偿付日、来源行标识"
+    },
+    {
+      "code": "LEGAL",
+      "name": "法律事项",
+      "parent": "",
+      "kind": "抽象",
+      "grain": "可独立识别法律/合规事项的共同属性，不在父类堆叠所有参与方",
+      "fields": "事项名称、案号/文书号、法域、起止、内容、依据、处置"
+    },
+    {
+      "code": "LITIGATION",
+      "name": "诉讼程序",
+      "parent": "LEGAL",
+      "kind": "事项",
+      "grain": "一个案件在一个审级/审理程序中的事实，不能把各审级法院覆写成一个当前法院",
+      "fields": "案号、审级/程序、请求范围、阶段、前序案件标识"
+    },
+    {
+      "code": "ARBITRATION",
+      "name": "仲裁程序",
+      "parent": "LEGAL",
+      "kind": "事项",
+      "grain": "一项明确请求和程序范围的仲裁事项",
+      "fields": "仲裁编号、请求范围、程序、阶段"
+    },
+    {
+      "code": "PERMIT",
+      "name": "行政许可事项",
+      "parent": "LEGAL",
+      "kind": "事项",
+      "grain": "一次行政许可申请/审查事项，不等同一个永久许可资质实体",
+      "fields": "申请内容、许可范围、许可状态、许可编号及有效期"
+    },
+    {
+      "code": "INVESTIGATION",
+      "name": "监管调查",
+      "parent": "LEGAL",
+      "kind": "事项",
+      "grain": "一次监管调查或检查过程，不等同最终处罚决定",
+      "fields": "调查范围、调查阶段、整改要求"
+    },
+    {
+      "code": "PENALTY",
+      "name": "行政处罚事项",
+      "parent": "LEGAL",
+      "kind": "事项",
+      "grain": "一份决定针对一个受罚主体的处分；同文书多主体要区分各自权利义务，不按研究公司重复建档",
+      "fields": "决定编号、处罚内容、金额及币种、决定/执行状态"
+    },
+    {
+      "code": "GUARANTEE",
+      "name": "担保事项",
+      "parent": "LEGAL",
+      "kind": "抽象",
+      "grain": "为特定债权或债务证券提供担保的共性；保证、质押、抵押不重复建同一事实",
+      "fields": "担保范围、最高额/限额及币种、期间、主债权依据"
+    },
+    {
+      "code": "SURETY",
+      "name": "保证",
+      "parent": "GUARANTEE",
+      "kind": "关系事实",
+      "grain": "一个或多个保证人为特定债权提供的保证事实",
+      "fields": "保证方式、保证范围、期间、状态"
+    },
+    {
+      "code": "PLEDGE",
+      "name": "质押",
+      "parent": "GUARANTEE",
+      "kind": "关系事实",
+      "grain": "以特定财产权益为特定债权提供质押的事实；出质人与债务人可不同",
+      "fields": "出质范围、设立/解除日、状态"
+    },
+    {
+      "code": "MORTGAGE",
+      "name": "抵押",
+      "parent": "GUARANTEE",
+      "kind": "关系事实",
+      "grain": "以特定财产权益为特定债权提供抵押的事实",
+      "fields": "抵押范围、登记/解除日、顺位、状态"
+    },
+    {
+      "code": "RESTRUCTURING",
+      "name": "公司重整",
+      "parent": "LEGAL",
+      "kind": "事项",
+      "grain": "一家公司的一项破产重整程序；不默认覆盖自然人重整",
+      "fields": "程序编号、重整进展、方案及有效期间"
+    },
+    {
+      "code": "OTHER_LEGAL",
+      "name": "其他法律事项",
+      "parent": "LEGAL",
+      "kind": "事项",
+      "grain": "尚未细分的具体法律事项，必须保留性质和依据",
+      "fields": "业务性质、状态、范围"
+    },
+    {
+      "code": "INCIDENT",
+      "name": "环境与社会事件",
+      "parent": "",
+      "kind": "事件",
+      "grain": "一次可独立识别环境、安全、产品或服务影响事件，不按公司视角复制",
+      "fields": "事件类别、发生日、影响、处置、来源"
+    }
+  ],
+  "relations": [
+    {
+      "group": "组织与任职",
+      "source": "COMPANY",
+      "name": "设立组织单元",
+      "targets": [
+        "ORGUNIT"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "每个内部组织单元对应一家明确公司",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R001"
+    },
+    {
+      "group": "组织与任职",
+      "source": "ORGUNIT",
+      "name": "下设组织单元",
+      "targets": [
+        "ORGUNIT"
+      ],
+      "out": "0..N",
+      "incoming": "0..1",
+      "rule": "同公司内的组织树；禁止环",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R002"
+    },
+    {
+      "group": "组织与任职",
+      "source": "COMPANY",
+      "name": "设立岗位",
+      "targets": [
+        "POSITION"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "岗位所属公司是该岗位法人层面的归属；允许空岗",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R003"
+    },
+    {
+      "group": "组织与任职",
+      "source": "ORGUNIT",
+      "name": "管理岗位",
+      "targets": [
+        "POSITION"
+      ],
+      "out": "0..N",
+      "incoming": "0..1",
+      "rule": "可不挂部门；部门与岗位的所属公司必须一致",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R004"
+    },
+    {
+      "group": "组织与任职",
+      "source": "APPOINTMENT",
+      "name": "任职人员为",
+      "targets": [
+        "PERSON"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "一段任职经历对应一个人员；不同公司不复制人员",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R005"
+    },
+    {
+      "group": "组织与任职",
+      "source": "APPOINTMENT",
+      "name": "任职岗位为",
+      "targets": [
+        "POSITION"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "通过岗位取得公司；不再双写任职公司",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R006"
+    },
+    {
+      "group": "经营与财务",
+      "source": "COMPANY",
+      "name": "包含业务板块",
+      "targets": [
+        "SEGMENT"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "板块属于公司经营分析口径，不能替代实际提供方",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R007"
+    },
+    {
+      "group": "经营与财务",
+      "source": "COMPANY",
+      "name": "提供产品服务",
+      "targets": [
+        "OFFERING"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "已在供且事实完整时至少一个实际提供方；开发中可为空",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R008"
+    },
+    {
+      "group": "经营与财务",
+      "source": "OFFERING",
+      "name": "归属业务板块",
+      "targets": [
+        "SEGMENT"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "分类归属不自动推导提供公司",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R009"
+    },
+    {
+      "group": "经营与财务",
+      "source": "COMPANY",
+      "name": "运营经营设施",
+      "targets": [
+        "FACILITY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "运营职责不等于产权；运行中的完整资料须有运营依据",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [
+        "职责说明:String",
+        "口径截至日期:String(YYYY-MM-DD)",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R010"
+    },
+    {
+      "group": "经营与财务",
+      "source": "FACILITY",
+      "name": "支撑业务板块",
+      "targets": [
+        "SEGMENT"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "设施支撑业务，不据此推断具体产品制造者",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R011"
+    },
+    {
+      "group": "经营与财务",
+      "source": "COMPANY",
+      "name": "牵头项目",
+      "targets": [
+        "PROJECT"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "进行中的完整公司项目至少有一个牵头公司",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R012"
+    },
+    {
+      "group": "经营与财务",
+      "source": "PARTY",
+      "name": "参与项目",
+      "targets": [
+        "PROJECT"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅维护非牵头参与方；全部参与方由牵头与本关系合并展示",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R013"
+    },
+    {
+      "group": "经营与财务",
+      "source": "PROJECT",
+      "name": "面向产品服务",
+      "targets": [
+        "OFFERING"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "表达项目目标，不表示已交付",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R014"
+    },
+    {
+      "group": "经营与财务",
+      "source": "FINANCIAL",
+      "name": "报告主体为",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "公司、期间、报表范围、准则、版本共同解释数据；不声称是公司亲自披露",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R015"
+    },
+    {
+      "group": "经营与财务",
+      "source": "FINANCIAL",
+      "name": "审计机构为",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅在机构身份可核实且有审计事实时关联；机构须具相应审计职能",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R016"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "EQUITY",
+      "name": "被投公司为",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "仅非证券化股权；不把公司本体当作一份股份资产",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R017"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "SECURITY",
+      "name": "发行主体为",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "限定公司发行工具；表示发行主体身份，发行成功由事项与状态表达",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R018"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "SECURITY",
+      "name": "基础标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "适用于可转债、可交换债、存托凭证或其他有明确基础标的的工具；禁止凭名称推断，不得以自身作为基础标的或形成无依据的循环",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R019"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "SECURITY",
+      "name": "条款义务主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "只适用存在偿付义务的证券条款；与发行主体、某次实际履约人、支付代理分别解释，须有依据及期间",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [
+        "义务范围:String",
+        "依据:String",
+        "生效日期:String(YYYY-MM-DD)",
+        "结束日期:String(YYYY-MM-DD)"
+      ],
+      "compositionKind": "Association",
+      "id": "R020"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "CLAIM",
+      "name": "债务主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "可有共同债务人；不自动等同保证人",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R021"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "CLAIM",
+      "name": "依据协议",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "销售应收与借款债权均可关联真实依据，不强制把交易协议改为融资协议",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R022"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "OTHER_ASSET",
+      "name": "对应经营设施",
+      "targets": [
+        "FACILITY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅在产权标的与经营资源确有对应时关联；产权和运营身份分开",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R023"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "HOLDING",
+      "name": "持有人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "直接持有事实；权利性质、数量、期间在持有事实中维护",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R024"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "HOLDING",
+      "name": "持有标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "同一经济资产只选一种规范资产身份，不同时按股权和股票重复计量",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R025"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "LISTING",
+      "name": "对应证券",
+      "targets": [
+        "SECURITY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "一项挂牌只对应一个证券工具",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R026"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "LISTING",
+      "name": "挂牌场所为",
+      "targets": [
+        "VENUE"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "场所身份不等同运营机构",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R027"
+    },
+    {
+      "group": "资产与挂牌",
+      "source": "ORGANIZATION",
+      "name": "运营交易场所",
+      "targets": [
+        "VENUE"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "运营机构可为公司或其他机构；需明确运营期间，不能从相同名称猜测",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [
+        "职责说明:String",
+        "口径截至日期:String(YYYY-MM-DD)",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R028"
+    },
+    {
+      "group": "控制",
+      "source": "CONTROL",
+      "name": "被控制公司为",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "单独控制与共同控制继承此关系",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R029"
+    },
+    {
+      "group": "控制",
+      "source": "SOLE_CONTROL",
+      "name": "控制方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "同一控制事实只有一个控制方；不得控制自身",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R030"
+    },
+    {
+      "group": "控制",
+      "source": "JOINT_CONTROL",
+      "name": "共同控制成员为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "2..N",
+      "incoming": "0..N",
+      "rule": "各成员共同构成一组事实，任何一条成员边都不表示其单独控制",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R031"
+    },
+    {
+      "group": "往来与协议",
+      "source": "SUPPLY",
+      "name": "供方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "一项双边供销往来一个供方；不按本方对方再复制",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R032"
+    },
+    {
+      "group": "往来与协议",
+      "source": "SUPPLY",
+      "name": "采购方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "供方与采购方须是不同主体；联合合同不自动展开笛卡尔组合",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R033"
+    },
+    {
+      "group": "往来与协议",
+      "source": "COOPERATION",
+      "name": "合作方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "2..N",
+      "incoming": "0..N",
+      "rule": "同一项合作共用一个事实身份",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R034"
+    },
+    {
+      "group": "往来与协议",
+      "source": "OTHER_COMMERCE",
+      "name": "往来方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "2..N",
+      "incoming": "0..N",
+      "rule": "性质不明不得自行认定客户或供应商",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R035"
+    },
+    {
+      "group": "往来与协议",
+      "source": "COMMERCE",
+      "name": "涉及产品服务",
+      "targets": [
+        "OFFERING"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "往来范围不等于某公司提供这些产品",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R036"
+    },
+    {
+      "group": "往来与协议",
+      "source": "COMMERCE",
+      "name": "依据交易协议",
+      "targets": [
+        "TRADE_AGREEMENT"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "一段往来可涉及多份合同；删除重复协议号外键式文本",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R037"
+    },
+    {
+      "group": "往来与协议",
+      "source": "TRADE_AGREEMENT",
+      "name": "签约主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "2..N",
+      "incoming": "0..N",
+      "rule": "指合同当事主体，不混同代理签字人",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R038"
+    },
+    {
+      "group": "往来与协议",
+      "source": "FINANCING",
+      "name": "融资方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "公司关联融资，融资方也可为其他真实主体；不把协议额度当实际放款",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R039"
+    },
+    {
+      "group": "往来与协议",
+      "source": "FINANCING",
+      "name": "资金提供方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "实际融资出资方；不自动等同保证人或承销人",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R040"
+    },
+    {
+      "group": "往来与协议",
+      "source": "FINANCING",
+      "name": "关联证券",
+      "targets": [
+        "SECURITY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅真实约定的证券；并非所有融资都有证券",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R041"
+    },
+    {
+      "group": "资本事项",
+      "source": "CAPITAL",
+      "name": "依据协议",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "适用所有具体资本事项；允许融资协议和非融资交易协议",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R042"
+    },
+    {
+      "group": "资本事项",
+      "source": "ISSUANCE",
+      "name": "发行证券",
+      "targets": [
+        "SECURITY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "同一事项中证券发行主体须一致；股票增发不重复创建证券身份",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R043"
+    },
+    {
+      "group": "资本事项",
+      "source": "ISSUANCE",
+      "name": "披露认购主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "摘要模式只维护已披露名单；明细完整时改由认购明细汇总，不双写",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R044"
+    },
+    {
+      "group": "资本事项",
+      "source": "TRANSFER",
+      "name": "披露出让方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "摘要参与范围，不代表与每个受让方及标的都有一笔明细",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R045"
+    },
+    {
+      "group": "资本事项",
+      "source": "TRANSFER",
+      "name": "披露受让方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "摘要参与范围；明细完整后只读汇总，不重复维护",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R046"
+    },
+    {
+      "group": "资本事项",
+      "source": "TRANSFER",
+      "name": "披露转让标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "只表示整项交易范围，不把总价复制到每个标的",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R047"
+    },
+    {
+      "group": "资本事项",
+      "source": "MERGER",
+      "name": "合并前公司为",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "2..N",
+      "incoming": "0..N",
+      "rule": "包含全部合并前参与公司；按真实主体承继认定，不从取得股权推出已合并",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R048"
+    },
+    {
+      "group": "资本事项",
+      "source": "MERGER",
+      "name": "合并后公司为",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "吸收合并可为参与公司之一，新设合并是新主体；不能一概新建存续公司",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R049"
+    },
+    {
+      "group": "资本事项",
+      "source": "DISPOSAL",
+      "name": "处置主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "仅非转让处置，不将同一笔出售再建为第二个处置事项",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R050"
+    },
+    {
+      "group": "资本事项",
+      "source": "DISPOSAL",
+      "name": "处置标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "账务核销不自动意味着法律权利灭失，须按处置性质核对",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R051"
+    },
+    {
+      "group": "资本事项",
+      "source": "DIVIDEND",
+      "name": "分配公司为",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "现金分配无法靠证券发行主体推导，保留此关系",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R052"
+    },
+    {
+      "group": "资本事项",
+      "source": "DIVIDEND",
+      "name": "披露受领方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "摘要名单不能支持逐人金额；明细完整时从分配明细汇总",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R053"
+    },
+    {
+      "group": "资本事项",
+      "source": "DIVIDEND",
+      "name": "披露分配财产为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "摘要保留财产范围，不推断每人取得哪些资产；纯现金分配不造资产",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R054"
+    },
+    {
+      "group": "资本事项",
+      "source": "REPURCHASE",
+      "name": "回购证券为",
+      "targets": [
+        "SECURITY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "仅发行人购回自身证券；回购公司沿本证券发行主体读取",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R055"
+    },
+    {
+      "group": "资本事项",
+      "source": "REPURCHASE",
+      "name": "披露出售方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅有公开身份依据时维护，匿名市场不创建假主体",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R056"
+    },
+    {
+      "group": "资本事项",
+      "source": "INCENTIVE",
+      "name": "发起公司为",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "指计划发起公司，不自动等同证券发行人或实际权益出让人",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R057"
+    },
+    {
+      "group": "资本事项",
+      "source": "INCENTIVE",
+      "name": "披露受激励人员为",
+      "targets": [
+        "PERSON"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "摘要人员名单；不得将持股平台组织放入此关系",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R058"
+    },
+    {
+      "group": "资本事项",
+      "source": "INCENTIVE",
+      "name": "披露授予标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅计划实际适用的股权或权益工具，摘要不自动配对到每个员工",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R059"
+    },
+    {
+      "group": "资本事项",
+      "source": "CONVERSION",
+      "name": "转出证券为",
+      "targets": [
+        "SECURITY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "必须符合转换类别的工具范围",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R060"
+    },
+    {
+      "group": "资本事项",
+      "source": "CONVERSION",
+      "name": "转入证券为",
+      "targets": [
+        "SECURITY"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "成功执行后须明确；可转债转股和可交换债换股分别校验发行主体",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R061"
+    },
+    {
+      "group": "资本事项",
+      "source": "CONVERSION",
+      "name": "披露转换持有人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅名单层信息，具体转换数量需真实明细",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R062"
+    },
+    {
+      "group": "资本事项",
+      "source": "SETTLEMENT",
+      "name": "偿付证券为",
+      "targets": [
+        "SECURITY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "证券身份与本次义务承担分别保存，不能仅凭原发行人推断本次义务",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R063"
+    },
+    {
+      "group": "资本事项",
+      "source": "SETTLEMENT",
+      "name": "本次偿付义务主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "按本次有效依据维护，可能与历史条款记载不同；不等同付款执行人或支付代理",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R064"
+    },
+    {
+      "group": "资本事项",
+      "source": "SETTLEMENT",
+      "name": "披露受领主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "摘要名单；不从当前持有人反推历史偿付名单",
+      "layer": "基础",
+      "mode": "摘要维护；明细完整时只读汇总",
+      "properties": [
+        "披露时点:String(YYYY-MM-DD)",
+        "披露范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R065"
+    },
+    {
+      "group": "资本事项",
+      "source": "OTHER_CAPITAL",
+      "name": "相关主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅已知相关身份，不输出买方/卖方等未证实推导",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R066"
+    },
+    {
+      "group": "资本事项",
+      "source": "OTHER_CAPITAL",
+      "name": "相关标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "业务性质必须具体说明",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R067"
+    },
+    {
+      "group": "法律与担保",
+      "source": "LITIGATION",
+      "name": "原告为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "按本程序与诉讼请求解释；不设置跨案件永久原告身份",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R068"
+    },
+    {
+      "group": "法律与担保",
+      "source": "LITIGATION",
+      "name": "被告为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "不能未经程序/反诉语境核对就一概对原被告做全局互斥",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R069"
+    },
+    {
+      "group": "法律与担保",
+      "source": "LITIGATION",
+      "name": "审理法院为",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "须具有相应法院身份与法域依据；不同审级程序分开识别",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R070"
+    },
+    {
+      "group": "法律与担保",
+      "source": "LITIGATION",
+      "name": "前序程序为",
+      "targets": [
+        "LITIGATION"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅真实上诉、再审等程序承接关系，禁止按同名自动连接",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R071"
+    },
+    {
+      "group": "法律与担保",
+      "source": "ARBITRATION",
+      "name": "申请人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "具体仲裁事项中的申请主体",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R072"
+    },
+    {
+      "group": "法律与担保",
+      "source": "ARBITRATION",
+      "name": "被申请人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "与申请人按实际请求区分",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R073"
+    },
+    {
+      "group": "法律与担保",
+      "source": "ARBITRATION",
+      "name": "仲裁机构为",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "须有仲裁职能依据；不把普通公司任意用作机构",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R074"
+    },
+    {
+      "group": "法律与担保",
+      "source": "PERMIT",
+      "name": "申请主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "行政许可申请/审批事项的申请人，不等于永续资格本体",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R075"
+    },
+    {
+      "group": "法律与担保",
+      "source": "PERMIT",
+      "name": "许可机关为",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "拟申请阶段可以未知；受理后按依据明确有权机关",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R076"
+    },
+    {
+      "group": "法律与担保",
+      "source": "PERMIT",
+      "name": "许可适用对象为",
+      "targets": [
+        "FACILITY",
+        "OFFERING",
+        "PROJECT"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅许可实际适用的对象范围，主体资格由申请主体与事项内容解释",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R077"
+    },
+    {
+      "group": "法律与担保",
+      "source": "INVESTIGATION",
+      "name": "调查对象为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "过程事实，不等于已认定违法或承担责任",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R078"
+    },
+    {
+      "group": "法律与担保",
+      "source": "INVESTIGATION",
+      "name": "调查机构为",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "须具相应职能和依据",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R079"
+    },
+    {
+      "group": "法律与担保",
+      "source": "INVESTIGATION",
+      "name": "形成处罚事项",
+      "targets": [
+        "PENALTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅有文书或明确事实依据时关联，不自动推断因果",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R080"
+    },
+    {
+      "group": "法律与担保",
+      "source": "PENALTY",
+      "name": "被处罚主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "每项针对一个主体的处分；同文书多主体保留共同文书号与各自内容",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R081"
+    },
+    {
+      "group": "法律与担保",
+      "source": "PENALTY",
+      "name": "处罚机关为",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "仅真实有权机关",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R082"
+    },
+    {
+      "group": "法律与担保",
+      "source": "GUARANTEE",
+      "name": "被担保债权为",
+      "targets": [
+        "CLAIM",
+        "SECURITY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "证券只限债务工具；最高额或未来债权尚未发生时可空，但须明确主协议和担保范围，不能造债权凑数",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R083"
+    },
+    {
+      "group": "法律与担保",
+      "source": "GUARANTEE",
+      "name": "被担保债务主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "指本次担保覆盖的债务主体，不能从整项债权全部共同债务人机械复制",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R084"
+    },
+    {
+      "group": "法律与担保",
+      "source": "GUARANTEE",
+      "name": "明确受益债权方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅已明确的本次担保受益主体；未来债券持有人范围未具名时保留范围说明，不创建假主体",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R085"
+    },
+    {
+      "group": "法律与担保",
+      "source": "GUARANTEE",
+      "name": "依据主协议",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "仅明确的主债权或担保依据；不同目的在条款中说明",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R086"
+    },
+    {
+      "group": "法律与担保",
+      "source": "SURETY",
+      "name": "保证人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "保证人不自动等同债务人",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R087"
+    },
+    {
+      "group": "法律与担保",
+      "source": "PLEDGE",
+      "name": "出质人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "可由第三人出质；不得由债务人关系直接推导",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R088"
+    },
+    {
+      "group": "法律与担保",
+      "source": "PLEDGE",
+      "name": "质权人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "按实际设立关系维护，不自动等同债权人或资产持有人",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R089"
+    },
+    {
+      "group": "法律与担保",
+      "source": "PLEDGE",
+      "name": "出质标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "必须可识别且适于该类质押，权利范围和依据完整",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R090"
+    },
+    {
+      "group": "法律与担保",
+      "source": "MORTGAGE",
+      "name": "抵押人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "与债务人可能不同",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R091"
+    },
+    {
+      "group": "法律与担保",
+      "source": "MORTGAGE",
+      "name": "抵押权人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "实际抵押权主体，不从债权方机械复制",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R092"
+    },
+    {
+      "group": "法律与担保",
+      "source": "MORTGAGE",
+      "name": "抵押标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "按资产类别、权利范围和适用法域核对，不允许任意资产代替抵押物",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R093"
+    },
+    {
+      "group": "法律与担保",
+      "source": "RESTRUCTURING",
+      "name": "重整公司为",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "本版限定公司重整",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R094"
+    },
+    {
+      "group": "法律与担保",
+      "source": "RESTRUCTURING",
+      "name": "管理人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "须按实际指定及资格依据维护",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R095"
+    },
+    {
+      "group": "法律与担保",
+      "source": "RESTRUCTURING",
+      "name": "受理法院为",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "程序受理后须有明确法院",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R096"
+    },
+    {
+      "group": "法律与担保",
+      "source": "RESTRUCTURING",
+      "name": "涉及已确认债权",
+      "targets": [
+        "CLAIM",
+        "SECURITY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "证券限债务工具；申报主张不等于已确认权利，不能混入此关系",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R097"
+    },
+    {
+      "group": "法律与担保",
+      "source": "RESTRUCTURING",
+      "name": "债权相关方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "保留真实程序中的申报或确认等相关身份与依据，不据此认定其全部债权已成立，也不从当前持有方反推历史程序身份",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [
+        "相关身份及依据说明:String",
+        "认定范围说明:String",
+        "来源定位:String"
+      ],
+      "compositionKind": "Association",
+      "id": "R098"
+    },
+    {
+      "group": "法律与担保",
+      "source": "OTHER_LEGAL",
+      "name": "相关主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..N",
+      "incoming": "0..N",
+      "rule": "只表示相关，不能据此赋予具体诉讼/担保身份",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R099"
+    },
+    {
+      "group": "环境与社会",
+      "source": "INCIDENT",
+      "name": "涉及公司",
+      "targets": [
+        "COMPANY"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "涉及不等于责任；公司身份尚未核实可暂缺",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R100"
+    },
+    {
+      "group": "环境与社会",
+      "source": "INCIDENT",
+      "name": "影响对象为",
+      "targets": [
+        "FACILITY",
+        "OFFERING"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "同一影响含义使用一个联合范围；不推导运营方或提供方责任",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R101"
+    },
+    {
+      "group": "环境与社会",
+      "source": "INCIDENT",
+      "name": "关联法律事项",
+      "targets": [
+        "LEGAL"
+      ],
+      "out": "0..N",
+      "incoming": "0..N",
+      "rule": "独立法律程序身份；不按同一时间或同一公司自动连边",
+      "layer": "基础",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "R102"
+    },
+    {
+      "group": "资本事项",
+      "source": "ISSUANCE",
+      "name": "包含认购明细",
+      "targets": [
+        "SUBSCRIPTION"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "明细仅在有真实认购信息时录入；发行完成不等于名单已公开完整",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E001"
+    },
+    {
+      "group": "资本事项",
+      "source": "SUBSCRIPTION",
+      "name": "认购主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "数量和金额属于本条认购；不得把发行总额复制到每人",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E002"
+    },
+    {
+      "group": "资本事项",
+      "source": "SUBSCRIPTION",
+      "name": "认购证券为",
+      "targets": [
+        "SECURITY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "必须属于所属发行事项的证券范围",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E003"
+    },
+    {
+      "group": "资本事项",
+      "source": "TRANSFER",
+      "name": "包含转让明细",
+      "targets": [
+        "TRANSFER_LINE"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "统一交易身份下表达真实对应；未披露对应关系时标待核实，不虚构组合",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E004"
+    },
+    {
+      "group": "资本事项",
+      "source": "TRANSFER_LINE",
+      "name": "出让方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "一条明细一个真实出让方",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E005"
+    },
+    {
+      "group": "资本事项",
+      "source": "TRANSFER_LINE",
+      "name": "受让方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "一条明细一个真实受让方，不按买卖视角建两份事项",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E006"
+    },
+    {
+      "group": "资本事项",
+      "source": "TRANSFER_LINE",
+      "name": "转让标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "一条明细一个标的/份额；无法分摊的整体对价只留事项总额",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E007"
+    },
+    {
+      "group": "资本事项",
+      "source": "DIVIDEND",
+      "name": "包含分配明细",
+      "targets": [
+        "DISTRIBUTION"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "仅真实受领信息；名单未知不虚构收款主体",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E008"
+    },
+    {
+      "group": "资本事项",
+      "source": "DISTRIBUTION",
+      "name": "受领方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "受领金额/数量和登记时点在本明细",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E009"
+    },
+    {
+      "group": "资本事项",
+      "source": "DISTRIBUTION",
+      "name": "分配财产为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "现金分配为空；财产分配的完整明细须恰有一个资产，不强制其发行人等于分配公司",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E010"
+    },
+    {
+      "group": "资本事项",
+      "source": "REPURCHASE",
+      "name": "包含回购成交",
+      "targets": [
+        "REPURCHASE_TRADE"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "允许公开披露批次；逐笔和批次不得重复合计",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E011"
+    },
+    {
+      "group": "资本事项",
+      "source": "REPURCHASE_TRADE",
+      "name": "出售方为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "公开市场对手未知允许空；不得创建匿名假主体凑数量",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E012"
+    },
+    {
+      "group": "资本事项",
+      "source": "INCENTIVE",
+      "name": "包含激励授予",
+      "targets": [
+        "GRANT"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "同一计划可有多个人员和标的，以授予明细对应",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E013"
+    },
+    {
+      "group": "资本事项",
+      "source": "GRANT",
+      "name": "受激励人员为",
+      "targets": [
+        "PERSON"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "人员与持股平台组织分别表达",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E014"
+    },
+    {
+      "group": "资本事项",
+      "source": "GRANT",
+      "name": "授予标的为",
+      "targets": [
+        "ASSET"
+      ],
+      "out": "1..1",
+      "incoming": "0..N",
+      "rule": "仅符合激励计划的股权、股票或其他明确权益工具，不能任意选房产设备",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E015"
+    },
+    {
+      "group": "资本事项",
+      "source": "GRANT",
+      "name": "权益授予主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "仅在真实授予/转出主体有依据时填写；不从发起公司机械复制",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E016"
+    },
+    {
+      "group": "资本事项",
+      "source": "GRANT",
+      "name": "承接主体为",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "仅通过组织平台承接时填写；不把平台当作受激励员工，不新建永久角色子类",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E017"
+    },
+    {
+      "group": "资本事项",
+      "source": "CONVERSION",
+      "name": "包含转换明细",
+      "targets": [
+        "CONVERSION_LINE"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "明细沿事项取得两端证券，不重复存发行主体",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E018"
+    },
+    {
+      "group": "资本事项",
+      "source": "CONVERSION_LINE",
+      "name": "转换持有人为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "已知单户时填写；公开汇总必须标明粒度，不能与单户混算",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E019"
+    },
+    {
+      "group": "资本事项",
+      "source": "SETTLEMENT",
+      "name": "包含偿付明细",
+      "targets": [
+        "SETTLEMENT_LINE"
+      ],
+      "out": "0..N",
+      "incoming": "1..1",
+      "rule": "区分方案应付总额、已付总额和明细完备性",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E020"
+    },
+    {
+      "group": "资本事项",
+      "source": "SETTLEMENT_LINE",
+      "name": "受领主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "已知收款主体时填写；汇总披露标明粒度",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E021"
+    },
+    {
+      "group": "资本事项",
+      "source": "SETTLEMENT_LINE",
+      "name": "实际付款主体为",
+      "targets": [
+        "PARTY"
+      ],
+      "out": "0..1",
+      "incoming": "0..N",
+      "rule": "付款主体与证券义务主体可不同；不把支付经办机构自动当付款义务人",
+      "layer": "扩展",
+      "mode": "直接维护",
+      "properties": [],
+      "compositionKind": "Association",
+      "id": "E022"
+    }
+  ],
+  "derived": [
+    {
+      "id": "D01",
+      "name": "人员担任岗位",
+      "path": "APPOINTMENT.任职人员为 <- APPOINTMENT -> 任职岗位为",
+      "constraint": "按任期时点筛选；不另存人员—岗位第二份事实"
+    },
+    {
+      "id": "D02",
+      "name": "人员任职于公司",
+      "path": "任职经历→岗位←公司设立岗位",
+      "constraint": "使用任职有效期间内的岗位所属公司，不以今天归属覆写历史"
+    },
+    {
+      "id": "D03",
+      "name": "公司在任人员",
+      "path": "公司→岗位←有效任职经历→人员",
+      "constraint": "去重人员，不把兼职或多段任期当多人"
+    },
+    {
+      "id": "D04",
+      "name": "主体持有资产",
+      "path": "资产持有→持有人 / 持有标的",
+      "constraint": "按直接持有、权利性质与时点查询，不重复保存主体—资产关系"
+    },
+    {
+      "id": "D05",
+      "name": "主体持有公司股权",
+      "path": "资产持有→非证券化股权→公司；或资产持有→股权类证券→发行主体",
+      "constraint": "只纳入实际股权范围；可转债未转股不当普通股"
+    },
+    {
+      "id": "D06",
+      "name": "公司股东",
+      "path": "上一条反向查询",
+      "constraint": "同一经济资产只用一个规范身份；不从证券认购自动推断当前持有"
+    },
+    {
+      "id": "D07",
+      "name": "供方向采购方供货",
+      "path": "供销往来→供方 / 采购方 / 产品范围",
+      "constraint": "同一段双边往来一份事实；不额外创建客户/供应商主体"
+    },
+    {
+      "id": "D08",
+      "name": "发行公司开展证券发行",
+      "path": "证券发行→证券→发行主体",
+      "constraint": "仅同一事项全部证券发行主体一致时输出"
+    },
+    {
+      "id": "D09",
+      "name": "受让方取得资产",
+      "path": "资产转让→转让明细→受让方 / 标的",
+      "constraint": "没有实际明细对应时不生成所有两两组合"
+    },
+    {
+      "id": "D10",
+      "name": "出让方向受让方转让资产",
+      "path": "转让明细→出让方 / 受让方 / 标的",
+      "constraint": "展示必须保留同一明细上下文，不能丢失标的"
+    },
+    {
+      "id": "D11",
+      "name": "公司分配给受领方",
+      "path": "利润分配→分配明细→受领方",
+      "constraint": "金额/数量只取该明细，不复制事项总额"
+    },
+    {
+      "id": "D12",
+      "name": "公司回购自身证券",
+      "path": "发行人回购→回购证券→发行主体",
+      "constraint": "只适用于本类型限定范围，不套用普通买入或回购融资"
+    },
+    {
+      "id": "D13",
+      "name": "公司激励人员",
+      "path": "股权激励→激励授予→人员",
+      "constraint": "发起公司、授予主体、发行人、承接平台分别解释"
+    },
+    {
+      "id": "D14",
+      "name": "转换两端发行主体",
+      "path": "证券转换→转出证券/转入证券→各自发行主体",
+      "constraint": "可转债转股与可交换债换股分别输出；不统一合成一个发行公司"
+    },
+    {
+      "id": "D15",
+      "name": "担保具体方式的参与方",
+      "path": "具体保证/质押/抵押→继承的被担保债务主体、明确受益债权方及标的",
+      "constraint": "以本次担保范围和依据为准，不能从整项债权所有人机械扩展；不替代出质人或质权人"
+    },
+    {
+      "id": "D16",
+      "name": "公司重整的债权相关方",
+      "path": "公司重整→债权相关方及身份依据",
+      "constraint": "不是已确认债权人完整名单；不从当前资产持有方反推历史程序身份，确认范围另看具体债权依据"
+    },
+    {
+      "id": "D17",
+      "name": "共同控制关系",
+      "path": "共同控制事实→全部成员 / 被控制公司",
+      "constraint": "保留整组成员和同一事实标识，不能拆成每个成员单独控制"
+    }
+  ],
+  "rules": [
+    {
+      "id": "B01",
+      "name": "资料粒度模式",
+      "text": "基础版维护已披露事项名单、标的和汇总，不承诺逐项对应。扩展明细完整时，名单和标的从明细只读汇总，不能两套双写。明细部分时，摘要披露范围与已分解明细须分别标注，既不强配对也不重复合计。"
+    },
+    {
+      "id": "B02",
+      "name": "身份与判重",
+      "text": "业务标识统一身份；公司、人员不因股东、客户、供应商或岗位变化复制。编码唯一之外，任职、挂牌、持有与财务摘要分别使用客观业务候选键核对重复。"
+    },
+    {
+      "id": "B03",
+      "name": "任职与岗位",
+      "text": "岗位可以空缺；同一人可以兼职、离任后再次任职。任职经历引用岗位的有效归属，任期结束不得早于开始。同一席位重叠任职须按编制与真实安排核实，不一概禁止多人。"
+    },
+    {
+      "id": "B04",
+      "name": "组织结构",
+      "text": "组织单元不得成环；父子单元及岗位管理单元必须属于同一公司。内部部门不继承独立主体。岗位跨公司变更须明确新的岗位身份或历史归属版本，不覆写旧任职。"
+    },
+    {
+      "id": "B05",
+      "name": "财务口径",
+      "text": "财务摘要候选键包含公司、期间、合并/单体、准则和版本；金额由币种与倍率共同解释，存量与期间流量不混算；并非全部财务数值都必须非负。"
+    },
+    {
+      "id": "B06",
+      "name": "日期与金额",
+      "text": "日日期使用YYYY-MM-DD并校验真实日期和先后关系；来源发布时间不自动等于业务生效日。不能仅凭String通过就声称合格。有金额时按字段性质要求币种、倍率、日期；适用时校验非负。"
+    },
+    {
+      "id": "B07",
+      "name": "持有比例",
+      "text": "比例在0至100内，必须有分母口径和计量日；不能把数量、股本比例和表决权比例混为一列。只有明确相同口径和时点时才能相加。"
+    },
+    {
+      "id": "B08",
+      "name": "资产唯一身份",
+      "text": "股票已作为证券管理时不再建立同一份非证券化股权；债券与其同一持有权利不再重复建一份非证券化债权。名称相同不足以自动合并。"
+    },
+    {
+      "id": "B09",
+      "name": "间接权益",
+      "text": "原始资产持有限定直接权属事实。间接比例为分析结果或有来源的披露指标，不混入直接持有加总；多路径、循环、交叉持股不使用未经核对的简单连乘。"
+    },
+    {
+      "id": "B10",
+      "name": "控制",
+      "text": "控制方不得等于被控制公司；股权比例不直接证明控制。共同控制按整组约定认定，成员不得各自被标成单独控制方。"
+    },
+    {
+      "id": "B11",
+      "name": "供销与合作",
+      "text": "供销采用一供方一采购方的双边往来粒度；合作采用多方共同事实。联合协议不是任意两两供销的证据，同一事实不按本方/对方各建一次。"
+    },
+    {
+      "id": "B12",
+      "name": "协议边界",
+      "text": "协议额度不等实际提款或交易金额；融资协议不能承载所有交易合同。公司关联融资可以有不同类型的真实主体，协议当事主体与代理签字人不同；融资双方不是完整法律签署人名单。回购融资在融资协议中明确首期/到期资金、期限和证券条款，不归发行人证券回购。"
+    },
+    {
+      "id": "B13",
+      "name": "机构资格",
+      "text": "法院、仲裁、许可、监管、处罚和审计机构按实际职能、法域和资格依据选择。给普通公司打一个标签不能凭空赋予法定权限，不恢复专用角色元模型。"
+    },
+    {
+      "id": "B14",
+      "name": "资本交易",
+      "text": "同一交易事项只保留一个身份，买卖双方通过真实转让事实关联；同一事项不同明细不是按研究视角复制事项。取得股权不等于公司合并；吸收/新设合并单独表达主体承继。非转让处置与转让类分清，账务核销不自动消灭法律权利。"
+    },
+    {
+      "id": "B15",
+      "name": "明细与汇总",
+      "text": "七类明细只在存在真实明细信息时录入，数量和份额不能因参与方多就复制总额。未披露对应关系标待核实，不虚构分配；已披露总额与完整明细总额才可比较。"
+    },
+    {
+      "id": "B16",
+      "name": "发行与认购",
+      "text": "认购证券须属于所属发行事项；同一发行事项的发行主体一致。认购不自动等于当前持有，增发不自动产生第二份相同证券。"
+    },
+    {
+      "id": "B17",
+      "name": "分配",
+      "text": "现金分配无财产对象但须有金额币种；财产分配须有一个明确标的及数量/范围。受领方及登记日按实际资料，不从今天的股东名单反推历史受领方。"
+    },
+    {
+      "id": "B18",
+      "name": "激励",
+      "text": "受激励人为人员；持股平台是承接组织。发起公司、资产发行公司和实际权益授予主体不机械等同；限制授予标的范围，不允许任意设备房产作为股权激励证券。"
+    },
+    {
+      "id": "B19",
+      "name": "回购",
+      "text": "发行人证券回购必须是发行人购回自身证券。普通买入他人证券归资产转让；回购融资归融资协议的回购融资类别，须明确资金融入/融出方、首期/到期资金、期间和证券条款，不能套用发行人回购。"
+    },
+    {
+      "id": "B20",
+      "name": "转换",
+      "text": "可转债转股与可交换债换股分别约束工具类别和两端发行主体；只有已限定的可转债转股语义才能核对同一发行主体。成功执行后必须明确转入证券。"
+    },
+    {
+      "id": "B21",
+      "name": "偿付",
+      "text": "证券条款记载的义务主体、本次履行义务主体、实际付款主体与支付代理分别解释；本次义务以本次有效依据为准，不把一个事项的旧义务人反向扩展到证券所有时期。"
+    },
+    {
+      "id": "B22",
+      "name": "诉讼与调查",
+      "text": "诉讼按审级/程序粒度保留法院，不覆写历史。原告被告身份须结合请求与程序解释，不能施加跨案件永久身份。调查、处罚、许可是不同事实，未决调查不等于责任认定。"
+    },
+    {
+      "id": "B23",
+      "name": "担保与产权",
+      "text": "保证、质押、抵押共享担保共性，但同一事实只归具体方式。已发生的被担保对象须是债权或债务工具；未来或最高额担保无现存债权时明确主协议与范围，不造债权。被担保债务主体和受益范围以本次担保为准，不机械复制整项债权全部主体。出质人、债务人、质权人、债权人不能相互替代。"
+    },
+    {
+      "id": "B24",
+      "name": "权益变化",
+      "text": "认购、分配或转让事项不自动等于当前资产持有。只有实际权利完成、份额和生效时点有明确证据时才维护持有事实；同一权属的多份来源合并，不新增第二份权利加总。"
+    },
+    {
+      "id": "B25",
+      "name": "重整",
+      "text": "公司重整不覆盖未声明的自然人程序。申报主张、管理人资格、已确认债权分别核实；申报人名单不直接迁移为已确认债权人。"
+    },
+    {
+      "id": "B26",
+      "name": "资料不完整",
+      "text": "表中的下限适用于可发布/完整事实。草稿缺项应标记待核实，不能创建假公司、假人员或假明细凑数；事项完成与公开资料完备是两个不同状态。"
+    },
+    {
+      "id": "B27",
+      "name": "实现边界",
+      "text": "这些是目标业务约束，不是当前已经执行的能力。现平台仅有类型/端点/基数等基础校验，跨字段、资格、业务判重和派生查询须在落地时逐条实现并验证。"
+    },
+    {
+      "id": "B28",
+      "name": "时态边界",
+      "text": "本版组织管理和运营关系主要表达当前口径，不能声称已有完整历史查询。任职/资产持有已用独立事实保存期间；其他同一端点多段有效期关系当前不能直接重复写入，须用明确业务版本或补齐时态支持。历史义务与担保查询没有对应时点依据时输出未确定，不拿当前关系反推历史。"
+    }
+  ],
+  "enums": [
+    {
+      "field": "组织.机构职能",
+      "values": "法院、仲裁、许可、监管、审计、交易场所运营、其他（可多值）",
+      "rule": "是业务属性，不是平台角色元模型；必须有身份/资格依据，不能靠填值把普通公司变为法院"
+    },
+    {
+      "field": "组织单元.类别",
+      "values": "部门、事业部、董事会、委员会、其他内部组织单元",
+      "rule": "内部组织不当作独立主体；公司归属明确"
+    },
+    {
+      "field": "其他资产.类别",
+      "values": "房产、设备、知识产权、其他明确财产权利",
+      "rule": "证券、公司股权、债权使用已有对应具体类型，不重复建同一经济标的"
+    },
+    {
+      "field": "证券.工具类别",
+      "values": "普通股、优先股、公司债、可转债、可交换债、存托凭证、期权/权证、其他已明确公司发行工具",
+      "rule": "各关系按实际工具类别限制；其他发行人及复杂衍生结构不宣称已覆盖"
+    },
+    {
+      "field": "资本事项.资料粒度",
+      "values": "摘要、部分明细、明细完整",
+      "rule": "资料粒度与事项进展分别维护；明细完整才按明细汇总相应名单"
+    },
+    {
+      "field": "融资协议.融资类别",
+      "values": "借款、授信、发债融资、融资租赁、回购融资、其他明确融资",
+      "rule": "回购融资须有首期/到期资金、期限及证券条款，不套用发行人证券回购"
+    },
+    {
+      "field": "资本事项.共性进展",
+      "values": "拟议、进行中、已完成、已终止",
+      "rule": "首版使用统一口径；子类关键属性中提到的进展属于继承展示，不另建同义可写状态"
+    },
+    {
+      "field": "证券转换.类别",
+      "values": "可转债转股、可交换债换股、其他有明确依据的证券转换",
+      "rule": "不同类别分别核对两端工具、条款和发行主体，不能统一推导一个发行公司"
+    },
+    {
+      "field": "证券偿付.类别",
+      "values": "到期兑付、提前赎回、其他明确偿付",
+      "rule": "本次义务承担、实际付款、代理经办分别解释"
+    },
+    {
+      "field": "分配明细.类别",
+      "values": "现金、财产",
+      "rule": "现金须金额币种；财产须明确标的及数量/权利范围"
+    },
+    {
+      "field": "明细.粒度",
+      "values": "单户/逐笔、公开披露批次",
+      "rule": "同一事项中重叠范围的逐笔与批次不能重复合计；公开批次未具名不创建假主体"
+    }
+  ],
+  "oldTypes": [
+    {
+      "oldId": "OBJ-CO-ORG",
+      "oldName": "公司",
+      "newTypes": [
+        "COMPANY"
+      ],
+      "action": "收紧为公司主体；修正包含范围矛盾"
+    },
+    {
+      "oldId": "OBJ-CO-PER",
+      "oldName": "人员",
+      "newTypes": [
+        "PERSON"
+      ],
+      "action": "保留自然人统一身份"
+    },
+    {
+      "oldId": "OBJ-CO-OWN",
+      "oldName": "股权持有",
+      "newTypes": [
+        "HOLDING"
+      ],
+      "action": "改为资产持有；直接股权映射为证券或非证券化股权，间接口径不混入原始权属"
+    },
+    {
+      "oldId": "OBJ-CO-CTL",
+      "oldName": "控制关系",
+      "newTypes": [
+        "CONTROL"
+      ],
+      "action": "保留控制事实父类"
+    },
+    {
+      "oldId": "OBJ-CO-APT",
+      "oldName": "任职",
+      "newTypes": [
+        "APPOINTMENT",
+        "POSITION"
+      ],
+      "action": "任职改为任职经历，岗位从名称提炼独立身份后引用"
+    },
+    {
+      "oldId": "OBJ-CO-BUS",
+      "oldName": "业务板块",
+      "newTypes": [
+        "SEGMENT"
+      ],
+      "action": "保留分析板块"
+    },
+    {
+      "oldId": "OBJ-CO-OFF",
+      "oldName": "产品服务",
+      "newTypes": [
+        "OFFERING"
+      ],
+      "action": "保留产品服务"
+    },
+    {
+      "oldId": "OBJ-CO-UNIT",
+      "oldName": "经营单元",
+      "newTypes": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "设施与内部部门按客观性质分流，不按名称猜测"
+    },
+    {
+      "oldId": "OBJ-CO-PRJ",
+      "oldName": "项目",
+      "newTypes": [
+        "PROJECT"
+      ],
+      "action": "保留项目"
+    },
+    {
+      "oldId": "OBJ-CO-COM",
+      "oldName": "商业往来",
+      "newTypes": [
+        "COMMERCE"
+      ],
+      "action": "保留往来共性，协议编号转协议身份"
+    },
+    {
+      "oldId": "OBJ-CO-FIN",
+      "oldName": "财务数据",
+      "newTypes": [
+        "FINANCIAL"
+      ],
+      "action": "明确为财务摘要，不声称完整财务报表"
+    },
+    {
+      "oldId": "OBJ-CO-SEC",
+      "oldName": "证券",
+      "newTypes": [
+        "SECURITY"
+      ],
+      "action": "证券身份保留，股份增发批次与工具身份分开"
+    },
+    {
+      "oldId": "OBJ-CO-TRD",
+      "oldName": "证券挂牌",
+      "newTypes": [
+        "LISTING",
+        "VENUE"
+      ],
+      "action": "挂牌保留并新增场所身份，运营机构改为场所运营关系"
+    },
+    {
+      "oldId": "OBJ-CO-AGR",
+      "oldName": "融资协议",
+      "newTypes": [
+        "FINANCING",
+        "AGREEMENT"
+      ],
+      "action": "融资协议继承协议共性，不直接扩大为所有合同"
+    },
+    {
+      "oldId": "OBJ-CO-TXN",
+      "oldName": "资本交易",
+      "newTypes": [
+        "CAPITAL"
+      ],
+      "action": "保留资本事项共性"
+    },
+    {
+      "oldId": "OBJ-CO-LEG",
+      "oldName": "法律事项",
+      "newTypes": [
+        "LEGAL"
+      ],
+      "action": "保留法律事项共性"
+    },
+    {
+      "oldId": "OBJ-CO-ESG",
+      "oldName": "环境与社会事件",
+      "newTypes": [
+        "INCIDENT"
+      ],
+      "action": "保留一次事件身份"
+    },
+    {
+      "oldId": "OBJ-CO-OTH",
+      "oldName": "其他机构",
+      "newTypes": [
+        "INSTITUTION"
+      ],
+      "action": "保留非公司机构，职能与组织性质分开"
+    },
+    {
+      "oldId": "OBJ-CO-PARTY",
+      "oldName": "主体",
+      "newTypes": [
+        "PARTY"
+      ],
+      "action": "保留统一身份"
+    },
+    {
+      "oldId": "OBJ-CO-ORGANIZATION",
+      "oldName": "组织",
+      "newTypes": [
+        "ORGANIZATION"
+      ],
+      "action": "保留抽象组织，补机构职能与资格依据"
+    },
+    {
+      "oldId": "OBJ-CO-RIGHT",
+      "oldName": "资产权益",
+      "newTypes": [
+        "ASSET",
+        "EQUITY",
+        "SECURITY",
+        "CLAIM",
+        "OTHER_ASSET",
+        "HOLDING"
+      ],
+      "action": "删除混合资产权益定义；按真实财产标的分类，持有方和持有期间进入持有事实，不能只按名称自动拆分"
+    },
+    {
+      "oldId": "OBJ-CO-CTL-SOLE",
+      "oldName": "单独控制",
+      "newTypes": [
+        "SOLE_CONTROL"
+      ],
+      "action": "保留单独控制"
+    },
+    {
+      "oldId": "OBJ-CO-CTL-JOINT",
+      "oldName": "共同控制",
+      "newTypes": [
+        "JOINT_CONTROL"
+      ],
+      "action": "保留共同控制组事实"
+    },
+    {
+      "oldId": "OBJ-CO-COM-SUPPLY",
+      "oldName": "供销往来",
+      "newTypes": [
+        "SUPPLY"
+      ],
+      "action": "明确双边往来粒度；多边合同不做笛卡尔拆分"
+    },
+    {
+      "oldId": "OBJ-CO-COM-COOPERATION",
+      "oldName": "业务合作",
+      "newTypes": [
+        "COOPERATION"
+      ],
+      "action": "保留共同合作事实"
+    },
+    {
+      "oldId": "OBJ-CO-COM-OTHER",
+      "oldName": "其他商业往来",
+      "newTypes": [
+        "OTHER_COMMERCE"
+      ],
+      "action": "保留明确说明性质的兜底类型"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-LITIGATION",
+      "oldName": "诉讼",
+      "newTypes": [
+        "LITIGATION"
+      ],
+      "action": "按诉讼程序/审级识别"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-ARBITRATION",
+      "oldName": "仲裁",
+      "newTypes": [
+        "ARBITRATION"
+      ],
+      "action": "按仲裁程序识别"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-PERMIT",
+      "oldName": "行政许可",
+      "newTypes": [
+        "PERMIT"
+      ],
+      "action": "明确为行政许可事项，不把申请过程等同永久资质"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-REGULATORY",
+      "oldName": "监管事项",
+      "newTypes": [
+        "INVESTIGATION"
+      ],
+      "action": "收窄为监管调查/检查过程"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-PENALTY",
+      "oldName": "行政处罚",
+      "newTypes": [
+        "PENALTY"
+      ],
+      "action": "按具体被处罚主体及处分内容识别"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-GUARANTEE",
+      "oldName": "担保",
+      "newTypes": [
+        "GUARANTEE",
+        "SURETY",
+        "PLEDGE",
+        "MORTGAGE"
+      ],
+      "action": "原担保同时含物保/人保，须按方式分流，不能整批改名保证"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-PLEDGE",
+      "oldName": "质押",
+      "newTypes": [
+        "PLEDGE"
+      ],
+      "action": "改为担保子类，补主债权关联"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-RESTRUCTURING",
+      "oldName": "重整",
+      "newTypes": [
+        "RESTRUCTURING"
+      ],
+      "action": "明确公司重整范围"
+    },
+    {
+      "oldId": "OBJ-CO-LEG-OTHER",
+      "oldName": "其他法律事项",
+      "newTypes": [
+        "OTHER_LEGAL"
+      ],
+      "action": "保留具体性质明确的兜底事项"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-ISSUANCE",
+      "oldName": "证券发行",
+      "newTypes": [
+        "ISSUANCE",
+        "SUBSCRIPTION"
+      ],
+      "action": "发行事项与认购明细分清"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-ACQUISITION",
+      "oldName": "并购交易",
+      "newTypes": [
+        "TRANSFER",
+        "TRANSFER_LINE",
+        "MERGER"
+      ],
+      "action": "股权/资产取得归转让；真正公司合并按吸收/新设主体承继另归公司合并，不把公司本体当资产"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-DISPOSAL",
+      "oldName": "资产处置",
+      "newTypes": [
+        "TRANSFER",
+        "TRANSFER_LINE",
+        "DISPOSAL"
+      ],
+      "action": "转让类统一转让；报废、权利终止、账务核销等归非转让处置，不能据账务核销判权利消灭"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-DIVIDEND",
+      "oldName": "利润分配",
+      "newTypes": [
+        "DIVIDEND",
+        "DISTRIBUTION"
+      ],
+      "action": "分配事项与受领明细分清"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-REPURCHASE",
+      "oldName": "证券回购",
+      "newTypes": [
+        "REPURCHASE",
+        "REPURCHASE_TRADE",
+        "TRANSFER",
+        "FINANCING"
+      ],
+      "action": "仅发行人购回归回购；普通买入归转让；回购融资归融资协议并明确资金与证券条款"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-INCENTIVE",
+      "oldName": "股权激励",
+      "newTypes": [
+        "INCENTIVE",
+        "GRANT"
+      ],
+      "action": "人员授予与承接组织分清"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-CONVERSION",
+      "oldName": "转股",
+      "newTypes": [
+        "CONVERSION",
+        "CONVERSION_LINE"
+      ],
+      "action": "区分转股/换股类别及两端证券发行主体"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-REDEMPTION",
+      "oldName": "兑付赎回",
+      "newTypes": [
+        "SETTLEMENT",
+        "SETTLEMENT_LINE"
+      ],
+      "action": "义务主体与实际付款分清"
+    },
+    {
+      "oldId": "OBJ-CO-TXN-OTHER",
+      "oldName": "其他资本交易",
+      "newTypes": [
+        "OTHER_CAPITAL"
+      ],
+      "action": "保留性质与依据，不强制假定交易角色"
+    }
+  ],
+  "oldRelations": [
+    {
+      "oldId": "REL-CO-UNIT-businessLines",
+      "oldName": "支撑",
+      "newRelations": [
+        "R011"
+      ],
+      "action": "仅设施支撑；内部部门职能在组织单元中说明，不自动强搬为设施"
+    },
+    {
+      "oldId": "REL-CO-PRJ-offerings",
+      "oldName": "面向",
+      "newRelations": [
+        "R014"
+      ],
+      "action": "保留目标，不表示交付"
+    },
+    {
+      "oldId": "REL-CO-COM-offerings",
+      "oldName": "涉及",
+      "newRelations": [
+        "R036"
+      ],
+      "action": "保留往来范围"
+    },
+    {
+      "oldId": "REL-CO-FIN-company",
+      "oldName": "归属",
+      "newRelations": [
+        "R015"
+      ],
+      "action": "保留报告主体"
+    },
+    {
+      "oldId": "REL-CO-TRD-security",
+      "oldName": "对应",
+      "newRelations": [
+        "R026"
+      ],
+      "action": "保留挂牌证券"
+    },
+    {
+      "oldId": "REL-CO-AGR-securities",
+      "oldName": "约定",
+      "newRelations": [
+        "R041"
+      ],
+      "action": "保留真实约定"
+    },
+    {
+      "oldId": "REL-CO-ESG-company",
+      "oldName": "涉及",
+      "newRelations": [
+        "R100"
+      ],
+      "action": "不认定责任，未知身份允许待核实"
+    },
+    {
+      "oldId": "REL-CO-ESG-legalMatters",
+      "oldName": "关联",
+      "newRelations": [
+        "R102"
+      ],
+      "action": "保留独立程序关联"
+    },
+    {
+      "oldId": "REL-CO-ORG-businessLines",
+      "oldName": "包含",
+      "newRelations": [
+        "R007"
+      ],
+      "action": "保留语义"
+    },
+    {
+      "oldId": "REL-CO-ORG-operatingUnits",
+      "oldName": "运营",
+      "newRelations": [
+        "R010",
+        "R001"
+      ],
+      "action": "按设施或内部组织性质拆分"
+    },
+    {
+      "oldId": "REL-CO-ORG-ledProjects",
+      "oldName": "牵头",
+      "newRelations": [
+        "R012"
+      ],
+      "action": "保留牵头含义；非牵头主体用参与项目"
+    },
+    {
+      "oldId": "REL-CO-ORG-issuedSecurities",
+      "oldName": "发行",
+      "newRelations": [
+        "R018"
+      ],
+      "action": "改以证券保存发行主体；原方向只作反向展示"
+    },
+    {
+      "oldId": "REL-CO-ORG-offerings",
+      "oldName": "提供",
+      "newRelations": [
+        "R008"
+      ],
+      "action": "保留语义，按供应状态校验提供方"
+    },
+    {
+      "oldId": "REL-CO-OFF-businessLines",
+      "oldName": "归属",
+      "newRelations": [
+        "R009"
+      ],
+      "action": "保留分类，不推导实际提供公司"
+    },
+    {
+      "oldId": "REL-CO-TRD-venueOperator",
+      "oldName": "交易场所运营方",
+      "newRelations": [
+        "R027",
+        "R028"
+      ],
+      "action": "经场所身份分两层，机构不直接替代场所"
+    },
+    {
+      "oldId": "REL-CO-OWN-equitySecurity",
+      "oldName": "对应",
+      "newRelations": [
+        "R025"
+      ],
+      "action": "证券已是股权资产身份时只保留一个标的，不再同时双写被投公司"
+    },
+    {
+      "oldId": "REL-CO-TXN-agreements",
+      "oldName": "依据",
+      "newRelations": [
+        "R042"
+      ],
+      "action": "扩展至协议父类，融资与交易协议分清"
+    },
+    {
+      "oldId": "REL-CO-ESG-affectedObjects",
+      "oldName": "影响对象",
+      "newRelations": [
+        "R101"
+      ],
+      "action": "保留单一影响关系和联合目标范围，不无故按目标类型重复定义"
+    },
+    {
+      "oldId": "REL-CO-RIGHT-underlyingObjects",
+      "oldName": "对应基础对象",
+      "newRelations": [
+        "R017",
+        "R019",
+        "R023"
+      ],
+      "action": "取消混合基础对象；股权持有本身不当财产标的"
+    },
+    {
+      "oldId": "REL-CO-LEG-GUARANTEE-collateral",
+      "oldName": "担保标的",
+      "newRelations": [
+        "R090",
+        "R093"
+      ],
+      "action": "按担保方式分流；保证不强挂财产标的"
+    },
+    {
+      "oldId": "REL-CO-LEG-PLEDGE-collateral",
+      "oldName": "质押标的",
+      "newRelations": [
+        "R090"
+      ],
+      "action": "改指规范资产身份，补主债权"
+    },
+    {
+      "oldId": "REL-CO-TXN-ISSUANCE-targets",
+      "oldName": "发行证券",
+      "newRelations": [
+        "R043"
+      ],
+      "action": "保留发行范围"
+    },
+    {
+      "oldId": "REL-CO-TXN-ACQUISITION-targets",
+      "oldName": "交易标的",
+      "newRelations": [
+        "R047",
+        "E007",
+        "R048"
+      ],
+      "action": "资产标的与合并公司主体分别核实；不能把一项资产权益未经依据改成合并公司"
+    },
+    {
+      "oldId": "REL-CO-TXN-DISPOSAL-targets",
+      "oldName": "交易标的",
+      "newRelations": [
+        "R047",
+        "E007",
+        "R051"
+      ],
+      "action": "按客观处置性质分流，不从账务核销推法律灭失"
+    },
+    {
+      "oldId": "REL-CO-TXN-DIVIDEND-targets",
+      "oldName": "分配证券",
+      "newRelations": [
+        "R054",
+        "E010"
+      ],
+      "action": "基础保留财产范围；真实受领对应和数量在扩展明细，不虚构分摊"
+    },
+    {
+      "oldId": "REL-CO-TXN-REPURCHASE-targets",
+      "oldName": "回购证券",
+      "newRelations": [
+        "R055"
+      ],
+      "action": "仅发行人自身证券回购"
+    },
+    {
+      "oldId": "REL-CO-TXN-INCENTIVE-targets",
+      "oldName": "激励证券",
+      "newRelations": [
+        "R059",
+        "E015"
+      ],
+      "action": "基础保留计划标的；扩展后按人员批次对应，不把全部标的配给全部人员"
+    },
+    {
+      "oldId": "REL-CO-TXN-REDEMPTION-targets",
+      "oldName": "兑付证券",
+      "newRelations": [
+        "R063"
+      ],
+      "action": "保留一项证券一项偿付"
+    },
+    {
+      "oldId": "REL-CO-TXN-OTHER-targets",
+      "oldName": "交易标的",
+      "newRelations": [
+        "R067"
+      ],
+      "action": "仅已知相关标的"
+    },
+    {
+      "oldId": "REL-CO-CTL-has-controlledCompany",
+      "oldName": "被控制公司",
+      "newRelations": [
+        "R029"
+      ],
+      "action": "保留父类共性"
+    },
+    {
+      "oldId": "REL-CO-OWN-has-holder",
+      "oldName": "持有人",
+      "newRelations": [
+        "R024"
+      ],
+      "action": "持有事实的主体，不表示主体拥有一项任意记录"
+    },
+    {
+      "oldId": "REL-CO-OWN-has-investee",
+      "oldName": "被投公司",
+      "newRelations": [
+        "R017",
+        "R018"
+      ],
+      "action": "公司经资产身份得到，不再双写到持有事实"
+    },
+    {
+      "oldId": "REL-CO-APT-has-appointee",
+      "oldName": "任职人员",
+      "newRelations": [
+        "R005"
+      ],
+      "action": "保留一段任期中的人员"
+    },
+    {
+      "oldId": "REL-CO-APT-has-employer",
+      "oldName": "任职公司",
+      "newRelations": [
+        "R006",
+        "R003"
+      ],
+      "action": "岗位归属得到公司，不另存任职公司"
+    },
+    {
+      "oldId": "REL-CO-AGR-has-borrower",
+      "oldName": "融资方",
+      "newRelations": [
+        "R039"
+      ],
+      "action": "保留公司融资范围"
+    },
+    {
+      "oldId": "REL-CO-AGR-has-funder",
+      "oldName": "资金提供方",
+      "newRelations": [
+        "R040"
+      ],
+      "action": "保留出资方，不当保证方"
+    },
+    {
+      "oldId": "REL-CO-RIGHT-has-holder",
+      "oldName": "权利人",
+      "newRelations": [
+        "R024",
+        "R025"
+      ],
+      "action": "资产身份与权属期间分开；避免和旧持股再计一份"
+    },
+    {
+      "oldId": "REL-CO-RIGHT-has-obligor",
+      "oldName": "义务人",
+      "newRelations": [
+        "R021",
+        "R020"
+      ],
+      "action": "只在对应债权/债务工具语义下转入；非此语义须按协议义务核实，不强搬"
+    },
+    {
+      "oldId": "REL-CO-CTL-SOLE-has-controller",
+      "oldName": "控制方",
+      "newRelations": [
+        "R030"
+      ],
+      "action": "保留单独控制依据"
+    },
+    {
+      "oldId": "REL-CO-CTL-JOINT-has-controller",
+      "oldName": "控制方",
+      "newRelations": [
+        "R031"
+      ],
+      "action": "保留整组，不推为每方单独控制"
+    },
+    {
+      "oldId": "REL-CO-COM-SUPPLY-has-supplier",
+      "oldName": "供应方",
+      "newRelations": [
+        "R032"
+      ],
+      "action": "明确双边供销范围，真实多边关系不能任意拆配"
+    },
+    {
+      "oldId": "REL-CO-COM-SUPPLY-has-buyer",
+      "oldName": "采购方",
+      "newRelations": [
+        "R033"
+      ],
+      "action": "明确双边供销范围"
+    },
+    {
+      "oldId": "REL-CO-COM-COOPERATION-has-partner",
+      "oldName": "合作方",
+      "newRelations": [
+        "R034"
+      ],
+      "action": "保留共同合作"
+    },
+    {
+      "oldId": "REL-CO-COM-OTHER-has-participant",
+      "oldName": "往来方",
+      "newRelations": [
+        "R035"
+      ],
+      "action": "不推未知客户供应商身份"
+    },
+    {
+      "oldId": "REL-CO-LEG-LITIGATION-has-plaintiff",
+      "oldName": "原告",
+      "newRelations": [
+        "R068"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-LITIGATION-has-defendant",
+      "oldName": "被告",
+      "newRelations": [
+        "R069"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-LITIGATION-has-court",
+      "oldName": "审理法院",
+      "newRelations": [
+        "R070"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-ARBITRATION-has-claimant",
+      "oldName": "申请人",
+      "newRelations": [
+        "R072"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-ARBITRATION-has-respondent",
+      "oldName": "被申请人",
+      "newRelations": [
+        "R073"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-ARBITRATION-has-tribunal",
+      "oldName": "仲裁机构",
+      "newRelations": [
+        "R074"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-PERMIT-has-applicant",
+      "oldName": "申请主体",
+      "newRelations": [
+        "R075"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-PERMIT-has-authority",
+      "oldName": "许可机关",
+      "newRelations": [
+        "R076"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-REGULATORY-has-subject",
+      "oldName": "监管对象",
+      "newRelations": [
+        "R078"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-REGULATORY-has-authority",
+      "oldName": "监管机构",
+      "newRelations": [
+        "R079"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-PENALTY-has-subject",
+      "oldName": "被处罚主体",
+      "newRelations": [
+        "R081"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-PENALTY-has-authority",
+      "oldName": "处罚机关",
+      "newRelations": [
+        "R082"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-GUARANTEE-has-guarantor",
+      "oldName": "担保方",
+      "newRelations": [
+        "R087",
+        "R088",
+        "R091"
+      ],
+      "action": "先明确保证/质押/抵押方式，不按旧担保方名称直接复制到所有方式"
+    },
+    {
+      "oldId": "REL-CO-LEG-GUARANTEE-has-debtor",
+      "oldName": "债务方",
+      "newRelations": [
+        "R084"
+      ],
+      "action": "保留本次被担保的债务主体，不机械扩展为整项债权全部债务人"
+    },
+    {
+      "oldId": "REL-CO-LEG-GUARANTEE-has-creditor",
+      "oldName": "债权方",
+      "newRelations": [
+        "R085"
+      ],
+      "action": "保留本次担保中明确受益主体，不从当前持仓重新推历史受益人"
+    },
+    {
+      "oldId": "REL-CO-LEG-PLEDGE-has-pledgor",
+      "oldName": "出质方",
+      "newRelations": [
+        "R088"
+      ],
+      "action": "独立出质身份，可能为第三人"
+    },
+    {
+      "oldId": "REL-CO-LEG-PLEDGE-has-pledgee",
+      "oldName": "质权方",
+      "newRelations": [
+        "R089"
+      ],
+      "action": "不机械等同债权人"
+    },
+    {
+      "oldId": "REL-CO-LEG-PLEDGE-has-debtor",
+      "oldName": "债务方",
+      "newRelations": [
+        "R084"
+      ],
+      "action": "由质押继承担保父类关系；出质人可能是第三人，不能代替债务人"
+    },
+    {
+      "oldId": "REL-CO-LEG-RESTRUCTURING-has-debtor",
+      "oldName": "债务人",
+      "newRelations": [
+        "R094"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-RESTRUCTURING-has-creditor",
+      "oldName": "债权人",
+      "newRelations": [
+        "R098"
+      ],
+      "action": "保留明确的程序相关身份与来源；申报人不自动升格为已确认债权人，也不强造资产持有事实"
+    },
+    {
+      "oldId": "REL-CO-LEG-RESTRUCTURING-has-administrator",
+      "oldName": "管理人",
+      "newRelations": [
+        "R095"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-RESTRUCTURING-has-court",
+      "oldName": "受理法院",
+      "newRelations": [
+        "R096"
+      ],
+      "action": "按新事实粒度保留；机构职能、法域及完整性另校验"
+    },
+    {
+      "oldId": "REL-CO-LEG-OTHER-has-participant",
+      "oldName": "相关方",
+      "newRelations": [
+        "R099"
+      ],
+      "action": "保留相关，不虚构程序身份"
+    },
+    {
+      "oldId": "REL-CO-TXN-ISSUANCE-has-subscriber",
+      "oldName": "认购方",
+      "newRelations": [
+        "R044",
+        "E002"
+      ],
+      "action": "基础保留已披露名单；明细完整后从认购明细汇总，未知金额不造数"
+    },
+    {
+      "oldId": "REL-CO-TXN-ACQUISITION-has-acquirer",
+      "oldName": "取得方",
+      "newRelations": [
+        "R046",
+        "E006",
+        "R049"
+      ],
+      "action": "先分辨股权资产取得与法定公司合并；只有主体承继依据明确时转入合并前/后公司，不按并购名称猜测"
+    },
+    {
+      "oldId": "REL-CO-TXN-ACQUISITION-has-seller",
+      "oldName": "出让方",
+      "newRelations": [
+        "R045",
+        "E005"
+      ],
+      "action": "只在有真实对应信息时形成明细"
+    },
+    {
+      "oldId": "REL-CO-TXN-DISPOSAL-has-seller",
+      "oldName": "处置方",
+      "newRelations": [
+        "R045",
+        "E005",
+        "R050"
+      ],
+      "action": "区分转给他人与非转让处置，同一出售只归统一转让事项"
+    },
+    {
+      "oldId": "REL-CO-TXN-DISPOSAL-has-buyer",
+      "oldName": "受让方",
+      "newRelations": [
+        "R046",
+        "E006"
+      ],
+      "action": "同一交易统一身份；基础名单与完整明细互斥维护"
+    },
+    {
+      "oldId": "REL-CO-TXN-DIVIDEND-has-distributor",
+      "oldName": "分配公司",
+      "newRelations": [
+        "R052"
+      ],
+      "action": "现金与财产分配均需明确分配公司"
+    },
+    {
+      "oldId": "REL-CO-TXN-DIVIDEND-has-recipient",
+      "oldName": "受领方",
+      "newRelations": [
+        "R053",
+        "E009"
+      ],
+      "action": "名单层不承诺逐人金额；完整明细后只读汇总"
+    },
+    {
+      "oldId": "REL-CO-TXN-REPURCHASE-has-repurchaser",
+      "oldName": "回购公司",
+      "newRelations": [
+        "R055",
+        "R018"
+      ],
+      "action": "仅发行人回购时推导；非发行人买入须重分类为转让取得"
+    },
+    {
+      "oldId": "REL-CO-TXN-REPURCHASE-has-seller",
+      "oldName": "出售方",
+      "newRelations": [
+        "R056",
+        "E012"
+      ],
+      "action": "摘要或成交明细模式，公开市场未知对手允许空"
+    },
+    {
+      "oldId": "REL-CO-TXN-INCENTIVE-has-grantor",
+      "oldName": "授予公司",
+      "newRelations": [
+        "R057",
+        "E016"
+      ],
+      "action": "区分发起公司和实际权益授予人，不把一个旧名词自动同时填两处"
+    },
+    {
+      "oldId": "REL-CO-TXN-INCENTIVE-has-grantee",
+      "oldName": "激励对象",
+      "newRelations": [
+        "R058",
+        "E014",
+        "E017"
+      ],
+      "action": "人员可保留名单；组织不是受激励员工，仅有承接依据时进扩展承接主体，否则保留来源核实"
+    },
+    {
+      "oldId": "REL-CO-TXN-CONVERSION-has-holder",
+      "oldName": "持有人",
+      "newRelations": [
+        "R062",
+        "E019"
+      ],
+      "action": "名单层与执行数量明细区分"
+    },
+    {
+      "oldId": "REL-CO-TXN-CONVERSION-has-source",
+      "oldName": "转出证券",
+      "newRelations": [
+        "R060"
+      ],
+      "action": "明确转出发行主体"
+    },
+    {
+      "oldId": "REL-CO-TXN-CONVERSION-has-result",
+      "oldName": "转入证券",
+      "newRelations": [
+        "R061"
+      ],
+      "action": "明确转入发行主体；不与转出统一混称"
+    },
+    {
+      "oldId": "REL-CO-TXN-REDEMPTION-has-obligor",
+      "oldName": "兑付公司",
+      "newRelations": [
+        "R064"
+      ],
+      "action": "保存本次义务承担，不反向扩展到证券所有时期；不能移作付款执行人或代理机构"
+    },
+    {
+      "oldId": "REL-CO-TXN-REDEMPTION-has-holder",
+      "oldName": "持有人",
+      "newRelations": [
+        "R065",
+        "E021"
+      ],
+      "action": "只能存实际披露历史受领信息，不从当前持仓猜测"
+    },
+    {
+      "oldId": "REL-CO-TXN-OTHER-has-participant",
+      "oldName": "参与方",
+      "newRelations": [
+        "R066"
+      ],
+      "action": "不推未知买卖方"
+    }
+  ],
+  "oldAttributes": [
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-legalForm",
+      "name": "法律形式",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-existenceStatus",
+      "name": "存续状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-businessSummary",
+      "name": "主营概述",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-strategySummary",
+      "name": "战略计划",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-governanceSummary",
+      "name": "治理制度及决议概况",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-custodySummary",
+      "name": "名义持有及托管概况",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-riskSummary",
+      "name": "风险概况",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-environmentSummary",
+      "name": "环境概况",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-employeeSummary",
+      "name": "员工及安全概况",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-communitySummary",
+      "name": "社会与社区概况",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-historySummary",
+      "name": "发展沿革",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-industryName",
+      "name": "主要行业名称",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-industryCode",
+      "name": "主要行业代码",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-industryScheme",
+      "name": "行业分类体系",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-industryVersion",
+      "name": "行业分类版本",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-majorMarkets",
+      "name": "主要市场",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-policyEnvironmentSummary",
+      "name": "行业与政策环境",
+      "oldDataType": "String",
+      "targets": [
+        "COMPANY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-businessLines",
+      "name": "包含",
+      "oldDataType": "Reference",
+      "targets": [
+        "R007"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-offerings",
+      "name": "提供",
+      "oldDataType": "Reference",
+      "targets": [
+        "R008"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-operatingUnits",
+      "name": "运营",
+      "oldDataType": "Reference",
+      "targets": [
+        "R010",
+        "R001"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-ledProjects",
+      "name": "牵头",
+      "oldDataType": "Reference",
+      "targets": [
+        "R012"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "公司",
+      "oldId": "ATTR-CO-ORG-issuedSecurities",
+      "name": "发行",
+      "oldDataType": "Reference",
+      "targets": [
+        "R018"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "人员",
+      "oldId": "ATTR-CO-PER-name",
+      "name": "姓名",
+      "oldDataType": "String",
+      "targets": [
+        "PERSON"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "人员",
+      "oldId": "ATTR-CO-PER-englishName",
+      "name": "英文名称",
+      "oldDataType": "String",
+      "targets": [
+        "PERSON"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "人员",
+      "oldId": "ATTR-CO-PER-aliases",
+      "name": "公开别名",
+      "oldDataType": "String",
+      "targets": [
+        "PERSON"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "人员",
+      "oldId": "ATTR-CO-PER-biographySummary",
+      "name": "公开履历摘要",
+      "oldDataType": "String",
+      "targets": [
+        "PERSON"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-holdingMode",
+      "name": "持有层级",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "HOLDING"
+      ],
+      "action": "原始持有范围改为直接权属；INDIRECT不转成另一份直接持有，披露间接值作为分析来源核对"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-rightsClass",
+      "name": "权利类别",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-ownershipPercent",
+      "name": "持有比例",
+      "oldDataType": "Decimal",
+      "targets": [
+        "HOLDING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-denominatorDescription",
+      "name": "比例分母口径",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-measurementDate",
+      "name": "比例计量日期",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-validFrom",
+      "name": "开始日期",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-validTo",
+      "name": "结束日期",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-equitySecurity",
+      "name": "对应",
+      "oldDataType": "Reference",
+      "targets": [
+        "R025"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-has-holder",
+      "name": "持有人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R024"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "股权持有",
+      "oldId": "ATTR-CO-OWN-has-investee",
+      "name": "被投公司",
+      "oldDataType": "Reference",
+      "targets": [
+        "R017",
+        "R018"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "控制关系",
+      "oldId": "ATTR-CO-CTL-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "CONTROL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "控制关系",
+      "oldId": "ATTR-CO-CTL-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "CONTROL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "控制关系",
+      "oldId": "ATTR-CO-CTL-controlLevel",
+      "name": "控制层级",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CONTROL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "控制关系",
+      "oldId": "ATTR-CO-CTL-controlBases",
+      "name": "控制依据",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CONTROL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "控制关系",
+      "oldId": "ATTR-CO-CTL-basisDescription",
+      "name": "依据说明",
+      "oldDataType": "String",
+      "targets": [
+        "CONTROL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "控制关系",
+      "oldId": "ATTR-CO-CTL-validFrom",
+      "name": "开始日期",
+      "oldDataType": "String",
+      "targets": [
+        "CONTROL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "控制关系",
+      "oldId": "ATTR-CO-CTL-validTo",
+      "name": "结束日期",
+      "oldDataType": "String",
+      "targets": [
+        "CONTROL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "控制关系",
+      "oldId": "ATTR-CO-CTL-has-controlledCompany",
+      "name": "被控制公司",
+      "oldDataType": "Reference",
+      "targets": [
+        "R029"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "任职",
+      "oldId": "ATTR-CO-APT-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "APPOINTMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "任职",
+      "oldId": "ATTR-CO-APT-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "APPOINTMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "任职",
+      "oldId": "ATTR-CO-APT-positionName",
+      "name": "职务名称",
+      "oldDataType": "String",
+      "targets": [
+        "POSITION"
+      ],
+      "action": "提炼岗位名称；公司内岗位须经核对识别，不按同名自动合并"
+    },
+    {
+      "oldType": "任职",
+      "oldId": "ATTR-CO-APT-positionNature",
+      "name": "职务性质",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "APPOINTMENT"
+      ],
+      "action": "保留为本段任职性质；不把人员资格机械固化到所有岗位"
+    },
+    {
+      "oldType": "任职",
+      "oldId": "ATTR-CO-APT-bodyName",
+      "name": "董事会或委员会名称",
+      "oldDataType": "String",
+      "targets": [
+        "ORGUNIT",
+        "POSITION"
+      ],
+      "action": "有独立组织单元身份时关联岗位管理单元；未解析原文保留说明，不自动造部门"
+    },
+    {
+      "oldType": "任职",
+      "oldId": "ATTR-CO-APT-startDate",
+      "name": "任期开始",
+      "oldDataType": "String",
+      "targets": [
+        "APPOINTMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "任职",
+      "oldId": "ATTR-CO-APT-endDate",
+      "name": "任期结束",
+      "oldDataType": "String",
+      "targets": [
+        "APPOINTMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "任职",
+      "oldId": "ATTR-CO-APT-has-appointee",
+      "name": "任职人员",
+      "oldDataType": "Reference",
+      "targets": [
+        "R005"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "任职",
+      "oldId": "ATTR-CO-APT-has-employer",
+      "name": "任职公司",
+      "oldDataType": "Reference",
+      "targets": [
+        "R006",
+        "R003"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-name",
+      "name": "板块名称",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-businessScope",
+      "name": "业务范围",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-revenueModelKinds",
+      "name": "收入模式",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-revenueMechanism",
+      "name": "收费说明",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-valueChainRoles",
+      "name": "价值链环节",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-competitiveAdvantageSummary",
+      "name": "优势摘要",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-riskSummary",
+      "name": "风险摘要",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-planSummary",
+      "name": "经营计划",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-operatingSummary",
+      "name": "经营概况",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-industryName",
+      "name": "行业名称",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-industryCode",
+      "name": "行业代码",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-industryScheme",
+      "name": "分类体系",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-industryVersion",
+      "name": "分类版本",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "业务板块",
+      "oldId": "ATTR-CO-BUS-majorMarkets",
+      "name": "主要市场",
+      "oldDataType": "String",
+      "targets": [
+        "SEGMENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-name",
+      "name": "产品服务名称",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-offeringKind",
+      "name": "产品服务类别",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-description",
+      "name": "用途及特点",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-seriesName",
+      "name": "产品系列名称",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-brandNames",
+      "name": "品牌名称",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-brandAuthorizationSummary",
+      "name": "品牌及授权说明",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-revenueModelKinds",
+      "name": "收入模式",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-revenueMechanism",
+      "name": "收费说明",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-lifecycleStatus",
+      "name": "生命周期状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-targetCustomers",
+      "name": "目标客户",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-majorMarkets",
+      "name": "主要市场",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-technicalSummary",
+      "name": "技术及知识产权说明",
+      "oldDataType": "String",
+      "targets": [
+        "OFFERING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "产品服务",
+      "oldId": "ATTR-CO-OFF-businessLines",
+      "name": "归属",
+      "oldDataType": "Reference",
+      "targets": [
+        "R009"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-name",
+      "name": "单元名称",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-unitKind",
+      "name": "单元类型",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-addresses",
+      "name": "详细地址",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-regionName",
+      "name": "地区名称",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-regionCode",
+      "name": "地区代码",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-functionSummary",
+      "name": "职能说明",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-operatingSummary",
+      "name": "经营概况",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-operatingStatus",
+      "name": "运营状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-openingDate",
+      "name": "启用日期",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-closingDate",
+      "name": "关闭日期",
+      "oldDataType": "String",
+      "targets": [
+        "FACILITY",
+        "ORGUNIT"
+      ],
+      "action": "按设施/组织单元分流保留适用字段；不得仅改对象名而继续混合部门与工厂"
+    },
+    {
+      "oldType": "经营单元",
+      "oldId": "ATTR-CO-UNIT-businessLines",
+      "name": "支撑",
+      "oldDataType": "Reference",
+      "targets": [
+        "R011"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-name",
+      "name": "项目名称",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-projectKind",
+      "name": "项目类别",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-objective",
+      "name": "项目目标",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-plannedStartDate",
+      "name": "计划开始日期",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-plannedEndDate",
+      "name": "计划结束日期",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-startDate",
+      "name": "实际开始日期",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-endDate",
+      "name": "实际结束日期",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-projectStatus",
+      "name": "项目状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-approvedBudget",
+      "name": "批准预算",
+      "oldDataType": "Decimal",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-budgetCurrency",
+      "name": "预算币种",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-budgetUnit",
+      "name": "预算金额倍率",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-resultIpSummary",
+      "name": "成果及知识产权摘要",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-riskSummary",
+      "name": "项目风险",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-participantSummary",
+      "name": "其他参与者说明",
+      "oldDataType": "String",
+      "targets": [
+        "PROJECT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "项目",
+      "oldId": "ATTR-CO-PRJ-offerings",
+      "name": "面向",
+      "oldDataType": "Reference",
+      "targets": [
+        "R014"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "COMMERCE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "COMMERCE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-agreementReference",
+      "name": "协议编号",
+      "oldDataType": "String",
+      "targets": [
+        "TRADE_AGREEMENT"
+      ],
+      "action": "移为协议外部编号；往来通过依据协议关联，不保留第二个外键"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-businessScope",
+      "name": "业务范围",
+      "oldDataType": "String",
+      "targets": [
+        "COMMERCE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-cooperationMode",
+      "name": "合作方式",
+      "oldDataType": "String",
+      "targets": [
+        "COMMERCE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-importanceSummary",
+      "name": "重要性说明",
+      "oldDataType": "String",
+      "targets": [
+        "COMMERCE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-termsSummary",
+      "name": "条款摘要",
+      "oldDataType": "String",
+      "targets": [
+        "COMMERCE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-validFrom",
+      "name": "开始日期",
+      "oldDataType": "String",
+      "targets": [
+        "COMMERCE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-validTo",
+      "name": "结束日期",
+      "oldDataType": "String",
+      "targets": [
+        "COMMERCE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "商业往来",
+      "oldId": "ATTR-CO-COM-offerings",
+      "name": "涉及",
+      "oldDataType": "Reference",
+      "targets": [
+        "R036"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-reportKind",
+      "name": "报告类别",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-periodStart",
+      "name": "期间开始",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-periodEnd",
+      "name": "期间结束",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-scopeKind",
+      "name": "报表范围",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-scopeDescription",
+      "name": "范围说明",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-accountingStandard",
+      "name": "会计准则",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-dataVersion",
+      "name": "数据版本",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-currency",
+      "name": "列报币种",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-amountUnit",
+      "name": "金额倍率",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-revenue",
+      "name": "营业收入",
+      "oldDataType": "Decimal",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-netProfit",
+      "name": "净利润",
+      "oldDataType": "Decimal",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-attributableNetProfit",
+      "name": "归母净利润",
+      "oldDataType": "Decimal",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-operatingCashFlow",
+      "name": "经营现金净额",
+      "oldDataType": "Decimal",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-totalAssets",
+      "name": "总资产",
+      "oldDataType": "Decimal",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-totalLiabilities",
+      "name": "总负债",
+      "oldDataType": "Decimal",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-totalEquity",
+      "name": "所有者权益",
+      "oldDataType": "Decimal",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-monetaryFunds",
+      "name": "货币资金",
+      "oldDataType": "Decimal",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-accountingPolicySummary",
+      "name": "会计政策摘要",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-auditStatus",
+      "name": "审计状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-auditorNames",
+      "name": "审计机构名称",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL",
+        "ORGANIZATION"
+      ],
+      "action": "已核实机构用审计机构关系；未解析名称仅保留来源原文，不宣称已建立机构身份"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-auditOpinion",
+      "name": "审计意见",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-auditSummary",
+      "name": "审计说明",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-auditReportDate",
+      "name": "审计报告日期",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-reportTitle",
+      "name": "报告标题",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-publicationDate",
+      "name": "发布日期",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-reportUri",
+      "name": "报告文件地址",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCIAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "财务数据",
+      "oldId": "ATTR-CO-FIN-company",
+      "name": "归属",
+      "oldDataType": "Reference",
+      "targets": [
+        "R015"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "SECURITY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "SECURITY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-name",
+      "name": "证券名称",
+      "oldDataType": "String",
+      "targets": [
+        "SECURITY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-instrumentKind",
+      "name": "工具类别",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "SECURITY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-rightsClass",
+      "name": "权利类别",
+      "oldDataType": "String",
+      "targets": [
+        "SECURITY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-issueSeries",
+      "name": "发行期次",
+      "oldDataType": "String",
+      "targets": [
+        "SECURITY",
+        "ISSUANCE"
+      ],
+      "action": "工具条款期次留证券；股票募集/增发批次归发行事项，不因此复制同证券"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-isin",
+      "name": "ISIN",
+      "oldDataType": "String",
+      "targets": [
+        "SECURITY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-faceValue",
+      "name": "面值",
+      "oldDataType": "Decimal",
+      "targets": [
+        "SECURITY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-faceCurrency",
+      "name": "面值币种",
+      "oldDataType": "String",
+      "targets": [
+        "SECURITY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券",
+      "oldId": "ATTR-CO-SEC-maturityDate",
+      "name": "到期日",
+      "oldDataType": "String",
+      "targets": [
+        "SECURITY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "LISTING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "LISTING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-marketCode",
+      "name": "市场代码",
+      "oldDataType": "String",
+      "targets": [
+        "LISTING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-tradingCurrency",
+      "name": "交易币种",
+      "oldDataType": "String",
+      "targets": [
+        "LISTING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-boardName",
+      "name": "交易板块",
+      "oldDataType": "String",
+      "targets": [
+        "LISTING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-listingDate",
+      "name": "上市或挂牌日期",
+      "oldDataType": "String",
+      "targets": [
+        "LISTING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-endDate",
+      "name": "结束日期",
+      "oldDataType": "String",
+      "targets": [
+        "LISTING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-tradingStatus",
+      "name": "交易状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "LISTING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-venueName",
+      "name": "交易场所名称",
+      "oldDataType": "String",
+      "targets": [
+        "VENUE"
+      ],
+      "action": "提炼场所名称并核实真实身份；运营机构另关联场所"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-security",
+      "name": "对应",
+      "oldDataType": "Reference",
+      "targets": [
+        "R026"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "证券挂牌",
+      "oldId": "ATTR-CO-TRD-venueOperator",
+      "name": "交易场所运营方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R027",
+        "R028"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "action": "上提协议共性字段；融资子类继承，不再重复声明同一属性"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "action": "上提协议共性字段；融资子类继承，不再重复声明同一属性"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-name",
+      "name": "协议名称",
+      "oldDataType": "String",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "action": "上提协议共性字段；融资子类继承，不再重复声明同一属性"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-agreementReference",
+      "name": "协议号",
+      "oldDataType": "String",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "action": "上提协议共性字段；融资子类继承，不再重复声明同一属性"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-financingKind",
+      "name": "融资类型",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FINANCING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-signatureDate",
+      "name": "签署日",
+      "oldDataType": "String",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "action": "上提协议共性字段；融资子类继承，不再重复声明同一属性"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-maturityDate",
+      "name": "到期日",
+      "oldDataType": "String",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "action": "上提协议共性字段；融资子类继承，不再重复声明同一属性"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-committedAmount",
+      "name": "约定额度",
+      "oldDataType": "Decimal",
+      "targets": [
+        "FINANCING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-currency",
+      "name": "额度币种",
+      "oldDataType": "String",
+      "targets": [
+        "FINANCING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-amountUnit",
+      "name": "额度金额倍率",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "FINANCING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-termsSummary",
+      "name": "利率及条款摘要",
+      "oldDataType": "String",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "action": "上提协议共性字段；融资子类继承，不再重复声明同一属性"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-agreementStatus",
+      "name": "协议状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "AGREEMENT"
+      ],
+      "action": "上提协议共性字段；融资子类继承，不再重复声明同一属性"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-securities",
+      "name": "约定",
+      "oldDataType": "Reference",
+      "targets": [
+        "R041"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-has-borrower",
+      "name": "融资方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R039"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "融资协议",
+      "oldId": "ATTR-CO-AGR-has-funder",
+      "name": "资金提供方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R040"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-name",
+      "name": "交易名称",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-termsSummary",
+      "name": "主要条款",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-coreAmount",
+      "name": "核心金额",
+      "oldDataType": "Decimal",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "明确为披露汇总金额；与七类明细金额分开，不向每个参与方复制"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-amountMeaning",
+      "name": "金额性质",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-currency",
+      "name": "金额币种",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-amountUnit",
+      "name": "金额倍率",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-amountDate",
+      "name": "金额日期",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-announcementDate",
+      "name": "公告日期",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-signatureDate",
+      "name": "签署日期",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-completionDate",
+      "name": "完成日期",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-terminationDate",
+      "name": "终止日期",
+      "oldDataType": "String",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资本交易",
+      "oldId": "ATTR-CO-TXN-agreements",
+      "name": "依据",
+      "oldDataType": "Reference",
+      "targets": [
+        "R042"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-name",
+      "name": "事项名称",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-matterReference",
+      "name": "事项编号",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-jurisdiction",
+      "name": "事项辖区",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-startDate",
+      "name": "开始日期",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-endDate",
+      "name": "结束日期",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-description",
+      "name": "事项内容",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-impactSummary",
+      "name": "影响说明",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-basisSummary",
+      "name": "依据摘要",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "法律事项",
+      "oldId": "ATTR-CO-LEG-handlingSummary",
+      "name": "处置摘要",
+      "oldDataType": "String",
+      "targets": [
+        "LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "INCIDENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "INCIDENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-name",
+      "name": "事件名称",
+      "oldDataType": "String",
+      "targets": [
+        "INCIDENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-eventKind",
+      "name": "事件类型",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "INCIDENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-eventDate",
+      "name": "发生日期",
+      "oldDataType": "String",
+      "targets": [
+        "INCIDENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-impactSummary",
+      "name": "影响范围",
+      "oldDataType": "String",
+      "targets": [
+        "INCIDENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-handlingStatus",
+      "name": "处理状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "INCIDENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-responseSummary",
+      "name": "响应说明",
+      "oldDataType": "String",
+      "targets": [
+        "INCIDENT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-company",
+      "name": "涉及",
+      "oldDataType": "Reference",
+      "targets": [
+        "R100"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-legalMatters",
+      "name": "关联",
+      "oldDataType": "Reference",
+      "targets": [
+        "R102"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "环境与社会事件",
+      "oldId": "ATTR-CO-ESG-affectedObjects",
+      "name": "影响对象",
+      "oldDataType": "Reference",
+      "targets": [
+        "R101"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "其他机构",
+      "oldId": "ATTR-CO-OTH-organizationKind",
+      "name": "机构类别",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "INSTITUTION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "主体",
+      "oldId": "ATTR-CO-PARTY-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "PARTY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "主体",
+      "oldId": "ATTR-CO-PARTY-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "PARTY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-name",
+      "name": "正式名称",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-shortName",
+      "name": "简称",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-englishName",
+      "name": "英文名称",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-formerNames",
+      "name": "曾用名称",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-registrationScheme",
+      "name": "登记体系",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-registrationNumber",
+      "name": "主要登记号",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-unifiedCreditCode",
+      "name": "统一社会信用代码",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-lei",
+      "name": "法人机构识别编码",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-registeredJurisdiction",
+      "name": "注册辖区",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-incorporationDate",
+      "name": "设立日期",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-registeredAddress",
+      "name": "注册地址",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-headquartersAddress",
+      "name": "总部地址",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "组织",
+      "oldId": "ATTR-CO-ORGANIZATION-website",
+      "name": "官方网站",
+      "oldDataType": "String",
+      "targets": [
+        "ORGANIZATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-recordCode",
+      "name": "业务标识",
+      "oldDataType": "String",
+      "targets": [
+        "ASSET",
+        "EQUITY",
+        "SECURITY",
+        "CLAIM",
+        "OTHER_ASSET",
+        "HOLDING"
+      ],
+      "action": "按资产类别迁移到规范标的身份；权利范围保留，不按持有人复制资产"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-remarks",
+      "name": "补充说明",
+      "oldDataType": "String",
+      "targets": [
+        "ASSET",
+        "EQUITY",
+        "SECURITY",
+        "CLAIM",
+        "OTHER_ASSET",
+        "HOLDING"
+      ],
+      "action": "按资产类别迁移到规范标的身份；权利范围保留，不按持有人复制资产"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-name",
+      "name": "权益名称",
+      "oldDataType": "String",
+      "targets": [
+        "ASSET",
+        "EQUITY",
+        "SECURITY",
+        "CLAIM",
+        "OTHER_ASSET",
+        "HOLDING"
+      ],
+      "action": "按资产类别迁移到规范标的身份；权利范围保留，不按持有人复制资产"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-rightKind",
+      "name": "权益类别",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "ASSET",
+        "EQUITY",
+        "SECURITY",
+        "CLAIM",
+        "OTHER_ASSET",
+        "HOLDING"
+      ],
+      "action": "按资产类别迁移到规范标的身份；权利范围保留，不按持有人复制资产"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-scope",
+      "name": "权利范围",
+      "oldDataType": "String",
+      "targets": [
+        "ASSET",
+        "EQUITY",
+        "SECURITY",
+        "CLAIM",
+        "OTHER_ASSET",
+        "HOLDING"
+      ],
+      "action": "按资产类别迁移到规范标的身份；权利范围保留，不按持有人复制资产"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-basis",
+      "name": "权利依据",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING",
+        "ASSET"
+      ],
+      "action": "区分持有期间/依据与资产权利自身期间/依据；两者不同不得机械复制"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-validFrom",
+      "name": "生效日期",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING",
+        "ASSET"
+      ],
+      "action": "区分持有期间/依据与资产权利自身期间/依据；两者不同不得机械复制"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-validTo",
+      "name": "终止日期",
+      "oldDataType": "String",
+      "targets": [
+        "HOLDING",
+        "ASSET"
+      ],
+      "action": "区分持有期间/依据与资产权利自身期间/依据；两者不同不得机械复制"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-underlyingObjects",
+      "name": "对应基础对象",
+      "oldDataType": "Reference",
+      "targets": [
+        "R017",
+        "R019",
+        "R023"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-has-holder",
+      "name": "权利人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R024",
+        "R025"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "资产权益",
+      "oldId": "ATTR-CO-RIGHT-has-obligor",
+      "name": "义务人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R021",
+        "R020"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "单独控制",
+      "oldId": "ATTR-CO-CTL-SOLE-has-controller",
+      "name": "控制方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R030"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "共同控制",
+      "oldId": "ATTR-CO-CTL-JOINT-has-controller",
+      "name": "控制方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R031"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "供销往来",
+      "oldId": "ATTR-CO-COM-SUPPLY-has-supplier",
+      "name": "供应方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R032"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "供销往来",
+      "oldId": "ATTR-CO-COM-SUPPLY-has-buyer",
+      "name": "采购方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R033"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "业务合作",
+      "oldId": "ATTR-CO-COM-COOPERATION-has-partner",
+      "name": "合作方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R034"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "其他商业往来",
+      "oldId": "ATTR-CO-COM-OTHER-has-participant",
+      "name": "往来方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R035"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "诉讼",
+      "oldId": "ATTR-CO-LEG-LITIGATION-stage",
+      "name": "案件阶段",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "LITIGATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "诉讼",
+      "oldId": "ATTR-CO-LEG-LITIGATION-has-plaintiff",
+      "name": "原告",
+      "oldDataType": "Reference",
+      "targets": [
+        "R068"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "诉讼",
+      "oldId": "ATTR-CO-LEG-LITIGATION-has-defendant",
+      "name": "被告",
+      "oldDataType": "Reference",
+      "targets": [
+        "R069"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "诉讼",
+      "oldId": "ATTR-CO-LEG-LITIGATION-has-court",
+      "name": "审理法院",
+      "oldDataType": "Reference",
+      "targets": [
+        "R070"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "仲裁",
+      "oldId": "ATTR-CO-LEG-ARBITRATION-stage",
+      "name": "仲裁阶段",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "ARBITRATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "仲裁",
+      "oldId": "ATTR-CO-LEG-ARBITRATION-has-claimant",
+      "name": "申请人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R072"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "仲裁",
+      "oldId": "ATTR-CO-LEG-ARBITRATION-has-respondent",
+      "name": "被申请人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R073"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "仲裁",
+      "oldId": "ATTR-CO-LEG-ARBITRATION-has-tribunal",
+      "name": "仲裁机构",
+      "oldDataType": "Reference",
+      "targets": [
+        "R074"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "行政许可",
+      "oldId": "ATTR-CO-LEG-PERMIT-stage",
+      "name": "许可状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "PERMIT"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "行政许可",
+      "oldId": "ATTR-CO-LEG-PERMIT-has-applicant",
+      "name": "申请主体",
+      "oldDataType": "Reference",
+      "targets": [
+        "R075"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "行政许可",
+      "oldId": "ATTR-CO-LEG-PERMIT-has-authority",
+      "name": "许可机关",
+      "oldDataType": "Reference",
+      "targets": [
+        "R076"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "监管事项",
+      "oldId": "ATTR-CO-LEG-REGULATORY-stage",
+      "name": "监管进展",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "INVESTIGATION"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "监管事项",
+      "oldId": "ATTR-CO-LEG-REGULATORY-has-subject",
+      "name": "监管对象",
+      "oldDataType": "Reference",
+      "targets": [
+        "R078"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "监管事项",
+      "oldId": "ATTR-CO-LEG-REGULATORY-has-authority",
+      "name": "监管机构",
+      "oldDataType": "Reference",
+      "targets": [
+        "R079"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "行政处罚",
+      "oldId": "ATTR-CO-LEG-PENALTY-stage",
+      "name": "处罚状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "PENALTY"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "行政处罚",
+      "oldId": "ATTR-CO-LEG-PENALTY-has-subject",
+      "name": "被处罚主体",
+      "oldDataType": "Reference",
+      "targets": [
+        "R081"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "行政处罚",
+      "oldId": "ATTR-CO-LEG-PENALTY-has-authority",
+      "name": "处罚机关",
+      "oldDataType": "Reference",
+      "targets": [
+        "R082"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "担保",
+      "oldId": "ATTR-CO-LEG-GUARANTEE-stage",
+      "name": "担保状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "GUARANTEE",
+        "SURETY",
+        "PLEDGE",
+        "MORTGAGE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "担保",
+      "oldId": "ATTR-CO-LEG-GUARANTEE-collateral",
+      "name": "担保标的",
+      "oldDataType": "Reference",
+      "targets": [
+        "R090",
+        "R093"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "担保",
+      "oldId": "ATTR-CO-LEG-GUARANTEE-has-guarantor",
+      "name": "担保方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R087",
+        "R088",
+        "R091"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "担保",
+      "oldId": "ATTR-CO-LEG-GUARANTEE-has-debtor",
+      "name": "债务方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R084"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "担保",
+      "oldId": "ATTR-CO-LEG-GUARANTEE-has-creditor",
+      "name": "债权方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R085"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "质押",
+      "oldId": "ATTR-CO-LEG-PLEDGE-stage",
+      "name": "质押状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "PLEDGE"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "质押",
+      "oldId": "ATTR-CO-LEG-PLEDGE-collateral",
+      "name": "质押标的",
+      "oldDataType": "Reference",
+      "targets": [
+        "R090"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "质押",
+      "oldId": "ATTR-CO-LEG-PLEDGE-has-pledgor",
+      "name": "出质方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R088"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "质押",
+      "oldId": "ATTR-CO-LEG-PLEDGE-has-pledgee",
+      "name": "质权方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R089"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "质押",
+      "oldId": "ATTR-CO-LEG-PLEDGE-has-debtor",
+      "name": "债务方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R084"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "重整",
+      "oldId": "ATTR-CO-LEG-RESTRUCTURING-stage",
+      "name": "重整进展",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "RESTRUCTURING"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "重整",
+      "oldId": "ATTR-CO-LEG-RESTRUCTURING-has-debtor",
+      "name": "债务人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R094"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "重整",
+      "oldId": "ATTR-CO-LEG-RESTRUCTURING-has-creditor",
+      "name": "债权人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R098"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "重整",
+      "oldId": "ATTR-CO-LEG-RESTRUCTURING-has-administrator",
+      "name": "管理人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R095"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "重整",
+      "oldId": "ATTR-CO-LEG-RESTRUCTURING-has-court",
+      "name": "受理法院",
+      "oldDataType": "Reference",
+      "targets": [
+        "R096"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "其他法律事项",
+      "oldId": "ATTR-CO-LEG-OTHER-stage",
+      "name": "事项状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "OTHER_LEGAL"
+      ],
+      "action": "保留原业务语义和类型；按新对象边界继承或迁移，不改成隐式外键"
+    },
+    {
+      "oldType": "其他法律事项",
+      "oldId": "ATTR-CO-LEG-OTHER-has-participant",
+      "name": "相关方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R099"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "证券发行",
+      "oldId": "ATTR-CO-TXN-ISSUANCE-stage",
+      "name": "证券发行状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "上提映射共性进展，子类继承；事项完成与资料完备性分开，不重复声明同义状态"
+    },
+    {
+      "oldType": "证券发行",
+      "oldId": "ATTR-CO-TXN-ISSUANCE-targets",
+      "name": "发行证券",
+      "oldDataType": "Reference",
+      "targets": [
+        "R043"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "证券发行",
+      "oldId": "ATTR-CO-TXN-ISSUANCE-has-subscriber",
+      "name": "认购方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R044",
+        "E002"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "并购交易",
+      "oldId": "ATTR-CO-TXN-ACQUISITION-stage",
+      "name": "并购交易状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "上提映射共性进展，子类继承；事项完成与资料完备性分开，不重复声明同义状态"
+    },
+    {
+      "oldType": "并购交易",
+      "oldId": "ATTR-CO-TXN-ACQUISITION-targets",
+      "name": "交易标的",
+      "oldDataType": "Reference",
+      "targets": [
+        "R047",
+        "E007",
+        "R048"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "并购交易",
+      "oldId": "ATTR-CO-TXN-ACQUISITION-has-acquirer",
+      "name": "取得方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R046",
+        "E006",
+        "R049"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "并购交易",
+      "oldId": "ATTR-CO-TXN-ACQUISITION-has-seller",
+      "name": "出让方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R045",
+        "E005"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "资产处置",
+      "oldId": "ATTR-CO-TXN-DISPOSAL-stage",
+      "name": "资产处置状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "上提映射共性进展，子类继承；事项完成与资料完备性分开，不重复声明同义状态"
+    },
+    {
+      "oldType": "资产处置",
+      "oldId": "ATTR-CO-TXN-DISPOSAL-targets",
+      "name": "交易标的",
+      "oldDataType": "Reference",
+      "targets": [
+        "R047",
+        "E007",
+        "R051"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "资产处置",
+      "oldId": "ATTR-CO-TXN-DISPOSAL-has-seller",
+      "name": "处置方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R045",
+        "E005",
+        "R050"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "资产处置",
+      "oldId": "ATTR-CO-TXN-DISPOSAL-has-buyer",
+      "name": "受让方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R046",
+        "E006"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "利润分配",
+      "oldId": "ATTR-CO-TXN-DIVIDEND-stage",
+      "name": "利润分配状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "上提映射共性进展，子类继承；事项完成与资料完备性分开，不重复声明同义状态"
+    },
+    {
+      "oldType": "利润分配",
+      "oldId": "ATTR-CO-TXN-DIVIDEND-targets",
+      "name": "分配证券",
+      "oldDataType": "Reference",
+      "targets": [
+        "R054",
+        "E010"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "利润分配",
+      "oldId": "ATTR-CO-TXN-DIVIDEND-has-distributor",
+      "name": "分配公司",
+      "oldDataType": "Reference",
+      "targets": [
+        "R052"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "利润分配",
+      "oldId": "ATTR-CO-TXN-DIVIDEND-has-recipient",
+      "name": "受领方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R053",
+        "E009"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "证券回购",
+      "oldId": "ATTR-CO-TXN-REPURCHASE-stage",
+      "name": "证券回购状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "上提映射共性进展，子类继承；事项完成与资料完备性分开，不重复声明同义状态"
+    },
+    {
+      "oldType": "证券回购",
+      "oldId": "ATTR-CO-TXN-REPURCHASE-targets",
+      "name": "回购证券",
+      "oldDataType": "Reference",
+      "targets": [
+        "R055"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "证券回购",
+      "oldId": "ATTR-CO-TXN-REPURCHASE-has-repurchaser",
+      "name": "回购公司",
+      "oldDataType": "Reference",
+      "targets": [
+        "R055",
+        "R018"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "证券回购",
+      "oldId": "ATTR-CO-TXN-REPURCHASE-has-seller",
+      "name": "出售方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R056",
+        "E012"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "股权激励",
+      "oldId": "ATTR-CO-TXN-INCENTIVE-stage",
+      "name": "股权激励状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "上提映射共性进展，子类继承；事项完成与资料完备性分开，不重复声明同义状态"
+    },
+    {
+      "oldType": "股权激励",
+      "oldId": "ATTR-CO-TXN-INCENTIVE-targets",
+      "name": "激励证券",
+      "oldDataType": "Reference",
+      "targets": [
+        "R059",
+        "E015"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "股权激励",
+      "oldId": "ATTR-CO-TXN-INCENTIVE-has-grantor",
+      "name": "授予公司",
+      "oldDataType": "Reference",
+      "targets": [
+        "R057",
+        "E016"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "股权激励",
+      "oldId": "ATTR-CO-TXN-INCENTIVE-has-grantee",
+      "name": "激励对象",
+      "oldDataType": "Reference",
+      "targets": [
+        "R058",
+        "E014",
+        "E017"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "转股",
+      "oldId": "ATTR-CO-TXN-CONVERSION-stage",
+      "name": "转股状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "上提映射共性进展，子类继承；事项完成与资料完备性分开，不重复声明同义状态"
+    },
+    {
+      "oldType": "转股",
+      "oldId": "ATTR-CO-TXN-CONVERSION-has-holder",
+      "name": "持有人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R062",
+        "E019"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "转股",
+      "oldId": "ATTR-CO-TXN-CONVERSION-has-source",
+      "name": "转出证券",
+      "oldDataType": "Reference",
+      "targets": [
+        "R060"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "转股",
+      "oldId": "ATTR-CO-TXN-CONVERSION-has-result",
+      "name": "转入证券",
+      "oldDataType": "Reference",
+      "targets": [
+        "R061"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "兑付赎回",
+      "oldId": "ATTR-CO-TXN-REDEMPTION-stage",
+      "name": "兑付赎回状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "上提映射共性进展，子类继承；事项完成与资料完备性分开，不重复声明同义状态"
+    },
+    {
+      "oldType": "兑付赎回",
+      "oldId": "ATTR-CO-TXN-REDEMPTION-targets",
+      "name": "兑付证券",
+      "oldDataType": "Reference",
+      "targets": [
+        "R063"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "兑付赎回",
+      "oldId": "ATTR-CO-TXN-REDEMPTION-has-obligor",
+      "name": "兑付公司",
+      "oldDataType": "Reference",
+      "targets": [
+        "R064"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "兑付赎回",
+      "oldId": "ATTR-CO-TXN-REDEMPTION-has-holder",
+      "name": "持有人",
+      "oldDataType": "Reference",
+      "targets": [
+        "R065",
+        "E021"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "其他资本交易",
+      "oldId": "ATTR-CO-TXN-OTHER-stage",
+      "name": "其他资本交易状态",
+      "oldDataType": "Enumeration",
+      "targets": [
+        "CAPITAL"
+      ],
+      "action": "上提映射共性进展，子类继承；事项完成与资料完备性分开，不重复声明同义状态"
+    },
+    {
+      "oldType": "其他资本交易",
+      "oldId": "ATTR-CO-TXN-OTHER-targets",
+      "name": "交易标的",
+      "oldDataType": "Reference",
+      "targets": [
+        "R067"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    },
+    {
+      "oldType": "其他资本交易",
+      "oldId": "ATTR-CO-TXN-OTHER-has-participant",
+      "name": "参与方",
+      "oldDataType": "Reference",
+      "targets": [
+        "R066"
+      ],
+      "action": "替换为新关系的只读引用投影；不双写关系与引用值"
+    }
+  ],
+  "scope": [
+    "公司经营与治理分析，不声称覆盖所有金融工具与全部诉讼程序细节。",
+    "资产标的可有多种具体类型，股权证券与非证券化股权互斥选用同一经济资产身份。",
+    "法定公司合并与股权收购分开；非转让处置与普通出售分开；回购融资在融资协议中明确业务条款，不套用发行人回购。完整财务指标体系与破产债权申报明细未默认扩展。",
+    "建议第一阶段采用55类基础对象、102条基础关系；7类明细和22条关系按需要启用。明细是事实细化，不是平台角色功能，不要求每个事项都新增明细对象。",
+    "摘要参与范围与逐笔对应是不同信息；摘要完整不等于明细完整。明细完整后，相应11条披露名单/标的关系改为只读汇总，不能双维护。",
+    "除身份继承子类外，各独立对象/事实具备业务标识、来源定位、核实状态和补充说明；具体子类只声明专有字段，共性属性不得重复。",
+    "抽象类型只声明共性和允许范围，不生成抽象实例；首版统一使用岗位，不另建同义职位对象。类型语义未变的定义可保留稳定键，拆分合并须有新定义和映射，不把新语义静默套入旧键。",
+    "对象表的关键属性是有效业务字段说明，子类中出现的进展/条款等共性是继承展示，不代表重复声明父类字段。金额字段按约定/计划/实际等明确口径分别命名，不能覆盖后声称保存了多个口径。",
+    "方案不新增角色元模型、不存反向同义事实、不按研究主体复制业务事实。",
+    "这是可审阅的关系与迁移设计，不是直接可导入的运行模型包；没有修改当前平台或调试数据。"
+  ]
+}

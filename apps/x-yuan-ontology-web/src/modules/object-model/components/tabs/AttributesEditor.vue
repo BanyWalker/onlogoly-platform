@@ -48,6 +48,11 @@
 					<ElInput v-model="editingAttribute.unit" :placeholder="unitPlaceholder" />
 					<div class="field-hint">{{ unitHint }}</div>
 				</ElFormItem>
+				<ElFormItem v-if="editingAttribute.dataType === 'String'" label="文本展示">
+					<ElCheckbox :model-value="editingAttribute.textFormat === 'multiline'" @change="editingAttribute.textFormat = $event ? 'multiline' : 'singleline'">多行文本</ElCheckbox>
+					<ElCheckbox v-model="editingAttribute.displayAsName">用作完整名称</ElCheckbox>
+					<div class="field-hint">正文及说明可使用多行输入；完整名称读取该属性，实例的展示名称单独填写简称。</div>
+				</ElFormItem>
 				<div v-if="isEnumeration" class="config-block">
 					<div class="section-bar"><strong>枚举取值</strong><ElButton size="small" text type="primary" @click="addEnumValue">新增取值</ElButton></div>
 					<p class="hint">枚举类型必须提供取值集合，默认值须落在集合内。</p>
@@ -100,7 +105,8 @@
 					<div v-else class="field-hint">{{ defaultHint }}</div>
 				</ElFormItem>
 				<ElFormItem label="属性值含义"><ElInput v-model="editingAttribute.valueSemantics" type="textarea" :rows="2" placeholder="按类型解释取值口径，可后补" /></ElFormItem>
-				<ElCheckbox :model-value="object.identitySpec.attributes.includes(editingAttribute.id)" @change="setIdentity">作为业务标识属性</ElCheckbox>
+				<ElCheckbox :model-value="object.identitySpec.attributes.includes(editingAttribute.id)" :disabled="inheritsIdentity" @change="setIdentity">作为业务标识属性</ElCheckbox>
+				<p v-if="inheritsIdentity" class="hint">业务标识继承自父类型，子类型不可另设。</p>
 			</ElForm>
 			<div class="editor-footer">
 				<ElPopconfirm title="移除后需点击保存才会提交，确认移除？" confirm-button-text="移除" cancel-button-text="取消" @confirm="removeAttribute(editingAttribute.id)">
@@ -139,7 +145,8 @@ const NULL_LABELS: Record<NullMeaning, string> = { UNKNOWN: "未知", NOT_PROVID
 
 const editingAttribute = computed(() => props.object.attributes.find(row => row.id === editingId.value));
 const selectedDataType = computed(() => (editingAttribute.value?.dataType === "Integer" ? "Decimal" : editingAttribute.value?.dataType));
-const outboundRelations = computed(() => props.relations.filter(row => row.sourceType === props.object.id));
+const outboundRelations = computed(() => props.relations.filter(row => [props.object.id, ...(props.object.effective?.ancestorIds ?? [])].includes(row.sourceType)));
+const inheritsIdentity = computed(() => props.object.effective?.identitySpec.attributes.some(id => props.object.effective?.attributes.some(attribute => attribute.id === id && attribute.inherited)) ?? false);
 const referenceCandidates = computed(() => props.objects);
 const enumValues = computed<AllowedValue[]>(() => editingAttribute.value?.allowedValues ?? []);
 const isEnumeration = computed(() => editingAttribute.value?.dataType === "Enumeration");
@@ -330,6 +337,10 @@ function changeType(next: DataType) {
 	if (!row || selectedDataType.value === next) return;
 	const previous = row.dataType;
 	row.dataType = next;
+	if (next !== "String") {
+		delete row.textFormat;
+		delete row.displayAsName;
+	}
 	delete row.defaultValue;
 	if (next === "Enumeration") row.allowedValues ??= [];
 	else delete row.allowedValues;
@@ -413,11 +424,14 @@ function validate(): string | null {
 		return (validationError.value = message);
 	};
 	const seen = new Set<string>();
+	let displayNames = props.object.effective?.attributes.filter(row => row.inherited && row.displayAsName).length ?? 0;
 	for (const row of props.object.attributes) {
 		if (!row.id.trim()) return fail(row, "属性标识不能为空");
 		if (seen.has(row.id)) return fail(row, "属性标识重复：" + row.id);
 		seen.add(row.id);
 		if (!row.name.trim()) return fail(row, "属性 " + row.id + " 的属性名不能为空");
+		if (row.displayAsName && (row.dataType !== "String" || row.cardinality.max !== 1)) return fail(row, "完整名称须使用单值文本属性");
+		if (row.displayAsName && ++displayNames > 1) return fail(row, "含继承属性在内只能指定一个完整名称属性");
 		const valueError = defaultValueError(row);
 		if (valueError) return fail(row, "属性 " + row.name + "：" + valueError);
 		if (row.dataType === "Enumeration") {

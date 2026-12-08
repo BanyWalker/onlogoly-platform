@@ -11,6 +11,7 @@ import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import com.xiyuan.ontology.modeling.ModelingReadFacade;
+import com.xiyuan.ontology.modeling.ModelPayloads;
 import com.xiyuan.ontology.objectfact.api.FactException;
 import com.xiyuan.ontology.objectfact.storage.FactStorage;
 import tools.jackson.databind.JsonNode;
@@ -24,8 +25,10 @@ public class FactQueries {
 	private final ModelingReadFacade models;
 	public FactQueries(FactStorage storage, ModelingReadFacade models) { this.storage = storage; this.models = models; }
 
+	private <T> T read(java.util.function.Function<ObjectNode, T> action) { return models.withReferenceRead(() -> storage.read(action)); }
+
 	public ObjectNode catalog() {
-		return storage.read(state -> {
+		return read(state -> {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
 			ObjectNode result = base(state);
 			ArrayNode types = result.putArray("types"), relations = result.putArray("relations"), domains = result.putArray("domains");
@@ -38,11 +41,15 @@ public class FactQueries {
 	}
 
 	public ObjectNode instances(String type, String domain, String query, String mark, int page, int pageSize) {
+		return instances(type, domain, query, mark, page, pageSize, false);
+	}
+
+	public ObjectNode instances(String type, String domain, String query, String mark, int page, int pageSize, boolean includeSubtypes) {
 		if (page < 1 || pageSize < 1 || pageSize > 5000) throw new FactException(400, "OF_QUERY_INVALID", "page 必须大于 0，pageSize 范围为 1..5000");
-		return storage.read(state -> {
+		return read(state -> {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
 			List<JsonNode> matched = new ArrayList<>();
-			for (JsonNode instance : state.path("instances")) if (matches(instance, catalog, csv(type), csv(domain), query, mark)) matched.add(instance);
+			for (JsonNode instance : state.path("instances")) if (matches(instance, catalog, expandTypes(csv(type), catalog, includeSubtypes), csv(domain), query, mark)) matched.add(instance);
 			ObjectNode result = base(state); result.put("total", matched.size()); result.put("page", page); result.put("pageSize", pageSize);
 			ArrayNode items = result.putArray("items");
 			long start = (long) (page - 1) * pageSize;
@@ -52,7 +59,7 @@ public class FactQueries {
 	}
 
 	public ObjectNode detail(String id) {
-		return storage.read(state -> {
+		return read(state -> {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
 			JsonNode instance = FactCommands.find(state, id);
 			ObjectNode result = summary(instance, catalog); result.set("propertyValues", instance.path("propertyValues").deepCopy());
@@ -69,7 +76,7 @@ public class FactQueries {
 	}
 
 	public ObjectNode references(String id) {
-		return storage.read(state -> { FactCommands.find(state, id); ObjectNode result = references(state, new FactCatalog(models.snapshot()), id); result.put("revision", state.path("revision").asLong()); return result; });
+		return read(state -> { FactCommands.find(state, id); ObjectNode result = references(state, new FactCatalog(models.snapshot()), id); result.put("revision", state.path("revision").asLong()); return result; });
 	}
 
 	private ObjectNode references(ObjectNode state, FactCatalog catalog, String id) {
@@ -83,7 +90,7 @@ public class FactQueries {
 		return result;
 	}
 	private ObjectNode reference(JsonNode edge, JsonNode other, FactCatalog catalog) {
-		ObjectNode result = (ObjectNode) edge.deepCopy(); result.remove("binding");
+		ObjectNode result = ModelPayloads.factRelation((ObjectNode) edge); result.remove("binding");
 		JsonNode definition = catalog.relations.get(edge.path("relationTypeRef").asString());
 		result.put("relationName", definition == null ? edge.path("relationTypeRef").asString() : definition.path("name").asString());
 		if (other != null) result.set("other", summary(other, catalog));
@@ -95,11 +102,15 @@ public class FactQueries {
 	}
 
 	public ObjectNode graph(String types, String domains, String query, String mark, String focus, int hops, int limit) {
+		return graph(types, domains, query, mark, focus, hops, limit, false);
+	}
+
+	public ObjectNode graph(String types, String domains, String query, String mark, String focus, int hops, int limit, boolean includeSubtypes) {
 		if (hops < 0 || hops > 3 || limit < 1 || limit > 500) throw new FactException(400, "OF_QUERY_INVALID", "hops 范围为 0..3，limit 范围为 1..500");
-		return storage.read(state -> {
+		return read(state -> {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
 			Map<String, JsonNode> eligible = new java.util.LinkedHashMap<>();
-			Set<String> selectedTypes = csv(types), selectedDomains = csv(domains);
+			Set<String> selectedTypes = expandTypes(csv(types), catalog, includeSubtypes), selectedDomains = csv(domains);
 			for (JsonNode instance : state.path("instances")) if (matches(instance, catalog, selectedTypes, selectedDomains, query, mark)) eligible.put(instance.path("instanceId").asString(), instance);
 			List<JsonNode> edges = FactCommands.list(state.path("relationInstances"));
 			Set<String> candidates = new LinkedHashSet<>(eligible.keySet());
@@ -120,7 +131,7 @@ public class FactQueries {
 			ArrayNode nodes = result.putArray("nodes"), graphEdges = result.putArray("edges");
 			chosen.forEach(id -> nodes.add(summary(eligible.get(id), catalog)));
 			for (JsonNode edge : edges) if (chosen.contains(edge.path("sourceInstanceId").asString()) && chosen.contains(edge.path("targetInstanceId").asString())) {
-				ObjectNode item = (ObjectNode) edge.deepCopy(); item.remove("binding");
+				ObjectNode item = ModelPayloads.factRelation((ObjectNode) edge); item.remove("binding");
 				JsonNode definition = catalog.relations.get(edge.path("relationTypeRef").asString());
 				item.put("relationName", definition == null ? edge.path("relationTypeRef").asString() : definition.path("name").asString()); graphEdges.add(item);
 			}
@@ -130,7 +141,7 @@ public class FactQueries {
 
 	public ObjectNode batches(int page, int size) {
 		if (page < 1 || size < 1 || size > 200) throw new FactException(400, "OF_QUERY_INVALID", "操作记录分页范围不合法");
-		return storage.read(state -> {
+		return read(state -> {
 			ObjectNode result = base(state); int count = state.path("records").size(); result.put("total", count);
 			ArrayNode items = result.putArray("items"); long offset = (long) (page - 1) * size;
 			for (long index = count - 1L - offset; index >= Math.max(0, count - offset - size); index--) items.add(state.path("records").get((int) index));
@@ -147,8 +158,16 @@ public class FactQueries {
 		if (mark != null && !mark.isBlank()) { boolean found = false; for (JsonNode flag : instance.path("marks")) if (mark.equals(flag.path("markKind").asString())) found = true; if (!found) return false; }
 		String text = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
 		return text.isEmpty() || summary(instance, catalog).path("displayName").asString().toLowerCase(Locale.ROOT).contains(text)
+				|| summary(instance, catalog).path("fullName").asString().toLowerCase(Locale.ROOT).contains(text)
 				|| instance.path("businessIdentity").toString().toLowerCase(Locale.ROOT).contains(text) || instance.path("instanceId").asString().toLowerCase(Locale.ROOT).contains(text);
 	}
+	private static Set<String> expandTypes(Set<String> selected, FactCatalog catalog, boolean include) {
+		if (!include || selected.isEmpty()) return selected;
+		Set<String> expanded = new HashSet<>(selected);
+		for (String actual : catalog.objects.keySet()) if (selected.stream().anyMatch(expected -> catalog.assignable(actual, expected))) expanded.add(actual);
+		return expanded;
+	}
+
 	public static ObjectNode summary(JsonNode instance, FactCatalog catalog) {
 		ObjectNode result = JsonNodeFactory.instance.objectNode();
 		for (String field : new String[] { "instanceId", "instanceKey", "objectTypeRef", "businessIdentity", "sourceRef", "batchId", "marks", "createdAt", "updatedAt" }) if (instance.has(field)) result.set(field, instance.path(field).deepCopy());
@@ -162,8 +181,16 @@ public class FactQueries {
 		result.put("businessIdentityText", identity);
 		JsonNode values = instance.path("propertyValues");
 		String name = "";
-		for (String field : new String[] { "name", "displayName", "feature", "hostname", "metricName" }) if (values.path(field).isString() && !values.path(field).asString().isBlank()) { name = values.path(field).asString(); break; }
-		result.put("displayName", name.isBlank() ? (identity.isBlank() ? instance.path("instanceId").asString() : identity) : name);
+		if (type != null) for (JsonNode attribute : type.path("attributes")) {
+			JsonNode value = values.path(attribute.path("name").asString());
+			if (attribute.path("displayAsName").asBoolean() && value.isString() && !value.asString().isBlank()) { name = value.asString(); break; }
+		}
+		if (name.isBlank()) for (String field : new String[] { "name", "displayName", "feature", "hostname", "metricName" }) if (values.path(field).isString() && !values.path(field).asString().isBlank()) { name = values.path(field).asString(); break; }
+		String fullName = name.isBlank() ? (identity.isBlank() ? instance.path("instanceId").asString() : identity) : name;
+		result.put("fullName", fullName);
+		// Legacy reads remain available; new writes require the fixed displayName field.
+		String displayName = instance.path("displayName").asString("");
+		result.put("displayName", displayName.isBlank() ? fullName : displayName);
 		return result;
 	}
 }

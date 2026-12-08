@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "1.0",
+  "version": "investment-v0.3.0",
+  "date": "2026-12-07",
+  "scope": "重建对象类型模型与直接关系；清空旧实例，不迁移关系事实，不实施规则推理。",
+  "removedObjectIds": ["OBJ-CI-EQUITY_HOLDING", "OBJ-CI-CONTROL_RELATIONSHIP", "OBJ-CI-JOINT_CONTROL_RELATIONSHIP", "OBJ-CI-APPOINTMENT"],
+  "removedRelationIds": ["REL-CI-R001", "REL-CI-R002", "REL-CI-R003", "REL-CI-R004", "REL-CI-R005", "REL-CI-R006", "REL-CI-R007", "REL-CI-R008", "REL-CI-R024", "REL-CI-R025", "REL-CI-R026", "REL-CI-R027"],
+  "newRelations": [
+    {
+      "id": "REL-CI-R032",
+      "name": "持股",
+      "definition": "源主体直接持有目标公司的股权；仅定义主体与公司的有向关系，不描述持股条目。排除间接穿透持股、代持受益权的自动认定和公司库存股。关系实例须由经核实的股权事实及适用时点支持；不从公司法律形式或控制关系自动推导。",
+      "sourceType": "OBJ-CI-PARTY",
+      "targetType": "OBJ-CI-COMPANY",
+      "sourceCardinality": {"min": 0, "max": "N"},
+      "targetCardinality": {"min": 0, "max": "N"},
+      "compositionKind": "Association",
+      "domainId": "TM-4afadde3-e2d0-5a07-a343-29fd3a1dcad1",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "公司和自然人继承主体端点；不允许公司以自身为持股目标。比例、数量、股份类别、观察日和证据不作为本关系属性，也不转存为公司普通属性。",
+      "annotation": {"label": "持股", "showLabel": true},
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R033",
+      "name": "控制",
+      "definition": "源主体在明确适用法域、公司治理认定口径及基准时点下实际支配目标公司；不等同持股、控股股东称谓或会计合并范围。仅定义关系语义，具体实例由有依据的认定或后续规则形成。",
+      "sourceType": "OBJ-CI-PARTY",
+      "targetType": "OBJ-CI-COMPANY",
+      "sourceCardinality": {"min": 0, "max": "N"},
+      "targetCardinality": {"min": 0, "max": "N"},
+      "compositionKind": "Association",
+      "domainId": "TM-4afadde3-e2d0-5a07-a343-29fd3a1dcad1",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "禁止主体控制自身。不得仅以股份制或持股比例达到51%自动认定，不内置传递闭包；不得把共同控制拆为各参与方分别单独控制。资料不足或冲突时保持未知，不将缺边视为不存在控制。",
+      "annotation": {"label": "控制", "showLabel": true},
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    },
+    {
+      "id": "REL-CI-R034",
+      "name": "任职于",
+      "definition": "源自然人在目标公司承担职务；不将任职事实建成独立对象，也不据此自动认定雇佣关系。关系实例是否有效应结合任命事实、履历及基准时点确认。",
+      "sourceType": "OBJ-CI-NATURAL_PERSON",
+      "targetType": "OBJ-CI-COMPANY",
+      "sourceCardinality": {"min": 0, "max": "N"},
+      "targetCardinality": {"min": 0, "max": "N"},
+      "compositionKind": "Association",
+      "domainId": "TM-4afadde3-e2d0-5a07-a343-29fd3a1dcad1",
+      "crossDomainDeclared": true,
+      "inverse": null,
+      "condition": "职务、任期及代行性质留待实例事实方案处理；不按每个职务新增对象子类或关系定义，不把历史任职直接变为当前在任。",
+      "annotation": {"label": "任职于", "showLabel": true},
+      "termRefs": [],
+      "status": "active",
+      "revision": 1
+    }
+  ],
+  "newReferenceAttributes": [
+    {
+      "objectTypeRef": "OBJ-CI-PARTY",
+      "attribute": {
+        "id": "ATTR-CI-REF-R032",
+        "name": "持股公司",
+        "dataType": "Reference",
+        "required": false,
+        "nullable": false,
+        "cardinality": {"min": 0, "max": "N"},
+        "referenceTarget": ["OBJ-CI-COMPANY"],
+        "relationRef": "REL-CI-R032",
+        "valueSemantics": "由源主体出向持股关系派生的目标公司集合；只读，不单独保存引用事实。公司继承后表示对外持股公司，目标公司的股东由入向关系查询。",
+        "termRefs": []
+      }
+    },
+    {
+      "objectTypeRef": "OBJ-CI-PARTY",
+      "attribute": {
+        "id": "ATTR-CI-REF-R033",
+        "name": "控制公司",
+        "dataType": "Reference",
+        "required": false,
+        "nullable": false,
+        "cardinality": {"min": 0, "max": "N"},
+        "referenceTarget": ["OBJ-CI-COMPANY"],
+        "relationRef": "REL-CI-R033",
+        "valueSemantics": "由源主体出向控制关系派生的目标公司集合；不自行计算控制结论。控制该主体的其他主体由入向关系查询，不维护镜像连线。",
+        "termRefs": []
+      }
+    },
+    {
+      "objectTypeRef": "OBJ-CI-NATURAL_PERSON",
+      "attribute": {
+        "id": "ATTR-CI-REF-R034",
+        "name": "任职公司",
+        "dataType": "Reference",
+        "required": false,
+        "nullable": false,
+        "cardinality": {"min": 0, "max": "N"},
+        "referenceTarget": ["OBJ-CI-COMPANY"],
+        "relationRef": "REL-CI-R034",
+        "valueSemantics": "由自然人出向任职于关系派生的公司集合；公司人员由入向关系查询。集合不承载职务与任期明细。",
+        "termRefs": []
+      }
+    }
+  ],
+  "newConstraints": [
+    {"id": "SELF_HOLDING", "kind": "irreflexive", "message": "本模型的直接持股不允许公司持股自身；库存股不在该关系范围内。", "relationRef": "REL-CI-R032"},
+    {"id": "SELF_CONTROL", "kind": "irreflexive", "message": "控制关系的源主体与目标公司必须是不同实例。", "relationRef": "REL-CI-R033"}
+  ],
+  "constraintMessages": {
+    "DATE_ORDER": "结束日期不得早于开始日期。",
+    "AMOUNT_CONTEXT": "事项披露金额须说明金额性质、币种及金额单位。",
+    "FINANCIAL_BASIS_REQUIRED": "受限资金或有息债务用于分析前须说明统计口径。",
+    "SEGMENT_PROFIT_BASIS_REQUIRED": "披露板块利润时须说明所采用的利润指标口径。",
+    "AUDIT_CONTEXT": "未经审计或仅经审阅的数据不得填写审计意见。",
+    "AUDIT_OPINION_REQUIRED": "已审计数据用于分析前须提供审计意见类型。",
+    "DOCUMENT_CONTENT_REQUIRED": "资料用于分析前须至少提供资料内容或原件存放位置。",
+    "DERIVATION_SELF_REFERENCE": "资料派生来源必须是另一份资料实例。",
+    "DERIVATION_CYCLE": "资料派生来源不能形成环路。"
+  },
+  "design": {
+    "version": "0.3.0",
+    "status": "OBJECT_MODEL_ONLY",
+    "date": "2026-12-07",
+    "implementationBoundary": "仅对象类型、属性、继承和21条直接关系定义。清空旧实例与旧实例数据包，不转换历史关系事实。普通关系无属性；不恢复角色能力，不新建事实对象，不新增平台推理执行能力。持股、控制和任职的具体时点、证据与认定结果属于后续实例和规则方案。",
+    "changeSummary": "删除股权持有、控制关系、共同控制关系、任职四类中间对象及12条依赖关系，新增主体持股公司、主体控制公司、自然人任职于公司三条关系；保留其余九类对象及18条关系。",
+    "commonMetadata": ["displayName：实例顶层固定展示名称，由实例JSON提供，创建和导入必填；不是业务属性。", "recordId：模型业务身份的稳定记录标识，不使用展示名称代替。", "revision、createdAt、updatedAt：平台技术修订及系统时间，不替代业务版本或业务发生日期。"],
+    "technicalStructures": {
+      "EvidenceReference": "待设计：针对特定实例断言或结论绑定资料、定位及用途；当前对象至资料的记载于关系只提供资料索引，不能证明某条关系。",
+      "RelationFactContext": "待设计：在实例层管理关系适用时间、口径、比例、职务及来源；本轮不在业务对象模型中创建容器或关系属性。",
+      "RuleDerivation": "待接入：使用实例事实与版本化业务规则形成可追溯关系结论；现有静态规则定义或离线检查不能视为已实现自动推理。"
+    }
+  },
+  "runtimeCapabilities": {
+    "typeInheritance": true,
+    "ordinaryRelationProperties": false,
+    "enumValidation": true,
+    "fixedInstanceDisplayName": true,
+    "automaticEvidenceBinding": false,
+    "automaticHistoricalAnalysis": false,
+    "automaticRelationDerivation": false,
+    "crossFieldBusinessRules": "OFFLINE_CHECKER_NOT_API_ENGINE"
+  },
+  "deferred": ["共同控制组合表达", "关系实例的比例、职务、任期、口径及证据承载", "规则到真实实例关系的推导与冲突处理", "会计控制与公司治理控制的分口径处理"],
+  "expectedCounts": {"objects": 9, "relations": 21, "domains": 6, "attributes": 136, "abstractTypes": 1, "referenceAttributes": 21, "scalarAttributes": 115, "relationProperties": 0}
+}

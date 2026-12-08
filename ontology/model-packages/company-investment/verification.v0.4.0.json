@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "workspace": "ENV-OM-001",
+  "backupCreated": false,
+  "modelCounts": {
+    "objects": 17,
+    "relations": 20,
+    "domains": 6,
+    "attributes": 170,
+    "abstractTypes": 1,
+    "referenceAttributes": 16,
+    "scalarAttributes": 154,
+    "relationProperties": 0
+  },
+  "facts": {
+    "instances": 42,
+    "relations": 48
+  },
+  "terminology": {
+    "domains": 6,
+    "terms": 66
+  },
+  "modelFieldsMatch": true,
+  "historyPolicy": "NORMAL_PLATFORM_REVISIONS_AND_AUDIT_RETAINED",
+  "instancesSourceSha256": "c50ef21ae02b8db3b649a42242c84246500ce0bd533029fd12c9c8b79567980f",
+  "restartRecovery": "PASS",
+  "sourceTopologyValuesMatch": true,
+  "sourceEdgesMatch": true,
+  "apiConsistencyCheck": {
+    "pendingReview": [],
+    "invalidRef": [],
+    "checkedAt": "2026-12-07T11:14:49.443804100Z",
+    "checkedBy": "modeler-local",
+    "checkedCount": 42,
+    "revision": 74
+  },
+  "modelCommit": {
+    "storageSchemaVersion": 1,
+    "commitId": "c79c5ae0-313f-44f0-ab94-942f0c6dbf25",
+    "commitVersion": 134
+  },
+  "packageValidation": "PASS",
+  "boundaryCheck": "PASS",
+  "offlineValidationCases": 10,
+  "genericToolTests": 5,
+  "browserValidation": "PASS",
+  "factValidation": "PASS",
+  "analysisReviewGaps": 44,
+  "sourceInstancesFileMatchesOriginal": true,
+  "forwardRelationCorrection": {
+    "status": "PASS",
+    "relationId": "REL-INV-R013",
+    "name": "产生",
+    "sourceType": "OBJ-INV-COMPANY",
+    "targetType": "OBJ-INV-OPERATING_METRIC",
+    "sourceCardinality": {
+      "min": 0,
+      "max": "N"
+    },
+    "targetCardinality": {
+      "min": 1,
+      "max": 1
+    },
+    "revision": 2,
+    "factsUnchanged": true,
+    "terminologySynced": true,
+    "modelCounts": {
+      "objects": 17,
+      "relations": 20,
+      "attributes": 170,
+      "domains": 6
+    },
+    "browserValidation": "PASS"
+  }
+}

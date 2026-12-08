@@ -1,0 +1,14 @@
+{
+  "schemaVersion":"1.0","cases":[
+    {"name":"行业环路","facts":{"instances":[],"relationInstances":[{"relationTypeRef":"REL-INV-R008","sourceInstanceId":"a","targetInstanceId":"b"},{"relationTypeRef":"REL-INV-R008","sourceInstanceId":"b","targetInstanceId":"a"}]},"mustInclude":["TREE_NO_CYCLE"]},
+    {"name":"分叉行业树","facts":{"instances":[],"relationInstances":[{"relationTypeRef":"REL-INV-R008","sourceInstanceId":"a","targetInstanceId":"b"},{"relationTypeRef":"REL-INV-R008","sourceInstanceId":"a","targetInstanceId":"c"}]},"expectClean":true},
+    {"name":"竞争自引","facts":{"instances":[],"relationInstances":[{"relationTypeRef":"REL-INV-R011","sourceInstanceId":"a","targetInstanceId":"a"}]},"mustInclude":["COMPETITOR_NO_SELF"]},
+    {"name":"日期先后","facts":{"instances":[{"instanceId":"s","objectTypeRef":"OBJ-INV-SECURITY","propertyValues":{"上市日期":"2025-01-01","退市日期":"2024-01-01"}}]},"mustInclude":["LISTING_DATE_ORDER"]},
+    {"name":"真实完整日期","facts":{"instances":[{"instanceId":"f","objectTypeRef":"OBJ-INV-FINANCIALS","propertyValues":{"报告期末日期":"2025-02-30"}}]},"mustInclude":["DATE_INVALID"]},
+    {"name":"负人数","facts":{"instances":[{"instanceId":"c","objectTypeRef":"OBJ-INV-COMPANY","propertyValues":{"员工人数":-1}}]},"mustInclude":["EMPLOYEE_RANGE"]},
+    {"name":"事项金额缺币种","facts":{"instances":[{"instanceId":"e","objectTypeRef":"OBJ-INV-COMPANY_EVENT","propertyValues":{"涉及金额":0}}]},"mustInclude":["EVENT_CURRENCY"]},
+    {"name":"允许负利润且有单位","facts":{"instances":[{"instanceId":"f","objectTypeRef":"OBJ-INV-FINANCIALS","propertyValues":{"净利润":-1,"币种":"CNY","金额单位":"YUAN"}}]},"expectClean":true},
+    {"name":"缺失可保留至复核","facts":{"instances":[{"instanceId":"c","objectTypeRef":"OBJ-INV-COMPANY","propertyValues":{"记录标识":"CO-TEST","正式名称":"合成测试公司"}}]},"expectClean":true},
+    {"name":"分析前检查必填","complete":true,"facts":{"instances":[{"instanceId":"c","objectTypeRef":"OBJ-INV-COMPANY","propertyValues":{"记录标识":"CO-TEST","正式名称":"合成测试公司"}}]},"mustInclude":["ANALYSIS_REQUIRED"]}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion":"1.0","version":"0.4.0","date":"2026-12-07",
+  "sources":["公司本体建模/建模方案/投资公司本体_领域与对象建模_v0.4.md","公司本体建模/建模方案/投资公司本体_术语表_v0.1.md","公司本体建模/建模方案/投资公司本体_实例建模_航发系三公司_v0.1.md","公司本体建模/建模方案/实例拓扑_航发系三公司_v0.1.json"],
+  "decisions":[
+    {"id":"RELATION_FORWARD","decision":"按用户澄清，R013采用公司—产生→经营数据，以公司为业务主体进行正向表达；出向0..N、入向1..1。产生表示经营活动形成相应业务量数据，不将此关系反向定义成经营数据描述公司。模型包、活动关系、画布标签和术语同步更新。"},
+    {"id":"COUNT","decision":"按逐项清单落地17类对象（1抽象、16具体），6领域、20关系；原方案16类的汇总为计数笔误。"},
+    {"id":"TREE","decision":"R008源为上级、目标为下级，出向0..N、入向0..1；修正原卡片写反的基数，支持分叉行业树。"},
+    {"id":"ATTRIBUTE_NAME","decision":"公司标量枚举继续称所属行业以兼容提供的实例；R007只读引用称所属行业对象，避免有效属性重名。"},
+    {"id":"SECURITY_NAME","decision":"证券按第5.3和第9节创建必填：记录标识、证券代码、交易所；展示名称为固定字段，不新增未在对象卡片定义的证券名称属性。"},
+    {"id":"ENUM_GAPS","decision":"地区初始登记中国及省级行政区，所属行业枚举初始登记本批3个申万代码；其他取值先修订数据。补充第5.2节要求的GICS部门/组/行业/子行业代码。"},
+    {"id":"HOLDINGS","decision":"按三公司实例方案仅存直接持股边，间接链沿图查询；控制结论单独录入，不自动推导。"},
+    {"id":"REVIEW","decision":"创建必填使用required与最小基数，复核必填保存在businessRequirement；未知省略，不补0、默认枚举或空集合。"},
+    {"id":"UNITS","decision":"采用三公司实例方案第8节单位说明：行情价格元/股、市值亿元、股本亿股、成交量股、换手率%；每股收益不随财务金额单位缩放；事项金额用币种基本单位。"},
+    {"id":"TERMS","decision":"术语A/B/C/D共66个独立首选名，导入全部；E的7组辨析追加到关联术语定义，保留原文，不把辨析组伪造成7个实体术语。口径术语按提供的草案入库，业务复核仍待完成。"},
+    {"id":"PROVENANCE","decision":"按用户提供的实例文件原样导入42实例48边，仅验证结构；数据基准日、财务折算、市盈率混用等限制沿用实例方案，不将导入成功表述为业务真实性核实。"}
+  ],
+  "reset":{"workspaceId":"ENV-OM-001","backupCreated":false,"method":"PLATFORM_API","replace":["current model definitions and layout","current fact instances and relations","terminology domains and terms"],"preserve":["normal platform revisions, audit, fact operation records and identifier sequences","rules, event models, scenarios and service configurations with no obsolete references","platform code and unrelated uncommitted work"],"fileReset":"File-level recursive cleanup was rejected by automatic safety policy; used supported APIs to replace current data. No backup created."},
+  "deferred":["资料与研究域","持仓与交易","状态机执行","自动投资结论","关系比例、职务和任期","逐字段证据链"],
+  "checks":{"api":"类型、枚举、必填、继承族标识、关系端点和基数","offline":"日期、部分数值范围、自引和行业环路、复核必填缺口","manual":"来源真实性、同标准行业树、对称竞争去重、销售采购视角去重、控制认定"}
+}

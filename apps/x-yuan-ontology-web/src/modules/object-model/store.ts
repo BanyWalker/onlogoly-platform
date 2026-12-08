@@ -33,6 +33,7 @@ interface ObjectModelState {
 	saveError: ApiError | null;
 	saving: boolean;
 	searchText: string;
+	selectedObjectId: string;
 	drawerVisible: boolean;
 	drawerMode: DrawerMode;
 	currentObject: ObjectTypeDetail | null;
@@ -42,15 +43,26 @@ interface ObjectModelState {
 }
 
 const layoutQueues = new WeakMap<object, Promise<void>>();
+const detailRequests = new WeakMap<object, symbol>();
 function queueLayout(owner: { layoutPendingSaves: number }, operation: () => Promise<boolean>) {
 	owner.layoutPendingSaves++;
 	const next = (layoutQueues.get(owner) ?? Promise.resolve()).then(operation);
-	layoutQueues.set(owner, next.then(() => undefined, () => undefined));
-	return next.finally(() => { owner.layoutPendingSaves--; });
+	layoutQueues.set(
+		owner,
+		next.then(
+			() => undefined,
+			() => undefined
+		)
+	);
+	return next.finally(() => {
+		owner.layoutPendingSaves--;
+	});
 }
 
 function layoutSignature(objects: GraphData["objects"]) {
-	return JSON.stringify(objects.map(object => [object.id, object.layout.x, object.layout.y]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+	return JSON.stringify(
+		objects.map(object => [object.id, object.layout.x, object.layout.y]).sort((a, b) => String(a[0]).localeCompare(String(b[0])))
+	);
 }
 
 function showApiError(error: unknown, fallback: string) {
@@ -58,8 +70,7 @@ function showApiError(error: unknown, fallback: string) {
 	if (apiError?.code) {
 		const detail = apiError.details?.length ? `（${apiError.details.map(d => d.field).join("、")}）` : "";
 		ElMessage.error(`${apiError.message}${detail}`);
-	}
-	else {
+	} else {
 		ElMessage.error(fallback);
 	}
 }
@@ -78,6 +89,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 		saveError: null,
 		saving: false,
 		searchText: "",
+		selectedObjectId: "",
 		drawerVisible: false,
 		drawerMode: "object",
 		currentObject: null,
@@ -117,22 +129,16 @@ export const useObjectModelStore = defineStore("objectModel", {
 			if (!keyword) {
 				return new Set();
 			}
-			const visibleIds = new Set(
-				state.objects
-					.filter(object => object.status !== "deprecated")
-					.map(object => object.id)
-			);
+			const visibleIds = new Set(state.objects.filter(object => object.status !== "deprecated").map(object => object.id));
 			return new Set(
 				state.objects
 					.filter(
 						object =>
 							visibleIds.has(object.id) &&
 							object.status !== "deprecated" &&
-							(
-								object.name.toLowerCase().includes(keyword) ||
+							(object.name.toLowerCase().includes(keyword) ||
 								object.id.toLowerCase().includes(keyword) ||
-								object.identityAttrNames.some(name => name.toLowerCase().includes(keyword))
-							)
+								object.identityAttrNames.some(name => name.toLowerCase().includes(keyword)))
 					)
 					.map(object => object.id)
 			);
@@ -147,7 +153,16 @@ export const useObjectModelStore = defineStore("objectModel", {
 			}
 			try {
 				const [data, directory] = await Promise.all([objectModelApi.fetchGraph(), terminologyApi.domains()]);
-				if (layoutSignature(this.objects) !== layoutSignature(data.objects)) {
+				// Keep the initial automatic layout and subsequent local positions on
+				// ordinary reloads; a newer server layout revision remains authoritative.
+				const localPositions = this.layoutRevision === data.layoutRevision
+					? new Map(this.objects.map(object => [object.id, object.layout]))
+					: new Map();
+				const objects = data.objects.map(object => {
+					const layout = localPositions.get(object.id);
+					return layout ? { ...object, layout: { ...layout } } : object;
+				});
+				if (layoutSignature(this.objects) !== layoutSignature(objects)) {
 					this.layoutUndoStack = [];
 					this.layoutRedoStack = [];
 				}
@@ -165,34 +180,38 @@ export const useObjectModelStore = defineStore("objectModel", {
 				});
 				// Unchanged background reads must not rebuild SVG views or reset navigation.
 				if (JSON.stringify(this.domains) !== JSON.stringify(domains)) this.domains = domains;
-				if (JSON.stringify(this.objects) !== JSON.stringify(data.objects)) this.objects = data.objects;
+				if (JSON.stringify(this.objects) !== JSON.stringify(objects)) this.objects = objects;
 				if (JSON.stringify(this.relations) !== JSON.stringify(data.relations)) this.relations = data.relations;
-			}
-			catch (error) {
+			} catch (error) {
 				if (!background) {
 					this.loadError = (error as ApiError).message || "画布加载失败";
 					showApiError(error, "画布加载失败");
 				}
-			}
-			finally {
+			} finally {
 				if (!background) this.loading = false;
 			}
 		},
 
 		async openObject(id: string) {
+			this.selectedObjectId = id;
+			const request = Symbol();
+			detailRequests.set(this, request);
 			try {
-				this.currentObject = await objectModelApi.fetchObjectType(id);
+				const detail = await objectModelApi.fetchObjectType(id);
+				if (detailRequests.get(this) !== request) return;
+				this.currentObject = detail;
 				this.currentRelation = null;
 				this.saveError = null;
 				this.drawerMode = "object";
 				this.drawerVisible = true;
-			}
-			catch (error) {
-				showApiError(error, "对象加载失败");
+			} catch (error) {
+				if (detailRequests.get(this) === request) showApiError(error, "对象加载失败");
 			}
 		},
 
 		startCreateObject() {
+			detailRequests.delete(this);
+			this.selectedObjectId = "";
 			this.currentObject = null;
 			this.currentRelation = null;
 			this.saveError = null;
@@ -201,17 +220,23 @@ export const useObjectModelStore = defineStore("objectModel", {
 		},
 
 		async openRelation(id: string) {
+			const request = Symbol();
+			detailRequests.set(this, request);
 			try {
-				this.currentRelation = await objectModelApi.fetchRelation(id);
+				const detail = await objectModelApi.fetchRelation(id);
+				if (detailRequests.get(this) !== request) return;
+				this.currentRelation = detail;
 				this.currentObject = null;
 				this.drawerMode = "relation";
 				this.drawerVisible = true;
 				this.saveError = null;
+			} catch (error) {
+				if (detailRequests.get(this) === request) showApiError(error, "关系详情加载失败");
 			}
-			catch (error) { showApiError(error, "关系详情加载失败"); }
 		},
 
 		startCreateRelation(sourceType: string, targetType: string) {
+			detailRequests.delete(this);
 			this.pendingRelationSource = sourceType;
 			this.pendingRelationTarget = targetType;
 			this.currentObject = null;
@@ -222,6 +247,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 		},
 
 		closeDrawer() {
+			detailRequests.delete(this);
 			this.drawerVisible = false;
 			this.currentObject = null;
 			this.currentRelation = null;
@@ -236,26 +262,20 @@ export const useObjectModelStore = defineStore("objectModel", {
 				if (this.drawerMode === "create-object") {
 					const created = await objectModelApi.createObjectType(draft);
 					ElMessage.success(`对象 ${created.name} 已创建`);
-					this.currentObject = created;
+					this.currentObject = await objectModelApi.fetchObjectType(created.id);
 					this.drawerMode = "object";
-				}
-				else if (this.currentObject) {
-					const updated = await objectModelApi.updateObjectType(
-						this.currentObject.id,
-						draft,
-						this.currentObject.revision
-					);
+				} else if (this.currentObject) {
+					const updated = await objectModelApi.updateObjectType(this.currentObject.id, draft, this.currentObject.revision);
 					ElMessage.success(successMessage);
-					this.currentObject = updated;
+					this.currentObject = await objectModelApi.fetchObjectType(updated.id);
 				}
+				if (this.currentObject) this.selectedObjectId = this.currentObject.id;
 				await this.loadGraph();
-			}
-			catch (error) {
+			} catch (error) {
 				this.saveError = error as ApiError;
 				showApiError(error, "保存失败");
 				throw error;
-			}
-			finally {
+			} finally {
 				this.saving = false;
 			}
 		},
@@ -270,11 +290,9 @@ export const useObjectModelStore = defineStore("objectModel", {
 				ElMessage.success("对象已废弃");
 				this.closeDrawer();
 				await this.loadGraph();
-			}
-			catch (error) {
+			} catch (error) {
 				showApiError(error, "废弃请求失败");
-			}
-			finally {
+			} finally {
 				this.saving = false;
 			}
 		},
@@ -288,24 +306,17 @@ export const useObjectModelStore = defineStore("objectModel", {
 					ElMessage.success(`关系 ${created.name} 已创建`);
 					this.currentRelation = created;
 					this.drawerMode = "relation";
-				}
-				else if (this.currentRelation) {
-					const updated = await objectModelApi.updateRelation(
-						this.currentRelation.id,
-						draft,
-						this.currentRelation.revision
-					);
+				} else if (this.currentRelation) {
+					const updated = await objectModelApi.updateRelation(this.currentRelation.id, draft, this.currentRelation.revision);
 					ElMessage.success("关系保存成功");
 					this.currentRelation = updated;
 				}
 				await this.loadGraph();
-			}
-			catch (error) {
+			} catch (error) {
 				this.saveError = error as ApiError;
 				showApiError(error, "关系保存失败");
 				throw error;
-			}
-			finally {
+			} finally {
 				this.saving = false;
 			}
 		},
@@ -316,15 +327,13 @@ export const useObjectModelStore = defineStore("objectModel", {
 			}
 			this.saving = true;
 			try {
-				await objectModelApi.deleteRelation(this.currentRelation.id);
+				await objectModelApi.deleteRelation(this.currentRelation.id, this.currentRelation.revision);
 				ElMessage.success("关系已删除");
 				this.closeDrawer();
 				await this.loadGraph();
-			}
-			catch (error) {
+			} catch (error) {
 				showApiError(error, "关系删除失败");
-			}
-			finally {
+			} finally {
 				this.saving = false;
 			}
 		},
@@ -340,7 +349,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 				const before = Object.fromEntries(this.objects.map(object => [object.id, { ...object.layout }]));
 				const command = changedPositions(before, positions);
 				if (!Object.keys(command.after).length) return true;
-				if (!await this.persistNodePositions(command.after)) return false;
+				if (!(await this.persistNodePositions(command.after))) return false;
 				this.layoutUndoStack.push(command);
 				if (this.layoutUndoStack.length > 50) this.layoutUndoStack.shift();
 				this.layoutRedoStack = [];
@@ -351,7 +360,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 		undoLayout(): Promise<boolean> {
 			return queueLayout(this, async () => {
 				const command = this.layoutUndoStack.at(-1);
-				if (!command || !await this.persistNodePositions(command.before)) return false;
+				if (!command || !(await this.persistNodePositions(command.before))) return false;
 				this.layoutUndoStack.pop();
 				this.layoutRedoStack.push(command);
 				return true;
@@ -361,7 +370,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 		redoLayout(): Promise<boolean> {
 			return queueLayout(this, async () => {
 				const command = this.layoutRedoStack.at(-1);
-				if (!command || !await this.persistNodePositions(command.after)) return false;
+				if (!command || !(await this.persistNodePositions(command.after))) return false;
 				this.layoutRedoStack.pop();
 				this.layoutUndoStack.push(command);
 				return true;
@@ -379,8 +388,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 				const result = await objectModelApi.saveLayout(this.layoutRevision, positions);
 				this.layoutRevision = result.layoutRevision;
 				return true;
-			}
-			catch (error) {
+			} catch (error) {
 				for (const object of this.objects) {
 					if (before[object.id]) object.layout = before[object.id];
 				}
@@ -390,8 +398,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 					this.layoutUndoStack = [];
 					this.layoutRedoStack = [];
 					await this.loadGraph();
-				}
-				else showApiError(error, "布局保存失败");
+				} else showApiError(error, "布局保存失败");
 				return false;
 			}
 		}

@@ -16,6 +16,9 @@ import tools.jackson.databind.node.ObjectNode;
 public class EventModelService {
 	private final EventModelStore store;
 	private final ModelingReadFacade models;
+	private <T> T referenceRead(java.util.function.Function<ObjectNode, T> action) { return models.withReferenceRead(() -> store.read(action)); }
+	private <T> T referenceWrite(java.util.function.Function<ObjectNode, T> action) { return models.withReferenceRead(() -> store.write(action)); }
+
 	public EventModelService(EventModelStore store, ModelingReadFacade models) { this.store = store; this.models = models; }
 	public String problem() { return store.problem(); }
 	public ObjectNode catalog() {
@@ -24,18 +27,18 @@ public class EventModelService {
 		return catalog;
 	}
 	public ObjectNode list(String kind, String q) {
-		return store.read(state -> {
+		return referenceRead(state -> {
 			var result = object(); var items = result.putArray("items");
 			for (var value : state.path("resources")) if ((kind.isBlank() || kind.equals(value.path("kind").asText())) && (q.isBlank() || (value.path("payload").path("name").asText() + value.path("payload").path("code").asText()).toLowerCase(java.util.Locale.ROOT).contains(q.toLowerCase(java.util.Locale.ROOT)))) items.add(value);
 			return result.put("total", items.size());
 		});
 	}
-	public ObjectNode bundle(String key) { var catalog = catalog(); return store.read(state -> decorate(find(state, key), catalog)); }
+	public ObjectNode bundle(String key) { var catalog = catalog(); return referenceRead(state -> decorate(find(state, key), catalog)); }
 	public ObjectNode create(ObjectNode body, String key, EventIdentity.Actor actor) {
 		String kind = body.path("kind").asText("");
 		expect(Set.of("EVENT_TYPE", "STATE_MACHINE").contains(kind), 400, "EVT_KIND_INVALID", "定义类型无效");
 		var catalog = catalog();
-		return store.write(state -> {
+		return referenceWrite(state -> {
 			var prior = operation(state, key, actor.subject(), hash(body)); if (prior != null) return decorate(find(state, prior.path("resourceKey").asText()), catalog);
 			var resource = object().put("resourceKey", "EVT-" + UUID.randomUUID()).put("kind", kind).put("revision", 1).put("createdBy", actor.subject()).put("updatedAt", Instant.now().toString());
 			resource.set("payload", body.has("payload") ? body.path("payload").deepCopy() : object());
@@ -48,7 +51,7 @@ public class EventModelService {
 	public ObjectNode save(String key, String etag, ObjectNode body, EventIdentity.Actor actor) {
 		expect(body.has("payload") && body.path("cases").isArray(), 400, "EVT_BODY_INVALID", "需要 payload 和 cases 数组");
 		var catalog = catalog();
-		return store.write(state -> {
+		return referenceWrite(state -> {
 			var resource = find(state, key); revision(etag, resource.path("revision").asLong());
 			if (!resource.path("publications").isEmpty()) expect(resource.path("payload").path("code").equals(body.path("payload").path("code")), 409, "EVT_CODE_IMMUTABLE", "首次发布后定义代码不可修改");
 			resource.set("payload", body.path("payload").deepCopy()); resource.set("cases", body.path("cases").deepCopy());
@@ -58,7 +61,7 @@ public class EventModelService {
 	}
 	public ObjectNode review(String key, String etag, ObjectNode body, EventIdentity.Actor actor) {
 		var catalog = catalog();
-		return store.write(state -> {
+		return referenceWrite(state -> {
 			var resource = find(state, key); revision(etag, resource.path("revision").asLong());
 			expect(body.path("token").asText("").equals(token(resource, catalog)), 412, "EVT_REVIEW_STALE", "定义、案例或依赖已改变，请重新审阅");
 			expect(!resource.path("cases").isEmpty(), 422, "EVT_CASES_REQUIRED", "请先填写正常和拒绝案例");
@@ -68,7 +71,7 @@ public class EventModelService {
 	}
 	public ObjectNode publish(String key, String etag, String operationKey, EventIdentity.Actor actor) {
 		var catalog = catalog(); String fingerprint = hash(object().put("action", "PUBLISH").put("resourceKey", key).put("expectedRevision", etag));
-		return store.write(state -> {
+		return referenceWrite(state -> {
 			var prior = operation(state, operationKey, actor.subject(), fingerprint); if (prior != null) return (ObjectNode) prior;
 			var resource = find(state, key); revision(etag, resource.path("revision").asLong());
 			var issues = validate(resource, catalog, state);
@@ -84,9 +87,9 @@ public class EventModelService {
 			resource.put("revision", resource.path("revision").asLong() + 1); remember(state, operationKey, actor, fingerprint, result); audit(state, actor, result.path("state").asText(), key); return result;
 		});
 	}
-	public JsonNode operation(String key, EventIdentity.Actor actor) { return store.read(state -> { for (var op : state.path("operations")) if (op.path("key").asText().equals(key) && op.path("subject").asText().equals(actor.subject())) return op.path("result"); throw new EventFailure(404, "EVT_OPERATION_NOT_FOUND", "未找到该请求的结果"); }); }
+	public JsonNode operation(String key, EventIdentity.Actor actor) { return referenceRead(state -> { for (var op : state.path("operations")) if (op.path("key").asText().equals(key) && op.path("subject").asText().equals(actor.subject())) return op.path("result"); throw new EventFailure(404, "EVT_OPERATION_NOT_FOUND", "未找到该请求的结果"); }); }
 	public ObjectNode remove(String key, String etag, EventIdentity.Actor actor) {
-		return store.write(state -> {
+		return referenceWrite(state -> {
 			var resource = find(state, key); revision(etag, resource.path("revision").asLong()); expect(resource.path("publications").isEmpty(), 409, "EVT_PUBLICATION_PROTECTED", "已发布定义保留固定历史，不可删除");
 			var values = state.withArray("resources"); for (int i = 0; i < values.size(); i++) if (values.get(i).path("resourceKey").asText().equals(key)) { values.remove(i); break; }
 			audit(state, actor, "DELETE_DRAFT", key); return object().put("deleted", true);

@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "workspace": "ENV-OM-001",
+  "version": "investment-v0.6.0",
+  "backupCreated": false,
+  "counts": {
+    "objects": 19,
+    "relations": 22,
+    "domains": 6,
+    "attributes": 186,
+    "abstractTypes": 1,
+    "referenceAttributes": 18,
+    "scalarAttributes": 168,
+    "relationProperties": 0
+  },
+  "instances": 53,
+  "instanceRelations": 61,
+  "terms": 73,
+  "glossaryNotes": 8,
+  "modelFieldsMatch": true,
+  "sourceValuesMatch": true,
+  "sourceEdgesMatch": true,
+  "sourceInstancesSha256": "e8856643bfb149144c7ee89f5ac8b7bb4012832b11f05a2355df95ac4f12cd8d",
+  "consistencyCheck": {
+    "pendingReview": [],
+    "invalidRef": [],
+    "checkedAt": "2026-12-08T02:15:29.060128700Z",
+    "checkedBy": "modeler-local",
+    "checkedCount": 53,
+    "revision": 77
+  },
+  "analysisReviewGaps": 50,
+  "historyPolicy": "normal platform audit and revisions retained",
+  "commit": {
+    "storageSchemaVersion": 1,
+    "commitId": "7315a4f9-dab7-4f61-85a2-f7e07f8975a5",
+    "commitVersion": 186
+  },
+  "sourceCardAttributeCoverage": "PASS",
+  "sourceTypesReviewed": 19,
+  "sourceHashes": {
+    "公司本体建模/建模方案/投资公司本体_领域与对象建模_v0.6.md": "61de2257adad848a931ae07876adf55478dfc6feaf691ae054d1ccdf7c9d72d2",
+    "公司本体建模/建模方案/投资公司本体_术语表_v0.3.md": "325755c71c78cf4b699d3ed18e5cdcaf75e4ddeb00244199b6a7e53db49a17e1",
+    "公司本体建模/建模方案/投资公司本体_实例建模_航发系三公司_v0.3.md": "caf84ae4f4debf40616749c3ed26cc28f7c9099767b9c159e7259e538dd7ea02",
+    "公司本体建模/建模方案/实例拓扑_航发系三公司_v0.3.json": "e8856643bfb149144c7ee89f5ac8b7bb4012832b11f05a2355df95ac4f12cd8d",
+    "公司本体建模/建模方案/投资公司本体_建模质量评分_v0.6.md": "8d5858b386ca089f87d5a61085c1f3fc360273f5ebe8821838e49e908cce0e02"
+  },
+  "offlineCases": 17,
+  "genericToolTests": 5,
+  "boundaryCheck": "PASS",
+  "browserCheck": "PASS",
+  "inheritanceTreeCheck": "PASS"
+}

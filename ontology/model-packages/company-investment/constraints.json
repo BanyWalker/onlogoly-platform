@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "1.0",
+  "execution": "OFFLINE_ONLY_NOT_PLATFORM_RULE_ENGINE",
+  "rules": [
+    {
+      "id": "DATE_ORDER",
+      "kind": "ordered_fields",
+      "message": "结束日期不得早于开始日期。",
+      "typeRef": "OBJ-CI-FINANCIAL_DATA",
+      "startRef": "ATTR-CI-FINANCIAL_DATA-periodStart",
+      "endRef": "ATTR-CI-FINANCIAL_DATA-periodEnd"
+    },
+    {
+      "id": "DATE_ORDER",
+      "kind": "ordered_fields",
+      "message": "结束日期不得早于开始日期。",
+      "typeRef": "OBJ-CI-SEGMENT_DATA",
+      "startRef": "ATTR-CI-SEGMENT_DATA-periodStart",
+      "endRef": "ATTR-CI-SEGMENT_DATA-periodEnd"
+    },
+    {
+      "id": "AMOUNT_CONTEXT",
+      "kind": "requires_fields",
+      "message": "事项披露金额须说明金额性质、币种及金额单位。",
+      "typeRef": "OBJ-CI-COMPANY_MATTER",
+      "triggerFieldRefs": [
+        "ATTR-CI-COMPANY_MATTER-amount"
+      ],
+      "requiredFieldRefs": [
+        "ATTR-CI-COMPANY_MATTER-amountMeaning",
+        "ATTR-CI-COMPANY_MATTER-currency",
+        "ATTR-CI-COMPANY_MATTER-amountUnit"
+      ],
+      "completeOnly": false
+    },
+    {
+      "id": "FINANCIAL_BASIS_REQUIRED",
+      "kind": "requires_fields",
+      "message": "受限资金或有息债务用于分析前须说明统计口径。",
+      "typeRef": "OBJ-CI-FINANCIAL_DATA",
+      "triggerFieldRefs": [
+        "ATTR-CI-FINANCIAL_DATA-restrictedFunds",
+        "ATTR-CI-FINANCIAL_DATA-interestBearingDebtDueWithinOneYear",
+        "ATTR-CI-FINANCIAL_DATA-interestBearingDebtDueAfterOneYear"
+      ],
+      "requiredFieldRefs": [
+        "ATTR-CI-FINANCIAL_DATA-measurementBasisDescription"
+      ],
+      "completeOnly": true
+    },
+    {
+      "id": "SEGMENT_PROFIT_BASIS_REQUIRED",
+      "kind": "requires_fields",
+      "message": "披露板块利润时须说明所采用的利润指标口径。",
+      "typeRef": "OBJ-CI-SEGMENT_DATA",
+      "triggerFieldRefs": [
+        "ATTR-CI-SEGMENT_DATA-reportedSegmentProfit"
+      ],
+      "requiredFieldRefs": [
+        "ATTR-CI-SEGMENT_DATA-profitDefinition"
+      ],
+      "completeOnly": false
+    },
+    {
+      "id": "AUDIT_CONTEXT",
+      "kind": "conditional_forbidden",
+      "message": "未经审计或仅经审阅的数据不得填写审计意见。",
+      "typeRef": "OBJ-CI-FINANCIAL_DATA",
+      "conditionFieldRef": "ATTR-CI-FINANCIAL_DATA-auditStatus",
+      "values": [
+        "UNAUDITED",
+        "REVIEWED"
+      ],
+      "fieldRef": "ATTR-CI-FINANCIAL_DATA-auditOpinion"
+    },
+    {
+      "id": "AUDIT_OPINION_REQUIRED",
+      "kind": "conditional_required",
+      "message": "已审计数据用于分析前须提供审计意见类型。",
+      "typeRef": "OBJ-CI-FINANCIAL_DATA",
+      "conditionFieldRef": "ATTR-CI-FINANCIAL_DATA-auditStatus",
+      "values": [
+        "AUDITED"
+      ],
+      "fieldRef": "ATTR-CI-FINANCIAL_DATA-auditOpinion",
+      "completeOnly": true
+    },
+    {
+      "id": "DOCUMENT_CONTENT_REQUIRED",
+      "kind": "requires_any",
+      "message": "资料用于分析前须至少提供资料内容或原件存放位置。",
+      "typeRef": "OBJ-CI-DOCUMENT",
+      "fieldRefs": [
+        "ATTR-CI-DOCUMENT-contentText",
+        "ATTR-CI-DOCUMENT-originalFileLocation"
+      ],
+      "completeOnly": true
+    },
+    {
+      "id": "DERIVATION_SELF_REFERENCE",
+      "kind": "irreflexive",
+      "message": "资料派生来源必须是另一份资料实例。",
+      "relationRef": "REL-CI-R017"
+    },
+    {
+      "id": "DERIVATION_CYCLE",
+      "kind": "acyclic",
+      "message": "资料派生来源不能形成环路。",
+      "relationRef": "REL-CI-R017"
+    },
+    {
+      "id": "SELF_HOLDING",
+      "kind": "irreflexive",
+      "message": "本模型的直接持股不允许公司持股自身；库存股不在该关系范围内。",
+      "relationRef": "REL-CI-R032"
+    },
+    {
+      "id": "SELF_CONTROL",
+      "kind": "irreflexive",
+      "message": "控制关系的源主体与目标公司必须是不同实例。",
+      "relationRef": "REL-CI-R033"
+    }
+  ]
+}

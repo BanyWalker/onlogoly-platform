@@ -1,0 +1,7 @@
+{
+  "cases": [
+    {"name": "范围内", "expectClean": true, "facts": {"instances": [{"instanceId": "sensor", "objectTypeRef": "TYPE-SENSOR", "propertyValues": {"测量值": 10}}]}},
+    {"name": "范围外", "mustInclude": ["VALUE_RANGE"], "facts": {"instances": [{"instanceId": "sensor", "objectTypeRef": "TYPE-SENSOR", "propertyValues": {"测量值": 90}}]}},
+    {"name": "参照循环", "mustInclude": ["REFERENCE_CYCLE"], "facts": {"relationInstances": [{"relationTypeRef": "REL-REFERENCE", "sourceInstanceId": "x", "targetInstanceId": "y"}, {"relationTypeRef": "REL-REFERENCE", "sourceInstanceId": "y", "targetInstanceId": "x"}]}}
+  ]
+}

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { scenarios, source } from "../../ontology/model-packages/ops/fixtures/scenarios.mjs";
+import { readFileSync } from "node:fs";
+const { scenarios, source } = JSON.parse(readFileSync(new URL("../../ontology/model-packages/ops/fixtures/scenarios.json", import.meta.url), "utf8"));
 
 const args = process.argv.slice(2);
 let baseUrl = "http://127.0.0.1:8080";
@@ -17,7 +18,7 @@ function validateFixtures() {
 	for (const scenario of scenarios) {
 		assert(scenario.name.startsWith("【示例】"), `${scenario.scenarioId} 缺少示例标识`);
 		const { definition, launchers } = scenario;
-		assert.equal(definition.domainRef, "DOMAIN-OPS");
+		assert(typeof definition.domainRef === "string" && definition.domainRef.trim(), "场景须声明所属领域");
 		assert(definition.goal.trim() && definition.completionCriteria.trim());
 		assert.equal(definition.nodes.filter(node => node.type === "START").length, 1);
 		assert(definition.nodes.some(node => node.type === "OUTPUT"));
@@ -38,7 +39,8 @@ function validateFixtures() {
 		for (const launcher of launchers) {
 			assert.equal(launcher.enabled, launcher.type === "MANUAL", "自动触发配置默认未启用");
 			if (launcher.type === "SCHEDULE") {
-				assert.equal(launcher.config.timeZone, "Asia/Shanghai");
+				assert(launcher.config.timeZone, "定时入口须声明时区");
+				new Intl.DateTimeFormat("en", { timeZone: launcher.config.timeZone });
 				assert(launcher.config.startDate && launcher.config.query);
 				if (launcher.config.frequency === "INTERVAL") assert(launcher.config.intervalValue > 0 && launcher.config.intervalUnit);
 				else assert(/^\d{2}:\d{2}$/.test(launcher.config.at));

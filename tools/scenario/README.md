@@ -1,6 +1,6 @@
 # 运维场景示例数据
 
-`FIX-SC-OPS-001` 为场景管理和编辑器提供 8 个合成编排草稿，定义位于 `ontology/model-packages/ops/fixtures/scenarios.mjs`。
+`FIX-SC-OPS-001` 为场景管理和编辑器提供 8 个合成编排草稿，定义位于 `ontology/model-packages/ops/fixtures/scenarios.json`。数据不再写成JS模块，录入工具只读取JSON。
 
 在 `platform` 目录执行（需要已启动本地后端及已有运维对象/规则示例）：
 
