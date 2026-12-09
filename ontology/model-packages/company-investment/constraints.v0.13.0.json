@@ -1,0 +1,275 @@
+{
+  "schemaVersion": "1.0",
+  "execution": "OFFLINE_ONLY_NOT_PLATFORM_RULE_ENGINE",
+  "rules": [
+    {
+      "id": "TREE_NO_SELF",
+      "kind": "irreflexive",
+      "relationRef": "REL-INV-R008",
+      "message": "行业细分禁止自引。"
+    },
+    {
+      "id": "TREE_NO_CYCLE",
+      "kind": "acyclic",
+      "relationRef": "REL-INV-R008",
+      "message": "行业细分禁止环路。"
+    },
+    {
+      "id": "COMPETITOR_NO_SELF",
+      "kind": "irreflexive",
+      "relationRef": "REL-INV-R011",
+      "message": "竞争禁止自连。"
+    },
+    {
+      "id": "LISTING_DATE_ORDER",
+      "kind": "ordered_fields",
+      "typeRef": "OBJ-INV-SECURITY",
+      "startRef": "ATTR-INV-SECURITY-listedOn",
+      "endRef": "ATTR-INV-SECURITY-delistedOn",
+      "message": "退市日期不得早于上市日期。"
+    },
+    {
+      "id": "POLICY_DATE_ORDER",
+      "kind": "ordered_fields",
+      "typeRef": "OBJ-INV-POLICY",
+      "startRef": "ATTR-INV-POLICY-effectiveOn",
+      "endRef": "ATTR-INV-POLICY-expiresOn",
+      "message": "失效日期不得早于生效日期。"
+    },
+    {
+      "id": "DIVIDEND_AMOUNT",
+      "kind": "requires_any",
+      "typeRef": "OBJ-INV-DIVIDEND",
+      "fieldRefs": [
+        "ATTR-INV-DIVIDEND-perShare",
+        "ATTR-INV-DIVIDEND-total"
+      ],
+      "completeOnly": true,
+      "message": "复核时至少提供每股派息或分红总额。"
+    },
+    {
+      "id": "EVENT_CURRENCY",
+      "kind": "requires_fields",
+      "typeRef": "OBJ-INV-COMPANY_EVENT",
+      "triggerFieldRefs": [
+        "ATTR-INV-COMPANY_EVENT-amount"
+      ],
+      "requiredFieldRefs": [
+        "ATTR-INV-COMPANY_EVENT-currency"
+      ],
+      "message": "事项金额须有币种。"
+    },
+    {
+      "id": "EMPLOYEE_RANGE",
+      "kind": "numeric_range",
+      "typeRef": "OBJ-INV-COMPANY",
+      "fieldRef": "ATTR-INV-COMPANY-employees",
+      "min": 0,
+      "max": 1000000000,
+      "message": "员工人数应为非负整数。"
+    },
+    {
+      "id": "HOLDING_PERCENTAGE",
+      "kind": "numeric_range",
+      "typeRef": "OBJ-INV-HOLDING",
+      "fieldRef": "ATTR-INV-HOLDING-percentage",
+      "min": 0,
+      "max": 100,
+      "message": "持股比例须在0至100之间；未知应省略。"
+    },
+    {
+      "id": "POSITION_DATE_ORDER",
+      "kind": "ordered_fields",
+      "typeRef": "OBJ-INV-POSITION",
+      "startRef": "ATTR-INV-POSITION-startOn",
+      "endRef": "ATTR-INV-POSITION-endOn",
+      "message": "任职结束日期不得早于开始日期。"
+    },
+    {
+      "id": "POSITION_ACTIVE_END",
+      "kind": "conditional_forbidden",
+      "typeRef": "OBJ-INV-POSITION",
+      "conditionFieldRef": "ATTR-INV-POSITION-status",
+      "values": [
+        "ACTIVE"
+      ],
+      "fieldRef": "ATTR-INV-POSITION-endOn",
+      "message": "在任记录不填写任职结束日期。"
+    },
+    {
+      "id": "POSITION_LEFT_END",
+      "kind": "conditional_required",
+      "typeRef": "OBJ-INV-POSITION",
+      "conditionFieldRef": "ATTR-INV-POSITION-status",
+      "values": [
+        "LEFT"
+      ],
+      "fieldRef": "ATTR-INV-POSITION-endOn",
+      "completeOnly": true,
+      "message": "离任记录分析前应补结束日期。"
+    },
+    {
+      "id": "DOMESTIC_CREDIT_CODE",
+      "kind": "conditional_required",
+      "typeRef": "OBJ-INV-COMPANY",
+      "conditionFieldRef": "ATTR-INV-COMPANY-jurisdiction",
+      "values": [
+        "CN_MAINLAND"
+      ],
+      "fieldRef": "ATTR-INV-COMPANY-creditCode",
+      "completeOnly": true,
+      "message": "中国内地企业分析前须核对统一社会信用代码。"
+    },
+    {
+      "id": "PE_BASIS",
+      "kind": "requires_fields",
+      "typeRef": "OBJ-INV-MARKET_DATA",
+      "triggerFieldRefs": [
+        "ATTR-INV-MARKET_DATA-pe"
+      ],
+      "requiredFieldRefs": [
+        "ATTR-INV-MARKET_DATA-peBasis"
+      ],
+      "message": "市盈率存在时须填写市盈率口径。"
+    },
+    {
+      "id": "CONSENSUS_COUNT",
+      "kind": "conditional_required",
+      "typeRef": "OBJ-INV-FORECAST",
+      "conditionFieldRef": "ATTR-INV-FORECAST-institution",
+      "values": [
+        "一致预期",
+        "Wind一致预期",
+        "东财一致预期",
+        "同花顺F10一致预期",
+        "同花顺一致预期"
+      ],
+      "fieldRef": "ATTR-INV-FORECAST-institutionCount",
+      "message": "一致预期须填写预测机构家数。"
+    },
+    {
+      "id": "FORECAST_COUNT_RANGE",
+      "kind": "numeric_range",
+      "typeRef": "OBJ-INV-FORECAST",
+      "fieldRef": "ATTR-INV-FORECAST-institutionCount",
+      "min": 1,
+      "max": 1000000,
+      "message": "预测机构家数须为正数。"
+    },
+    {
+      "id": "HOLDING_SHARES_RANGE",
+      "kind": "numeric_range",
+      "typeRef": "OBJ-INV-HOLDING",
+      "fieldRef": "ATTR-INV-HOLDING-shares",
+      "min": 0,
+      "max": 1000000000000000,
+      "message": "持股数量不得为负数。"
+    },
+    {
+      "id": "FINANCIAL_CURRENCY",
+      "kind": "requires_fields",
+      "typeRef": "OBJ-INV-FINANCIALS",
+      "triggerFieldRefs": [
+        "ATTR-INV-FINANCIALS-revenue",
+        "ATTR-INV-FINANCIALS-assets",
+        "ATTR-INV-FINANCIALS-netProfit",
+        "ATTR-INV-FINANCIALS-attributableProfit"
+      ],
+      "requiredFieldRefs": [
+        "ATTR-INV-FINANCIALS-currency"
+      ],
+      "message": "财务金额须说明币种；金额单位固定在属性上（亿元），不另设实例级单位。"
+    },
+    {
+      "id": "CAPITAL_CURRENCY",
+      "kind": "requires_fields",
+      "typeRef": "OBJ-INV-COMPANY",
+      "triggerFieldRefs": [
+        "ATTR-INV-COMPANY-capital"
+      ],
+      "requiredFieldRefs": [
+        "ATTR-INV-COMPANY-capitalCurrency"
+      ],
+      "message": "注册资本存在时须有币种；单位固定为万元。"
+    },
+    {
+      "id": "DIVIDEND_TOTAL_CURRENCY",
+      "kind": "requires_fields",
+      "typeRef": "OBJ-INV-DIVIDEND",
+      "triggerFieldRefs": [
+        "ATTR-INV-DIVIDEND-total"
+      ],
+      "requiredFieldRefs": [
+        "ATTR-INV-DIVIDEND-currency"
+      ],
+      "message": "分红总额存在时须有币种；单位固定为亿元。"
+    },
+    {
+      "id": "FORECAST_AMOUNT_REQUIRED",
+      "kind": "conditional_required",
+      "typeRef": "OBJ-INV-FORECAST",
+      "conditionFieldRef": "ATTR-INV-FORECAST-indicator",
+      "values": [
+        "REVENUE",
+        "NET_PROFIT",
+        "NP_ATTRIBUTABLE"
+      ],
+      "fieldRef": "ATTR-INV-FORECAST-amount",
+      "message": "金额类盈利预测须填写预测金额（亿元）。"
+    },
+    {
+      "id": "FORECAST_EPS_REQUIRED",
+      "kind": "conditional_required",
+      "typeRef": "OBJ-INV-FORECAST",
+      "conditionFieldRef": "ATTR-INV-FORECAST-indicator",
+      "values": [
+        "EPS"
+      ],
+      "fieldRef": "ATTR-INV-FORECAST-eps",
+      "message": "EPS 类盈利预测须填写预测每股收益（元/股）。"
+    },
+    {
+      "id": "FORECAST_AMOUNT_FORBIDDEN",
+      "kind": "conditional_forbidden",
+      "typeRef": "OBJ-INV-FORECAST",
+      "conditionFieldRef": "ATTR-INV-FORECAST-indicator",
+      "values": [
+        "EPS"
+      ],
+      "fieldRef": "ATTR-INV-FORECAST-amount",
+      "message": "EPS 类预测不得填写预测金额，两者按量纲分列、不同时存在。"
+    },
+    {
+      "id": "FORECAST_EPS_FORBIDDEN",
+      "kind": "conditional_forbidden",
+      "typeRef": "OBJ-INV-FORECAST",
+      "conditionFieldRef": "ATTR-INV-FORECAST-indicator",
+      "values": [
+        "REVENUE",
+        "NET_PROFIT",
+        "NP_ATTRIBUTABLE"
+      ],
+      "fieldRef": "ATTR-INV-FORECAST-eps",
+      "message": "金额类预测不得填写预测每股收益，两者按量纲分列、不同时存在。"
+    },
+    {
+      "id": "HOLDING_ANY_FACT",
+      "kind": "requires_any",
+      "typeRef": "OBJ-INV-HOLDING",
+      "fieldRefs": [
+        "ATTR-INV-HOLDING-percentage",
+        "ATTR-INV-HOLDING-shares"
+      ],
+      "message": "持股比例与持股数量都未知时该持股记录不成立。"
+    },
+    {
+      "id": "POST_SEATS_RANGE",
+      "kind": "numeric_range",
+      "typeRef": "OBJ-INV-POST",
+      "fieldRef": "ATTR-INV-POST-seats",
+      "min": 1,
+      "max": 1000,
+      "message": "职数须为正整数；未知则省略。"
+    }
+  ]
+}

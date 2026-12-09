@@ -1,0 +1,15 @@
+{
+  "status": "PENDING",
+  "version": "investment-v0.13.0",
+  "workspace": "ENV-OM-001",
+  "counts": {
+    "objects": 24,
+    "relations": 23,
+    "domains": 6,
+    "attributes": 216,
+    "abstractTypes": 2,
+    "referenceAttributes": 19,
+    "scalarAttributes": 197,
+    "relationProperties": 0
+  }
+}

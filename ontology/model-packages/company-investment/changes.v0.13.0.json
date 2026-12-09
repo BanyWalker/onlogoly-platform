@@ -1,0 +1,776 @@
+{
+  "schemaVersion": "1.0",
+  "version": "investment-v0.13.0",
+  "designVersion": "0.13.0",
+  "sourceDocument": "本体建模/建模方案/投资公司本体_领域与对象建模_v0.13.md",
+  "terminologyDocument": "本体建模/建模方案/投资公司本体_术语表_v0.10.md",
+  "instancesDocument": "本体建模/建模方案/实例拓扑_航发系三公司_v0.11.json",
+  "expectedCardCounts": {
+    "objects": 24,
+    "relations": 23,
+    "enumRegistry": 43
+  },
+  "objectPatches": [
+    {
+      "id": "OBJ-INV-POSITION",
+      "name": "任职记录",
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": ["ATTR-INV-POSITION-recordId"],
+        "uniqueScope": "同一类型",
+        "source": "岗位+自然人+起始日期区分；记录标识为稳定外部编码"
+      }
+    }
+  ],
+  "removeAttributeIds": [
+    "ATTR-INV-POSITION-name",
+    "ATTR-INV-POSITION-category",
+    "ATTR-INV-REF-POSITION-R003",
+    "ATTR-INV-COMPANY-capitalUnit",
+    "ATTR-INV-FINANCIALS-unit",
+    "ATTR-INV-DIVIDEND-unit",
+    "ATTR-INV-FORECAST-value",
+    "ATTR-INV-FORECAST-unit",
+    "ATTR-INV-MARKET_DATA-unit",
+    "ATTR-INV-COMPANY_EVENT-unit"
+  ],
+  "newObjects": [
+    {
+      "id": "OBJ-INV-POST",
+      "name": "岗位",
+      "domainName": "公司",
+      "isAbstract": true,
+      "parentTypeId": null,
+      "graph": { "x": 640, "y": 160 },
+      "identitySpec": {
+        "mode": "SINGLE",
+        "attributes": ["ATTR-INV-POST-recordId"],
+        "uniqueScope": "岗位继承族"
+      },
+      "attributes": [
+        {
+          "id": "ATTR-INV-POST-recordId",
+          "name": "记录标识",
+          "dataType": "String",
+          "businessRequirement": "必填",
+          "required": true,
+          "cardinality": { "min": 1, "max": 1 },
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POST-postName",
+          "name": "职务名称",
+          "dataType": "String",
+          "businessRequirement": "必填",
+          "required": true,
+          "cardinality": { "min": 1, "max": 1 },
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POST-category",
+          "name": "职务类别",
+          "dataType": "Enumeration",
+          "enumName": "职务类别",
+          "businessRequirement": "必填",
+          "required": true,
+          "cardinality": { "min": 1, "max": 1 }
+        },
+        {
+          "id": "ATTR-INV-POST-duties",
+          "name": "职责说明",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 },
+          "textFormat": "multiline"
+        },
+        {
+          "id": "ATTR-INV-POST-seats",
+          "name": "职数",
+          "dataType": "Integer",
+          "unit": "个",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 }
+        },
+        {
+          "id": "ATTR-INV-POST-prescribedMethod",
+          "name": "规定产生方式",
+          "dataType": "Enumeration",
+          "enumName": "规定产生方式",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 }
+        },
+        {
+          "id": "ATTR-INV-POST-charterBasis",
+          "name": "章程依据",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 },
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POST-termRule",
+          "name": "任期规定",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 },
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POST-revokedOn",
+          "name": "撤销日期",
+          "dataType": "String",
+          "valueFormat": "date",
+          "businessRequirement": "条件必填",
+          "cardinality": { "min": 0, "max": 1 },
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POST-source",
+          "name": "数据来源说明",
+          "dataType": "String",
+          "businessRequirement": "分析可选",
+          "cardinality": { "min": 0, "max": 1 },
+          "textFormat": "multiline",
+          "valueSemantics": "全局来源属性，岗位子类型继承；已撤销岗位的职责说明取撤销前最后一版章程时在此注明版本，章程不可得时注明“章程条款待补”。"
+        },
+        {
+          "id": "ATTR-INV-REF-POST-R003",
+          "name": "设立公司",
+          "dataType": "Reference",
+          "relationRef": "REL-INV-R003",
+          "referenceTarget": ["OBJ-INV-COMPANY"],
+          "businessRequirement": "分析可选",
+          "cardinality": { "min": 0, "max": 1 },
+          "valueSemantics": "由设立于关系只读派生；任职记录通过就任于关系的入向查询获得。"
+        }
+      ]
+    },
+    {
+      "id": "OBJ-INV-POST-DIRECTOR",
+      "name": "董事席位",
+      "domainName": "公司",
+      "isAbstract": false,
+      "parentTypeId": "OBJ-INV-POST",
+      "graph": { "x": 1200, "y": 160 },
+      "identitySpec": { "mode": "SINGLE", "attributes": [] },
+      "attributes": [
+        {
+          "id": "ATTR-INV-POST-DIRECTOR-session",
+          "name": "董事会届次",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 },
+          "textFormat": "singleline"
+        }
+      ]
+    },
+    {
+      "id": "OBJ-INV-POST-SUPERVISOR",
+      "name": "监事席位",
+      "domainName": "公司",
+      "isAbstract": false,
+      "parentTypeId": "OBJ-INV-POST",
+      "graph": { "x": 1480, "y": 160 },
+      "identitySpec": { "mode": "SINGLE", "attributes": [] },
+      "attributes": [
+        {
+          "id": "ATTR-INV-POST-SUPERVISOR-session",
+          "name": "监事会届次",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 },
+          "textFormat": "singleline"
+        },
+        {
+          "id": "ATTR-INV-POST-SUPERVISOR-type",
+          "name": "监事类型",
+          "dataType": "Enumeration",
+          "enumName": "监事类型",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 }
+        }
+      ]
+    },
+    {
+      "id": "OBJ-INV-POST-EXECUTIVE",
+      "name": "管理岗位",
+      "domainName": "公司",
+      "isAbstract": false,
+      "parentTypeId": "OBJ-INV-POST",
+      "graph": { "x": 1760, "y": 160 },
+      "identitySpec": { "mode": "SINGLE", "attributes": [] },
+      "attributes": [
+        {
+          "id": "ATTR-INV-POST-EXECUTIVE-statutory",
+          "name": "法定必设",
+          "dataType": "Enumeration",
+          "enumName": "法定必设",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 }
+        }
+      ]
+    },
+    {
+      "id": "OBJ-INV-POST-TECH",
+      "name": "技术岗位",
+      "domainName": "公司",
+      "isAbstract": false,
+      "parentTypeId": "OBJ-INV-POST",
+      "graph": { "x": 2040, "y": 160 },
+      "identitySpec": { "mode": "SINGLE", "attributes": [] },
+      "attributes": [
+        {
+          "id": "ATTR-INV-POST-TECH-domain",
+          "name": "核心技术领域",
+          "dataType": "String",
+          "businessRequirement": "分析前必填",
+          "cardinality": { "min": 0, "max": 1 },
+          "textFormat": "singleline"
+        }
+      ]
+    }
+  ],
+  "newAttributes": [
+    {
+      "ownerId": "OBJ-INV-POSITION",
+      "id": "ATTR-INV-POSITION-appointmentName",
+      "name": "任职名称",
+      "dataType": "String",
+      "businessRequirement": "分析前必填",
+      "textFormat": "singleline"
+    },
+    {
+      "ownerId": "OBJ-INV-POSITION",
+      "id": "ATTR-INV-POSITION-method",
+      "name": "产生方式",
+      "dataType": "Enumeration",
+      "enumName": "产生方式",
+      "businessRequirement": "分析前必填"
+    },
+    {
+      "ownerId": "OBJ-INV-POSITION",
+      "id": "ATTR-INV-POSITION-legalRep",
+      "name": "是否法定代表人",
+      "dataType": "Enumeration",
+      "enumName": "是否法定代表人",
+      "businessRequirement": "分析前必填"
+    },
+    {
+      "ownerId": "OBJ-INV-POSITION",
+      "id": "ATTR-INV-REF-POSITION-R023",
+      "name": "就任岗位",
+      "dataType": "Reference",
+      "relationRef": "REL-INV-R023",
+      "referenceTarget": ["OBJ-INV-POST"],
+      "businessRequirement": "分析可选",
+      "cardinality": { "min": 0, "max": 1 },
+      "valueSemantics": "由就任于关系只读派生；任职人通过担任关系的入向查询获得。席位归属以本关系为准，多席位时不由任职记录标识推导。"
+    },
+    {
+      "ownerId": "OBJ-INV-FORECAST",
+      "id": "ATTR-INV-FORECAST-amount",
+      "name": "预测金额",
+      "dataType": "Decimal",
+      "unit": "亿元",
+      "businessRequirement": "条件必填"
+    },
+    {
+      "ownerId": "OBJ-INV-FORECAST",
+      "id": "ATTR-INV-FORECAST-eps",
+      "name": "预测每股收益",
+      "dataType": "Decimal",
+      "unit": "元/股",
+      "businessRequirement": "条件必填"
+    }
+  ],
+  "attributePatches": [
+    { "id": "ATTR-INV-COMPANY-capital", "unit": "万元" },
+    { "id": "ATTR-INV-FINANCIALS-revenue", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-cost", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-netProfit", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-attributableProfit", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-adjustedProfit", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-operatingCashflow", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-investingCashflow", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-financingCashflow", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-assets", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-liabilities", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-cash", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-debt", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-equity", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-rd", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-selling", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-management", "unit": "亿元" },
+    { "id": "ATTR-INV-FINANCIALS-financing", "unit": "亿元" },
+    { "id": "ATTR-INV-DIVIDEND-total", "unit": "亿元" },
+    { "id": "ATTR-INV-MARKET_DATA-open", "unit": "元" },
+    { "id": "ATTR-INV-MARKET_DATA-close", "unit": "元" },
+    { "id": "ATTR-INV-MARKET_DATA-high", "unit": "元" },
+    { "id": "ATTR-INV-MARKET_DATA-low", "unit": "元" },
+    { "id": "ATTR-INV-MARKET_DATA-turnover", "unit": "亿元" },
+    { "id": "ATTR-INV-MARKET_DATA-cap", "unit": "亿元" },
+    { "id": "ATTR-INV-MARKET_DATA-floatCap", "unit": "亿元" },
+    { "id": "ATTR-INV-COMPANY_EVENT-amount", "unit": "亿元" },
+    { "id": "ATTR-INV-OPERATING_METRIC-yoy", "unit": "%" },
+    { "id": "ATTR-INV-MACRO_INDICATOR-yoy", "unit": "%" },
+    { "id": "ATTR-INV-INDUSTRY_METRIC-yoy", "unit": "%" },
+    { "id": "ATTR-INV-POSITION-startOn", "businessRequirement": "必填", "valueFormat": null },
+    { "id": "ATTR-INV-POSITION-endOn", "businessRequirement": "条件必填" }
+  ],
+  "relationNameOverrides": {
+    "REL-INV-R013": "产生"
+  },
+  "relationPatches": {
+    "REL-INV-R003": {
+      "sourceType": "OBJ-INV-POST",
+      "direction": "OBJ-INV-POST→OBJ-INV-COMPANY"
+    }
+  },
+  "relationCardinalityOverrides": {
+    "REL-INV-R008": {
+      "sourceCardinality": { "min": 0, "max": "N" },
+      "targetCardinality": { "min": 0, "max": 1 }
+    }
+  },
+  "newRelations": [
+    {
+      "id": "REL-INV-R023",
+      "name": "就任于",
+      "sourceType": "OBJ-INV-POSITION",
+      "targetType": "OBJ-INV-POST",
+      "sourceCardinality": { "min": 1, "max": 1 },
+      "targetCardinality": { "min": 0, "max": "N" },
+      "compositionKind": "Association",
+      "domainName": "公司",
+      "direction": "OBJ-INV-POSITION→OBJ-INV-POST",
+      "annotation": { "label": "就任于", "showLabel": true }
+    }
+  ],
+  "domainDescriptions": {
+    "宏观": "外部经济环境与政策影响；归属宏观经济指标、政策法规。行业整体量化指标归行业域。",
+    "行业": "行业阶段与公司在行业中的位置；归属行业、行业指标、业务板块、产品，区分行业分类、行业量化数据与公司内部业务划分。",
+    "公司": "主体身份、股权与公司治理；归属主体、公司、自然人、机构、证券、岗位（抽象）及其四个治理层级子类型、任职记录、持股记录，覆盖持股、控制、岗位设立与就任联系。",
+    "财务": "各期经营成果、运营数据、股东回报与市场预期；归属财务数据、经营数据、分红记录、盈利预测。证券行情归估值域，公司业绩指引归风险域的公司事项。",
+    "估值": "证券的市场定价；归属市场数据，包含交易日行情与估值快照，包括价格、成交、股本、市值、估值倍数及市盈率口径。",
+    "风险": "影响投资判断的公司事项，包括诉讼仲裁、行政处罚、股权质押、并购重组、高管变动、治理结构改革、业绩指引和控制认定等；政策法规归宏观域，宏观事件本轮延后。"
+  },
+  "termNameOverrides": {
+    "记录": "产生"
+  },
+  "termDomainOverrides": {
+    "设立于": "公司",
+    "就任于": "公司"
+  },
+  "removeRuleIds": [
+    "FINANCIAL_UNITS",
+    "MARKET_AMOUNT_UNIT",
+    "CAPITAL_UNIT",
+    "DIVIDEND_TOTAL_UNIT",
+    "EVENT_AMOUNT_UNIT",
+    "FORECAST_AMOUNT_UNIT"
+  ],
+  "newRules": [
+    {
+      "id": "FINANCIAL_CURRENCY",
+      "kind": "requires_fields",
+      "typeRef": "OBJ-INV-FINANCIALS",
+      "triggerFieldRefs": [
+        "ATTR-INV-FINANCIALS-revenue",
+        "ATTR-INV-FINANCIALS-assets",
+        "ATTR-INV-FINANCIALS-netProfit",
+        "ATTR-INV-FINANCIALS-attributableProfit"
+      ],
+      "requiredFieldRefs": ["ATTR-INV-FINANCIALS-currency"],
+      "message": "财务金额须说明币种；金额单位固定在属性上（亿元），不另设实例级单位。"
+    },
+    {
+      "id": "CAPITAL_CURRENCY",
+      "kind": "requires_fields",
+      "typeRef": "OBJ-INV-COMPANY",
+      "triggerFieldRefs": ["ATTR-INV-COMPANY-capital"],
+      "requiredFieldRefs": ["ATTR-INV-COMPANY-capitalCurrency"],
+      "message": "注册资本存在时须有币种；单位固定为万元。"
+    },
+    {
+      "id": "DIVIDEND_TOTAL_CURRENCY",
+      "kind": "requires_fields",
+      "typeRef": "OBJ-INV-DIVIDEND",
+      "triggerFieldRefs": ["ATTR-INV-DIVIDEND-total"],
+      "requiredFieldRefs": ["ATTR-INV-DIVIDEND-currency"],
+      "message": "分红总额存在时须有币种；单位固定为亿元。"
+    },
+    {
+      "id": "FORECAST_AMOUNT_REQUIRED",
+      "kind": "conditional_required",
+      "typeRef": "OBJ-INV-FORECAST",
+      "conditionFieldRef": "ATTR-INV-FORECAST-indicator",
+      "values": ["REVENUE", "NET_PROFIT", "NP_ATTRIBUTABLE"],
+      "fieldRef": "ATTR-INV-FORECAST-amount",
+      "message": "金额类盈利预测须填写预测金额（亿元）。"
+    },
+    {
+      "id": "FORECAST_EPS_REQUIRED",
+      "kind": "conditional_required",
+      "typeRef": "OBJ-INV-FORECAST",
+      "conditionFieldRef": "ATTR-INV-FORECAST-indicator",
+      "values": ["EPS"],
+      "fieldRef": "ATTR-INV-FORECAST-eps",
+      "message": "EPS 类盈利预测须填写预测每股收益（元/股）。"
+    },
+    {
+      "id": "FORECAST_AMOUNT_FORBIDDEN",
+      "kind": "conditional_forbidden",
+      "typeRef": "OBJ-INV-FORECAST",
+      "conditionFieldRef": "ATTR-INV-FORECAST-indicator",
+      "values": ["EPS"],
+      "fieldRef": "ATTR-INV-FORECAST-amount",
+      "message": "EPS 类预测不得填写预测金额，两者按量纲分列、不同时存在。"
+    },
+    {
+      "id": "FORECAST_EPS_FORBIDDEN",
+      "kind": "conditional_forbidden",
+      "typeRef": "OBJ-INV-FORECAST",
+      "conditionFieldRef": "ATTR-INV-FORECAST-indicator",
+      "values": ["REVENUE", "NET_PROFIT", "NP_ATTRIBUTABLE"],
+      "fieldRef": "ATTR-INV-FORECAST-eps",
+      "message": "金额类预测不得填写预测每股收益，两者按量纲分列、不同时存在。"
+    },
+    {
+      "id": "HOLDING_ANY_FACT",
+      "kind": "requires_any",
+      "typeRef": "OBJ-INV-HOLDING",
+      "fieldRefs": ["ATTR-INV-HOLDING-percentage", "ATTR-INV-HOLDING-shares"],
+      "message": "持股比例与持股数量都未知时该持股记录不成立。"
+    },
+    {
+      "id": "POST_SEATS_RANGE",
+      "kind": "numeric_range",
+      "typeRef": "OBJ-INV-POST",
+      "fieldRef": "ATTR-INV-POST-seats",
+      "min": 1,
+      "max": 1000,
+      "message": "职数须为正整数；未知则省略。"
+    }
+  ],
+  "validationCases": {
+    "schemaVersion": "1.0",
+    "cases": [
+      {
+        "name": "行业环路",
+        "facts": {
+          "instances": [],
+          "relationInstances": [
+            { "relationTypeRef": "REL-INV-R008", "sourceInstanceId": "a", "targetInstanceId": "b" },
+            { "relationTypeRef": "REL-INV-R008", "sourceInstanceId": "b", "targetInstanceId": "a" }
+          ]
+        },
+        "mustInclude": ["TREE_NO_CYCLE"]
+      },
+      {
+        "name": "分叉行业树",
+        "facts": {
+          "instances": [],
+          "relationInstances": [
+            { "relationTypeRef": "REL-INV-R008", "sourceInstanceId": "a", "targetInstanceId": "b" },
+            { "relationTypeRef": "REL-INV-R008", "sourceInstanceId": "a", "targetInstanceId": "c" }
+          ]
+        },
+        "expectClean": true
+      },
+      {
+        "name": "竞争自引",
+        "facts": {
+          "instances": [],
+          "relationInstances": [
+            { "relationTypeRef": "REL-INV-R011", "sourceInstanceId": "a", "targetInstanceId": "a" }
+          ]
+        },
+        "mustInclude": ["COMPETITOR_NO_SELF"]
+      },
+      {
+        "name": "日期先后",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "s",
+              "objectTypeRef": "OBJ-INV-SECURITY",
+              "propertyValues": { "上市日期": "2025-01-01", "退市日期": "2024-01-01" }
+            }
+          ]
+        },
+        "mustInclude": ["LISTING_DATE_ORDER"]
+      },
+      {
+        "name": "真实完整日期",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "f",
+              "objectTypeRef": "OBJ-INV-FINANCIALS",
+              "propertyValues": { "报告期末日期": "2025-02-30" }
+            }
+          ]
+        },
+        "mustInclude": ["DATE_INVALID"]
+      },
+      {
+        "name": "负人数",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "c",
+              "objectTypeRef": "OBJ-INV-COMPANY",
+              "propertyValues": { "员工人数": -1 }
+            }
+          ]
+        },
+        "mustInclude": ["EMPLOYEE_RANGE"]
+      },
+      {
+        "name": "事项金额缺币种",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "e",
+              "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+              "propertyValues": { "涉及金额": 0 }
+            }
+          ]
+        },
+        "mustInclude": ["EVENT_CURRENCY"]
+      },
+      {
+        "name": "允许负利润且有币种",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "f",
+              "objectTypeRef": "OBJ-INV-FINANCIALS",
+              "propertyValues": { "净利润": -1, "币种": "CNY" }
+            }
+          ]
+        },
+        "expectClean": true
+      },
+      {
+        "name": "缺失可保留至复核",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "c",
+              "objectTypeRef": "OBJ-INV-COMPANY",
+              "propertyValues": { "记录标识": "CO-TEST", "正式名称": "合成测试公司" }
+            }
+          ]
+        },
+        "expectClean": true
+      },
+      {
+        "name": "分析前检查必填",
+        "complete": true,
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "c",
+              "objectTypeRef": "OBJ-INV-COMPANY",
+              "propertyValues": { "记录标识": "CO-TEST", "正式名称": "合成测试公司" }
+            }
+          ]
+        },
+        "mustInclude": ["ANALYSIS_REQUIRED"]
+      },
+      {
+        "name": "持股比例上界",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "h",
+              "objectTypeRef": "OBJ-INV-HOLDING",
+              "propertyValues": { "持股比例": 100.01 }
+            }
+          ]
+        },
+        "mustInclude": ["HOLDING_PERCENTAGE"]
+      },
+      {
+        "name": "持股比例与股数皆空不成立",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "h",
+              "objectTypeRef": "OBJ-INV-HOLDING",
+              "propertyValues": { "观察日": "2024-12-31" }
+            }
+          ]
+        },
+        "mustInclude": ["HOLDING_ANY_FACT"]
+      },
+      {
+        "name": "持股仅比例成立",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "h",
+              "objectTypeRef": "OBJ-INV-HOLDING",
+              "propertyValues": { "观察日": "2024-12-31", "持股比例": 5 }
+            }
+          ]
+        },
+        "expectClean": true
+      },
+      {
+        "name": "任职日期先后",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "p",
+              "objectTypeRef": "OBJ-INV-POSITION",
+              "propertyValues": { "任职开始日期": "2025-01-02", "任职结束日期": "2025-01-01" }
+            }
+          ]
+        },
+        "mustInclude": ["POSITION_DATE_ORDER"]
+      },
+      {
+        "name": "在任不填结束日",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "p",
+              "objectTypeRef": "OBJ-INV-POSITION",
+              "propertyValues": { "任职状态": "ACTIVE", "任职结束日期": "2025-01-01" }
+            }
+          ]
+        },
+        "mustInclude": ["POSITION_ACTIVE_END"]
+      },
+      {
+        "name": "仅知年月保留披露精度",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "p",
+              "objectTypeRef": "OBJ-INV-POSITION",
+              "propertyValues": { "任职开始日期": "2025-11" }
+            }
+          ]
+        },
+        "expectClean": true
+      },
+      {
+        "name": "金额类预测缺预测金额",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "fc",
+              "objectTypeRef": "OBJ-INV-FORECAST",
+              "propertyValues": { "预测指标": "NP_ATTRIBUTABLE" }
+            }
+          ]
+        },
+        "mustInclude": ["FORECAST_AMOUNT_REQUIRED"]
+      },
+      {
+        "name": "EPS预测缺预测每股收益",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "fc",
+              "objectTypeRef": "OBJ-INV-FORECAST",
+              "propertyValues": { "预测指标": "EPS" }
+            }
+          ]
+        },
+        "mustInclude": ["FORECAST_EPS_REQUIRED"]
+      },
+      {
+        "name": "EPS预测误填金额",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "fc",
+              "objectTypeRef": "OBJ-INV-FORECAST",
+              "propertyValues": { "预测指标": "EPS", "预测每股收益": 0.3, "预测金额": 5 }
+            }
+          ]
+        },
+        "mustInclude": ["FORECAST_AMOUNT_FORBIDDEN"]
+      },
+      {
+        "name": "金额预测误填每股收益",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "fc",
+              "objectTypeRef": "OBJ-INV-FORECAST",
+              "propertyValues": { "预测指标": "REVENUE", "预测金额": 100, "预测每股收益": 0.3 }
+            }
+          ]
+        },
+        "mustInclude": ["FORECAST_EPS_FORBIDDEN"]
+      },
+      {
+        "name": "岗位职数范围",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "post",
+              "objectTypeRef": "OBJ-INV-POST-EXECUTIVE",
+              "propertyValues": { "职数": 0 }
+            }
+          ]
+        },
+        "mustInclude": ["POST_SEATS_RANGE"]
+      },
+      {
+        "name": "市盈率缺口径",
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "m",
+              "objectTypeRef": "OBJ-INV-MARKET_DATA",
+              "propertyValues": { "市盈率": 20 }
+            }
+          ]
+        },
+        "mustInclude": ["PE_BASIS"]
+      },
+      {
+        "name": "境外公司不强求境内信用代码",
+        "complete": true,
+        "facts": {
+          "instances": [
+            {
+              "instanceId": "c",
+              "objectTypeRef": "OBJ-INV-COMPANY",
+              "propertyValues": { "注册地法域": "OVERSEAS" }
+            }
+          ]
+        },
+        "mustExclude": ["DOMESTIC_CREDIT_CODE"]
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "id": "GLOBAL_SOURCE",
+      "decision": "数据来源说明在主体与岗位两个抽象类型各定义一次，由其子类型继承；其他独立类型各声明一次，不产生同名继承冲突。"
+    },
+    {
+      "id": "UNITS",
+      "decision": "数值属性单位固定在属性定义的单位字段（v0.10 起）：金额亿元、注册资本万元、股本与成交量股、价格元、每股收益与每股派息元/股、比率 %、倍数倍、人数人、职数个、预测机构家数家；删除 6 处实例级金额单位枚举属性。单位随指标变化的指标值保留实例级单位文本属性。"
+    },
+    {
+      "id": "POST_AND_TENURE",
+      "decision": "岗位（抽象，OBJ-INV-POST）与任职记录（OBJ-INV-POSITION）分成两个对象：席位级属性（职务名称、职务类别、职责说明、职数、规定产生方式、章程依据、任期规定、撤销日期）在岗位，任期级属性（任职名称、产生方式、起止日期、任职状态、是否法定代表人）在任职记录。R003 端点改为岗位→公司并改名设立于，新增 R023 就任于（任职记录→岗位）。岗位零入边即空缺，有撤销日期即已撤销。"
+    },
+    {
+      "id": "INBOUND_REFERENCES",
+      "decision": "任职人、持股股东沿已有入向关系查询，当前平台只支持出向 Reference 绑定，不添加无效引用或镜像边。"
+    },
+    {
+      "id": "FORWARD",
+      "decision": "沿用用户确认的公司—产生→经营数据，术语产生保留记录别名。R008 维持上级到下级，出向 0..N、入向 0..1。"
+    }
+  ]
+}

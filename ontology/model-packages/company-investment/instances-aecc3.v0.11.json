@@ -1,0 +1,2175 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "instance-topology",
+  "sourceRef": "INV-TOPO-AECC3-20261208-010",
+  "instances": [
+    {
+      "instanceKey": "co-hfdl",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "航发动力",
+      "propertyValues": {
+        "记录标识": "CO-HFDL",
+        "正式名称": "中国航发动力股份有限公司",
+        "统一社会信用代码": "91610112243870086Q",
+        "登记状态": "SURVIVING",
+        "法律形式": "JSC",
+        "注册地法域": "CN_MAINLAND",
+        "注册地址": "陕西省西安市未央区徐家湾",
+        "上市状态": "LISTED",
+        "实际控制人性质": "CENTRAL_SOE",
+        "员工人数": 30743,
+        "主营业务": "航空发动机及衍生产品、外贸出口转包、非航空产品及其他三大业务",
+        "成立日期": "1993-12-23",
+        "注册资本": 266559.4238,
+        "注册资本币种": "CNY",
+        "数据来源说明": "工商登记信息（信用代码/成立日期/注册资本/注册地址）；员工人数为 2025 年报口径（报告期末在册）；来源：https://www.qibook.com/company-wiki-s/zhongguohangfadongligufenyouxiangongsi-61afe34c.html?s=t；https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "co-hfkz",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "航发控制",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ",
+        "正式名称": "中国航发动力控制股份有限公司",
+        "统一社会信用代码": "9132020018380588X1",
+        "登记状态": "SURVIVING",
+        "法律形式": "JSC",
+        "注册地法域": "CN_MAINLAND",
+        "注册地址": "江苏省无锡市滨湖区刘闾路33号",
+        "上市状态": "LISTED",
+        "实际控制人性质": "CENTRAL_SOE",
+        "员工人数": 7144,
+        "主营业务": "航空发动机及燃气轮机控制系统、国际合作、控制系统技术衍生产品三大业务",
+        "成立日期": "1997-06-20",
+        "注册资本": 131518.4001,
+        "注册资本币种": "CNY",
+        "数据来源说明": "工商登记信息；员工人数为 2025 年报口径（报告期末在册）；来源：https://www.qibook.com/company-wiki-s/zhongguohangfadonglikongzhigufenyouxiangongsi-60917c42.html?s=t；https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292"
+      }
+    },
+    {
+      "instanceKey": "co-hfkj",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "航发科技",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ",
+        "正式名称": "中国航发航空科技股份有限公司",
+        "统一社会信用代码": "91510100720324302D",
+        "登记状态": "SURVIVING",
+        "法律形式": "JSC",
+        "注册地法域": "CN_MAINLAND",
+        "注册地址": "中国（四川）自由贸易试验区成都高新区天韵路150号1栋9楼901号",
+        "上市状态": "LISTED",
+        "实际控制人性质": "CENTRAL_SOE",
+        "员工人数": 3803,
+        "主营业务": "航空发动机及燃气轮机及零部件的研发、制造、销售、服务",
+        "成立日期": "1999-12-28",
+        "注册资本": 33012.9367,
+        "注册资本币种": "CNY",
+        "数据来源说明": "工商登记信息；员工人数为 2025 年报口径（报告期末在册）；来源：https://www.qcc.com/firm/1ce04d6b59d393e01f3bf41d0eaabb31.html；https://ast.aecc.cn/420/attachDir/2026/04/2026040112160942044.pdf"
+      }
+    },
+    {
+      "instanceKey": "co-aecc",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "中国航发",
+      "propertyValues": {
+        "记录标识": "CO-AECC",
+        "正式名称": "中国航空发动机集团有限公司",
+        "登记状态": "SURVIVING",
+        "实际控制人性质": "CENTRAL_SOE",
+        "法律形式": "LLC",
+        "注册地法域": "CN_MAINLAND",
+        "主营业务": "航空发动机及相关产业的国有独资中央企业",
+        "数据来源说明": "工商登记信息（信用代码/注册 2016-05-31/注册资本约 511.48 亿元）；2016-08-28 为集团成立大会日，非工商注册日，控制认定事项取成立大会日；来源：https://aiqicha.baidu.com/company_detail_99491913931193?pd=ee&rq=eex；https://www.qibook.com/company-wiki-s/zhongguohangkongfadongjijituanyouxiangongsi-4aed436b.html?s=t；国务院国资委对本公司的控制认定见 EV-OG-GOV-SASAC-2016-08-28-01",
+        "统一社会信用代码": "91110000MA005UCQ5P",
+        "成立日期": "2016-05-31",
+        "注册资本": 5114763.928843,
+        "注册资本币种": "CNY",
+        "注册地址": "北京市海淀区蓝靛厂南路5号"
+      }
+    },
+    {
+      "instanceKey": "co-aecc-cd",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "中国航发成发",
+      "propertyValues": {
+        "记录标识": "CO-AECC-CD",
+        "正式名称": "中国航发成都发动机有限公司",
+        "登记状态": "SURVIVING",
+        "实际控制人性质": "CENTRAL_SOE",
+        "法律形式": "LLC",
+        "注册地法域": "CN_MAINLAND",
+        "统一社会信用代码": "9151010020197352XN",
+        "成立日期": "1986-11-22",
+        "注册资本": 148303.9976,
+        "注册资本币种": "CNY",
+        "数据来源说明": "工商登记信息；持航发科技 36.02% 经 2024 年报确认；来源：https://www.qibook.com/company-wiki-s/zhongguohangfachengdufadongjiyouxiangongsi-94e031d4.html?s=t；https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=846609357502"
+      }
+    },
+    {
+      "instanceKey": "co-aecc-nf",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "中国航发南方工业",
+      "propertyValues": {
+        "记录标识": "CO-AECC-NF",
+        "正式名称": "中国航发南方工业有限公司",
+        "登记状态": "SURVIVING",
+        "实际控制人性质": "CENTRAL_SOE",
+        "法律形式": "LLC",
+        "注册地法域": "CN_MAINLAND",
+        "统一社会信用代码": "91430200732863741Y",
+        "成立日期": "2001-11-15",
+        "注册资本": 380730.752466,
+        "注册资本币种": "CNY",
+        "数据来源说明": "工商登记信息；员工 5764 人；来源：https://www.qibook.com/company-wiki-s/zhongguohangfananfanggongyeyouxiangongsi-593799cc.html?s=t"
+      }
+    },
+    {
+      "instanceKey": "co-aecc-zc",
+      "objectTypeRef": "OBJ-INV-COMPANY",
+      "displayName": "中国航发资产管理",
+      "propertyValues": {
+        "记录标识": "CO-AECC-ZC",
+        "正式名称": "中国航发资产管理有限公司",
+        "登记状态": "SURVIVING",
+        "实际控制人性质": "CENTRAL_SOE",
+        "法律形式": "LLC",
+        "注册地法域": "CN_MAINLAND",
+        "统一社会信用代码": "91110108MA008Q140F",
+        "成立日期": "2016-10-12",
+        "注册资本": 170000,
+        "注册资本币种": "CNY",
+        "数据来源说明": "工商登记信息（信用代码/成立日期/注册资本）；中国航发全资子公司；来源：https://www.aiqicha.com/company_detail_16293283254525"
+      }
+    },
+    {
+      "instanceKey": "og-sasac",
+      "objectTypeRef": "OBJ-INV-ORGANIZATION",
+      "displayName": "国务院国资委",
+      "propertyValues": {
+        "记录标识": "OG-GOV-SASAC",
+        "机构名称": "国务院国有资产监督管理委员会",
+        "机构类型": "GOV",
+        "数据来源说明": "国务院直属特设机构，履行中央企业出资人职责；对中国航发的控制认定见 EV-OG-GOV-SASAC-2016-08-28-01；来源：http://www.sasac.gov.cn/；https://www.qibook.com/company-wiki-s/zhongguohangkongfadongjijituanyouxiangongsi-4aed436b.html?s=t"
+      }
+    },
+    {
+      "instanceKey": "ps-muxin",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "牟欣",
+      "propertyValues": {
+        "记录标识": "PS-MUXIN",
+        "姓名": "牟欣",
+        "公开简介": "航发动力董事长，2024年12月起任职（据公司公开披露）",
+        "数据来源说明": "航发动力董事长，2024-12-05 起任职；1970-10 生，硕士；来源：https://gg.cfi.cn/ggyl/1593/600893.html"
+      }
+    },
+    {
+      "instanceKey": "ps-liuhao",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "刘浩",
+      "propertyValues": {
+        "记录标识": "PS-LIUHAO",
+        "姓名": "刘浩",
+        "出生年份": "1970",
+        "学历": "MASTER",
+        "公开简介": "硕士，高级工程师；2025年11月起任航发控制董事长、总经理（据公司公告简历）",
+        "数据来源说明": "硕士，高级工程师；2025-11-27 起任航发控制董事长、总经理；1970-08 生；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=817600841394"
+      }
+    },
+    {
+      "instanceKey": "ps-zhangsheng",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "张生",
+      "propertyValues": {
+        "记录标识": "PS-ZHANGSHENG",
+        "姓名": "张生",
+        "公开简介": "2026年8月起任航发科技代理董事长、总经理（据公开信息）",
+        "出生年份": "1982",
+        "学历": "MASTER",
+        "数据来源说明": "工程硕士，研究员级高级工程师；2026-08-18 起任航发科技代理董事长、总经理；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "post-hfdl-chairman",
+      "objectTypeRef": "OBJ-INV-POST-DIRECTOR",
+      "displayName": "航发动力·董事长席位",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFDL-CHAIRMAN",
+        "职务名称": "董事长",
+        "职务类别": "CHAIRMAN",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司章程》第一百二十条（2024-11-19 董事会通过、2024-11-20 公告的修订后条文）董事长行使下列职权，要点：(一)主持股东会和召集、主持董事会会议；(二)督促、检查董事会决议的执行；(三)对拟提交董事会讨论的有关议案进行初步审核，确定提交董事会审议的议案；(四)根据董事会决议，负责签署公司聘任高级管理人员的文件，代表董事会与高级管理人员签署经营业绩合同等文件，签署法律、法规规定和经董事会授权应当由董事长签署的其他文件，代表公司对外签署有法律约束力的重要文件。该条后续款项未获取完整全文，以章程原文为准。",
+        "章程依据": "《中国航发动力股份有限公司章程》第一百一十六条（董事长和副董事长由董事会以全体董事的过半数选举产生）、第一百二十条（董事长职权）；来源：https://static.cninfo.com.cn/finalpage/2024-11-20/1221777813.PDF",
+        "数据来源说明": "席位级属性据公司现行章程；职责说明据 2024-11-20《关于修订公司章程的公告》所载修订后条文，最新章程（2025-08-28 / 2025-09-12 版）条款编号待复核；董事会届次未采到，按约定省略；来源：https://static.cninfo.com.cn/finalpage/2024-11-20/1221777813.PDF"
+      }
+    },
+    {
+      "instanceKey": "pos-hfdl-muxin-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "牟欣·航发动力·董事长",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFDL-PS-MUXIN-CHAIRMAN-2024-12",
+        "任职名称": "董事长",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2024-12-05",
+        "任职状态": "ACTIVE",
+        "数据来源说明": "董事长任职起始 2024-12-05，据公司董事变更公告；来源：https://gg.cfi.cn/ggyl/1593/600893.html；职责说明据 2024-11-20《关于修订公司章程的公告》所载修订后条文，最新章程（2025-08-28 / 2025-09-12 版）条款编号待复核；席位级属性（职责说明、职数、章程依据、任期规定）已迁至岗位实例 POST-CO-HFDL-CHAIRMAN"
+      }
+    },
+    {
+      "instanceKey": "post-hfkz-chairman",
+      "objectTypeRef": "OBJ-INV-POST-DIRECTOR",
+      "displayName": "航发控制·董事长席位",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKZ-CHAIRMAN",
+        "职务名称": "董事长",
+        "职务类别": "CHAIRMAN",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司章程》第八十一条 董事长行使下列职权：(一)主持股东会和召集、主持董事会会议；(二)向董事会传达党中央精神、国家和上级政策，通报有关方面监督检查所指出的需要董事会推动落实的工作、督促整改的问题；(三)确定年度董事会定期会议计划，必要时决定召开董事会临时会议；(四)确定董事会会议议题，对拟提交董事会讨论的有关议案进行初步审核，决定是否提交董事会决策；(五)组织领导董事会的日常工作；(六)及时掌握董事会各项决议的执行情况并督促、检查；(七)根据董事会决议签署聘任高级管理人员的文件，代表董事会与高级管理人员签署经营业绩合同等文件；(八)提出董事会秘书人选，提请董事会决定聘任或解聘；提出董事会各专门委员会的设置或调整方案及人选建议；(九)在无法及时召开董事会会议的紧急情况下行使特别裁决权和处置权，事后向董事会报告并按程序追认；(十)董事会闭会期间决定小额关联交易事项（关联担保除外）并事后报告；(十一)代表董事会向股东会报告年度工作；(十二)与董事进行会议之外的沟通，听取董事意见，组织工作调研和业务培训；(十三)行使法定代表人的职权；(十四)保证全体董事和董事会秘书的知情权；(十五)敦促董事会秘书及时办理信息披露事务；(十六)董事会授予的其他职权。",
+        "章程依据": "《中国航发动力控制股份有限公司章程》（经 2026 年第三次临时股东会审议通过）第七十五条（董事会由十三名董事组成，设董事长一人、副董事长一人；董事长、副董事长由董事会以全体董事过半数选举产生）、第八十一条（董事长职权）、第六十六条（董事每届任期三年，连选可连任）；来源：http://static.cninfo.com.cn/finalpage/2026-09-09/1225554005.PDF",
+        "任期规定": "董事每届任期三年，任期届满可连选连任（《公司章程》第六十六条）",
+        "数据来源说明": "席位级属性据公司现行章程（2026-09-09 披露版）；董事会届次未采到，按约定省略；来源：http://static.cninfo.com.cn/finalpage/2026-09-09/1225554005.PDF"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-liuhao-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "刘浩·航发控制·董事长",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKZ-PS-LIUHAO-CHAIRMAN-2025-11",
+        "任职名称": "董事长",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2025-11-27",
+        "任职状态": "ACTIVE",
+        "数据来源说明": "董事长任职起始 2025-11-27，据公司董事长变更公告；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=817600841394；席位级属性（职责说明、职数、章程依据、任期规定）已迁至岗位实例 POST-CO-HFKZ-CHAIRMAN"
+      }
+    },
+    {
+      "instanceKey": "post-hfkz-gm",
+      "objectTypeRef": "OBJ-INV-POST-EXECUTIVE",
+      "displayName": "航发控制·总经理岗位",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKZ-GM",
+        "职务名称": "总经理",
+        "职务类别": "GENERAL_MANAGER",
+        "职数": 1,
+        "规定产生方式": "APPOINTED",
+        "法定必设": "YES",
+        "职责说明": "《公司章程》第一百零一条 经理层负责\"谋经营、抓落实、强管理\"，总经理对董事会负责，行使下列职权：(一)主持公司的生产经营管理工作，组织实施董事会决议，并向董事会报告工作；(二)组织实施公司年度经营计划和投资方案；(三)拟订公司内部管理机构设置方案；(四)拟订公司的基本管理制度；(五)制定公司的具体规章；(六)提请董事会聘任或者解聘公司副经理、财务负责人等经理层成员；(七)决定聘任或者解聘除应由董事会决定聘任或者解聘以外的管理人员；(八)本章程或者董事会授予的其他职权。总经理列席董事会会议。",
+        "章程依据": "《中国航发动力控制股份有限公司章程》第九十七条（公司设总经理一名，设副总经理若干名、财务负责人一名，由董事会决定聘任或者解聘）、第一百条（总经理每届任期三年，连聘可以连任）、第一百零一条（总经理职权）；来源：https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-20/8048bc07-16e1-475b-9538-17905dd206b0.PDF",
+        "任期规定": "总经理每届任期三年，连聘可以连任（《公司章程》第一百条）",
+        "数据来源说明": "席位级属性据公司现行章程；法定必设依据《公司法》关于经理层设置的规定与章程第九十七条；来源：https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-20/8048bc07-16e1-475b-9538-17905dd206b0.PDF"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-liuhao-gm",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "刘浩·航发控制·总经理",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKZ-PS-LIUHAO-GM-2025-11",
+        "任职名称": "总经理",
+        "产生方式": "APPOINTED",
+        "任职开始日期": "2025-11-27",
+        "任职状态": "ACTIVE",
+        "数据来源说明": "总经理任职起始 2025-11-27，据公司聘任公告；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=817600841394；席位级属性（职责说明、职数、章程依据、任期规定）已迁至岗位实例 POST-CO-HFKZ-GM"
+      }
+    },
+    {
+      "instanceKey": "post-hfkj-chairman",
+      "objectTypeRef": "OBJ-INV-POST-DIRECTOR",
+      "displayName": "航发科技·董事长席位",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKJ-CHAIRMAN",
+        "职务名称": "董事长",
+        "职务类别": "CHAIRMAN",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "董事会届次": "第八届",
+        "职责说明": "《公司章程》第一百四十六条 董事长行使下列职权：(一)主持股东会和召集、主持董事会会议；(二)督促、检查董事会决议的执行；(三)签署公司股票、公司债券及其他有价证券；(四)签署董事会重要文件和其他应由公司法定代表人签署的文件；(五)行使法定代表人的职权；(六)在发生特大自然灾害等不可抗力的紧急情况下，对公司事务行使符合法律规定和公司利益的特别处置权，并在事后向公司董事会和股东会报告；(七)董事会闭会期间，经董事会授权履行董事会部分职权（管理公司信息披露事项、制订公司的基本管理制度、听取总经理工作汇报并检查总经理的工作）；(八)批准总经理拟订的副总经理、财务负责人等年度奖金分配方案；(九)董事会授予的其他职权。",
+        "章程依据": "《中国航发航空科技股份有限公司章程》第一百四十四条（董事会设董事长 1 人，可以设副董事长 1 人；董事长和副董事长由董事会以全体董事的过半数选举产生）、第一百四十六条（董事长职权）；来源：http://dataclouds.cninfo.com.cn/shgonggao/2025/2025-08-28/4aa77b33832711f0b859fa163e957f7a.pdf",
+        "数据来源说明": "席位级属性据公司现行章程；董事会届次据 2026-019 号公告所载\"第八届董事会第二十一次会议\"；董事任期规定未采到，按约定省略；来源：http://dataclouds.cninfo.com.cn/shgonggao/2025/2025-08-28/4aa77b33832711f0b859fa163e957f7a.pdf"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkj-zhangsheng-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "张生·航发科技·代理董事长",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKJ-PS-ZHANGSHENG-CHAIRMAN-2026-08",
+        "任职名称": "代理董事长",
+        "产生方式": "ACTING",
+        "任职开始日期": "2026-08-18",
+        "任职状态": "ACTIVE",
+        "是否法定代表人": "YES",
+        "数据来源说明": "代理董事长任职起始 2026-08-18，据《关于推举董事代行董事长、法定代表人职责的公告》（编号 2026-019，2026-08-19 披露）：第八届董事会第二十一次会议审议通过，董事会同意推举董事、总经理张生代行董事长及法定代表人职责（代理期限至董事会选举产生新任董事长之日止）；来源：http://m.epaper.zqrb.cn/html/2026-08/19/content_1266254.htm；席位级属性（职责说明、职数、章程依据）已迁至岗位实例 POST-CO-HFKJ-CHAIRMAN"
+      }
+    },
+    {
+      "instanceKey": "post-hfkj-gm",
+      "objectTypeRef": "OBJ-INV-POST-EXECUTIVE",
+      "displayName": "航发科技·总经理岗位",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKJ-GM",
+        "职务名称": "总经理",
+        "职务类别": "GENERAL_MANAGER",
+        "职数": 1,
+        "规定产生方式": "APPOINTED",
+        "法定必设": "YES",
+        "职责说明": "《总经理工作办法》3.6 总经理行使下列职权：(1)主持公司的生产经营管理工作，组织实施董事会决议，并向董事会报告工作；(2)组织实施公司年度经营计划和投资方案；(3)拟订公司内部管理机构设置方案；(4)拟订公司的基本管理制度；(5)制定公司的具体规章；(6)提请董事会聘任或者解聘公司副总经理、财务负责人，拟订其年度奖金分配方案及其他奖惩方案；(7)决定聘任或者解聘除应由董事会决定聘任或者解聘以外的管理人员；(8)与关联自然人发生的交易金额在 30 万元以下的交易，与关联法人发生的交易金额在 300 万元以下且占最近一期经审计净资产绝对值 0.5% 以下的交易；(9)研究拟订公司内部组织架构设置和岗位的用人方案；(10)研究决定公司职能部门的职责划分；(11)研究制定或修改公司员工工资、福利方案，决定员工奖惩、加薪或减薪事项，决定企业年金分配方案；(12)预算内 2000 万元以上（含）5 亿元以下资金的调动和使用；(13)投资规模在上一年度经审计净资产 1% 以下、2000 万元以下的自筹资金项目立项；(14)董事会授予的其他职权。",
+        "章程依据": "《中国航发航空科技股份有限公司章程》第一百六十六条（公司设总经理 1 名，由董事会聘任或解聘）；《总经理工作办法》3.1（总经理由董事会聘任，对董事会负责）、3.2（每届任期为三年，可连聘连任）、3.6（总经理职权）；来源：https://ast.aecc.cn/420/attachDir/2025/12/2025121016331315060.pdf",
+        "任期规定": "总经理每届任期为三年，可连聘连任（《总经理工作办法》3.2）",
+        "数据来源说明": "席位级属性据公司现行章程与《总经理工作办法》；法定必设依据《公司法》关于经理层设置的规定与章程第一百六十六条；来源：https://ast.aecc.cn/420/attachDir/2025/12/2025121016331315060.pdf"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkj-zhangsheng-gm",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "张生·航发科技·总经理",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKJ-PS-ZHANGSHENG-GM-2025-12",
+        "任职名称": "总经理",
+        "产生方式": "APPOINTED",
+        "任职开始日期": "2025-12-09",
+        "任职状态": "ACTIVE",
+        "数据来源说明": "总经理任职起始 2025-12-09，据公司 2025-12-09 第八届董事会第十六次会议审议通过《关于聘任总经理的议案》，同意聘任张生为公司总经理，即日生效；来源：https://ast.aecc.cn/420/attachDir/2025/12/2025121016284012375.pdf；席位级属性（职责说明、职数、章程依据、任期规定）已迁至岗位实例 POST-CO-HFKJ-GM"
+      }
+    },
+    {
+      "instanceKey": "hld-hfdl-aecc",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "中国航发持航发动力45.79%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-CO-HFDL-CO-AECC-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 45.78934,
+        "持股数量": 1220558000,
+        "数据来源说明": "2024 年报股东名单：中国航发 122055.8 万股，占 45.78934%；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250401203156qtzwajua"
+      }
+    },
+    {
+      "instanceKey": "hld-hfkz-aecc",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "中国航发持航发控制28.57%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-CO-HFKZ-CO-AECC-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 28.574736,
+        "持股数量": 375810362,
+        "数据来源说明": "2024 年报股东名单：中国航发 375,810,362 股，占 28.574736%；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250329151019yegfmdsf"
+      }
+    },
+    {
+      "instanceKey": "hld-hfkz-nf",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "南方工业持航发控制13.78%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-CO-HFKZ-CO-AECC-NF-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 13.77754,
+        "持股数量": 181200000,
+        "数据来源说明": "2024 年报股东名单：南方工业 181,200,000 股，占 13.77754%；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250329151019yegfmdsf"
+      }
+    },
+    {
+      "instanceKey": "hld-hfkz-zc",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "资产管理持航发控制7.54%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-CO-HFKZ-CO-AECC-ZC-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 7.537457,
+        "持股数量": 99131429,
+        "数据来源说明": "2024 年报股东名单：资产管理 99,131,429 股，占 7.537457%；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250329151019yegfmdsf"
+      }
+    },
+    {
+      "instanceKey": "hld-hfkj-cd",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "成发持航发科技36.02%(2024-12-31)",
+      "propertyValues": {
+        "记录标识": "HLD-CO-HFKJ-CO-AECC-CD-2024-12-31",
+        "观察日": "2024-12-31",
+        "持股比例": 36.02,
+        "数据来源说明": "成发持航发科技 36.02% 经公司公告确认；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=846609357502"
+      }
+    },
+    {
+      "instanceKey": "hld-cd-aecc",
+      "objectTypeRef": "OBJ-INV-HOLDING",
+      "displayName": "中国航发持成发(2024-12-31,比例未披露)",
+      "propertyValues": {
+        "记录标识": "HLD-CO-AECC-CD-CO-AECC-2024-12-31",
+        "观察日": "2024-12-31",
+        "数据来源说明": "中国航发对成发的持股比例未公开披露，仅登记控制关系；来源：https://www.qibook.com/company-wiki-s/zhongguohangfachengdufadongjiyouxiangongsi-94e031d4.html?s=t"
+      }
+    },
+    {
+      "instanceKey": "sec-600893",
+      "objectTypeRef": "OBJ-INV-SECURITY",
+      "displayName": "航发动力(600893)",
+      "propertyValues": {
+        "记录标识": "SSE-600893",
+        "证券代码": "600893",
+        "证券类型": "STOCK",
+        "交易所": "SSE",
+        "上市板块": "MAIN_BOARD",
+        "交易状态": "TRADING",
+        "计价币种": "CNY",
+        "上市日期": "1996-04-08",
+        "数据来源说明": "证券代码/交易所/上市板块/上市日期（上市日期经交易所数据核对）；来源：https://egs.stcn.com/quotation/stock-info.html?code=sh600893"
+      }
+    },
+    {
+      "instanceKey": "sec-000738",
+      "objectTypeRef": "OBJ-INV-SECURITY",
+      "displayName": "航发控制(000738)",
+      "propertyValues": {
+        "记录标识": "SZSE-000738",
+        "证券代码": "000738",
+        "证券类型": "STOCK",
+        "交易所": "SZSE",
+        "上市板块": "MAIN_BOARD",
+        "交易状态": "TRADING",
+        "计价币种": "CNY",
+        "上市日期": "1997-06-26",
+        "数据来源说明": "证券代码/交易所/上市板块/上市日期（上市日期经交易所数据核对）；来源：https://egs.stcn.com/quotation/stock-info.html?code=sz000738"
+      }
+    },
+    {
+      "instanceKey": "sec-600391",
+      "objectTypeRef": "OBJ-INV-SECURITY",
+      "displayName": "航发科技(600391)",
+      "propertyValues": {
+        "记录标识": "SSE-600391",
+        "证券代码": "600391",
+        "证券类型": "STOCK",
+        "交易所": "SSE",
+        "上市板块": "MAIN_BOARD",
+        "交易状态": "TRADING",
+        "计价币种": "CNY",
+        "上市日期": "2001-12-12",
+        "数据来源说明": "证券代码/交易所/上市板块/上市日期（上市日期经交易所数据核对）；来源：https://egs.stcn.com/quotation/stock-info.html?code=sh600391"
+      }
+    },
+    {
+      "instanceKey": "ind-801740",
+      "objectTypeRef": "OBJ-INV-INDUSTRY",
+      "displayName": "国防军工(申万一级)",
+      "propertyValues": {
+        "记录标识": "SW-801740",
+        "行业代码": "801740",
+        "行业名称": "国防军工",
+        "分类标准": "SW",
+        "行业层级": "L1",
+        "数据来源说明": "申万行业分类代码与层级（2021 版）；来源：http://www.swhyresearch.com/institute_sw/allIndex/releaseSend"
+      }
+    },
+    {
+      "instanceKey": "ind-801742",
+      "objectTypeRef": "OBJ-INV-INDUSTRY",
+      "displayName": "航空装备Ⅱ(申万二级)",
+      "propertyValues": {
+        "记录标识": "SW-801742",
+        "行业代码": "801742",
+        "行业名称": "航空装备Ⅱ",
+        "分类标准": "SW",
+        "行业层级": "L2",
+        "数据来源说明": "申万行业分类代码与层级（2021 版）；来源：http://www.swhyresearch.com/institute_sw/allIndex/releaseSend"
+      }
+    },
+    {
+      "instanceKey": "ind-857421",
+      "objectTypeRef": "OBJ-INV-INDUSTRY",
+      "displayName": "航空装备Ⅲ(申万三级)",
+      "propertyValues": {
+        "记录标识": "SW-857421",
+        "行业代码": "857421",
+        "行业名称": "航空装备Ⅲ",
+        "分类标准": "SW",
+        "行业层级": "L3",
+        "数据来源说明": "申万行业分类代码与层级（2021 版）；来源：http://www.swhyresearch.com/institute_sw/allIndex/releaseSend"
+      }
+    },
+    {
+      "instanceKey": "seg-hfdl-aero",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发动力·航空发动机及衍生产品",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-SEG-01",
+        "板块名称": "航空发动机及衍生产品",
+        "板块说明": "航空发动机整机及衍生物产品，2024年收入占比93.97%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发动力 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "seg-hfdl-export",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发动力·外贸出口转包",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-SEG-02",
+        "板块名称": "外贸出口转包",
+        "板块说明": "面向国际航空发动机制造商的零部件转包业务，2024年收入占比4.33%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发动力 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "seg-hfdl-other",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发动力·非航空产品及其他",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-SEG-03",
+        "板块名称": "非航空产品及其他",
+        "板块说明": "与航空发动机技术同源的非航空产品及服务，2024年收入占比0.41%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发动力 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkz-ctrl",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发控制·发动机控制系统",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-SEG-01",
+        "板块名称": "航空发动机及燃气轮机控制系统",
+        "板块说明": "控制系统研制与制造，2024年收入占比89.07%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发控制 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkz-intl",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发控制·国际合作",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-SEG-02",
+        "板块名称": "国际合作",
+        "板块说明": "2024年收入占比6.72%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发控制 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkz-deriv",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发控制·控制系统技术衍生产品",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-SEG-03",
+        "板块名称": "控制系统技术衍生产品",
+        "板块说明": "2024年收入占比4.21%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发控制 2024 年报分业务经营情况；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkj-dom",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发科技·内贸航空及衍生产品",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-SEG-01",
+        "板块名称": "内贸航空及衍生产品",
+        "板块说明": "国内航空发动机及燃气轮机零部件，2024年收入占比66.78%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发科技 2024 年报分业务经营情况；来源：https://visualfin.cnstock.com/h5/202512/600391.html"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkj-expo",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发科技·外贸产品",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-SEG-02",
+        "板块名称": "外贸产品",
+        "板块说明": "面向国际厂商的零部件出口，2024年收入占比30.21%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发科技 2024 年报分业务经营情况；来源：https://visualfin.cnstock.com/h5/202512/600391.html"
+      }
+    },
+    {
+      "instanceKey": "seg-hfkj-civi",
+      "objectTypeRef": "OBJ-INV-BUSINESS_SEGMENT",
+      "displayName": "航发科技·工业民品",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-SEG-03",
+        "板块名称": "工业民品",
+        "板块说明": "2024年收入占比1.18%",
+        "经营状态": "OPERATING",
+        "数据来源说明": "航发科技 2024 年报分业务经营情况；来源：https://visualfin.cnstock.com/h5/202512/600391.html"
+      }
+    },
+    {
+      "instanceKey": "prd-jiak",
+      "objectTypeRef": "OBJ-INV-PRODUCT",
+      "displayName": "机匣",
+      "propertyValues": {
+        "记录标识": "PRD-CO-HFKJ-01",
+        "产品名称": "机匣",
+        "产品类型": "GOODS",
+        "产品说明": "航空发动机核心零部件（据公司业绩说明会公开表述）",
+        "生命周期": "MATURE",
+        "数据来源说明": "产品品类据公司业绩说明会公开表述；生命周期 MATURE 为分析师判断（航空发动机零部件为长期成熟品类），非披露事实；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "prd-yepan",
+      "objectTypeRef": "OBJ-INV-PRODUCT",
+      "displayName": "叶盘",
+      "propertyValues": {
+        "记录标识": "PRD-CO-HFKJ-02",
+        "产品名称": "叶盘",
+        "产品类型": "GOODS",
+        "产品说明": "航空发动机核心零部件（据公司业绩说明会公开表述）",
+        "生命周期": "MATURE",
+        "数据来源说明": "产品品类据公司业绩说明会公开表述；生命周期 MATURE 为分析师判断（航空发动机零部件为长期成熟品类），非披露事实；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "prd-yepian",
+      "objectTypeRef": "OBJ-INV-PRODUCT",
+      "displayName": "叶片",
+      "propertyValues": {
+        "记录标识": "PRD-CO-HFKJ-03",
+        "产品名称": "叶片",
+        "产品类型": "GOODS",
+        "产品说明": "航空发动机核心零部件（据公司业绩说明会公开表述）",
+        "生命周期": "MATURE",
+        "数据来源说明": "产品品类据公司业绩说明会公开表述；生命周期 MATURE 为分析师判断（航空发动机零部件为长期成熟品类），非披露事实；来源：https://s.askci.com/stock/executives/600391/"
+      }
+    },
+    {
+      "instanceKey": "fin-hfdl-2024",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发动力2024年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-2024-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2024-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "营业收入": 478.8,
+        "营业成本": 430.64,
+        "净利润": 9.83,
+        "归母净利润": 8.6,
+        "扣非归母净利润": 7.92,
+        "基本每股收益": 0.32,
+        "经营活动现金流净额": -143.09,
+        "总资产": 1159.13,
+        "总负债": 704.04,
+        "有息负债": 211.03,
+        "归母净资产": 398.8,
+        "数据来源说明": "2024 年报（合并，首次披露）；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250401203156qtzwajua；审计机构与审计意见类型取自年报\"重要提示\"及审计报告原文（大信会计师事务所(特殊普通合伙) 出具标准无保留意见）：https://static.cninfo.com.cn/finalpage/2025-04-02/1222984258.PDF",
+        "审计机构": "大信会计师事务所(特殊普通合伙)",
+        "审计意见类型": "STANDARD"
+      }
+    },
+    {
+      "instanceKey": "fin-hfdl-2025",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发动力2025年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-2025-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2025-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "营业收入": 463.31,
+        "归母净利润": 6.34,
+        "基本每股收益": 0.24,
+        "营业成本": 421.08,
+        "净利润": 6.7,
+        "扣非归母净利润": 2.94,
+        "经营活动现金流净额": -44.18,
+        "总资产": 1230.72,
+        "总负债": 738.02,
+        "归母净资产": 401.91,
+        "数据来源说明": "2025 年报（合并，首次披露）：主要科目；营业成本 421.08 亿，归母净资产 401.91 亿；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244；https://epaper.stcn.com/att/202604/02/ZQ02B091-MM_eBook.pdf；审计机构与审计意见类型取自年报\"重要提示\"及审计报告原文（大信会计师事务所(特殊普通合伙) 出具标准无保留意见）：https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-04-02/600893_20260402_2PJX.pdf",
+        "审计机构": "大信会计师事务所(特殊普通合伙)",
+        "审计意见类型": "STANDARD"
+      }
+    },
+    {
+      "instanceKey": "fin-hfkz-2024",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发控制2024年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-2024-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2024-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "营业收入": 54.81,
+        "营业成本": 39.4,
+        "净利润": 7.55,
+        "归母净利润": 7.5,
+        "扣非归母净利润": 7.25,
+        "基本每股收益": 0.57,
+        "经营活动现金流净额": -2.62,
+        "总资产": 163.15,
+        "总负债": 33.69,
+        "有息负债": 0.38,
+        "归母净资产": 123.47,
+        "审计机构": "容诚会计师事务所(特殊普通合伙)",
+        "数据来源说明": "2024 年报（合并，首次披露）；来源：https://newzzbcx.cs.com.cn/cxnews.html?name=new20250329151019yegfmdsf；审计机构与审计意见类型取自年报\"重要提示\"及审计报告原文（容诚会计师事务所(特殊普通合伙) 出具标准无保留意见）：https://disc.static.szse.cn/disc/disk03/finalpage/2025-03-28/f29e2d4a-dc58-4532-9364-6746d5a5c364.PDF",
+        "审计意见类型": "STANDARD"
+      }
+    },
+    {
+      "instanceKey": "fin-hfkz-2025",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发控制2025年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-2025-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2025-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "营业收入": 51.72,
+        "归母净利润": 3.34,
+        "基本每股收益": 0.25,
+        "扣非归母净利润": 3.32,
+        "经营活动现金流净额": 9.44,
+        "总资产": 163.26,
+        "总负债": 28.69,
+        "归母净资产": 124.63,
+        "审计机构": "容诚会计师事务所(特殊普通合伙)",
+        "数据来源说明": "2025 年报（合并，首次披露）：主要科目；前五大客户收入占比 90.3%；来源：https://www.cnfin.com/announ/detail/index.html?dannoun=lcdetail&id=827887007292；https://epaper.cs.com.cn/zgzqb/html/2026-03/27/nw.D110000zgzqb_20260327_1-B072.htm；审计机构与审计意见类型取自年报\"重要提示\"及审计报告原文（容诚会计师事务所(特殊普通合伙) 出具标准无保留意见）：http://dataclouds.cninfo.com.cn/xc2pdf2h5/2026/20260327/HTML5/35fe561d-9330-4b32-bfe6-1c565bf099cd.html；营业成本 补采自年报合并利润表/资产负债表；净利润 补采自年报合并利润表/资产负债表",
+        "审计意见类型": "STANDARD",
+        "营业成本": 39.75,
+        "净利润": 3.4
+      }
+    },
+    {
+      "instanceKey": "fin-hfkj-2024",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发科技2024年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-2024-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2024-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "营业收入": 38.5,
+        "营业成本": 32.31,
+        "净利润": 1.36,
+        "归母净利润": 0.69,
+        "扣非归母净利润": 0.6,
+        "基本每股收益": 0.21,
+        "经营活动现金流净额": -11.26,
+        "总资产": 81.97,
+        "总负债": 55.46,
+        "有息负债": 22.72,
+        "归母净资产": 16.57,
+        "数据来源说明": "2024 年报（合并，首次披露）；来源：https://visualfin.cnstock.com/h5/202512/600391.html；审计机构与审计意见类型取自年报\"重要提示\"及审计报告原文（天健会计师事务所(特殊普通合伙) 出具标准无保留意见）：https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2025-04-01/600391_20250401_LCGU.pdf",
+        "审计机构": "天健会计师事务所(特殊普通合伙)",
+        "审计意见类型": "STANDARD"
+      }
+    },
+    {
+      "instanceKey": "fin-hfkj-2025",
+      "objectTypeRef": "OBJ-INV-FINANCIALS",
+      "displayName": "航发科技2025年报(合并,首次)",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-2025-12-31-CONSOLIDATED-ORIGINAL",
+        "报告期末日期": "2025-12-31",
+        "期间类型": "ANNUAL",
+        "报告范围": "CONSOLIDATED",
+        "数据版本": "ORIGINAL",
+        "币种": "CNY",
+        "营业收入": 43.23,
+        "归母净利润": 0.61,
+        "基本每股收益": 0.18,
+        "扣非归母净利润": 0.4067,
+        "经营活动现金流净额": 12.45,
+        "总资产": 85.34,
+        "总负债": 55.58,
+        "审计机构": "天健会计师事务所(特殊普通合伙)",
+        "数据来源说明": "2025 年报（合并，首次披露）：主要科目；审计报告号 天健审〔2026〕1318 号；内贸 28.70 亿/外贸 13.79 亿；来源：https://ast.aecc.cn/420/attachDir/2026/04/2026040112160942044.pdf；https://visualfin.cnstock.com/h5/202512/600391.html；审计机构与审计意见类型取自年报\"重要提示\"及审计报告原文（天健会计师事务所(特殊普通合伙) 出具标准无保留意见）：https://paper.cnstock.com/html/2026-03/30/content_2193677.htm；营业成本 补采自年报合并利润表/资产负债表；净利润 补采自年报合并利润表/资产负债表；有息负债 补采自年报合并利润表/资产负债表",
+        "审计意见类型": "STANDARD",
+        "营业成本": 37.46,
+        "净利润": 1.4,
+        "有息负债": 18.97
+      }
+    },
+    {
+      "instanceKey": "div-hfdl-2024",
+      "objectTypeRef": "OBJ-INV-DIVIDEND",
+      "displayName": "航发动力2024年度分红",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-DIV-2024-01",
+        "分红年度": "2024",
+        "每股派息": 0.097,
+        "币种": "CNY",
+        "方案状态": "PROPOSAL",
+        "数据来源说明": "2024 年度利润分配方案：每 10 股派 0.97 元（每股 0.097 元），分红总额 258,562,641.09 元，占当年归母净利润 30.06%；来源：https://paper.cnstock.com/html/2025-04/02/content_2044274.htm",
+        "分红总额": 2.5856
+      }
+    },
+    {
+      "instanceKey": "div-hfkz-2024",
+      "objectTypeRef": "OBJ-INV-DIVIDEND",
+      "displayName": "航发控制2024年度分红",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-DIV-2024-01",
+        "分红年度": "2024",
+        "每股派息": 0.172,
+        "币种": "CNY",
+        "方案状态": "PROPOSAL",
+        "数据来源说明": "2024 年度利润分配方案：以 1,315,184,001 股为基数每 10 股派 1.72 元（每股 0.172 元）；分红总额 2.2621 亿元为按\"基数 × 每股派息\"测算所得，年报摘要未直接披露总额；来源：https://disc.static.szse.cn/disc/disk03/finalpage/2025-03-28/f29e2d4a-dc58-4532-9364-6746d5a5c364.PDF",
+        "分红总额": 2.2621
+      }
+    },
+    {
+      "instanceKey": "mkt-600893-20261207",
+      "objectTypeRef": "OBJ-INV-MARKET_DATA",
+      "displayName": "航发动力2026-12-07行情",
+      "propertyValues": {
+        "记录标识": "SSE-600893-2026-12-07",
+        "交易日期": "2026-12-07",
+        "开盘价": 33.6,
+        "收盘价": 32.05,
+        "最高价": 33.68,
+        "最低价": 31.65,
+        "成交量": 26015300,
+        "成交额": 8.38,
+        "换手率": 0.98,
+        "总股本": 2666000000,
+        "流通股本": 2665000000,
+        "总市值": 854.32,
+        "流通市值": 854.17,
+        "市盈率": 125.79,
+        "市盈率口径": "TTM",
+        "市净率": 2.13,
+        "数据来源说明": "2026-12-07 收盘行情（证券时报）：成交额 837,654,757 元；来源：https://egs.stcn.com/quotation/stock-info.html?code=sh600893"
+      }
+    },
+    {
+      "instanceKey": "mkt-000738-20261207",
+      "objectTypeRef": "OBJ-INV-MARKET_DATA",
+      "displayName": "航发控制2026-12-07行情",
+      "propertyValues": {
+        "记录标识": "SZSE-000738-2026-12-07",
+        "交易日期": "2026-12-07",
+        "开盘价": 15.24,
+        "收盘价": 14.68,
+        "最高价": 15.45,
+        "最低价": 14.57,
+        "成交量": 15212500,
+        "成交额": 2.26,
+        "换手率": 1.16,
+        "总股本": 1315000000,
+        "流通股本": 1315000000,
+        "总市值": 193.07,
+        "流通市值": 193.07,
+        "市盈率": 115.21,
+        "市盈率口径": "TTM",
+        "市净率": 1.53,
+        "数据来源说明": "2026-12-07 收盘行情（证券时报）：成交额 225,856,206 元；来源：https://egs.stcn.com/quotation/stock-info.html?code=sz000738"
+      }
+    },
+    {
+      "instanceKey": "mkt-600391-20261207",
+      "objectTypeRef": "OBJ-INV-MARKET_DATA",
+      "displayName": "航发科技2026-12-07行情",
+      "propertyValues": {
+        "记录标识": "SSE-600391-2026-12-07",
+        "交易日期": "2026-12-07",
+        "开盘价": 33.45,
+        "收盘价": 31.54,
+        "最高价": 33.78,
+        "最低价": 31.01,
+        "成交量": 14881200,
+        "成交额": 4.76,
+        "换手率": 4.51,
+        "总股本": 330000000,
+        "流通股本": 330000000,
+        "总市值": 104.12,
+        "流通市值": 104.12,
+        "市盈率": 173.56,
+        "市盈率口径": "TTM",
+        "市净率": 5.75,
+        "数据来源说明": "2026-12-07 收盘行情（证券时报）：成交额 476,241,083 元；来源：https://egs.stcn.com/quotation/stock-info.html?code=sh600391"
+      }
+    },
+    {
+      "instanceKey": "ev-hfdl-guidance-2026",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "航发动力2026年营收目标指引",
+      "propertyValues": {
+        "记录标识": "EV-CO-HFDL-2026-04-28-01",
+        "标题": "航发动力2025年度业绩说明会提出2026年营收目标",
+        "事项类型": "GUIDANCE",
+        "发生日期": "2026-04-28",
+        "事项摘要": "公司提出2026年营收目标499.49亿元、同比增长7.81%，将推进民用燃机、通航动力等新增长点",
+        "涉及金额": 499.49,
+        "涉及金额币种": "CNY",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "数据来源说明": "2025 年度业绩说明会（2026-04-28）提出 2026 年营收目标 499.49 亿元；来源：https://www.cnfin.com/announ/detail/index.html?announ=lc&code=600893&dannoun=lcdetail&id=828399778244"
+      }
+    },
+    {
+      "instanceKey": "ev-hfkj-guidance-2026",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "航发科技2026年营收目标指引",
+      "propertyValues": {
+        "记录标识": "EV-CO-HFKJ-2026-04-28-01",
+        "标题": "航发科技2025年度业绩说明会提出2026年营收目标",
+        "事项类型": "GUIDANCE",
+        "发生日期": "2026-04-28",
+        "事项摘要": "公司2026年将市场拓展列为首要重点，全年营收目标同比增长5.32%；2025年来自中国商发的项目收入同比增长397%",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "数据来源说明": "2025 年度业绩说明会（2026-04-28）提出 2026 年营收目标同比增长 5.32%；来源：https://ast.aecc.cn/420/attachDir/2026/04/2026040112160942044.pdf"
+      }
+    },
+    {
+      "instanceKey": "ev-aecc-control",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "控制认定：国务院国资委对中国航发",
+      "propertyValues": {
+        "记录标识": "EV-OG-GOV-SASAC-2016-08-28-01",
+        "标题": "控制认定：国务院国资委对中国航发",
+        "事项类型": "CONTROL",
+        "发生日期": "2016-08-28",
+        "事项摘要": "中国航空发动机集团有限公司为国务院国资委履行出资人职责的国有独资公司，经认定国务院国资委对其形成控制",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "数据来源说明": "中国航空发动机集团有限公司为国务院国资委履行出资人职责的国有独资公司，2016-08-28 召开成立大会；来源：https://www.qibook.com/company-wiki-s/zhongguohangkongfadongjijituanyouxiangongsi-4aed436b.html?s=t"
+      }
+    },
+    {
+      "instanceKey": "fc-hfdl-2026-np",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发动力2026归母净利润一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-CONSENSUS-2026-NP_ATTRIBUTABLE-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "NP_ATTRIBUTABLE",
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，13 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600893/worth.html",
+        "预测机构家数": 13,
+        "预测金额": 6.22
+      }
+    },
+    {
+      "instanceKey": "fc-hfdl-2026-eps",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发动力2026每股收益一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-CONSENSUS-2026-EPS-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "EPS",
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，13 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600893/worth.html",
+        "预测机构家数": 13,
+        "预测每股收益": 0.23
+      }
+    },
+    {
+      "instanceKey": "fc-hfdl-2026-rev",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发动力2026营业收入一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-CONSENSUS-2026-REVENUE-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "REVENUE",
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，13 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600893/worth.html",
+        "预测机构家数": 13,
+        "预测金额": 501.25
+      }
+    },
+    {
+      "instanceKey": "fc-hfkz-2026-np",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发控制2026归母净利润一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-CONSENSUS-2026-NP_ATTRIBUTABLE-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "NP_ATTRIBUTABLE",
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，7 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/000738/worth.html",
+        "预测机构家数": 7,
+        "预测金额": 4.14
+      }
+    },
+    {
+      "instanceKey": "fc-hfkz-2026-eps",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发控制2026每股收益一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-CONSENSUS-2026-EPS-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "EPS",
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，7 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/000738/worth.html",
+        "预测机构家数": 7,
+        "预测每股收益": 0.31
+      }
+    },
+    {
+      "instanceKey": "fc-hfkj-2026-np",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发科技2026归母净利润一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-CONSENSUS-2026-NP_ATTRIBUTABLE-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "NP_ATTRIBUTABLE",
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，4 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600391/worth.html",
+        "预测机构家数": 4,
+        "预测金额": 0.79
+      }
+    },
+    {
+      "instanceKey": "fc-hfkj-2026-eps",
+      "objectTypeRef": "OBJ-INV-FORECAST",
+      "displayName": "航发科技2026每股收益一致预期",
+      "propertyValues": {
+        "记录标识": "CO-HFKJ-CONSENSUS-2026-EPS-2026-12-07",
+        "预测机构": "同花顺F10一致预期",
+        "预测年度": "2026",
+        "预测指标": "EPS",
+        "币种": "CNY",
+        "预测发布日期": "2026-12-07",
+        "数据来源说明": "同花顺F10一致预期，4 家机构，2026-12-08 取数；来源：https://basic.10jqka.com.cn/600391/worth.html",
+        "预测机构家数": 4,
+        "预测每股收益": 0.24
+      }
+    },
+    {
+      "instanceKey": "div-hfkz-2025",
+      "objectTypeRef": "OBJ-INV-DIVIDEND",
+      "displayName": "航发控制2025年度分红",
+      "propertyValues": {
+        "记录标识": "CO-HFKZ-DIV-2025-01",
+        "分红年度": "2025",
+        "每股派息": 0.077,
+        "分红总额": 1.0127,
+        "币种": "CNY",
+        "方案状态": "PROPOSAL",
+        "数据来源说明": "2025 年度利润分配预案：以 2025-12-31 总股本 1,315,184,001 股为基数每 10 股派 0.77 元（每股 0.077 元），分红总额 101,269,168.08 元，占归母净利润 30.28%；来源：https://epaper.cs.com.cn/zgzqb/html/2026-03/27/nw.D110000zgzqb_20260327_1-B072.htm"
+      }
+    },
+    {
+      "instanceKey": "div-hfdl-2025",
+      "objectTypeRef": "OBJ-INV-DIVIDEND",
+      "displayName": "航发动力2025年度分红",
+      "propertyValues": {
+        "记录标识": "CO-HFDL-DIV-2025-01",
+        "分红年度": "2025",
+        "每股派息": 0.072,
+        "分红总额": 1.9192,
+        "币种": "CNY",
+        "方案状态": "PROPOSAL",
+        "数据来源说明": "2025 年度利润分配预案：每 10 股派 0.72 元（每股 0.072 元），分红总额 191,922,785.14 元，占当年归母净利润 30.26%；来源：https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-04-02/600893_20260402_2PJX.pdf"
+      }
+    },
+    {
+      "instanceKey": "ev-hfkz-guidance-2026",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "航发控制2026年营收预算指引",
+      "propertyValues": {
+        "记录标识": "EV-CO-HFKZ-2026-03-27-01",
+        "标题": "航发控制董事会审议通过2026年度财务预算报告",
+        "事项类型": "GUIDANCE",
+        "发生日期": "2026-03-27",
+        "事项摘要": "公司董事会审议通过《2026年度财务预算报告》，2026年度营业收入预算 540,000 万元；公告明示该目标为预计值，并非对投资者的业绩承诺",
+        "涉及金额": 54.0,
+        "涉及金额币种": "CNY",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "数据来源说明": "2026-03-27 董事会决议公告审议通过《公司2026年度财务预算报告》，2026 年度营业收入预算 540,000 万元；来源：https://epaper.cs.com.cn/zgzqb/html/2026-03/27/nw.D110000zgzqb_20260327_1-B072.htm"
+      }
+    },
+    {
+      "instanceKey": "post-hfdl-sup-chairman",
+      "objectTypeRef": "OBJ-INV-POST-SUPERVISOR",
+      "displayName": "航发动力·监事会主席席位（第十一届监事会）",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFDL-SUPERVISOR_CHAIRMAN",
+        "职务名称": "监事会主席",
+        "职务类别": "SUPERVISOR_CHAIRMAN",
+        "监事会届次": "第十一届",
+        "监事类型": "SHAREHOLDER_REP",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司法》（2023 年修订）第七十六条：监事会设主席一人，由全体监事过半数选举产生；监事会主席召集和主持监事会会议，监事会主席不能履行职务或者不履行职务的，由过半数的监事共同推举一名监事召集和主持监事会会议。第七十八条 监事会行使下列职权：(一)检查公司财务；(二)对董事、高级管理人员执行职务的行为进行监督，对违反法律、行政法规、公司章程或者股东会决议的董事、高级管理人员提出解任的建议；(三)当董事、高级管理人员的行为损害公司的利益时，要求董事、高级管理人员予以纠正；(四)提议召开临时股东会会议，在董事会不履行本法规定的召集和主持股东会会议职责时召集和主持股东会会议；(五)向股东会会议提出提案；(六)依照本法第一百八十九条的规定，对董事、高级管理人员提起诉讼；(七)公司章程规定的其他职权。",
+        "章程依据": "《中华人民共和国公司法》（2023 年修订）第七十六条至第八十一条；来源：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5233383/content.html。**公司章程撤销前最后一版的监事会章节条款未获取到**（PDF 直抓受限），按模型 v0.13 约定以《公司法》条文作法定底线并记待补",
+        "任期规定": "《公司法》（2023 年修订）第七十七条：监事的任期每届为三年；监事任期届满，连选可以连任",
+        "撤销日期": "2025-09-19",
+        "数据来源说明": "航发动力第十一届监事会设监事会主席 1 人、股东代表监事 1 人、职工代表监事 1 人，共 3 名监事；本届监事全部于 2025-09-19 随监事会撤销而离任（公司依 2023 年修订《公司法》以董事会审计委员会行使监事会职权）；届次、监事类型与任期起止据公开披露的历届监事会成员表；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml；撤销依据见同公司 GOVERNANCE_REFORM 类事项"
+      }
+    },
+    {
+      "instanceKey": "post-hfdl-sup",
+      "objectTypeRef": "OBJ-INV-POST-SUPERVISOR",
+      "displayName": "航发动力·股东代表监事席位（第十一届监事会）",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFDL-SUPERVISOR",
+        "职务名称": "股东代表监事",
+        "职务类别": "SUPERVISOR",
+        "监事会届次": "第十一届",
+        "监事类型": "SHAREHOLDER_REP",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司法》（2023 年修订）第七十八条 监事会行使下列职权：(一)检查公司财务；(二)对董事、高级管理人员执行职务的行为进行监督，对违反法律、行政法规、公司章程或者股东会决议的董事、高级管理人员提出解任的建议；(三)当董事、高级管理人员的行为损害公司的利益时，要求董事、高级管理人员予以纠正；(四)提议召开临时股东会会议，在董事会不履行本法规定的召集和主持股东会会议职责时召集和主持股东会会议；(五)向股东会会议提出提案；(六)依照本法第一百八十九条的规定，对董事、高级管理人员提起诉讼；(七)公司章程规定的其他职权。第七十九条：监事可以列席董事会会议，并对董事会决议事项提出质询或者建议；监事会发现公司经营情况异常，可以进行调查，必要时可以聘请会计师事务所等协助其工作，费用由公司承担。第八十条：监事会可以要求董事、高级管理人员提交执行职务的报告。",
+        "章程依据": "《中华人民共和国公司法》（2023 年修订）第七十六条至第八十一条；来源：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5233383/content.html。**公司章程撤销前最后一版的监事会章节条款未获取到**（PDF 直抓受限），按模型 v0.13 约定以《公司法》条文作法定底线并记待补",
+        "任期规定": "《公司法》（2023 年修订）第七十七条：监事的任期每届为三年；监事任期届满，连选可以连任",
+        "撤销日期": "2025-09-19",
+        "数据来源说明": "航发动力第十一届监事会设监事会主席 1 人、股东代表监事 1 人、职工代表监事 1 人，共 3 名监事；本届监事全部于 2025-09-19 随监事会撤销而离任（公司依 2023 年修订《公司法》以董事会审计委员会行使监事会职权）；届次、监事类型与任期起止据公开披露的历届监事会成员表；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml；撤销依据见同公司 GOVERNANCE_REFORM 类事项"
+      }
+    },
+    {
+      "instanceKey": "post-hfdl-sup-2",
+      "objectTypeRef": "OBJ-INV-POST-SUPERVISOR",
+      "displayName": "航发动力·职工代表监事席位（第十一届监事会）",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFDL-SUPERVISOR-2",
+        "职务名称": "职工代表监事",
+        "职务类别": "SUPERVISOR",
+        "监事会届次": "第十一届",
+        "监事类型": "EMPLOYEE_REP",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司法》（2023 年修订）第七十八条 监事会行使下列职权：(一)检查公司财务；(二)对董事、高级管理人员执行职务的行为进行监督，对违反法律、行政法规、公司章程或者股东会决议的董事、高级管理人员提出解任的建议；(三)当董事、高级管理人员的行为损害公司的利益时，要求董事、高级管理人员予以纠正；(四)提议召开临时股东会会议，在董事会不履行本法规定的召集和主持股东会会议职责时召集和主持股东会会议；(五)向股东会会议提出提案；(六)依照本法第一百八十九条的规定，对董事、高级管理人员提起诉讼；(七)公司章程规定的其他职权。第七十九条：监事可以列席董事会会议，并对董事会决议事项提出质询或者建议；监事会发现公司经营情况异常，可以进行调查，必要时可以聘请会计师事务所等协助其工作，费用由公司承担。第八十条：监事会可以要求董事、高级管理人员提交执行职务的报告。",
+        "章程依据": "《中华人民共和国公司法》（2023 年修订）第七十六条至第八十一条；来源：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5233383/content.html。**公司章程撤销前最后一版的监事会章节条款未获取到**（PDF 直抓受限），按模型 v0.13 约定以《公司法》条文作法定底线并记待补",
+        "任期规定": "《公司法》（2023 年修订）第七十七条：监事的任期每届为三年；监事任期届满，连选可以连任",
+        "撤销日期": "2025-09-19",
+        "数据来源说明": "航发动力第十一届监事会设监事会主席 1 人、股东代表监事 1 人、职工代表监事 1 人，共 3 名监事；本届监事全部于 2025-09-19 随监事会撤销而离任（公司依 2023 年修订《公司法》以董事会审计委员会行使监事会职权）；届次、监事类型与任期起止据公开披露的历届监事会成员表；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml；撤销依据见同公司 GOVERNANCE_REFORM 类事项"
+      }
+    },
+    {
+      "instanceKey": "post-hfkz-sup-chairman",
+      "objectTypeRef": "OBJ-INV-POST-SUPERVISOR",
+      "displayName": "航发控制·监事会主席席位（第九届监事会）",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKZ-SUPERVISOR_CHAIRMAN",
+        "职务名称": "监事会主席",
+        "职务类别": "SUPERVISOR_CHAIRMAN",
+        "监事会届次": "第九届",
+        "监事类型": "SHAREHOLDER_REP",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司法》（2023 年修订）第七十六条：监事会设主席一人，由全体监事过半数选举产生；监事会主席召集和主持监事会会议，监事会主席不能履行职务或者不履行职务的，由过半数的监事共同推举一名监事召集和主持监事会会议。第七十八条 监事会行使下列职权：(一)检查公司财务；(二)对董事、高级管理人员执行职务的行为进行监督，对违反法律、行政法规、公司章程或者股东会决议的董事、高级管理人员提出解任的建议；(三)当董事、高级管理人员的行为损害公司的利益时，要求董事、高级管理人员予以纠正；(四)提议召开临时股东会会议，在董事会不履行本法规定的召集和主持股东会会议职责时召集和主持股东会会议；(五)向股东会会议提出提案；(六)依照本法第一百八十九条的规定，对董事、高级管理人员提起诉讼；(七)公司章程规定的其他职权。",
+        "章程依据": "《中华人民共和国公司法》（2023 年修订）第七十六条至第八十一条；来源：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5233383/content.html。**公司章程撤销前最后一版的监事会章节条款未获取到**（PDF 直抓受限），按模型 v0.13 约定以《公司法》条文作法定底线并记待补",
+        "任期规定": "《公司法》（2023 年修订）第七十七条：监事的任期每届为三年；监事任期届满，连选可以连任",
+        "撤销日期": "2025-10-28",
+        "数据来源说明": "航发控制第九届监事会设监事会主席 1 人、股东代表监事 1 人、职工代表监事 1 人，共 3 名监事；本届监事全部于 2025-10-28 随监事会撤销而离任（公司依 2023 年修订《公司法》以董事会审计委员会行使监事会职权）；届次、监事类型与任期起止据公开披露的历届监事会成员表；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml；撤销依据见同公司 GOVERNANCE_REFORM 类事项"
+      }
+    },
+    {
+      "instanceKey": "post-hfkz-sup",
+      "objectTypeRef": "OBJ-INV-POST-SUPERVISOR",
+      "displayName": "航发控制·股东代表监事席位（第九届监事会）",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKZ-SUPERVISOR",
+        "职务名称": "股东代表监事",
+        "职务类别": "SUPERVISOR",
+        "监事会届次": "第九届",
+        "监事类型": "SHAREHOLDER_REP",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司法》（2023 年修订）第七十八条 监事会行使下列职权：(一)检查公司财务；(二)对董事、高级管理人员执行职务的行为进行监督，对违反法律、行政法规、公司章程或者股东会决议的董事、高级管理人员提出解任的建议；(三)当董事、高级管理人员的行为损害公司的利益时，要求董事、高级管理人员予以纠正；(四)提议召开临时股东会会议，在董事会不履行本法规定的召集和主持股东会会议职责时召集和主持股东会会议；(五)向股东会会议提出提案；(六)依照本法第一百八十九条的规定，对董事、高级管理人员提起诉讼；(七)公司章程规定的其他职权。第七十九条：监事可以列席董事会会议，并对董事会决议事项提出质询或者建议；监事会发现公司经营情况异常，可以进行调查，必要时可以聘请会计师事务所等协助其工作，费用由公司承担。第八十条：监事会可以要求董事、高级管理人员提交执行职务的报告。",
+        "章程依据": "《中华人民共和国公司法》（2023 年修订）第七十六条至第八十一条；来源：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5233383/content.html。**公司章程撤销前最后一版的监事会章节条款未获取到**（PDF 直抓受限），按模型 v0.13 约定以《公司法》条文作法定底线并记待补",
+        "任期规定": "《公司法》（2023 年修订）第七十七条：监事的任期每届为三年；监事任期届满，连选可以连任",
+        "撤销日期": "2025-10-28",
+        "数据来源说明": "航发控制第九届监事会设监事会主席 1 人、股东代表监事 1 人、职工代表监事 1 人，共 3 名监事；本届监事全部于 2025-10-28 随监事会撤销而离任（公司依 2023 年修订《公司法》以董事会审计委员会行使监事会职权）；届次、监事类型与任期起止据公开披露的历届监事会成员表；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml；撤销依据见同公司 GOVERNANCE_REFORM 类事项"
+      }
+    },
+    {
+      "instanceKey": "post-hfkz-sup-2",
+      "objectTypeRef": "OBJ-INV-POST-SUPERVISOR",
+      "displayName": "航发控制·职工代表监事席位（第九届监事会）",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKZ-SUPERVISOR-2",
+        "职务名称": "职工代表监事",
+        "职务类别": "SUPERVISOR",
+        "监事会届次": "第九届",
+        "监事类型": "EMPLOYEE_REP",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司法》（2023 年修订）第七十八条 监事会行使下列职权：(一)检查公司财务；(二)对董事、高级管理人员执行职务的行为进行监督，对违反法律、行政法规、公司章程或者股东会决议的董事、高级管理人员提出解任的建议；(三)当董事、高级管理人员的行为损害公司的利益时，要求董事、高级管理人员予以纠正；(四)提议召开临时股东会会议，在董事会不履行本法规定的召集和主持股东会会议职责时召集和主持股东会会议；(五)向股东会会议提出提案；(六)依照本法第一百八十九条的规定，对董事、高级管理人员提起诉讼；(七)公司章程规定的其他职权。第七十九条：监事可以列席董事会会议，并对董事会决议事项提出质询或者建议；监事会发现公司经营情况异常，可以进行调查，必要时可以聘请会计师事务所等协助其工作，费用由公司承担。第八十条：监事会可以要求董事、高级管理人员提交执行职务的报告。",
+        "章程依据": "《中华人民共和国公司法》（2023 年修订）第七十六条至第八十一条；来源：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5233383/content.html。**公司章程撤销前最后一版的监事会章节条款未获取到**（PDF 直抓受限），按模型 v0.13 约定以《公司法》条文作法定底线并记待补",
+        "任期规定": "《公司法》（2023 年修订）第七十七条：监事的任期每届为三年；监事任期届满，连选可以连任",
+        "撤销日期": "2025-10-28",
+        "数据来源说明": "航发控制第九届监事会设监事会主席 1 人、股东代表监事 1 人、职工代表监事 1 人，共 3 名监事；本届监事全部于 2025-10-28 随监事会撤销而离任（公司依 2023 年修订《公司法》以董事会审计委员会行使监事会职权）；届次、监事类型与任期起止据公开披露的历届监事会成员表；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml；撤销依据见同公司 GOVERNANCE_REFORM 类事项"
+      }
+    },
+    {
+      "instanceKey": "post-hfkj-sup-chairman",
+      "objectTypeRef": "OBJ-INV-POST-SUPERVISOR",
+      "displayName": "航发科技·监事会主席席位（第八届监事会）",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKJ-SUPERVISOR_CHAIRMAN",
+        "职务名称": "监事会主席",
+        "职务类别": "SUPERVISOR_CHAIRMAN",
+        "监事会届次": "第八届",
+        "监事类型": "SHAREHOLDER_REP",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司法》（2023 年修订）第七十六条：监事会设主席一人，由全体监事过半数选举产生；监事会主席召集和主持监事会会议，监事会主席不能履行职务或者不履行职务的，由过半数的监事共同推举一名监事召集和主持监事会会议。第七十八条 监事会行使下列职权：(一)检查公司财务；(二)对董事、高级管理人员执行职务的行为进行监督，对违反法律、行政法规、公司章程或者股东会决议的董事、高级管理人员提出解任的建议；(三)当董事、高级管理人员的行为损害公司的利益时，要求董事、高级管理人员予以纠正；(四)提议召开临时股东会会议，在董事会不履行本法规定的召集和主持股东会会议职责时召集和主持股东会会议；(五)向股东会会议提出提案；(六)依照本法第一百八十九条的规定，对董事、高级管理人员提起诉讼；(七)公司章程规定的其他职权。",
+        "章程依据": "《中华人民共和国公司法》（2023 年修订）第七十六条至第八十一条；来源：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5233383/content.html。**公司章程撤销前最后一版的监事会章节条款未获取到**（PDF 直抓受限），按模型 v0.13 约定以《公司法》条文作法定底线并记待补",
+        "任期规定": "《公司法》（2023 年修订）第七十七条：监事的任期每届为三年；监事任期届满，连选可以连任",
+        "撤销日期": "2025-10-29",
+        "数据来源说明": "航发科技第八届监事会设监事会主席 1 人、股东代表监事 1 人、职工代表监事 1 人，共 3 名监事；本届监事全部于 2025-10-29 随监事会撤销而离任（公司依 2023 年修订《公司法》以董事会审计委员会行使监事会职权）；届次、监事类型与任期起止据公开披露的历届监事会成员表；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml；撤销依据见同公司 GOVERNANCE_REFORM 类事项"
+      }
+    },
+    {
+      "instanceKey": "post-hfkj-sup",
+      "objectTypeRef": "OBJ-INV-POST-SUPERVISOR",
+      "displayName": "航发科技·股东代表监事席位（第八届监事会）",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKJ-SUPERVISOR",
+        "职务名称": "股东代表监事",
+        "职务类别": "SUPERVISOR",
+        "监事会届次": "第八届",
+        "监事类型": "SHAREHOLDER_REP",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司法》（2023 年修订）第七十八条 监事会行使下列职权：(一)检查公司财务；(二)对董事、高级管理人员执行职务的行为进行监督，对违反法律、行政法规、公司章程或者股东会决议的董事、高级管理人员提出解任的建议；(三)当董事、高级管理人员的行为损害公司的利益时，要求董事、高级管理人员予以纠正；(四)提议召开临时股东会会议，在董事会不履行本法规定的召集和主持股东会会议职责时召集和主持股东会会议；(五)向股东会会议提出提案；(六)依照本法第一百八十九条的规定，对董事、高级管理人员提起诉讼；(七)公司章程规定的其他职权。第七十九条：监事可以列席董事会会议，并对董事会决议事项提出质询或者建议；监事会发现公司经营情况异常，可以进行调查，必要时可以聘请会计师事务所等协助其工作，费用由公司承担。第八十条：监事会可以要求董事、高级管理人员提交执行职务的报告。",
+        "章程依据": "《中华人民共和国公司法》（2023 年修订）第七十六条至第八十一条；来源：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5233383/content.html。**公司章程撤销前最后一版的监事会章节条款未获取到**（PDF 直抓受限），按模型 v0.13 约定以《公司法》条文作法定底线并记待补",
+        "任期规定": "《公司法》（2023 年修订）第七十七条：监事的任期每届为三年；监事任期届满，连选可以连任",
+        "撤销日期": "2025-10-29",
+        "数据来源说明": "航发科技第八届监事会设监事会主席 1 人、股东代表监事 1 人、职工代表监事 1 人，共 3 名监事；本届监事全部于 2025-10-29 随监事会撤销而离任（公司依 2023 年修订《公司法》以董事会审计委员会行使监事会职权）；届次、监事类型与任期起止据公开披露的历届监事会成员表；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml；撤销依据见同公司 GOVERNANCE_REFORM 类事项"
+      }
+    },
+    {
+      "instanceKey": "post-hfkj-sup-2",
+      "objectTypeRef": "OBJ-INV-POST-SUPERVISOR",
+      "displayName": "航发科技·职工代表监事席位（第八届监事会）",
+      "propertyValues": {
+        "记录标识": "POST-CO-HFKJ-SUPERVISOR-2",
+        "职务名称": "职工代表监事",
+        "职务类别": "SUPERVISOR",
+        "监事会届次": "第八届",
+        "监事类型": "EMPLOYEE_REP",
+        "职数": 1,
+        "规定产生方式": "ELECTED",
+        "职责说明": "《公司法》（2023 年修订）第七十八条 监事会行使下列职权：(一)检查公司财务；(二)对董事、高级管理人员执行职务的行为进行监督，对违反法律、行政法规、公司章程或者股东会决议的董事、高级管理人员提出解任的建议；(三)当董事、高级管理人员的行为损害公司的利益时，要求董事、高级管理人员予以纠正；(四)提议召开临时股东会会议，在董事会不履行本法规定的召集和主持股东会会议职责时召集和主持股东会会议；(五)向股东会会议提出提案；(六)依照本法第一百八十九条的规定，对董事、高级管理人员提起诉讼；(七)公司章程规定的其他职权。第七十九条：监事可以列席董事会会议，并对董事会决议事项提出质询或者建议；监事会发现公司经营情况异常，可以进行调查，必要时可以聘请会计师事务所等协助其工作，费用由公司承担。第八十条：监事会可以要求董事、高级管理人员提交执行职务的报告。",
+        "章程依据": "《中华人民共和国公司法》（2023 年修订）第七十六条至第八十一条；来源：https://fgk.chinatax.gov.cn/zcfgk/c100009/c5233383/content.html。**公司章程撤销前最后一版的监事会章节条款未获取到**（PDF 直抓受限），按模型 v0.13 约定以《公司法》条文作法定底线并记待补",
+        "任期规定": "《公司法》（2023 年修订）第七十七条：监事的任期每届为三年；监事任期届满，连选可以连任",
+        "撤销日期": "2025-10-29",
+        "数据来源说明": "航发科技第八届监事会设监事会主席 1 人、股东代表监事 1 人、职工代表监事 1 人，共 3 名监事；本届监事全部于 2025-10-29 随监事会撤销而离任（公司依 2023 年修订《公司法》以董事会审计委员会行使监事会职权）；届次、监事类型与任期起止据公开披露的历届监事会成员表；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml；撤销依据见同公司 GOVERNANCE_REFORM 类事项"
+      }
+    },
+    {
+      "instanceKey": "pos-hfdl-xiafengchun-sup-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "夏逢春·航发动力·监事会主席",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFDL-PS-XIAFENGCHUN-SUPERVISOR_CHAIRMAN-2024-04",
+        "任职名称": "监事会主席",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2024-04-29",
+        "任职结束日期": "2025-09-19",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "夏逢春于 2024-04-29 起任航发动力监事会主席，至 2025-09-19 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml"
+      }
+    },
+    {
+      "instanceKey": "pos-hfdl-wanglutang-sup",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "王录堂·航发动力·非职工监事",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFDL-PS-WANGLUTANG-SUPERVISOR-2024-04",
+        "任职名称": "非职工监事",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2024-04-29",
+        "任职结束日期": "2025-09-19",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "王录堂于 2024-04-29 起任航发动力非职工监事，至 2025-09-19 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml"
+      }
+    },
+    {
+      "instanceKey": "pos-hfdl-tanghongwei-sup",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "唐宏伟·航发动力·职工监事",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFDL-PS-TANGHONGWEI-SUPERVISOR-2024-04",
+        "任职名称": "职工监事",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2024-04-29",
+        "任职结束日期": "2025-09-19",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "唐宏伟于 2024-04-29 起任航发动力职工监事，至 2025-09-19 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-hanshupeng-sup-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "韩曙鹏·航发控制·监事会主席",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKZ-PS-HANSHUPENG-SUPERVISOR_CHAIRMAN-2021-11",
+        "任职名称": "监事会主席",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2021-11-12",
+        "任职结束日期": "2024-05-24",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "韩曙鹏于 2021-11-12 起任航发控制监事会主席，至 2024-05-24 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；监事会主席席位本届先后由韩曙鹏（2021-11-12 至 2024-05-24）、夏逢春（2024-05-24 至 2025-10-28）担任，本条为第一段任期；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-xiafengchun-sup-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "夏逢春·航发控制·监事会主席",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKZ-PS-XIAFENGCHUN-SUPERVISOR_CHAIRMAN-2024-05",
+        "任职名称": "监事会主席",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2024-05-24",
+        "任职结束日期": "2025-10-28",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "夏逢春于 2024-05-24 起任航发控制监事会主席，至 2025-10-28 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；监事会主席席位本届先后由韩曙鹏、夏逢春担任，本条为第二段任期；夏逢春此前为航发控制董事（2021-11-12 至 2024-04-22），改任监事会主席；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-wanglutang-sup",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "王录堂·航发控制·股东代表监事",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKZ-PS-WANGLUTANG-SUPERVISOR-2021-11",
+        "任职名称": "股东代表监事",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2021-11-12",
+        "任职结束日期": "2025-10-28",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "王录堂于 2021-11-12 起任航发控制股东代表监事，至 2025-10-28 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-limingxian-sup",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "李明贤·航发控制·职工监事",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKZ-PS-LIMINGXIAN-SUPERVISOR-2021-11",
+        "任职名称": "职工监事",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2021-11-12",
+        "任职结束日期": "2023-02-15",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "李明贤于 2021-11-12 起任航发控制职工监事，至 2023-02-15 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；职工代表监事席位本届先后由李明贤（2021-11-12 至 2023-02-15）、王海荣（2023-02-15 至 2024-07-07）、李荣华（2024-07-07 至 2025-10-28）担任——同一席位三段任期，席位级属性只录一次，任期级属性分属三条记录；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-wanghairong-sup",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "王海荣·航发控制·职工监事",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKZ-PS-WANGHAIRONG-SUPERVISOR-2023-02",
+        "任职名称": "职工监事",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2023-02-15",
+        "任职结束日期": "2024-07-07",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "王海荣于 2023-02-15 起任航发控制职工监事，至 2024-07-07 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；职工代表监事席位本届先后由李明贤、王海荣、李荣华担任，本条为第二段任期；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkz-lironghua-sup",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "李荣华·航发控制·职工代表监事",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKZ-PS-LIRONGHUA-SUPERVISOR-2024-07",
+        "任职名称": "职工代表监事",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2024-07-07",
+        "任职结束日期": "2025-10-28",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "李荣华于 2024-07-07 起任航发控制职工代表监事，至 2025-10-28 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；职工代表监事席位本届先后由李明贤、王海荣、李荣华担任，本条为第三段任期（职工代表大会补选）；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkj-wanglutang-sup-chairman",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "王录堂·航发科技·监事会主席",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKJ-PS-WANGLUTANG-SUPERVISOR_CHAIRMAN-2024-07",
+        "任职名称": "监事会主席",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2024-07-18",
+        "任职结束日期": "2025-10-29",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "王录堂于 2024-07-18 起任航发科技监事会主席，至 2025-10-29 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml；免职依据《关于取消监事会并修订公司章程及相关议事规则的公告》（编号 2025-025，2025-08-30 披露）：https://www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2025-08-30/600391_20250830_WK1T.pdf"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkj-lintianyu-sup",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "林天宇·航发科技·监事",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKJ-PS-LINTIANYU-SUPERVISOR-2024-07",
+        "任职名称": "监事",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2024-07-18",
+        "任职结束日期": "2025-10-29",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "林天宇于 2024-07-18 起任航发科技监事，至 2025-10-29 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml；免职依据《关于取消监事会并修订公司章程及相关议事规则的公告》（编号 2025-025，2025-08-30 披露）：https://www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2025-08-30/600391_20250830_WK1T.pdf"
+      }
+    },
+    {
+      "instanceKey": "pos-hfkj-shiyanfang-sup",
+      "objectTypeRef": "OBJ-INV-POSITION",
+      "displayName": "时艳芳·航发科技·职工代表监事",
+      "propertyValues": {
+        "记录标识": "POS-CO-HFKJ-PS-SHIYANFANG-SUPERVISOR-2024-08",
+        "任职名称": "职工代表监事",
+        "产生方式": "ELECTED",
+        "任职开始日期": "2024-08-17",
+        "任职结束日期": "2025-10-29",
+        "任职状态": "LEFT",
+        "是否法定代表人": "NO",
+        "数据来源说明": "时艳芳于 2024-08-17 起任航发科技职工代表监事，至 2025-10-29 止；产生方式为选举（股东代表监事与监事会主席由股东会选举、职工代表监事由职工代表大会民主选举）；是否法定代表人记 NO——章程规定法定代表人为董事长，且《公司法》规定董事、高级管理人员不得兼任监事；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml"
+      }
+    },
+    {
+      "instanceKey": "ps-xiafengchun",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "夏逢春",
+      "propertyValues": {
+        "记录标识": "PS-XIAFENGCHUN",
+        "姓名": "夏逢春",
+        "公开简介": "航发动力第十一届监事会主席（2024-04-29 至 2025-09-19）；航发控制第九届监事会主席（2024-05-24 至 2025-10-28）；此前任航发控制董事（2021-11-12 至 2024-04-22）、副总经理",
+        "数据来源说明": "据各公司公开披露的历届监事会成员表整理；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml；https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "ps-wanglutang",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "王录堂",
+      "propertyValues": {
+        "记录标识": "PS-WANGLUTANG",
+        "姓名": "王录堂",
+        "公开简介": "航发科技第八届监事会主席（2024-07-18 至 2025-10-29）；航发动力第十一届非职工监事（2024-04-29 至 2025-09-19）；航发控制第九届股东代表监事（2021-11-12 至 2025-10-28）；此前任航发科技第七届监事（2024-05-10 至 2024-07-17）——三家公司交叉任职",
+        "数据来源说明": "据各公司公开披露的历届监事会成员表整理；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml；https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml；https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "ps-tanghongwei",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "唐宏伟",
+      "propertyValues": {
+        "记录标识": "PS-TANGHONGWEI",
+        "姓名": "唐宏伟",
+        "公开简介": "航发动力第十一届职工监事（2024-04-29 至 2025-09-19）；此前任第十届职工监事（2023-11-10 至 2024-04-28）",
+        "数据来源说明": "据各公司公开披露的历届监事会成员表整理；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml"
+      }
+    },
+    {
+      "instanceKey": "ps-hanshupeng",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "韩曙鹏",
+      "propertyValues": {
+        "记录标识": "PS-HANSHUPENG",
+        "姓名": "韩曙鹏",
+        "公开简介": "航发控制第九届监事会主席（2021-11-12 至 2024-05-24）；此前任第八届监事会主席（2019-11-15 至 2021-11-11）、航发控制董事（2018-11-14 至 2019-04-22）",
+        "数据来源说明": "据各公司公开披露的历届监事会成员表整理；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "ps-limingxian",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "李明贤",
+      "propertyValues": {
+        "记录标识": "PS-LIMINGXIAN",
+        "姓名": "李明贤",
+        "公开简介": "航发控制第九届职工监事（2021-11-12 至 2023-02-15）；此前任第八届职工代表监事（2019-11-15 至 2021-11-11）",
+        "数据来源说明": "据各公司公开披露的历届监事会成员表整理；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "ps-wanghairong",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "王海荣",
+      "propertyValues": {
+        "记录标识": "PS-WANGHAIRONG",
+        "姓名": "王海荣",
+        "公开简介": "航发控制第九届职工监事（2023-02-15 至 2024-07-07）",
+        "数据来源说明": "据各公司公开披露的历届监事会成员表整理；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "ps-lironghua",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "李荣华",
+      "propertyValues": {
+        "记录标识": "PS-LIRONGHUA",
+        "姓名": "李荣华",
+        "公开简介": "航发控制第九届职工代表监事（2024-07-07 至 2025-10-28），由职工代表大会补选",
+        "数据来源说明": "据各公司公开披露的历届监事会成员表整理；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml"
+      }
+    },
+    {
+      "instanceKey": "ps-lintianyu",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "林天宇",
+      "propertyValues": {
+        "记录标识": "PS-LINTIANYU",
+        "姓名": "林天宇",
+        "公开简介": "航发科技第八届监事（2024-07-18 至 2025-10-29）；此前任第七届监事（2022-03-14 至 2024-07-17）",
+        "数据来源说明": "据各公司公开披露的历届监事会成员表整理；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml"
+      }
+    },
+    {
+      "instanceKey": "ps-shiyanfang",
+      "objectTypeRef": "OBJ-INV-NATURAL_PERSON",
+      "displayName": "时艳芳",
+      "propertyValues": {
+        "记录标识": "PS-SHIYANFANG",
+        "姓名": "时艳芳",
+        "公开简介": "航发科技第八届职工代表监事（2024-08-17 至 2025-10-29）；2025-11-18 起改任航发科技职工代表董事——监事会撤销后由监事转任董事；此前任第七届职工代表监事（2023-10-30 至 2024-08-17）",
+        "数据来源说明": "据各公司公开披露的历届监事会成员表整理；来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml"
+      }
+    },
+    {
+      "instanceKey": "ev-hfdl-governance-2025",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "航发动力取消监事会",
+      "propertyValues": {
+        "记录标识": "EV-CO-HFDL-2025-09-19-01",
+        "标题": "航发动力股东会审议通过取消监事会并修订公司章程",
+        "事项类型": "GOVERNANCE_REFORM",
+        "发生日期": "2025-09-19",
+        "事项摘要": "公司依 2023 年修订《公司法》《上市公司章程指引（2025 年修订）》《上市公司股东会规则（2025 年修订）》及中国证监会《关于新〈公司法〉配套制度规则实施相关过渡期安排》，不再设置监事会，监事会职权由董事会审计委员会行使；第十一届监事会成员（夏逢春、王录堂、唐宏伟）随之解任。经 2025 年第二次临时股东会审议通过后生效的《公司章程》目录已无监事会章节。",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "数据来源说明": "来源：https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2025-08-28/600893_20250828_IWI3.pdf；https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600893.phtml"
+      }
+    },
+    {
+      "instanceKey": "ev-hfkz-governance-2025",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "航发控制取消监事会",
+      "propertyValues": {
+        "记录标识": "EV-CO-HFKZ-2025-10-28-01",
+        "标题": "航发控制股东会审议通过取消监事会并修订公司章程",
+        "事项类型": "GOVERNANCE_REFORM",
+        "发生日期": "2025-10-28",
+        "事项摘要": "公司依 2023 年修订《公司法》及相关配套规则不再设置监事会，监事会职权由董事会审计委员会行使；第九届监事会成员（夏逢春、王录堂、李荣华）随之解任。工商登记于 2025-12-08 完成高级管理人员备案变更，监事从备案名单中消失。",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "数据来源说明": "来源：https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/000738.phtml；https://www.qibook.com/company-wiki-s/zhongguohangfadonglikongzhigufenyouxiangongsi-60917c42.html"
+      }
+    },
+    {
+      "instanceKey": "ev-hfkj-governance-2025",
+      "objectTypeRef": "OBJ-INV-COMPANY_EVENT",
+      "displayName": "航发科技取消监事会",
+      "propertyValues": {
+        "记录标识": "EV-CO-HFKJ-2025-10-29-01",
+        "标题": "航发科技股东会审议通过取消监事会并修订公司章程",
+        "事项类型": "GOVERNANCE_REFORM",
+        "发生日期": "2025-10-29",
+        "事项摘要": "公司于 2025-08-29 召开第八届董事会第十三次会议、第八届监事会第七次会议审议通过《关于审议〈取消监事会及修订《公司章程》及相关治理制度〉的议案》，2025-10-29 经第二次临时股东大会审议通过：不再设置监事会，监事会职权由董事会审计委员会行使，同时免去王录堂、林天宇的监事职务，《监事会议事规则》等监事会相关制度相应废止；职工代表监事时艳芳同批离任，2025-11-18 起改任职工代表董事。",
+        "事项状态": "DISCLOSED",
+        "影响方向": "NEUTRAL",
+        "数据来源说明": "来源：https://www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2025-08-30/600391_20250830_WK1T.pdf；https://money.finance.sina.com.cn/corp/go.php/vCI_CorpManager/stockid/600391.phtml"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc",
+      "targetKey": "hld-hfdl-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfdl-aecc",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc",
+      "targetKey": "hld-hfkz-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfkz-aecc",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc-nf",
+      "targetKey": "hld-hfkz-nf"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfkz-nf",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc-zc",
+      "targetKey": "hld-hfkz-zc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfkz-zc",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc-cd",
+      "targetKey": "hld-hfkj-cd"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-hfkj-cd",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R022",
+      "sourceKey": "co-aecc",
+      "targetKey": "hld-cd-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R001",
+      "sourceKey": "hld-cd-aecc",
+      "targetKey": "co-aecc-cd"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "og-sasac",
+      "targetKey": "co-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc",
+      "targetKey": "co-aecc-cd"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc-cd",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R002",
+      "sourceKey": "co-aecc",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-muxin",
+      "targetKey": "pos-hfdl-muxin-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-liuhao",
+      "targetKey": "pos-hfkz-liuhao-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-liuhao",
+      "targetKey": "pos-hfkz-liuhao-gm"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-zhangsheng",
+      "targetKey": "pos-hfkj-zhangsheng-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-zhangsheng",
+      "targetKey": "pos-hfkj-zhangsheng-gm"
+    },
+    {
+      "relationTypeRef": "REL-INV-R004",
+      "sourceKey": "co-hfdl",
+      "targetKey": "sec-600893"
+    },
+    {
+      "relationTypeRef": "REL-INV-R004",
+      "sourceKey": "co-hfkz",
+      "targetKey": "sec-000738"
+    },
+    {
+      "relationTypeRef": "REL-INV-R004",
+      "sourceKey": "co-hfkj",
+      "targetKey": "sec-600391"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfdl",
+      "targetKey": "seg-hfdl-aero"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfdl",
+      "targetKey": "seg-hfdl-export"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfdl",
+      "targetKey": "seg-hfdl-other"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkz",
+      "targetKey": "seg-hfkz-ctrl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkz",
+      "targetKey": "seg-hfkz-intl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkz",
+      "targetKey": "seg-hfkz-deriv"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkj",
+      "targetKey": "seg-hfkj-dom"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkj",
+      "targetKey": "seg-hfkj-expo"
+    },
+    {
+      "relationTypeRef": "REL-INV-R005",
+      "sourceKey": "co-hfkj",
+      "targetKey": "seg-hfkj-civi"
+    },
+    {
+      "relationTypeRef": "REL-INV-R006",
+      "sourceKey": "seg-hfkj-dom",
+      "targetKey": "prd-jiak"
+    },
+    {
+      "relationTypeRef": "REL-INV-R006",
+      "sourceKey": "seg-hfkj-dom",
+      "targetKey": "prd-yepan"
+    },
+    {
+      "relationTypeRef": "REL-INV-R006",
+      "sourceKey": "seg-hfkj-dom",
+      "targetKey": "prd-yepian"
+    },
+    {
+      "relationTypeRef": "REL-INV-R007",
+      "sourceKey": "co-hfdl",
+      "targetKey": "ind-857421"
+    },
+    {
+      "relationTypeRef": "REL-INV-R007",
+      "sourceKey": "co-hfkz",
+      "targetKey": "ind-857421"
+    },
+    {
+      "relationTypeRef": "REL-INV-R007",
+      "sourceKey": "co-hfkj",
+      "targetKey": "ind-857421"
+    },
+    {
+      "relationTypeRef": "REL-INV-R008",
+      "sourceKey": "ind-801740",
+      "targetKey": "ind-801742"
+    },
+    {
+      "relationTypeRef": "REL-INV-R008",
+      "sourceKey": "ind-801742",
+      "targetKey": "ind-857421"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfdl",
+      "targetKey": "fin-hfdl-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfdl",
+      "targetKey": "fin-hfdl-2025"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfkz",
+      "targetKey": "fin-hfkz-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfkz",
+      "targetKey": "fin-hfkz-2025"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfkj",
+      "targetKey": "fin-hfkj-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R012",
+      "sourceKey": "co-hfkj",
+      "targetKey": "fin-hfkj-2025"
+    },
+    {
+      "relationTypeRef": "REL-INV-R014",
+      "sourceKey": "co-hfdl",
+      "targetKey": "div-hfdl-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R014",
+      "sourceKey": "co-hfkz",
+      "targetKey": "div-hfkz-2024"
+    },
+    {
+      "relationTypeRef": "REL-INV-R016",
+      "sourceKey": "mkt-600893-20261207",
+      "targetKey": "sec-600893"
+    },
+    {
+      "relationTypeRef": "REL-INV-R016",
+      "sourceKey": "mkt-000738-20261207",
+      "targetKey": "sec-000738"
+    },
+    {
+      "relationTypeRef": "REL-INV-R016",
+      "sourceKey": "mkt-600391-20261207",
+      "targetKey": "sec-600391"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-hfdl-guidance-2026",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-hfkj-guidance-2026",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-aecc-control",
+      "targetKey": "og-sasac"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-aecc-control",
+      "targetKey": "co-aecc"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfdl-2026-np",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfdl-2026-eps",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfdl-2026-rev",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfkz-2026-np",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfkz-2026-eps",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfkj-2026-np",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R015",
+      "sourceKey": "fc-hfkj-2026-eps",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R014",
+      "sourceKey": "co-hfkz",
+      "targetKey": "div-hfkz-2025"
+    },
+    {
+      "relationTypeRef": "REL-INV-R014",
+      "sourceKey": "co-hfdl",
+      "targetKey": "div-hfdl-2025"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-hfkz-guidance-2026",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfdl-muxin-chairman",
+      "targetKey": "post-hfdl-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfdl-chairman",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkz-liuhao-chairman",
+      "targetKey": "post-hfkz-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkz-chairman",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkz-liuhao-gm",
+      "targetKey": "post-hfkz-gm"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkz-gm",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkj-zhangsheng-chairman",
+      "targetKey": "post-hfkj-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkj-chairman",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkj-zhangsheng-gm",
+      "targetKey": "post-hfkj-gm"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkj-gm",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfdl-sup-chairman",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfdl-sup",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfdl-sup-2",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkz-sup-chairman",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkz-sup",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkz-sup-2",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkj-sup-chairman",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkj-sup",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R003",
+      "sourceKey": "post-hfkj-sup-2",
+      "targetKey": "co-hfkj"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfdl-xiafengchun-sup-chairman",
+      "targetKey": "post-hfdl-sup-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-xiafengchun",
+      "targetKey": "pos-hfdl-xiafengchun-sup-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfdl-wanglutang-sup",
+      "targetKey": "post-hfdl-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-wanglutang",
+      "targetKey": "pos-hfdl-wanglutang-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfdl-tanghongwei-sup",
+      "targetKey": "post-hfdl-sup-2"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-tanghongwei",
+      "targetKey": "pos-hfdl-tanghongwei-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkz-hanshupeng-sup-chairman",
+      "targetKey": "post-hfkz-sup-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-hanshupeng",
+      "targetKey": "pos-hfkz-hanshupeng-sup-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkz-xiafengchun-sup-chairman",
+      "targetKey": "post-hfkz-sup-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-xiafengchun",
+      "targetKey": "pos-hfkz-xiafengchun-sup-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkz-wanglutang-sup",
+      "targetKey": "post-hfkz-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-wanglutang",
+      "targetKey": "pos-hfkz-wanglutang-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkz-limingxian-sup",
+      "targetKey": "post-hfkz-sup-2"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-limingxian",
+      "targetKey": "pos-hfkz-limingxian-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkz-wanghairong-sup",
+      "targetKey": "post-hfkz-sup-2"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-wanghairong",
+      "targetKey": "pos-hfkz-wanghairong-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkz-lironghua-sup",
+      "targetKey": "post-hfkz-sup-2"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-lironghua",
+      "targetKey": "pos-hfkz-lironghua-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkj-wanglutang-sup-chairman",
+      "targetKey": "post-hfkj-sup-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-wanglutang",
+      "targetKey": "pos-hfkj-wanglutang-sup-chairman"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkj-lintianyu-sup",
+      "targetKey": "post-hfkj-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-lintianyu",
+      "targetKey": "pos-hfkj-lintianyu-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R023",
+      "sourceKey": "pos-hfkj-shiyanfang-sup",
+      "targetKey": "post-hfkj-sup-2"
+    },
+    {
+      "relationTypeRef": "REL-INV-R021",
+      "sourceKey": "ps-shiyanfang",
+      "targetKey": "pos-hfkj-shiyanfang-sup"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-hfdl-governance-2025",
+      "targetKey": "co-hfdl"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-hfkz-governance-2025",
+      "targetKey": "co-hfkz"
+    },
+    {
+      "relationTypeRef": "REL-INV-R017",
+      "sourceKey": "ev-hfkj-governance-2025",
+      "targetKey": "co-hfkj"
+    }
+  ]
+}

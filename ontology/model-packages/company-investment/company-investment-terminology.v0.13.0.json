@@ -1,0 +1,1190 @@
+{
+  "schemaVersion": 1,
+  "revision": 196,
+  "terms": [
+    {
+      "id": "TM-e78ce0e2-b29a-452b-9ea4-e8192325d7fd",
+      "name": "主体",
+      "definition": "可参与持股、控制、任职等业务联系的法人或自然人；抽象概念，含公司、自然人、机构三种子类型，本身不直接实例化",
+      "aliases": [
+        "业务主体",
+        "参与方"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-3274cd3c-3768-49fe-b522-3c7861bbd778",
+      "name": "公司",
+      "definition": "法律意义上的企业法人，通过登记编号区分；不包括品牌、集团合并口径和上市证券",
+      "aliases": [
+        "企业"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-826ea801-1e90-46b8-8f1c-0ab3e5f49124",
+      "name": "自然人",
+      "definition": "真实的个人，以股东、董事、监事、高管身份参与关系；同名不同人是不同实例",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-f134548b-10c2-4248-bc48-3d186b534f45",
+      "name": "机构",
+      "definition": "非公司制的持股或管理主体：政府机关、事业单位、基金产品、合伙企业、社会团体；通过登记标识区分，无登记标识用自编码 OG-机构类型代码-名称缩写",
+      "aliases": [
+        "非公司主体"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-511e56d3-828a-4c82-83a2-542784a0bf7f",
+      "name": "证券",
+      "definition": "公司在某一交易所上市交易的一只证券；一家公司可有多只证券（A+H）",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-1b4c17f3-8d68-4718-ba6e-806e758e9cf2",
+      "vocabularyIds": [],
+      "name": "岗位",
+      "definition": "公司在治理结构中设立的一个席位或职务；抽象类型，不直接创建实例，由四个治理层级子类型承接；承载席位级属性（职务名称、职务类别、职责说明、职数、规定产生方式、章程依据、任期规定、撤销日期）；与\"谁在担任\"无关——岗位存在、无在任任职记录且无撤销日期即为空缺；有撤销日期则为已撤销（两者必须能区分）",
+      "aliases": [
+        "职位",
+        "席位",
+        "职务"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-26591801-bc39-4767-a51a-35d0bf80d558",
+      "vocabularyIds": [],
+      "name": "董事席位",
+      "definition": "岗位的子类型（决策层）：公司董事会中的一个席位，含董事长、副董事长、董事、独立董事；专属属性为董事会届次",
+      "aliases": [
+        "董事岗位",
+        "董事会席位"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-632af116-07d0-47e0-a594-ff92b30c6757",
+      "vocabularyIds": [],
+      "name": "监事席位",
+      "definition": "岗位的子类型（监督层）：公司监事会中的一个席位，含监事会主席、股东代表监事、职工代表监事、外部监事；专属属性为监事会届次与监事类型。已撤销的监事会保留实例并填\"撤销日期\"，不删实例——撤销本身是治理结构变化的分析对象；2023 年修订《公司法》允许以审计委员会替代监事会，本体建模的三家公司均已在 2025 年完成撤销",
+      "aliases": [
+        "监事岗位",
+        "监事会席位"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-e2b023b7-ecf8-43e0-8552-d06b96fa80aa",
+      "vocabularyIds": [],
+      "name": "管理岗位",
+      "definition": "岗位的子类型（经营层）：总经理、副总经理、财务负责人、董事会秘书等经营管理层职务；专属属性为法定必设",
+      "aliases": [
+        "高管岗位",
+        "经理层岗位"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-2c66a3f2-e27f-4c9a-b300-e76b6e9a61dd",
+      "vocabularyIds": [],
+      "name": "技术岗位",
+      "definition": "岗位的子类型（专业层）：公司认定的核心技术人员岗位；专属属性为核心技术领域",
+      "aliases": [
+        "核心技术岗位"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-bacbe60b-5341-4c9f-8e67-7234c17b297f",
+      "vocabularyIds": [],
+      "name": "任职记录",
+      "definition": "某自然人在某岗位的一段任期，含已离任记录；只承载任期级属性（任职名称、产生方式、任职开始/结束日期、任职状态、是否法定代表人）；席位级属性在岗位对象上；类型代码仍为 OBJ-INV-POSITION，标识格式不变；辨析：任职记录是持续状态（在任/离任，保留历史任期）；高管变动公告是事件（公司事项 MANAGEMENT_CHANGE），一次公告可产生或结束任职记录",
+      "aliases": [
+        "任职",
+        "任期",
+        "职务任期"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-f6de5ec5-3f7c-47b4-8bef-c5855e4d5677",
+      "name": "持股记录",
+      "definition": "某主体在某观察日对某公司直接持股的一个事实；比例、股数与观察日是对象属性，比例与股数按披露口径各记各的、不交叉反算；间接持股沿图查询不建记录",
+      "aliases": [
+        "持股明细",
+        "股东持股"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-d46d183e-607a-48c6-a0ef-c1ed4c512526",
+      "name": "行业",
+      "definition": "某套分类标准下的一个行业分类节点，有层级和上下级；不包括主题概念\"赛道\"；辨析：板块是公司内部划分，挂在公司下；行业是市场级分类，公司通过\"属于\"关系挂入",
+      "aliases": [
+        "行业节点"
+      ],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-245c25f8-5ed8-4fb9-8741-c7aeca386fe4",
+      "name": "业务板块",
+      "definition": "公司内可单独描述、有独立收入来源的一块业务；不是行业，用\"包含\"关系连接；辨析：板块是公司内部划分，挂在公司下；行业是市场级分类，公司通过\"属于\"关系挂入",
+      "aliases": [
+        "分部",
+        "业务分部"
+      ],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-d245c7cf-8249-474a-8f84-a0ca23945724",
+      "name": "产品",
+      "definition": "可对外销售、有独立名称的商品、服务或方案；不包括尚无名称的在研管线",
+      "aliases": [],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-937c42b9-dbda-4e8e-917a-a1e3d4f4b765",
+      "name": "财务数据",
+      "definition": "公司在明确报告期间、范围、币种、单位、版本下的一组报表数据",
+      "aliases": [
+        "报表数据"
+      ],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-9d67894c-b004-4e1d-b9d3-0102b20286bf",
+      "name": "经营数据",
+      "definition": "公司报表之外的业务量数据（销量、产能、门店数、用户数等），带统计期间与口径",
+      "aliases": [
+        "经营指标数据"
+      ],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-dba018db-94a9-4376-8fd5-a6f4926abdda",
+      "name": "分红记录",
+      "definition": "公司一次利润分配方案（现金分红、送转）；不包括回购",
+      "aliases": [
+        "利润分配"
+      ],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-f84b0579-adc9-4c0f-9b54-7d9e6c81981c",
+      "name": "盈利预测",
+      "definition": "机构对公司某年度某经营指标在某发布日期给出的预测，同一机构多次发布各存一条；金额类指标填\"预测金额\"（亿元），EPS 填\"预测每股收益\"（元/股）；一致预期作为一种特殊预测机构；不包括公司自己发布的业绩指引；辨析：前者是机构预测（盈利预测对象）；后者是公司自己的表态（记入公司事项，GUIDANCE）",
+      "aliases": [
+        "业绩预测"
+      ],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-a23a975d-1fb0-492e-b647-3843cfa4efe9",
+      "name": "市场数据",
+      "definition": "一只证券在某一交易日的行情与估值快照；不包括高频序列",
+      "aliases": [
+        "行情数据"
+      ],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-7b591cd3-a604-486d-b86b-3be5f91ec912",
+      "name": "公司事项",
+      "definition": "发生在某主体身上、有日期、可引用的具体事情；不包括宏观事件和政策发布；辨析：有具体主体发生的记公司事项；市场级、行业级的不记（宏观事件本轮延后）",
+      "aliases": [
+        "事项"
+      ],
+      "domainIds": [
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-285cb0f2-d45a-458b-848d-f5e7ab924e97",
+      "name": "宏观经济指标",
+      "definition": "某地区某宏观统计指标在某期间的官方或权威取值（GDP、CPI 等）；不包括机构预测",
+      "aliases": [
+        "宏观指标"
+      ],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-b150ae8b-a5c3-4af2-9d05-e7ffc80adfb9",
+      "name": "行业指标",
+      "definition": "某行业某量化指标在某期间的取值（产量、价格指数等）；不包括单个公司数据",
+      "aliases": [],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-2d53e418-6a53-42b7-b9b4-4793378ea015",
+      "name": "政策法规",
+      "definition": "有权机关发布、对行业或公司产生影响的政策或法规文件；不包括媒体解读",
+      "aliases": [
+        "政策"
+      ],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-f5868327-68e1-4c92-9532-d456d2cdb5ea",
+      "name": "持股",
+      "definition": "该持股记录所代表的股权关系存在于该公司，一条持股记录必属一家公司；辨析：持股是股权事实（v0.6 起由持股记录承载比例与时点）；控制是认定结论，独立成边；实际控制人是穿透后的最终控制人（认定靠规则，公司上的\"实际控制人性质\"是认定结果的标签）",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-567d6e6f-8777-4ead-8d0d-e8c1a4f90a82",
+      "name": "持有",
+      "definition": "公开披露或登记文件显示该主体在该观察日直接持有该股权；一条持股记录由且仅由一个股东持有；间接持股不建记录",
+      "aliases": [
+        "持有股权"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-19cd54a1-7704-43bf-bf45-abdb736d1d28",
+      "name": "控制",
+      "definition": "经业务认定（表决权、协议或规则判定）主体对公司形成支配；持股存在不等于控制；认定依据过渡期记 CONTROL 类公司事项，并在两端主体/公司数据来源说明中回指；辨析：持股是股权事实（v0.6 起由持股记录承载比例与时点）；控制是认定结论，独立成边；实际控制人是穿透后的最终控制人（认定靠规则，公司上的\"实际控制人性质\"是认定结果的标签）",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-a1f5426a-179a-4945-bb31-d6508582c57c",
+      "vocabularyIds": [],
+      "name": "设立于",
+      "definition": "该岗位（席位）在该公司设立，一个岗位必属一家公司；岗位为抽象类型，由四个层级子类型的实例参与",
+      "aliases": [
+        "任职于（旧名",
+        "v0.12 起改）"
+      ],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-fb64eac6-f07a-407b-bd50-835687c44baf",
+      "vocabularyIds": [],
+      "name": "就任于",
+      "definition": "该任职记录所代表的那段任期发生在目标岗位上，一条任职记录必属一个岗位；岗位可以没有任何任职记录——这正是\"岗位空缺\"的表达方式，不是数据缺失",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-53b76f82-c828-488d-b00b-8f17b9467e88",
+      "name": "担任",
+      "definition": "公开披露该人担任该职务（董事、监事、高管或核心技术人员）；一条任职记录由且仅由一人担任；离任改状态、保留历史，不删边",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-6f0416fb-ae4a-4ffa-bec4-e64bb280e123",
+      "name": "发行",
+      "definition": "证券由该公司公开发行并上市，一只证券只归属一家公司",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-645e8fb2-d412-4e96-8159-89f990be8d04",
+      "name": "包含",
+      "definition": "业务板块是公司业务的可识别组成部分（组合关系）",
+      "aliases": [],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-a5c43518-11c4-4433-8f59-d2b1ec4bf940",
+      "name": "提供",
+      "definition": "产品由该业务板块生产或交付",
+      "aliases": [],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-c931c6f2-2339-43e6-be6c-a024a483d2a2",
+      "name": "属于",
+      "definition": "按某分类标准，公司主营业务归入该行业节点；可多标准并存多条边；辨析：\"属于\"连公司到行业；\"细分\"连行业到行业，两者不可混用",
+      "aliases": [
+        "归入"
+      ],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-40e07e4f-4c51-40d4-bc13-47ac3d12743a",
+      "name": "细分",
+      "definition": "两个行业节点属同一分类标准，且前者是后者的直接上级；禁自引与环路；辨析：\"属于\"连公司到行业；\"细分\"连行业到行业，两者不可混用",
+      "aliases": [
+        "上级细分"
+      ],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-abdf4bf3-8ce3-47f1-b046-24af6a6cea35",
+      "name": "销售给",
+      "definition": "依披露方信息，公司向另一公司销售商品或服务（客户关系）；不存镜像",
+      "aliases": [
+        "供应"
+      ],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-ea5aa5c9-65da-4ae3-af77-34bfd46a44ce",
+      "name": "采购自",
+      "definition": "依披露方信息，公司向另一公司采购商品或服务（供应商关系）；不存镜像",
+      "aliases": [],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-565392ef-56f3-4d07-b4ec-a9f1cf37b17b",
+      "name": "竞争",
+      "definition": "双方在同类产品或服务市场直接竞争；语义对称，只存一条边",
+      "aliases": [],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-031ebdef-9c7b-4a21-8a0b-0a84906aee32",
+      "name": "披露",
+      "definition": "该组财务数据是该公司对应期间、范围与版本的报表数据",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-a9a4d6e8-50b5-42ed-ac2d-257ecf3086ea",
+      "name": "产生",
+      "definition": "该经营数据是该公司明确期间与口径下的业务量",
+      "aliases": [
+        "记录"
+      ],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-8a91c048-5cc5-4de6-a09d-74f782021ab2",
+      "name": "分配",
+      "definition": "该分红方案是公司对股东实施的利润分配",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-dc3e0ee9-3413-48f1-863e-39c02d4a88a5",
+      "name": "预测",
+      "definition": "该盈利预测针对该公司的经营成果",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-0de8bc42-c7ef-4ddd-be2a-81a6c98a4bb2",
+      "name": "衡量",
+      "definition": "该市场数据是该证券在该交易日的行情快照",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-302d928b-a1ff-414d-b40a-37cdef566f50",
+      "name": "发生于",
+      "definition": "该事项直接涉及该主体；一项事项可涉及多个主体",
+      "aliases": [
+        "涉及"
+      ],
+      "domainIds": [
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-e4c05370-676a-409c-a184-c340cb78a104",
+      "name": "度量",
+      "definition": "该行业指标度量该行业的整体状况",
+      "aliases": [],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-aecacec7-9cf5-4da4-a0d3-4c5b62e0167e",
+      "name": "作用于",
+      "definition": "政策对目标行业整体的供需、格局或准入产生影响",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-f1c13f27-27f0-4be2-b3ff-68d4a1078316",
+      "name": "影响",
+      "definition": "政策直接影响具体公司（名单、资质、补贴、处罚依据）；行业普适政策用\"作用于\"",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-e8e1a0a1-c5bc-4fd0-bf89-7e154a125e1c",
+      "name": "归母净利润",
+      "definition": "归属于母公司股东的净利润",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-f48016e2-ad03-4dab-876f-45cc620fd03e",
+      "name": "扣非归母净利润",
+      "definition": "扣除非经常性损益后的归母净利润",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-84da6d29-cd33-4733-935e-ad7ba22e873d",
+      "name": "有息负债",
+      "definition": "需支付利息的债务合计（短期借款、长期借款、应付债券等），统计范围以数据源为准并在统计口径中注明",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-1c023f9c-e397-4c0e-b2e9-7b7b914b4d65",
+      "name": "经营活动现金流净额",
+      "definition": "企业会计准则现金流量表口径",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-9e6bbd79-1000-4bfc-9fdc-979490053544",
+      "name": "投资活动现金流净额",
+      "definition": "同上",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-63899502-4eaa-4b7f-81cd-3330c4cf7de3",
+      "name": "筹资活动现金流净额",
+      "definition": "同上",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-fbf6c71e-0e71-46b4-a4e6-70f954ff9e19",
+      "name": "基本每股收益",
+      "definition": "按披露口径，不自行计算",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-794d2938-3775-47f8-8b83-d6c9c328c16b",
+      "name": "审计意见类型",
+      "definition": "分五档：标准无保留、带强调事项段、保留、无法表示意见、否定；财务数据复核必填（非标意见是风险信号，分析前必须核对齐全）",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-06a4c654-0c39-4125-ad7f-b9795dd1565d",
+      "name": "合并口径",
+      "definition": "含控股子公司的合并报表范围",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-b186c4a1-c395-4821-bbdd-6126a159baba",
+      "name": "母公司口径",
+      "definition": "仅公司本部报表",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-a7694cb9-88ef-4c28-ae2c-2c57eef42eda",
+      "name": "首次披露",
+      "definition": "定期报告首发版本的数字",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-c51eacd5-8bae-41fe-8c35-8f5ab9a0faf0",
+      "name": "调整后",
+      "definition": "追溯调整、重述或更正后的数字；与首次披露并存为两条实例",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-fc3bc356-5daf-4d2b-bc0e-d1892d931262",
+      "name": "总股本",
+      "definition": "公司全部已发行股份",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-1a2f7668-e71a-4abb-a62f-0d7b474c9fd5",
+      "name": "流通股本",
+      "definition": "限售外的可交易股份，口径以数据源为准",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-44b1e7f0-13e5-4a0d-8d61-6d935fa61e02",
+      "name": "总市值",
+      "definition": "收盘价 × 总股本（多币种市场以当地口径为准）",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-6e651b1d-5b69-4a79-9955-544b36c479b0",
+      "name": "流通市值",
+      "definition": "收盘价 × 流通股本",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-30ef7110-c17d-40c3-aca3-19e4171b9857",
+      "name": "市盈率",
+      "definition": "市值 ÷ 净利润，按\"市盈率口径\"枚举区分静态/动态/TTM；同一证券横比须统一口径",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-5c70a6bf-1c4b-4e5a-81bd-08644748f7bb",
+      "vocabularyIds": [],
+      "name": "市盈率口径",
+      "definition": "市盈率的三种计算口径：静态（市值 ÷ 上年净利润）、动态（市值 ÷ 预测年化净利润）、TTM（市值 ÷ 滚动十二个月净利润）",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ]
+    },
+    {
+      "id": "TM-239a5dc8-a7c0-486e-bc02-841a3800bc21",
+      "name": "市净率",
+      "definition": "市值 ÷ 净资产；净资产为时点值，无静态/动态之分，数据源披露口径",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-b8e5e7e2-6156-459f-a83c-e68fc1c4e3ff",
+      "name": "股息率",
+      "definition": "默认近十二个月现金分红 ÷ 现价（TTM 口径），数据源披露口径",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-f99b788e-ad13-4e1c-84a0-664e6760d971",
+      "name": "换手率",
+      "definition": "成交量 ÷ 流通股本，数据源口径",
+      "aliases": [],
+      "domainIds": [
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-c833d043-4459-47cf-9cfb-ece82dc54b2e",
+      "vocabularyIds": [],
+      "name": "首要主体",
+      "definition": "一项事项涉及多主体时，记录标识所取的那个主体；按事项类型判定（处罚取被处罚方、并购取收购方、控制认定取控制方等）",
+      "aliases": [],
+      "domainIds": [
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ]
+    },
+    {
+      "id": "TM-04091379-0efb-46c3-a1ab-62b3af038886",
+      "vocabularyIds": [],
+      "name": "数据来源说明",
+      "definition": "全局属性：所有对象类型均带此文本属性，资料域延后期间人工记录出处，分析可选，故不列入各对象卡片与属性分级表；控制认定依据回指也写在此字段",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ]
+    },
+    {
+      "id": "TM-550131ad-a32d-45b6-b48b-9d1f3325dd32",
+      "name": "每股派息",
+      "definition": "税前每股现金分红",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-24acd853-926f-4be4-b302-e3ce1f1c70f9",
+      "name": "除权除息日",
+      "definition": "交易所确定的除权除息交易日",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-536a750c-03e5-4622-ae82-d89378606c47",
+      "name": "一致预期",
+      "definition": "多家机构预测的汇总值（如 Wind 一致预期、东财一致预期），作为一种特殊\"预测机构\"记录在盈利预测对象中；须同时填\"预测机构家数\"，否则跨源数值不可比",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-6800a2d5-97d1-44f2-babb-b30f18f20225",
+      "vocabularyIds": [],
+      "name": "职责说明",
+      "definition": "该职务的职权范围，摘自公司章程 / 总经理工作办法 / 董事会议事规则的条款要点，逐条保留序号；岗位已撤销时取撤销前最后一版章程并注明版本（现行章程里对应章节已被删除，按现行章程录会得到空值）；撤销前章程不可得时取《公司法》对应条文作法定底线并注明\"章程条款待补\"，不得凭印象补写条款编号",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-1b74d3bc-3070-4a90-92e8-64eaec8ee6a4",
+      "vocabularyIds": [],
+      "name": "职数",
+      "definition": "章程规定的该岗位席位数，单位为个（如\"公司设总经理一名\"记 1）；未知则省略",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-e526ef58-4fc9-4fbb-8cfb-a9d22031365d",
+      "vocabularyIds": [],
+      "name": "撤销日期",
+      "definition": "岗位被撤销的生效日期；席位级事实（与\"谁在担任\"无关，故不放任职记录）。撤销后该席位不再有在任任职记录——\"空缺\"与\"已撤销\"的区别就在本属性：空缺＝岗位在、无在任任职记录、无撤销日期；已撤销＝岗位在、有撤销日期。依 2023 年修订《公司法》以审计委员会替代监事会的，填股东会通过新章程之日",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-a0b395d6-e78d-4998-8d34-3d50adfdbcb5",
+      "vocabularyIds": [],
+      "name": "治理结构改革",
+      "definition": "事项类型 GOVERNANCE_REFORM：取消或新设治理机构、修订章程导致治理架构变更的事项（如以审计委员会替代监事会）。与\"高管变动\"（MANAGEMENT_CHANGE）的区别在于：前者变更的是机构设置，后者变更的是任职人。事项是事件（哪天开的会、依据什么），岗位的\"撤销日期\"是状态（席位自哪天起不存在），两者不可互相替代",
+      "aliases": [],
+      "domainIds": [
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ]
+    },
+    {
+      "id": "TM-c14003d2-04b9-4c58-bd41-aff1944bd0b9",
+      "vocabularyIds": [],
+      "name": "席位序号规则",
+      "definition": "同一公司同一职务代码有多个席位时，岗位标识追加 -2、-3 序号；监事席位按\"股东代表监事 → 职工代表监事 → 外部监事\"的固定顺序分配，监事会主席用独立职务代码 SUPERVISOR_CHAIRMAN 不参与分配。因监事类型参与身份，任职记录标识无法区分同公司同类席位的多个席位，席位归属一律以 R023 边为准",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-6ede3a83-86fd-4533-90e3-79e3cc70fd7c",
+      "vocabularyIds": [],
+      "name": "规定产生方式",
+      "definition": "章程或制度规定的该岗位产生途径：选举 / 聘任 / 委派 / 其他（不含\"推举代行\"——代行是实际发生的方式）；席位级属性",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-a0682a3e-d0b5-478a-b61f-054a324b163f",
+      "vocabularyIds": [],
+      "name": "产生方式",
+      "definition": "本次任命实际的产生途径：选举 / 聘任 / 推举代行 / 委派 / 其他；任期级属性。与岗位的\"规定产生方式\"对照，实际 ≠ 规定即为治理异常信号（如代行董事长）",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-254cc1d0-3c30-4def-8561-90d726cb38f1",
+      "vocabularyIds": [],
+      "name": "章程依据",
+      "definition": "职责说明、职数、规定产生方式、任期规定的出处，写文件名称与条款编号，如\"《公司章程》第一百四十四条\"",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-91ed001c-a47c-49cc-aec1-839620e7ab8c",
+      "vocabularyIds": [],
+      "name": "任期规定",
+      "definition": "章程或制度规定的任期长度与连任规则，如\"每届任期三年，连聘可以连任\"",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-df90e203-65b9-43b5-9803-e53cb388c2db",
+      "vocabularyIds": [],
+      "name": "任职名称",
+      "definition": "本次任命的披露原文，如\"代理董事长\"\"独立董事\"；与岗位的\"职务名称\"是不同事实（席位名 vs 任命原文）；省略时取岗位的职务名称",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-ef028d83-af01-4a9f-a1c9-89746f267bc1",
+      "vocabularyIds": [],
+      "name": "是否法定代表人",
+      "definition": "本次任期内该人是否担任公司法定代表人；任期级事实（同一席位换人后可能不再是法定代表人），故不放在岗位上；无公开依据则省略",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-cbe50c53-d446-4c71-bd5f-d5cf9b8d7334",
+      "vocabularyIds": [],
+      "name": "董事会届次",
+      "definition": "董事席位所属的董事会届次，如\"第九届\"；参与岗位身份——董事会按届次设立，第九届与第十届的董事长是两个席位",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-9ec11f49-fbcf-4081-9c28-80344a18373b",
+      "vocabularyIds": [],
+      "name": "监事类型",
+      "definition": "职工代表监事 / 股东代表监事 / 外部监事；参与岗位身份——职工代表监事席位由职工代表大会选举，与股东提名席位是不同席位，职数与规定产生方式都不同。监事会主席另用独立职务类别 SUPERVISOR_CHAIRMAN，不并入 SUPERVISOR——董事长有 CHAIRMAN 而监事会主席没有对应值属枚举设计不对称；并入会让主席与普通监事在数据上无法区分",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-f971819e-e7ed-4ab0-a5fa-22d4666fa3e0",
+      "vocabularyIds": [],
+      "name": "法定必设",
+      "definition": "该岗位是否由《公司法》或章程强制设立（总经理、财务负责人、董事会秘书为法定必设，副总经理多为章程自设）；用于治理完备性分析",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-19fb40f8-95fb-4459-9355-3478a8f05f6d",
+      "vocabularyIds": [],
+      "name": "核心技术领域",
+      "definition": "该技术岗位对应的技术方向，如\"航空发动机总体设计\"；参与岗位身份",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-06d3406e-b553-487e-8072-982dfb0be3c6",
+      "vocabularyIds": [],
+      "name": "职务代码缩写",
+      "definition": "仅用于记录标识的\"职务代码\"段的缩写（CHAIRMAN / SUPERVISOR_CHAIRMAN / GM / CFO 等），与\"职务类别\"枚举一一对应；岗位标识 POST-公司标识-职务代码[-序号] 与任职记录标识 POS-公司标识-人标识-职务代码-YYYY-MM 用同一套缩写。岗位标识仅在该公司该职务代码只有一个席位时可直接推导；多席位时（如股东代表监事与职工代表监事同为 SUPERVISOR）任职记录标识不含席位序号，归属以 R023 边为准",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-84452406-f47c-47ae-87be-06c50ce5c59d",
+      "vocabularyIds": [],
+      "name": "预测机构家数",
+      "definition": "一致预期汇总所覆盖的机构家数，单位为家；单家机构预测省略。不同数据源家数差异大（同一公司同一年度可差 24 家 vs 5 家），缺此字段则数值无法判断可比性",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ]
+    },
+    {
+      "id": "TM-92c0aeb6-47c3-4a6a-a0c2-dbc0b5a00c49",
+      "vocabularyIds": [],
+      "name": "预测金额",
+      "definition": "盈利预测中金额类指标（营业收入 / 净利润 / 归母净利润）的预测值，单位固定为亿元；EPS 类预测不填此属性",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ]
+    },
+    {
+      "id": "TM-5eae471c-bb8a-4b4a-8be7-5e157b5c2a4e",
+      "vocabularyIds": [],
+      "name": "预测每股收益",
+      "definition": "盈利预测中 EPS 指标的预测值，单位固定为元/股；金额类指标不填此属性。与\"预测金额\"按量纲分列，两者不同时存在",
+      "aliases": [],
+      "domainIds": [
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62"
+      ]
+    },
+    {
+      "id": "TM-d8022bbb-2b4e-414a-9868-f1cccac99ef8",
+      "vocabularyIds": [],
+      "name": "数值属性单位",
+      "definition": "数值属性的计量单位，固定在属性定义上（平台属性的\"单位\"字段），不设实例级枚举：金额类统一亿元、注册资本万元、股本与成交量为股、价格为元、每股收益与每股派息为元/股、比率类为 %、倍数类为倍、人数为人。例外是单位随指标本身变化的\"指标值\"（宏观 / 行业 / 经营数据），保留实例级\"单位\"文本属性。数据源口径与模型单位不一致时录入前换算，并在数据来源说明注明原始口径。完整清单见模型 v0.10 第 4.1 节",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ]
+    },
+    {
+      "id": "TM-f7d7a026-0a18-4dda-9186-a31ae3e71c32",
+      "name": "持股比例",
+      "definition": "披露口径的百分数数值（45.79 表示 45.79%）；定期报告口径观察日为报告期末，登记口径为登记日；未披露则省略",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-c710687a-535e-4a86-8228-4e0be6cb75cd",
+      "vocabularyIds": [],
+      "name": "持股数量",
+      "definition": "披露口径的持股股数，单位固定为股（平台属性\"单位\"字段填\"股\"）；未披露则省略。与持股比例是同一事实的两种披露口径，各自照录、不交叉反算——总股本变动与限售/流通差异会使反算结果与披露比例不符，反算还会把精度不同的来源混成一条\"看起来更精确\"的记录；两者都未知时该持股记录不成立",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ]
+    },
+    {
+      "id": "TM-8988c4cf-16ba-405b-b58a-ca64ef647780",
+      "name": "实际控制人性质",
+      "definition": "按实际控制人认定的控股类型：央企控股、地方国企控股、民营控股、外资控股、无实际控制人；与控制边认定一致",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-9bd789a7-a06c-49c9-a09d-a9c8f5ea8d1e",
+      "name": "企业规模",
+      "definition": "按国家划型标准（从业人员、营收、资产总额组合判定）",
+      "aliases": [],
+      "domainIds": [
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-7f1cf35e-dd83-4652-afb3-11979b3d08d1",
+      "name": "行业分类标准",
+      "definition": "申万（投研主用）、中信、证监会（管理型）、GICS（全球可比）；行业标准选择见建模方案第 10 节",
+      "aliases": [],
+      "domainIds": [
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-70947d9d-6529-4440-a52e-2407d0bb85cf",
+      "name": "记录标识",
+      "definition": "实例的业务标识，稳定非空、参与去重；构成规则见 v0.9 各对象卡片；不承担展示职责。复合标识中内嵌的其他实例标识一律取对方的完整记录标识（含类型前缀，如 POS-CO-HFDL-PS-MUXIN-CHAIRMAN-2024-12、HLD-CO-HFDL-CO-AECC-2024-12-31），不采用\"去掉类型前缀的缩写\"——主体继承族共用唯一性命名空间，去前缀后 CO-AECC 与 OG-AECC 会撞名，且标识无法自证指向哪个实例",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-af87754b-c515-4159-a6ed-5be48260b489",
+      "vocabularyIds": [],
+      "name": "自编码",
+      "definition": "无公开唯一登记标识时按规则生成的记录标识：公司 CO-名称缩写、自然人 PS-姓名拼音大写（同名加两位序号）、机构 OG-机构类型代码-名称缩写；机构类型代码段不可省略（同一名称缩写可能对应不同类型机构）；一经使用保持稳定，不随更名改写",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ]
+    },
+    {
+      "id": "TM-01b0d926-934b-4a11-944a-fcd8f9d82a9e",
+      "name": "业务标识",
+      "definition": "由一个或多个属性构成的实例身份机制，继承族内唯一",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-2ced5e65-e037-43c5-a0bf-6cc31d26f9d0",
+      "name": "展示名称",
+      "definition": "displayName，画布与列表默认显示，≤80 字符，不写入属性值、不承担去重",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-3962473d-41e5-4cfc-9183-56b7c1303b4c",
+      "name": "完整业务名称",
+      "definition": "模型中的\"正式名称\"\"标题\"等属性，与展示名称分开维护",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ],
+      "vocabularyIds": []
+    },
+    {
+      "id": "TM-af543cc6-bd5b-45f9-8cf9-2263a99e8dc9",
+      "name": "来源标识",
+      "definition": "sourceRef，导入批次级来源标记；不是逐字段证据链",
+      "aliases": [],
+      "domainIds": [
+        "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+        "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+        "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+        "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+        "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+        "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8"
+      ],
+      "vocabularyIds": []
+    }
+  ],
+  "vocabularies": [],
+  "domains": [
+    {
+      "id": "TM-10f67924-32ab-41c5-8e1b-b9d3227417e4",
+      "name": "宏观",
+      "code": "INV-MACRO",
+      "description": "外部经济环境与政策影响；归属宏观经济指标、政策法规。行业整体量化指标归行业域。"
+    },
+    {
+      "id": "TM-307bf5f1-fd2b-4e29-94d3-7d2ce6d54c7e",
+      "name": "行业",
+      "code": "INV-INDUSTRY",
+      "description": "行业阶段与公司在行业中的位置；归属行业、行业指标、业务板块、产品，区分行业分类、行业量化数据与公司内部业务划分。"
+    },
+    {
+      "id": "TM-cbefad93-bada-4fa3-ae83-4f27e514af26",
+      "name": "公司",
+      "code": "INV-COMPANY",
+      "description": "主体身份、股权与公司治理；归属主体、公司、自然人、机构、证券、岗位（抽象）及其四个治理层级子类型、任职记录、持股记录，覆盖持股、控制、岗位设立与就任联系。"
+    },
+    {
+      "id": "TM-1bc91f0c-a553-4c56-bc20-8e2902b61b62",
+      "name": "财务",
+      "code": "INV-FINANCE",
+      "description": "各期经营成果、运营数据、股东回报与市场预期；归属财务数据、经营数据、分红记录、盈利预测。证券行情归估值域，公司业绩指引归风险域的公司事项。"
+    },
+    {
+      "id": "TM-18739dc1-7004-4fac-ae61-a1313207c956",
+      "name": "估值",
+      "code": "INV-VALUATION",
+      "description": "证券的市场定价；归属市场数据，包含交易日行情与估值快照，包括价格、成交、股本、市值、估值倍数及市盈率口径。"
+    },
+    {
+      "id": "TM-9dd14ad3-644c-44b4-a9a6-89b298002db8",
+      "name": "风险",
+      "code": "INV-RISK",
+      "description": "影响投资判断的公司事项，包括诉讼仲裁、行政处罚、股权质押、并购重组、高管变动、治理结构改革、业绩指引和控制认定等；政策法规归宏观域，宏观事件本轮延后。"
+    }
+  ]
+}

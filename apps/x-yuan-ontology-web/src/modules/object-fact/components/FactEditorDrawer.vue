@@ -23,6 +23,12 @@
 					<ElTag size="small" effect="plain">{{ detail.typeName }}</ElTag
 					><ElTag size="small" type="info" effect="plain">{{ detail.domainName || "模型定义已失效" }}</ElTag>
 				</div>
+				<div v-if="detail && !creating" class="fact-drawer-basics">
+					<span v-if="detail.fullName && detail.fullName !== detail.displayName"><span>原始名称</span> {{ detail.fullName }}</span>
+					<span><span>来源</span> {{ detail.sourceRef === "MANUAL" ? "手工创建" : detail.sourceRef }}</span>
+					<span v-if="detail.batchId"><span>导入批次</span> {{ detail.batchId }}</span>
+					<ElButton text type="primary" size="small" @click="emit('focus', detail.instanceId)">聚焦一跳邻域</ElButton>
+				</div>
 			</div>
 		</template>
 		<div v-loading="loading">
@@ -65,18 +71,23 @@
 						</ElForm>
 						<p class="fact-help">按类型填写业务标识与属性值。创建后可在属性、关系页签继续编辑，或从画布连接到其他实例。</p>
 					</template>
-					<ElDescriptions v-else-if="detail" :column="1" border>
-						<ElDescriptionsItem label="展示名称">{{ detail.displayName }}</ElDescriptionsItem>
-						<ElDescriptionsItem v-if="detail.fullName && detail.fullName !== detail.displayName" label="原始名称">{{ detail.fullName }}</ElDescriptionsItem>
-						<ElDescriptionsItem label="业务标识">{{ detail.businessIdentityText }}</ElDescriptionsItem>
-						<ElDescriptionsItem label="稳定标识">{{ detail.instanceId }}</ElDescriptionsItem>
-						<ElDescriptionsItem label="对象类型">{{ detail.typeName }} · {{ detail.objectTypeRef }}</ElDescriptionsItem>
-						<ElDescriptionsItem label="所属领域">{{ detail.domainName || "模型定义已失效" }}</ElDescriptionsItem>
-						<ElDescriptionsItem label="来源">{{
-							detail.sourceRef === "MANUAL" ? "手工创建" : detail.sourceRef
-						}}</ElDescriptionsItem>
-						<ElDescriptionsItem label="导入批次">{{ detail.batchId ?? "—" }}</ElDescriptionsItem>
-					</ElDescriptions>
+					<template v-else-if="detail">
+						<div v-if="overviewAttributes.length || overviewReferences.length || overviewUnknownFields.length" class="overview-values">
+							<div v-for="attribute in overviewAttributes" :key="attribute.id" class="overview-value" :class="{ 'is-wide': isWideOverviewValue(displayValue(fields[attribute.name], attribute)) }">
+								<div class="overview-label">{{ attribute.name }}</div>
+								<div class="overview-text">{{ displayValue(fields[attribute.name], attribute) }}</div>
+							</div>
+							<div v-for="attribute in overviewReferences" :key="attribute.id" class="overview-value">
+								<div class="overview-label">{{ attribute.name }}</div>
+								<div class="overview-links"><ElButton v-for="instance in detail.referenceValues[attribute.name]" :key="instance.instanceId" text type="primary" size="small" @click="emit('select', instance.instanceId)">{{ instance.displayName }}</ElButton></div>
+							</div>
+							<div v-for="name in overviewUnknownFields" :key="name" class="overview-value" :class="{ 'is-wide': isWideOverviewValue(displayValue(fields[name])) }">
+								<div class="overview-label">{{ name }} <ElTag size="small" type="warning" effect="plain">模型已移除属性</ElTag></div>
+								<div class="overview-text">{{ displayValue(fields[name]) }}</div>
+							</div>
+						</div>
+						<p v-else class="fact-help">暂无已填写的属性或关联实例，可在属性页查看和编辑。</p>
+					</template>
 					<template v-if="creating">
 						<FactPropertyField
 							v-for="attribute in scalarAttributes"
@@ -88,13 +99,6 @@
 							:creating="true"
 							:error="fieldError(attribute.name)"
 						/>
-					</template>
-					<template v-else-if="detail">
-						<div class="overview-actions">
-							<ElButton plain size="small" @click="emit('focus', detail.instanceId)">聚焦一跳邻域</ElButton
-							><ElButton text size="small" @click="activeTab = 'properties'">查看全部属性</ElButton>
-						</div>
-						<p v-if="type" class="fact-help">{{ type.definition }}</p>
 					</template>
 				</ElTabPane>
 				<ElTabPane v-if="!creating" label="属性" name="properties">
@@ -299,6 +303,15 @@ const outgoingTypes = computed(() =>
 const unknownFields = computed(() =>
 	Object.keys(props.detail?.propertyValues ?? {}).filter(name => !type.value?.attributes.some(value => value.name === name))
 );
+function hasOverviewValue(value: unknown) {
+	return value !== undefined && value !== "" && (!Array.isArray(value) || value.length > 0);
+}
+function isWideOverviewValue(value: string) {
+	return value.length > 60 || value.includes("\n");
+}
+const overviewAttributes = computed(() => scalarAttributes.value.filter(attribute => hasOverviewValue(fields.value[attribute.name])));
+const overviewReferences = computed(() => referenceAttributes.value.filter(attribute => (props.detail?.referenceValues[attribute.name]?.length ?? 0) > 0));
+const overviewUnknownFields = computed(() => unknownFields.value.filter(name => !removedProperties.value.has(name) && hasOverviewValue(fields.value[name])));
 const dirty = computed(
 	() =>
 		JSON.stringify(fields.value) !== baseline.value ||
@@ -443,6 +456,16 @@ function showRelations() {
 defineExpose({ canLeave, showRelations });
 </script>
 
+<style>
+.fact-editor-drawer .el-drawer__header {
+	margin-bottom: 0;
+}
+
+.fact-editor-drawer .el-drawer__body {
+	padding-top: 8px;
+}
+</style>
+
 <style scoped>
 .fact-drawer-heading,
 .fact-drawer-footer {
@@ -479,6 +502,22 @@ defineExpose({ canLeave, showRelations });
 	margin-top: 8px;
 }
 
+.fact-drawer-basics {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	align-items: center;
+	margin-top: 10px;
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--el-text-color-regular);
+	overflow-wrap: anywhere;
+}
+
+.fact-drawer-basics > span > span {
+	color: var(--el-text-color-secondary);
+}
+
 .footer-spacer {
 	flex: 1;
 }
@@ -498,10 +537,51 @@ p.fact-help {
 	margin: 12px 0;
 }
 
-.overview-actions {
+.overview-values {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.overview-value {
+	min-width: 0;
+	padding: 12px 14px;
+	background: var(--el-fill-color-light);
+	border-radius: 6px;
+}
+
+.overview-value.is-wide {
+	grid-column: 1 / -1;
+}
+
+.overview-label {
+	margin-bottom: 6px;
+	font-size: 12px;
+	color: var(--el-text-color-secondary);
+	overflow-wrap: anywhere;
+}
+
+.overview-text {
+	font-size: 13px;
+	line-height: 1.7;
+	color: var(--el-text-color-primary);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.overview-links {
 	display: flex;
-	gap: 8px;
-	margin-top: 16px;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+}
+
+.overview-links :deep(.el-button) {
+	height: auto;
+	padding: 0;
+	margin: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: left;
 }
 
 .relation-section-heading {
