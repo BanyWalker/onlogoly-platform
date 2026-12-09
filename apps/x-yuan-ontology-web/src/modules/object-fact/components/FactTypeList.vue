@@ -52,7 +52,7 @@
 			</div>
 			<p v-if="!types.length" class="fact-type-empty">暂无对象类型</p>
 		</nav>
-		<button v-if="selectedTypes.length" type="button" class="fact-type-reset" @click="emit('select', [])">清除筛选</button>
+		<button type="button" class="fact-type-reset" :disabled="!selectedTypes.length" @click="emit('select', [])">清除筛选</button>
 	</aside>
 </template>
 
@@ -256,6 +256,11 @@ function choose(id: string) {
 	background: transparent;
 	border: 0;
 	border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.fact-type-reset:disabled {
+	color: var(--el-text-color-placeholder);
+	cursor: not-allowed;
 }
 
 .fact-type-empty {

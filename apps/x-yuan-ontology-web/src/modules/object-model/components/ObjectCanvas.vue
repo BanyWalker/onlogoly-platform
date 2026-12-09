@@ -82,6 +82,7 @@ const emit = defineEmits<{
 	(e: "select-relation", id: string): void;
 	(e: "create-relation", sourceType: string, targetType: string): void;
 	(e: "nodes-moved", positions: Record<string, Point>): void;
+	(e: "node-drag-start"): void;
 	(e: "selection-change", ids: string[]): void;
 	(e: "zoom-change", zoom: number): void;
 	(e: "canvas-click"): void;
@@ -981,6 +982,7 @@ onMounted(() => {
 		if (e.button === 0) beginNodeDrag(node.id);
 	});
 	graph.on("node:moving", ({ node }) => {
+		if (!movingNodeId) emit("node-drag-start");
 		movingNodeId = node.id;
 		moveSelectedNodes(node.id, node.getPosition());
 	});

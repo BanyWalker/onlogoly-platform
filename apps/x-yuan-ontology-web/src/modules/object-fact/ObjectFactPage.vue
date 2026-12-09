@@ -2,10 +2,10 @@
 	<div class="object-fact-page">
 		<section class="fact-shell" aria-label="对象实例建模工作区">
 			<div class="fact-toolbar">
-				<ElButton size="small" type="primary" :icon="Upload" :disabled="!store.writable || store.loading" @click="openImport"
+				<ElButton size="small" type="primary" :icon="Upload" :disabled="!store.writable || initialLoading || busy" @click="openImport"
 					>导入拓扑</ElButton
 				>
-				<ElButton size="small" plain :icon="Plus" :disabled="!store.writable || store.loading" @click="startCreate"
+				<ElButton size="small" plain :icon="Plus" :disabled="!store.writable || initialLoading || busy" @click="startCreate"
 					>新建实例</ElButton
 				>
 				<ElButton
@@ -20,7 +20,7 @@
 					size="small"
 					plain
 					:icon="CircleCheck"
-					:disabled="!store.writable || busy || store.loading"
+					:disabled="!store.writable || busy || initialLoading"
 					@click="moreAction('check')"
 					>一致性检查</ElButton
 				>
@@ -47,8 +47,8 @@
 					>包含子类型</ElCheckbox
 				>
 				<span class="toolbar-spacer" />
-				<ElDropdown trigger="click" @command="applyLayout"
-					><ElButton size="small" text :icon="Sort">自动布局</ElButton
+				<ElDropdown trigger="click" :disabled="initialLoading" @command="applyLayout"
+					><ElButton size="small" text :icon="Sort" :disabled="initialLoading">自动布局</ElButton
 					><template #dropdown
 						><ElDropdownMenu
 							><ElDropdownItem command="horizontal">横向布局</ElDropdownItem
@@ -56,7 +56,7 @@
 						></template
 					></ElDropdown
 				>
-				<ElButton size="small" text :icon="Refresh" :loading="store.loading" @click="refresh">刷新</ElButton>
+				<ElButton size="small" text :icon="Refresh" :aria-busy="store.loading" @click="refresh">刷新</ElButton>
 				<ElButton size="small" text :icon="Clock" @click="moreAction('history')">操作记录</ElButton>
 			</div>
 			<ElAlert
@@ -80,7 +80,7 @@
 					><ElOption v-for="hop in [1, 2, 3]" :key="hop" :value="hop" :label="`${hop} 跳邻域`" /></ElSelect
 				><ElButton size="small" text @click="clearFocus">返回全局拓扑</ElButton></ElAlert
 			>
-			<div class="fact-body">
+			<div v-loading="initialLoading && !isFullscreen" :aria-busy="initialLoading" element-loading-text="正在加载实例和关系…" class="fact-body">
 				<FactTypeList
 					:types="store.typeItems"
 					:selected-types="store.filters.types"
@@ -88,7 +88,7 @@
 					:total-count="store.catalog.instanceCount"
 					@select="selectTypes"
 				/>
-				<div ref="canvasHost" v-loading="store.loading" class="fact-canvas-host">
+				<div ref="canvasHost" v-loading="(initialLoading || store.loading) && (isFullscreen || !initialLoading)" :aria-busy="initialLoading || store.loading" element-loading-text="正在加载实例和关系…" class="fact-canvas-host">
 					<ObjectCanvas
 						:key="store.role"
 						ref="canvas"
@@ -224,7 +224,7 @@
 				><ElButton :disabled="busy" @click="importVisible = false">关闭</ElButton
 				><ElButton
 					type="primary"
-					:disabled="!importFile || !store.writable || importResult?.result === 'ACCEPTED'"
+					:disabled="!importFile || !store.writable || store.loading || importResult?.result === 'ACCEPTED'"
 					:loading="busy"
 					@click="submitImport"
 					>校验并导入</ElButton
@@ -331,6 +331,7 @@ const drawerVisible = ref(false),
 	creating = ref(false),
 	busy = ref(false),
 	saveError = ref<FactError | null>(null);
+const initialLoading = ref(true);
 const selectedIds = ref<string[]>([]),
 	selectedRelation = ref(""),
 	zoom = ref(100);
@@ -365,6 +366,27 @@ const linkOptions = computed(() => {
 	return source && target ? matchingRelations(store.catalog.relations, source, target, store.catalog.types) : [];
 });
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
+let pageActive = true;
+let checkPending = false;
+let layoutRequest = 0;
+const refreshWaiters = new Set<() => void>();
+async function waitForRefresh() {
+	if (store.loading) {
+		ElMessage.info({ message: "正在等待当前刷新完成", appendTo: overlayTarget.value });
+		while (pageActive && store.loading)
+			await new Promise<void>(resolve => {
+				const finish = () => { stop(); refreshWaiters.delete(finish); resolve(); };
+				const stop = watch(() => store.loading, loading => { if (!loading) finish(); }, { flush: "sync" });
+				refreshWaiters.add(finish);
+			});
+	}
+	if (!pageActive) return false;
+	if (store.error) {
+		ElMessage.error({ message: "数据刷新失败，请先重新加载后再操作", appendTo: overlayTarget.value });
+		return false;
+	}
+	return true;
+}
 function nodeName(id: string) {
 	return (
 		store.graph.nodes.find(node => node.instanceId === id)?.businessIdentityText ||
@@ -441,6 +463,7 @@ async function save(body: FactCreate | FactEdit) {
 	busy.value = true;
 	saveError.value = null;
 	try {
+		if (!(await waitForRefresh()) || !store.writable) return;
 		let id = store.selected?.instanceId;
 		if (creating.value) {
 			const created = await factApi.create(body as FactCreate, store.role, store.revision);
@@ -479,6 +502,8 @@ function moveNodes(positions: Positions) {
 	store.positions = { ...store.positions, ...positions };
 }
 async function applyLayout(command: "horizontal" | "vertical") {
+	const request = ++layoutRequest;
+	if (!(await waitForRefresh()) || request !== layoutRequest) return;
 	store.layout(command);
 	await nextTick();
 	canvas.value?.zoomToFit();
@@ -564,7 +589,7 @@ function dropFile(event: DragEvent) {
 	setFile(event.dataTransfer?.files[0]);
 }
 async function submitImport() {
-	if (!importFile.value || importError.value || busy.value || !store.writable) return;
+	if (!importFile.value || importError.value || busy.value || store.loading || !store.writable) return;
 	busy.value = true;
 	importError.value = "";
 	try {
@@ -671,9 +696,14 @@ async function moreAction(command: "check" | "history") {
 		await loadHistory();
 		return;
 	}
-	if (!(await allowedToLeave()) || !store.writable || busy.value) return;
-	busy.value = true;
+	if (!(await allowedToLeave()) || !store.writable || busy.value || checkPending) return;
+	checkPending = true;
+	let ownsBusy = false;
 	try {
+		if (!(await waitForRefresh()) || !store.writable || busy.value || !(await allowedToLeave())) return;
+		if (!(await waitForRefresh()) || !store.writable || busy.value) return;
+		busy.value = true;
+		ownsBusy = true;
 		if (command === "check") {
 			const result = await factApi.check(store.role, store.revision);
 			ElMessage.success({
@@ -686,7 +716,8 @@ async function moreAction(command: "check" | "history") {
 	} catch (error) {
 		ElMessage.error({ message: (error as FactError).message, appendTo: overlayTarget.value });
 	} finally {
-		busy.value = false;
+		if (ownsBusy) busy.value = false;
+		checkPending = false;
 	}
 }
 async function loadHistory() {
@@ -714,6 +745,14 @@ function keyDown(event: KeyboardEvent) {
 		linkSource.value = "";
 	}
 }
+watch(
+	() => store.autoLayoutVersion,
+	async () => {
+		await nextTick();
+		if (pageActive) canvas.value?.showDefaultView();
+	},
+	{ flush: "post" }
+);
 watch(
 	() => [store.filters.types.join(","), store.filters.domain, store.filters.mark],
 	async () => {
@@ -752,11 +791,14 @@ watch(
 );
 onBeforeRouteLeave(async () => await allowedToLeave());
 onMounted(async () => {
-	await store.refresh();
-	if (typeof route.query.focus === "string") await pick(route.query.focus);
 	window.addEventListener("keydown", keyDown);
+	try { await store.refresh(); }
+	finally { initialLoading.value = false; }
+	if (pageActive && typeof route.query.focus === "string") await pick(route.query.focus);
 });
 onBeforeUnmount(() => {
+	pageActive = false;
+	for (const finish of refreshWaiters) finish();
 	clearTimeout(searchTimer);
 	window.removeEventListener("keydown", keyDown);
 });
@@ -865,6 +907,10 @@ onBeforeUnmount(() => {
 	overflow: hidden;
 	border: 0;
 	border-radius: 0;
+}
+
+.fact-canvas-host :deep(> .el-loading-mask) {
+	z-index: 10;
 }
 
 .fact-canvas-host:fullscreen {

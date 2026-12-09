@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import type { GraphObject, GraphRelation } from "@/modules/object-model/types";
 import { relationshipLayout, type Positions } from "@/modules/object-model/canvas-layout";
+import { layoutEngine } from "@/modules/object-model/layout-engine";
 import { factApi } from "./api";
 import { factTypeColor } from "./presentation";
 import { factTypeFamily, factTypeFilter } from "./type-hierarchy";
@@ -28,6 +29,7 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 	const focus = ref("");
 	const hops = ref(1);
 	const positions = ref<Positions>({});
+	const autoLayoutVersion = ref(0);
 	let generation = 0,
 		selectionGeneration = 0;
 	const revision = computed(() => Math.max(catalog.value.revision, list.value.revision, graph.value.revision));
@@ -150,7 +152,12 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 			catalog.value = nextCatalog;
 			list.value = nextList;
 			graph.value = nextGraph;
-			if (nextGraph.nodes.some(node => !positions.value[node.instanceId])) layout("horizontal");
+			if (nextGraph.nodes.some(node => !positions.value[node.instanceId])) {
+				const nextPositions = await layoutEngine.layout(objects.value, relations.value, "horizontal");
+				if (token !== generation) return;
+				positions.value = { ...positions.value, ...nextPositions };
+				autoLayoutVersion.value++;
+			}
 		} catch (caught) {
 			if (token === generation) error.value = caught as FactError;
 		} finally {
@@ -195,6 +202,7 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 		focus,
 		hops,
 		positions,
+		autoLayoutVersion,
 		revision,
 		colors,
 		domains,

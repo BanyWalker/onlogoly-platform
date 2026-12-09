@@ -117,7 +117,7 @@
 						split-button
 						trigger="click"
 						size="small"
-						:disabled="store.layoutBusy || modelView !== 'business'"
+						:disabled="store.layoutBusy || manualLayoutBusy || modelView !== 'business'"
 						title="按关系聚类排列"
 						@click="handleLayoutCommand(layoutDirection)"
 						@command="handleLayoutCommand"
@@ -197,6 +197,7 @@
 						@select-relation="store.openRelation"
 						@create-relation="store.startCreateRelation"
 						@nodes-moved="handleNodesMoved"
+						@node-drag-start="preserveBusinessLayout"
 						@selection-change="handleSelectionChange"
 						@zoom-change="zoomPercent = $event"
 						@canvas-click="handleCanvasClick"
@@ -238,6 +239,7 @@
 					</div>
 					<div v-if="modelView !== 'hierarchy'" class="canvas-footer">
 						<div class="canvas-status-bar">
+							<span v-if="layoutCalculating" role="status">正在计算布局…</span>
 							<div class="domain-legend" role="list" aria-label="领域图例">
 								<span v-for="domain in store.domains" :key="domain.domainId" class="domain-legend-item" role="listitem">
 									<i class="domain-dot" :style="{ background: store.domainColorMap.get(domain.domainId) }" aria-hidden="true" />
@@ -479,7 +481,8 @@ import {
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 
 import { objectModelApi } from "./api";
-import { alignedPositions, relationshipLayout, type AlignAction, type LayoutDirection, type Positions } from "./canvas-layout";
+import { alignedPositions, type AlignAction, type LayoutDirection, type Positions } from "./canvas-layout";
+import { layoutEngine, layoutSignature } from "./layout-engine";
 import type { RelationDisplayMode } from "./canvas-relations";
 import AttributesEditor from "./components/tabs/AttributesEditor.vue";
 import ActionsEditor from "./components/tabs/ActionsEditor.vue";
@@ -559,13 +562,13 @@ const collapsedBusinessTypeIds = computed(() => {
 	);
 });
 const hierarchyTree = computed(() => typeTree(store.visibleObjects));
+const concretePositions = ref<Positions>({});
 const canvasObjects = computed(() => {
 	if (modelView.value === "business" && !expandBusinessTypes.value)
 		return store.visibleObjects.filter(type => !collapsedBusinessTypeIds.value.has(type.id));
 	if (modelView.value !== "concrete") return store.visibleObjects;
 	const objects = store.visibleObjects.filter(type => !type.isAbstract);
-	const positions = relationshipLayout(objects, concreteRelations(store.visibleObjects, store.visibleRelations), "horizontal");
-	return objects.map(object => ({ ...object, layout: positions[object.id] ?? object.layout }));
+	return objects.map(object => ({ ...object, layout: concretePositions.value[object.id] ?? object.layout }));
 });
 const canvasRelations = computed(() => {
 	if (modelView.value === "concrete") return concreteRelations(store.visibleObjects, store.visibleRelations);
@@ -618,24 +621,62 @@ const zoomInput = ref("100");
 const zoomPresets = [50, 75, 100, 125, 150, 200];
 const isFullscreen = ref(false);
 const searchCursor = ref(0);
+const manualLayoutBusy = ref(false);
+const layoutCalculating = ref(false);
+let layoutGeneration = 0;
+let disposed = false;
+function cancelPendingLayout() {
+	layoutGeneration++;
+	manualLayoutBusy.value = false;
+	layoutCalculating.value = false;
+}
+function preserveBusinessLayout() {
+	cancelPendingLayout();
+	if (modelView.value === "business" && canvasObjects.value.length)
+		arrangedTopology = layoutSignature(canvasObjects.value, canvasRelations.value, "horizontal");
+}
+function positionSignature(objects: typeof store.objects) {
+	return JSON.stringify(objects.map(object => [object.id, object.layout.x, object.layout.y]));
+}
 
 let arrangedTopology = "";
+let concreteGeneration = 0;
 watch(
-	() => modelView.value === "business" ? JSON.stringify([
-		canvasObjects.value.map(object => object.id).sort(),
-		canvasRelations.value.map(relation => [relation.id, relation.sourceType,
-			[relation.targetType].flat().sort()]).sort((a, b) => String(a[0]).localeCompare(String(b[0])))
-	]) : "",
-	signature => {
-		if (!signature || signature === arrangedTopology || !canvasObjects.value.length) return;
-		arrangedTopology = signature;
-		const positions = relationshipLayout(canvasObjects.value, canvasRelations.value, layoutDirection.value);
-		for (const object of store.objects) {
-			if (positions[object.id]) object.layout = positions[object.id];
-		}
-		store.layoutUndoStack = [];
-		store.layoutRedoStack = [];
-		void nextTick(() => canvasRef.value?.showDefaultView());
+	() => modelView.value === "business" && canvasObjects.value.length
+		? layoutSignature(canvasObjects.value, canvasRelations.value, "horizontal") : "",
+	async signature => {
+		cancelPendingLayout();
+		if (!signature || signature === arrangedTopology) return;
+		const generation = layoutGeneration;
+		const before = positionSignature(canvasObjects.value);
+		layoutCalculating.value = true;
+		try {
+			const positions = await layoutEngine.layout(canvasObjects.value, canvasRelations.value, layoutDirection.value);
+			if (disposed || generation !== layoutGeneration || modelView.value !== "business" || before !== positionSignature(canvasObjects.value)) return;
+			arrangedTopology = signature;
+			for (const object of store.objects) if (positions[object.id]) object.layout = positions[object.id];
+			store.layoutUndoStack = [];
+			store.layoutRedoStack = [];
+			await nextTick();
+			if (generation === layoutGeneration) canvasRef.value?.showDefaultView();
+		} catch (error) { console.error("自动布局失败", error); }
+		finally { if (generation === layoutGeneration) layoutCalculating.value = false; }
+	},
+	{ immediate: true }
+);
+watch(
+	() => modelView.value === "concrete" ? layoutSignature(store.visibleObjects.filter(object => !object.isAbstract), concreteRelations(store.visibleObjects, store.visibleRelations), "horizontal") : "",
+	async signature => {
+		const request = ++concreteGeneration;
+		concretePositions.value = {};
+		if (!signature) return;
+		const generation = layoutGeneration;
+		layoutCalculating.value = true;
+		try {
+			const positions = await layoutEngine.layout(store.visibleObjects.filter(object => !object.isAbstract), concreteRelations(store.visibleObjects, store.visibleRelations), "horizontal");
+			if (!disposed && request === concreteGeneration && generation === layoutGeneration && modelView.value === "concrete") concretePositions.value = positions;
+		} catch (error) { console.error("具体类型布局失败", error); }
+		finally { if (request === concreteGeneration && generation === layoutGeneration) layoutCalculating.value = false; }
 	},
 	{ immediate: true }
 );
@@ -832,6 +873,8 @@ function toMcpActionService(service: McpServer): ActionServiceOption {
 }
 
 onBeforeUnmount(() => {
+	disposed = true;
+	cancelPendingLayout();
 	window.removeEventListener("keydown", handleKeydown);
 	window.removeEventListener("focus", refreshVisibleGraph);
 	document.removeEventListener("visibilitychange", refreshVisibleGraph);
@@ -910,7 +953,10 @@ function focusSearchResult(index: number) {
 }
 
 async function handleLayoutCommand(direction: LayoutDirection) {
-	if (store.layoutBusy || modelView.value !== "business") return;
+	if (store.layoutBusy || manualLayoutBusy.value || modelView.value !== "business") return;
+	preserveBusinessLayout();
+	const generation = layoutGeneration;
+	manualLayoutBusy.value = true;
 	const selected =
 		selectedObjectIds.value.length > 1
 			? canvasObjects.value.filter(object => selectedObjectIds.value.includes(object.id))
@@ -920,7 +966,15 @@ async function handleLayoutCommand(direction: LayoutDirection) {
 		const targets = Array.isArray(relation.targetType) ? relation.targetType : [relation.targetType];
 		return selectedIds.has(relation.sourceType) && targets.some(target => selectedIds.has(target));
 	});
-	const positions = relationshipLayout(selected, relations, direction);
+	const before = positionSignature(selected);
+	const selectionBefore = JSON.stringify(selectedObjectIds.value);
+	const topologyBefore = layoutSignature(selected, relations, direction);
+	let positions: Positions;
+	try { positions = await layoutEngine.layout(selected, relations, direction); }
+	catch (error) { console.error("布局计算失败", error); manualLayoutBusy.value = false; return; }
+	if (generation !== layoutGeneration || disposed) return;
+	manualLayoutBusy.value = false;
+	if (modelView.value !== "business" || before !== positionSignature(selected) || selectionBefore !== JSON.stringify(selectedObjectIds.value) || topologyBefore !== layoutSignature(selected, relations, direction)) return;
 	if (!Object.keys(positions).length) return;
 	if (await store.saveNodePositions(positions)) {
 		layoutDirection.value = direction;
@@ -932,6 +986,7 @@ async function handleLayoutCommand(direction: LayoutDirection) {
 
 async function alignSelection(action: AlignAction) {
 	if (selectedObjectIds.value.length < 2) return;
+	preserveBusinessLayout();
 	const selected = store.visibleObjects.filter(object => selectedObjectIds.value.includes(object.id));
 	const positions: Positions = Object.fromEntries(selected.map(object => [object.id, { ...object.layout }]));
 	const next = alignedPositions(positions, action);
@@ -941,11 +996,13 @@ async function alignSelection(action: AlignAction) {
 
 function undoLayout() {
 	if (modelView.value !== "business") return;
+	preserveBusinessLayout();
 	void store.undoLayout();
 }
 
 function redoLayout() {
 	if (modelView.value !== "business") return;
+	preserveBusinessLayout();
 	void store.redoLayout();
 }
 

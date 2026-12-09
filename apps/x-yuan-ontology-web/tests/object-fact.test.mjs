@@ -903,7 +903,8 @@ test("the sidebar supports independent type selections and deselection without c
 		{ name: "select", ids: [] }
 	]);
 	const resetHtml = await renderToString(h(TypeList, props));
-	assert.doesNotMatch(resetHtml, /aria-pressed="true"|清除筛选/);
+	assert.doesNotMatch(resetHtml, /aria-pressed="true"/);
+	assert.match(resetHtml, /disabled[^>]*>清除筛选/);
 });
 
 test("refresh applies multiple type filters to both graph and instance queries and clears them together", async () => {
