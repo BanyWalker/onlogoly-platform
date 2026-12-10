@@ -106,20 +106,31 @@ public class FactQueries {
 		return read(state -> { find(state, id); ObjectNode result = references(state, new FactCatalog(models.snapshot()), id); result.put("revision", state.revision()); return result; });
 	}
 
+	/**
+	 * Instance references share the graph projection: one entry per relation group
+	 * (relation type + directed source + directed target), never one entry per record.
+	 */
 	private ObjectNode references(FactReadSnapshot state, FactCatalog catalog, String id) {
 		ObjectNode result = JsonNodeFactory.instance.objectNode(); ArrayNode out = result.putArray("outbound"), in = result.putArray("inbound");
-		for (JsonNode edge : state.relationRecords()) {
-			if (id.equals(edge.path("sourceInstanceId").asString())) out.add(reference(edge, state.instance(edge.path("targetInstanceId").asString()), catalog));
-			if (id.equals(edge.path("targetInstanceId").asString())) in.add(reference(edge, state.instance(edge.path("sourceInstanceId").asString()), catalog));
-		}
+		for (var edge : state.graph().outgoing(id)) out.add(referenceGroup(state, catalog, edge.id(), state.instance(edge.target())));
+		for (var edge : state.graph().incoming(id)) in.add(referenceGroup(state, catalog, edge.id(), state.instance(edge.source())));
 		return result;
 	}
-	private ObjectNode reference(JsonNode edge, JsonNode other, FactCatalog catalog) {
-		JsonNode definition = catalog.relations.get(edge.path("relationTypeRef").asString());
-		ObjectNode result = RelationRecords.view(edge, definition);
-		result.put("relationName", definition == null ? edge.path("relationTypeRef").asString() : definition.path("name").asString());
-		if (other != null) result.set("other", summary(other, catalog));
-		return result;
+	private ObjectNode referenceGroup(FactReadSnapshot state, FactCatalog catalog, String edgeId, JsonNode other) {
+		List<JsonNode> records = state.edgeRecords(edgeId);
+		JsonNode first = records.getFirst();
+		JsonNode definition = catalog.relations.get(first.path("relationTypeRef").asString());
+		ObjectNode group = RelationRecords.view(first, definition);
+		group.remove(List.of("propertyValues", "referenceLinks", "recordId", "recordRevision"));
+		group.put("groupId", RelationRecords.groupId(first));
+		// A group holding several records has no single relation identity; record-level operations use recordIds.
+		if (records.size() > 1) group.remove("relationId");
+		group.put("recordCount", records.size());
+		ArrayNode ids = group.putArray("recordIds"); records.forEach(record -> ids.add(record.path("relationId").asString()));
+		ArrayNode preview = group.putArray("recordPreview"); records.stream().limit(3).forEach(record -> preview.add(RelationRecords.view(record, definition)));
+		group.put("relationName", definition == null ? first.path("relationTypeRef").asString() : definition.path("name").asString());
+		if (other != null) group.set("other", summary(other, catalog));
+		return group;
 	}
 
 	public ObjectNode graph(String types, String domains, String focus, int hops, int limit) {

@@ -67,7 +67,20 @@ const detail = {
 	propertyValues: { code: "S1", name: "服务一", flag: { value: null, nullReason: "UNKNOWN" } },
 	referenceValues: {},
 	marks: [],
-	outbound: [{ relationId: "RELI-000001", relationTypeRef: "REL-SUB", other: { instanceId: "INST-000002" } }],
+	outbound: [
+		{
+			groupId: "RGRP-000001",
+			relationId: "RELI-000001",
+			relationTypeRef: "REL-SUB",
+			relationName: "订阅",
+			sourceInstanceId: "INST-000001",
+			targetInstanceId: "INST-000002",
+			recordCount: 1,
+			recordIds: ["RELI-000001"],
+			recordPreview: [],
+			other: { instanceId: "INST-000002", displayName: "服务二" }
+		}
+	],
 	inbound: [],
 	revision: 7
 };
@@ -253,15 +266,82 @@ test("whole-card save emits property differences and relation removals/additions
 	const state = drawer.state;
 	state.editing.value = true;
 	state.fields.value.name = "新名称";
-	state.toggleRemove("RELI-000001");
+	state.toggleRemove("RGRP-000001");
 	state.additions.value.push({ op: "add", relationTypeRef: "REL-SUB", targetInstanceId: "INST-000003" });
 	state.save();
 	const saved = drawer.events.find(event => event.name === "save").value;
 	assert.deepEqual(saved.propertyValues, { name: "新名称" });
 	assert.equal(saved.relationOps.length, 2);
-	assert.equal(saved.relationOps[0].op, "remove");
+	assert.deepEqual(saved.relationOps[0], { op: "remove", relationId: "RELI-000001" });
 	assert.equal(saved.relationOps[1].op, "add");
 	assert.equal(drawer.props.detail.outbound.length, 1);
+});
+test("removing a grouped relation expands to every record the group holds", async t => {
+	const grouped = {
+		...structuredClone(detail),
+		outbound: [
+			{
+				groupId: "RGRP-000002",
+				relationTypeRef: "REL-SUB",
+				relationName: "订阅",
+				sourceInstanceId: "INST-000001",
+				targetInstanceId: "INST-000002",
+				recordCount: 2,
+				recordIds: ["RELI-000010", "RELI-000011"],
+				recordPreview: [{ recordId: "RELI-000010" }, { recordId: "RELI-000011" }],
+				other: { instanceId: "INST-000002", displayName: "服务二" }
+			}
+		]
+	};
+	const drawer = mountDrawer(t, { detail: grouped });
+	await open(drawer);
+	drawer.state.editing.value = true;
+	drawer.state.toggleRemove("RGRP-000002");
+	drawer.state.save();
+	const saved = drawer.events.find(event => event.name === "save").value;
+	assert.deepEqual(saved.relationOps, [
+		{ op: "remove", relationId: "RELI-000010" },
+		{ op: "remove", relationId: "RELI-000011" }
+	]);
+	assert.equal(drawer.props.detail.outbound.length, 1);
+});
+test("a record-enabled relation opens the record drawer instead of staging a duplicate edge", async t => {
+	const drawer = mountDrawer(t);
+	await open(drawer);
+	const state = drawer.state;
+	drawer.props.catalog.relations = [
+		{ id: "REL-HOLD", sourceType: "OBJ-SVC", targetType: "OBJ-SVC", status: "active", recordSchema: { attributes: [] } }
+	];
+	state.editing.value = true;
+	state.newRelationType.value = "REL-HOLD";
+	state.newTarget.value = "INST-000002";
+	state.addRelation();
+	assert.equal(state.additions.value.length, 0);
+	const opened = drawer.events.find(event => event.name === "open-relation");
+	assert.ok(opened);
+	assert.equal(opened.value.relationTypeRef, "REL-HOLD");
+	assert.equal(opened.value.sourceInstanceId, "INST-000001");
+	assert.equal(opened.value.targetInstanceId, "INST-000002");
+	assert.equal(opened.value.createRecord, true);
+	assert.equal(opened.value.groupId, undefined);
+	state.newTarget.value = "INST-000002";
+	drawer.props.detail.outbound = [
+		{
+			groupId: "RGRP-000003",
+			relationTypeRef: "REL-HOLD",
+			relationName: "持股",
+			sourceInstanceId: "INST-000001",
+			targetInstanceId: "INST-000002",
+			recordCount: 2,
+			recordIds: ["RELI-000020", "RELI-000021"],
+			recordPreview: [],
+			other: { instanceId: "INST-000002", displayName: "服务二" }
+		}
+	];
+	state.addRelation();
+	const existing = drawer.events.filter(event => event.name === "open-relation").at(-1);
+	assert.equal(existing.value.groupId, "RGRP-000003");
+	assert.equal(state.additions.value.length, 0);
 });
 
 test("adding an ordinary link sends only its endpoints even if a legacy catalog contains properties", async t => {
@@ -299,9 +379,9 @@ test("adding an ordinary link sends only its endpoints even if a legacy catalog 
 test("restoring a staged relation removes it from the outgoing change set", async t => {
 	const drawer = mountDrawer(t);
 	await open(drawer);
-	drawer.state.toggleRemove("RELI-000001");
+	drawer.state.toggleRemove("RGRP-000001");
 	assert.equal(drawer.state.dirty.value, true);
-	drawer.state.toggleRemove("RELI-000001");
+	drawer.state.toggleRemove("RGRP-000001");
 	assert.equal(drawer.state.dirty.value, false);
 });
 test("creation permits initial read-only values and emits only facts for the selected type", async t => {
@@ -449,18 +529,26 @@ test("the instance canvas keeps separate relation IDs and uses business identity
 	store.graph.nodes = [structuredClone(detail), { ...structuredClone(detail), instanceId: "INST-000002" }];
 	store.graph.edges = [
 		{
+			groupId: "RGRP-1",
 			relationId: "RELI-1",
 			relationTypeRef: "R1",
 			relationName: "service",
 			sourceInstanceId: "INST-000001",
-			targetInstanceId: "INST-000002"
+			targetInstanceId: "INST-000002",
+			recordCount: 1,
+			recordIds: ["RELI-1"],
+			recordPreview: []
 		},
 		{
+			groupId: "RGRP-2",
 			relationId: "RELI-2",
 			relationTypeRef: "R2",
 			relationName: "pointsTo",
 			sourceInstanceId: "INST-000001",
-			targetInstanceId: "INST-000002"
+			targetInstanceId: "INST-000002",
+			recordCount: 1,
+			recordIds: ["RELI-2"],
+			recordPreview: []
 		}
 	];
 	assert.equal(store.relations.length, 2);

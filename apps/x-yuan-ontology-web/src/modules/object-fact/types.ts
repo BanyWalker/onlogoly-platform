@@ -70,11 +70,21 @@ export interface RelationRecordDetail extends FactRelation {
 export interface FactReference extends FactRelation {
 	other: FactSummary;
 }
+/** One entry per relation group (relation type + directed source + directed target). */
+export interface FactReferenceGroup extends Omit<FactRelation, "relationId"> {
+	groupId: string;
+	/** Present only when the group holds a single record. */
+	relationId?: string;
+	recordCount: number;
+	recordIds: string[];
+	recordPreview: FactRelation[];
+	other: FactSummary;
+}
 export interface FactDetail extends FactSummary {
 	propertyValues: Record<string, unknown>;
 	referenceValues: Record<string, FactSummary[]>;
-	outbound: FactReference[];
-	inbound: FactReference[];
+	outbound: FactReferenceGroup[];
+	inbound: FactReferenceGroup[];
 	revision: number;
 }
 export interface Revisioned {

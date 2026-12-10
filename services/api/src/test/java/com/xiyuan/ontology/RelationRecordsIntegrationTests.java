@@ -67,7 +67,19 @@ class RelationRecordsIntegrationTests {
 		JsonNode graph = data(get("/api/v1/facts/graph"), null, 200);
 		assertEquals(5, graph.path("edges").size()); assertEquals(6, graph.path("relationCount").asInt());
 		assertEquals(1, graph.path("edges").valueStream().filter(edge -> edge.path("recordCount").asInt() == 2).count());
-		assertEquals(2, data(get("/api/v1/facts/instances/" + instances.get(0)), null, 200).path("referenceValues").path("关联主体").size());
+		JsonNode detail = data(get("/api/v1/facts/instances/" + instances.get(0)), null, 200);
+		assertEquals(2, detail.path("referenceValues").path("关联主体").size());
+		// Instance references are grouped exactly like the graph: same endpoints collapse, other endpoints stay apart.
+		assertEquals(3, detail.path("outbound").size()); assertEquals(1, detail.path("inbound").size());
+		JsonNode grouped = detail.path("outbound").valueStream().filter(edge -> edge.path("recordCount").asInt() == 2).findFirst().orElseThrow();
+		assertEquals(first.path("groupId"), grouped.path("groupId"));
+		assertFalse(grouped.has("relationId")); assertFalse(grouped.has("propertyValues"));
+		assertEquals(2, grouped.path("recordIds").size()); assertEquals(2, grouped.path("recordPreview").size());
+		assertEquals(instances.get(1), grouped.path("other").path("instanceId").asString());
+		JsonNode single = detail.path("outbound").valueStream().filter(edge -> edge.path("recordCount").asInt() == 1).findFirst().orElseThrow();
+		assertTrue(single.has("relationId")); assertEquals(1, single.path("recordIds").size());
+		JsonNode references = data(get("/api/v1/facts/instances/" + instances.get(0) + "/references"), null, 200);
+		assertEquals(3, references.path("outbound").size()); assertEquals(1, references.path("inbound").size());
 		JsonNode group = data(get("/api/v1/facts/relation-groups/" + first.path("groupId").asString() + "/records"), null, 200);
 		assertEquals(2, group.path("total").asInt());
 		assertNotEquals(group.path("items").get(0).path("recordId"), group.path("items").get(1).path("recordId"));

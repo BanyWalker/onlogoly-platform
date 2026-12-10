@@ -3942,7 +3942,7 @@
       },
       "FactReferences": {
         "type": "object",
-        "description": "实例的出入向关系引用。",
+        "description": "实例的出入向关系引用；按关系组（关系类型 + 有向源实例 + 有向目标实例）聚合，与事实图口径一致。",
         "properties": {
           "revision": {
             "type": "integer",
@@ -3952,16 +3952,75 @@
           "outbound": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/JsonObject"
+              "$ref": "#/components/schemas/FactReferenceGroup"
             },
-            "description": "出向关系及对端实例"
+            "description": "出向关系组及对端实例；同一对端点的多条记录聚合为一项"
           },
           "inbound": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/JsonObject"
+              "$ref": "#/components/schemas/FactReferenceGroup"
             },
-            "description": "入向关系及对端实例"
+            "description": "入向关系组及对端实例；同一对端点的多条记录聚合为一项"
+          }
+        },
+        "additionalProperties": true
+      },
+      "FactReferenceGroup": {
+        "type": "object",
+        "description": "实例引用中的一条关系组；换源、换目标、换方向或换关系类型各自成组。",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "description": "关系组标识，由关系类型与有向两端实例标识计算",
+            "example": "RGRP-2781dd139c65515e2829af9291dcbb2b224479868f9536b03ca86109eb05be5b"
+          },
+          "relationId": {
+            "type": "string",
+            "description": "仅单记录组提供；聚合组不返回，记录级操作请使用 recordIds"
+          },
+          "relationTypeRef": {
+            "type": "string"
+          },
+          "relationName": {
+            "type": "string",
+            "description": "关系类型名称"
+          },
+          "sourceInstanceId": {
+            "type": "string"
+          },
+          "targetInstanceId": {
+            "type": "string"
+          },
+          "sourceRef": {
+            "type": "string"
+          },
+          "batchId": {
+            "type": "string"
+          },
+          "recordCount": {
+            "type": "integer",
+            "description": "该关系组下的记录条数",
+            "example": 1
+          },
+          "recordIds": {
+            "type": "array",
+            "description": "该关系组下全部记录的稳定标识",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recordPreview": {
+            "type": "array",
+            "description": "前若干条记录的属性预览",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/RelationRecord"
+            }
+          },
+          "other": {
+            "$ref": "#/components/schemas/FactInstance",
+            "description": "对端实例摘要"
           }
         },
         "additionalProperties": true
@@ -4811,7 +4870,7 @@
     "FactController.detail.GET": {
       "tag": "07 对象实例与事实",
       "summary": "查询实例详情",
-      "description": "返回实例及当前事实集合revision；编辑和删除使用此版本。",
+      "description": "返回实例及当前事实集合revision；编辑和删除使用此版本。outbound/inbound 按关系组聚合，结构见 FactReferenceGroup。",
       "responseSchema": "FactInstance",
       "errors": [
         "400",
@@ -4822,7 +4881,7 @@
     "FactController.references.GET": {
       "tag": "07 对象实例与事实",
       "summary": "查询实例引用",
-      "description": "删除前查看引用保护；实际返回模块组织的引用信息。",
+      "description": "删除前查看引用保护；出入向关系按关系组聚合返回（同一关系类型 + 同一有向两端的多条记录合并为一项），与事实图口径一致。",
       "responseSchema": "FactReferences",
       "errors": [
         "400",

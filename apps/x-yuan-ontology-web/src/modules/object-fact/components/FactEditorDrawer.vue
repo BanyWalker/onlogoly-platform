@@ -146,35 +146,41 @@
 				<ElTabPane v-if="!creating" label="关系" name="relations">
 					<template v-for="direction in ['outbound', 'inbound'] as const" :key="direction">
 						<div class="relation-section-heading">
-							{{ direction === "outbound" ? "出向关系" : "入向关系" }} <span>{{ detail?.[direction].length ?? 0 }}</span>
+							{{ direction === "outbound" ? "出向关系" : "入向关系" }}
+							<span>{{ (detail?.[direction] ?? []).length }} 组 · {{ recordTotal(direction) }} 条记录</span>
 						</div>
 						<div
 							v-for="relation in detail?.[direction] ?? []"
-							:key="`${direction}:${relation.relationId}`"
+							:key="`${direction}:${relation.groupId}`"
 							class="fact-relation-row"
-							:class="{ 'is-removed': removed.has(relation.relationId) }"
+							:class="{ 'is-removed': removed.has(relation.groupId) }"
+							:title="relationTooltip(relation)"
 						>
 							<div>
 								<strong>{{ relation.relationName }}</strong
 								><span class="fact-help">{{ direction === "outbound" ? "→" : "←" }}</span
 								><ElButton text size="small" @click="emit('select', relation.other.instanceId)">{{
 									relation.other.displayName
-								}}</ElButton>
+								}}</ElButton
+								><ElTag v-if="relation.recordCount > 1" size="small" type="info" effect="plain">{{ relation.recordCount }} 条记录</ElTag>
 							</div>
 							<ElButton v-if="!editing" size="small" text type="primary" @click="emit('open-relation', relation)">记录详情</ElButton>
 							<ElButton
 								v-if="editing"
 								size="small"
 								text
-								:type="removed.has(relation.relationId) ? 'primary' : 'danger'"
-								@click="toggleRemove(relation.relationId)"
-								>{{ removed.has(relation.relationId) ? "恢复" : "移除" }}</ElButton
+								:type="removed.has(relation.groupId) ? 'primary' : 'danger'"
+								@click="toggleRemove(relation.groupId)"
+								>{{
+									removed.has(relation.groupId) ? "恢复" : relation.recordCount > 1 ? `移除全部 ${relation.recordCount} 条` : "移除"
+								}}</ElButton
 							>
 						</div>
 						<div v-if="!detail?.[direction].length" class="relation-empty">
 							暂无{{ direction === "outbound" ? "出向" : "入向" }}关系
 						</div>
 					</template>
+					<p v-if="editing" class="fact-help">同一对实例的多条记录聚合为一行；如需只删除其中一条，请使用“记录详情”。</p>
 					<div v-for="(addition, index) in additions" :key="index" class="fact-relation-row is-added">
 						<span
 							><ElTag size="small" type="success">新增</ElTag> {{ relationName(addition.relationTypeRef) }} →
@@ -251,7 +257,7 @@ import { factApi } from "../api";
 import { changedValues, displayValue, initialFields, nullMeaningLabels, propertyValues } from "../form";
 import { useFactOverlay } from "../fullscreen";
 import { factTypeColor } from "../presentation";
-import type { FactCatalog, FactCreate, FactDetail, FactEdit, FactError, FactSummary, RelationOp } from "../types";
+import type { FactCatalog, FactCreate, FactDetail, FactEdit, FactError, FactReferenceGroup, FactSummary, RelationOp } from "../types";
 import FactPropertyField from "./FactPropertyField.vue";
 
 const overlayTarget = useFactOverlay();
@@ -366,6 +372,25 @@ function toggleRemove(id: string) {
 	else next.add(id);
 	removed.value = next;
 }
+function relationGroups() {
+	return [...(props.detail?.outbound ?? []), ...(props.detail?.inbound ?? [])];
+}
+function recordTotal(direction: "outbound" | "inbound") {
+	return (props.detail?.[direction] ?? []).reduce((total, relation) => total + (relation.recordCount ?? 1), 0);
+}
+function relationTooltip(relation: FactReferenceGroup) {
+	if ((relation.recordCount ?? 1) <= 1) return "";
+	const previews = (relation.recordPreview ?? []).map(record => record.recordId ?? record.relationId ?? "").filter(Boolean);
+	return `${relation.relationName} · ${relation.recordCount} 条记录${previews.length ? `\n${previews.join("\n")}` : ""}`;
+}
+/** A group removal expands to every record it holds; record-level deletes stay in the record drawer. */
+function removalOps() {
+	return [...removed.value].flatMap(groupId => {
+		const group = relationGroups().find(item => item.groupId === groupId);
+		const recordIds = group?.recordIds?.length ? group.recordIds : group?.relationId ? [group.relationId] : [];
+		return recordIds.map(relationId => ({ op: "remove" as const, relationId }));
+	});
+}
 function togglePropertyRemoval(name: string) {
 	const next = new Set(removedProperties.value);
 	if (next.has(name)) next.delete(name);
@@ -397,6 +422,22 @@ async function loadTargets(query: string) {
 }
 function addRelation() {
 	if (!props.detail || !newTarget.value || !newRelationType.value) return;
+	const definition = props.catalog.relations.find(value => value.id === newRelationType.value);
+	if (definition?.recordSchema) {
+		// Record-enabled relations keep one entry per record; an existing pair must add a record, never a duplicate edge.
+		const existing = (props.detail.outbound ?? []).find(
+			group => group.relationTypeRef === newRelationType.value && group.targetInstanceId === newTarget.value
+		);
+		emit("open-relation", {
+			relationTypeRef: newRelationType.value,
+			sourceInstanceId: props.detail.instanceId,
+			targetInstanceId: newTarget.value,
+			groupId: existing?.groupId,
+			createRecord: true
+		});
+		newTarget.value = "";
+		return;
+	}
 	additions.value.push({
 		op: "add",
 		relationTypeRef: newRelationType.value,
@@ -445,7 +486,7 @@ function save() {
 				...(displayName.value !== nameBaseline.value ? { displayName: displayName.value.trim() } : {}),
 				propertyValues: changedValues(previous, values, type.value),
 				unsetProperties: [...removedProperties.value],
-				relationOps: [...[...removed.value].map(relationId => ({ op: "remove" as const, relationId })), ...additions.value]
+				relationOps: [...removalOps(), ...additions.value]
 			});
 		}
 	} catch (error) {

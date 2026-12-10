@@ -256,9 +256,10 @@
 				><ElTableColumn prop="relationName" label="关系" /><ElTableColumn prop="sourceInstanceId" label="源实例" /><ElTableColumn
 					prop="targetInstanceId"
 					label="目标实例"
+				/><ElTableColumn prop="recordCount" label="记录数" width="90"
 			/></ElTable>
 			<p class="fact-help">
-				可以在关系页签逐条解除。若被删实例存在必选关系，可将解除引用与删除作为一次整体操作，按删除后剩余拓扑校验。
+				同一对实例的多条记录聚合为一行，解除引用将移除该组全部记录。可以在关系页签逐组解除，或在记录详情中逐条删除。若被删实例存在必选关系，可将解除引用与删除作为一次整体操作，按删除后剩余拓扑校验。
 			</p>
 			<template #footer
 				><ElButton @click="protectedVisible = false">返回编辑</ElButton
@@ -319,7 +320,7 @@ import { matchingRelations } from "./form";
 import { useCanvasFullscreen } from "./fullscreen";
 import { FACT_EDGE_COLOR } from "./presentation";
 import { useObjectFactStore } from "./store";
-import type { FactCreate, FactEdit, FactError, FactImport, FactRecord, FactReference, RelationRecordContext } from "./types";
+import type { FactCreate, FactEdit, FactError, FactImport, FactRecord, FactReferenceGroup, RelationRecordContext } from "./types";
 
 const store = useObjectFactStore(),
 	route = useRoute(),
@@ -353,7 +354,7 @@ const importVisible = ref(false),
 	importError = ref(""),
 	importResult = ref<FactImport | null>(null);
 const protectedVisible = ref(false),
-	protectedRefs = ref<FactReference[]>([]);
+	protectedRefs = ref<FactReferenceGroup[]>([]);
 const historyVisible = ref(false),
 	historyLoading = ref(false),
 	history = ref<FactRecord[]>([]),
@@ -672,11 +673,17 @@ async function deleteInstance() {
 		busy.value = false;
 	}
 }
+/** Protected references are groups; unlinking must remove every record each group holds. */
+function protectedRecordIds() {
+	return [
+		...new Set(protectedRefs.value.flatMap(edge => (edge.recordIds?.length ? edge.recordIds : edge.relationId ? [edge.relationId] : [])))
+	];
+}
 async function deleteAfterUnlink() {
 	if (!store.selected || busy.value) return;
 	try {
 		await ElMessageBox.confirm(
-			`确认解除 ${new Set(protectedRefs.value.map(edge => edge.relationId)).size} 条关联后删除实例？整个操作将一起校验和提交。`,
+			`确认解除 ${protectedRecordIds().length} 条关系记录后删除实例？整个操作将一起校验和提交。`,
 			"解除引用并删除",
 			{ appendTo: overlayTarget.value, type: "warning", confirmButtonText: "确认解除并删除", cancelButtonText: "取消" }
 		);
@@ -688,7 +695,7 @@ async function deleteAfterUnlink() {
 		await factApi.edit(
 			store.selected.instanceId,
 			{
-				relationOps: [...new Set(protectedRefs.value.map(edge => edge.relationId))].map(relationId => ({
+				relationOps: protectedRecordIds().map(relationId => ({
 					op: "remove",
 					relationId
 				})),
