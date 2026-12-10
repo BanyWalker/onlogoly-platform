@@ -57,6 +57,7 @@
 					></ElDropdown
 				>
 				<ElButton size="small" text :icon="Refresh" :aria-busy="store.loading" @click="refresh">刷新</ElButton>
+				<ElButton size="small" text :disabled="initialLoading" @click="exportTopology">导出拓扑</ElButton>
 				<ElButton size="small" text :icon="Clock" @click="moreAction('history')">操作记录</ElButton>
 			</div>
 			<ElAlert
@@ -104,6 +105,7 @@
 						:selected-relation-id="selectedRelation"
 						:read-only="!store.writable"
 						allow-parallel
+						relation-display="expanded"
 						@select-object="canvasPick"
 						@select-relation="pickEdge"
 						@create-relation="beginLink"
@@ -134,7 +136,7 @@
 					/>
 					<div class="fact-canvas-footer">
 						<div class="fact-status">
-							<span class="fact-count">{{ store.graph.nodes.length }} 实例 · {{ store.graph.edges.length }} 关系</span>
+							<span class="fact-count">{{ store.graph.nodes.length }} 实例 · {{ store.graph.edges.length }} 关系 · {{ store.graph.edges.reduce((count, edge) => count + edge.recordCount, 0) }} 条记录</span>
 							<div class="fact-domain-legend" aria-label="领域图例">
 								<span
 									v-for="domain in store.catalog.domains"
@@ -186,7 +188,9 @@
 			@reload="reloadDetail"
 			@select="pick"
 			@focus="focusInstance"
+			@open-relation="openRelationRecords"
 		/>
+		<RelationRecordDrawer ref="relationRecordEditor" v-model="recordDrawerVisible" :context="recordContext" :catalog="store.catalog" :role="store.role" :revision="store.revision" :nodes="store.graph.nodes" @saved="recordsSaved" />
 		<ElDialog
 			v-model="importVisible"
 			:append-to="overlayTarget"
@@ -308,13 +312,14 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import ObjectCanvas from "@/modules/object-model/components/ObjectCanvas.vue";
 import type { Positions } from "@/modules/object-model/canvas-layout";
 import FactEditorDrawer from "./components/FactEditorDrawer.vue";
+import RelationRecordDrawer from "./components/RelationRecordDrawer.vue";
 import FactTypeList from "./components/FactTypeList.vue";
 import { factApi } from "./api";
 import { matchingRelations } from "./form";
 import { useCanvasFullscreen } from "./fullscreen";
 import { FACT_EDGE_COLOR } from "./presentation";
 import { useObjectFactStore } from "./store";
-import type { FactCreate, FactEdit, FactError, FactImport, FactRecord, FactReference } from "./types";
+import type { FactCreate, FactEdit, FactError, FactImport, FactRecord, FactReference, RelationRecordContext } from "./types";
 
 const store = useObjectFactStore(),
 	route = useRoute(),
@@ -332,6 +337,7 @@ const drawerVisible = ref(false),
 	busy = ref(false),
 	saveError = ref<FactError | null>(null);
 const initialLoading = ref(true);
+const recordDrawerVisible = ref(false), recordContext = ref<RelationRecordContext | null>(null), relationRecordEditor = ref<InstanceType<typeof RelationRecordDrawer>>();
 const selectedIds = ref<string[]>([]),
 	selectedRelation = ref(""),
 	zoom = ref(100);
@@ -358,7 +364,10 @@ const recordNames: Record<FactRecord["recordKind"], string> = {
 	PURGE: "数据清除",
 	EDIT: "实例编辑",
 	INSTANCE_DELETE: "实例删除",
-	INSTANCE_CREATE: "手工创建"
+	INSTANCE_CREATE: "手工创建",
+	RELATION_RECORD_CREATE: "关系记录创建",
+	RELATION_RECORD_UPDATE: "关系记录编辑",
+	RELATION_RECORD_DELETE: "关系记录删除"
 };
 const linkOptions = computed(() => {
 	const source = store.graph.nodes.find(value => value.instanceId === linkPair.value.source),
@@ -395,6 +404,7 @@ function nodeName(id: string) {
 	);
 }
 async function allowedToLeave() {
+	if (recordDrawerVisible.value && relationRecordEditor.value && !(await relationRecordEditor.value.canLeave())) return false;
 	return !drawerVisible.value || !editor.value || (await editor.value.canLeave());
 }
 async function selectTypes(types: string[]) {
@@ -438,11 +448,21 @@ async function canvasPick(id: string) {
 	} else await beginLink(linkSource.value, id);
 }
 async function pickEdge(id: string) {
-	const edge = store.graph.edges.find(value => value.relationId === id);
-	if (!edge || !(await pick(edge.sourceInstanceId))) return;
+	const edge = store.graph.edges.find(value => value.groupId === id);
+	if (!edge) return;
+	await openRelationRecords(edge);
 	selectedRelation.value = id;
-	await nextTick();
-	editor.value?.showRelations();
+}
+async function openRelationRecords(context: RelationRecordContext) {
+	if (!(await allowedToLeave())) return;
+	drawerVisible.value = false; recordContext.value = { groupId: context.groupId, relationTypeRef: context.relationTypeRef, sourceInstanceId: context.sourceInstanceId, targetInstanceId: context.targetInstanceId, createRecord: context.createRecord }; recordDrawerVisible.value = true;
+}
+async function recordsSaved() { await store.refresh(); if (store.selected) await store.select(store.selected.instanceId); }
+async function exportTopology() {
+	try {
+		const topology = await factApi.export(); const url = URL.createObjectURL(new Blob([JSON.stringify(topology, null, 2)], { type: "application/json;charset=utf-8" }));
+		const link = document.createElement("a"); link.href = url; link.download = "对象实例拓扑.json"; link.click(); URL.revokeObjectURL(url);
+	} catch (error) { ElMessage.error({ message: (error as FactError).message, appendTo: overlayTarget.value }); }
 }
 async function blankClick() {
 	if (!(await allowedToLeave())) return;
@@ -546,6 +566,12 @@ async function beginLink(source: string, target: string) {
 }
 async function submitLink() {
 	if (busy.value || !store.writable) return;
+	if (store.catalog.relations.find(relation => relation.id === linkRelation.value)?.recordSchema) {
+		const existing = store.graph.edges.find(edge => edge.relationTypeRef === linkRelation.value && edge.sourceInstanceId === linkPair.value.source && edge.targetInstanceId === linkPair.value.target);
+		linkVisible.value = false; linkMode.value = false; linkSource.value = "";
+		await openRelationRecords({ relationTypeRef: linkRelation.value, sourceInstanceId: linkPair.value.source, targetInstanceId: linkPair.value.target, groupId: existing?.groupId, createRecord: true });
+		return;
+	}
 	busy.value = true;
 	linkError.value = null;
 	try {

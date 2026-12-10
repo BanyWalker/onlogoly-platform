@@ -36,7 +36,8 @@ public class FactCommands {
 	public ObjectNode importTopology(JsonNode body, String actor, Long revision) {
 		rejectRetiredFields(body);
 		for (JsonNode input : body.path("instances")) rejectRetiredFields(input);
-		for (JsonNode input : body.path("relations")) rejectRelationFields(input);
+		FactCatalog inputCatalog = new FactCatalog(models.snapshot());
+		for (JsonNode input : body.path("relations")) rejectRelationFields(input, inputCatalog);
 		List<Violation> structure = structure(body);
 		ObjectNode response = write(revision, state -> {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
@@ -45,10 +46,14 @@ public class FactCommands {
 			Map<String, String> keys = new HashMap<>();
 			List<JsonNode> added = new ArrayList<>(), relations = new ArrayList<>();
 			Set<String> affected = new HashSet<>();
+			Set<String> instanceIds = new HashSet<>(), relationIds = new HashSet<>();
+			state.path("instances").forEach(value -> instanceIds.add(value.path("instanceId").asString()));
+			state.path("relationInstances").forEach(value -> relationIds.add(value.path("relationId").asString()));
 			String batchId = next(state, "batch", "BATCH-");
 			if (errors.isEmpty()) {
 				for (JsonNode input : body.path("instances")) {
 					ObjectNode instance = instance(candidate, input.path("objectTypeRef").asString(), input.path("displayName"), input.path("propertyValues"), body.path("sourceRef").asString(), catalog);
+					if ("2.0".equals(body.path("schemaVersion").asString())) restoreId(candidate, instance, "instanceId", "instance", "INST-", input.path("instanceId"), instanceIds, errors);
 					instance.put("instanceKey", input.path("instanceKey").asString());
 					instance.put("batchId", batchId);
 					keys.put(input.path("instanceKey").asString(), instance.path("instanceId").asString());
@@ -67,7 +72,10 @@ public class FactCommands {
 						continue;
 					}
 					ObjectNode relation = relation(candidate, input.path("relationTypeRef").asString(), source, target, catalog);
-					relation.put("sourceRef", body.path("sourceRef").asString()); relation.put("batchId", batchId);
+					if ("2.0".equals(body.path("schemaVersion").asString())) restoreId(candidate, relation, "relationId", "relation", "RELI-", input.path("recordId"), relationIds, errors);
+					RelationRecords.apply(relation, input, catalog.relations.get(input.path("relationTypeRef").asString()), true);
+					relation.put("sourceRef", input.path("sourceRef").asString(body.path("sourceRef").asString())); relation.put("batchId", batchId);
+					if (input.has("externalRecordId")) relation.set("externalRecordId", input.path("externalRecordId").deepCopy());
 					relations.add(relation);
 				}
 				List<JsonNode> allRelations = list(state.path("relationInstances")); allRelations.addAll(relations);
@@ -105,10 +113,10 @@ public class FactCommands {
 
 	private List<Violation> structure(JsonNode body) {
 		List<Violation> errors = new ArrayList<>();
-		if (!body.isObject() || !"1.0".equals(body.path("schemaVersion").asString()) || !"instance-topology".equals(body.path("kind").asString())
+		if (!body.isObject() || !Set.of("1.0", "2.0").contains(body.path("schemaVersion").asString()) || !"instance-topology".equals(body.path("kind").asString())
 				|| !body.path("sourceRef").isString() || body.path("sourceRef").asString().isBlank()
 				|| !body.path("instances").isArray() || !body.path("relations").isArray()) {
-			errors.add(new Violation("", "$", "STRUCT_INVALID", "文件必须含 schemaVersion=1.0、kind=instance-topology、sourceRef、instances[]、relations[]")); return errors;
+			errors.add(new Violation("", "$", "STRUCT_INVALID", "文件必须含 schemaVersion=1.0/2.0、kind=instance-topology、sourceRef、instances[]、relations[]")); return errors;
 		}
 		if (body.path("instances").size() > maxImport || body.path("relations").size() > 10000)
 			errors.add(new Violation("", "$", "STRUCT_INVALID", "单文件最多 " + maxImport + " 个实例和 10000 条关系，请拆分拓扑"));
@@ -177,7 +185,7 @@ public class FactCommands {
 			JsonNode operations = body.path("relationOps");
 			if (!operations.isMissingNode() && !operations.isArray()) throw new FactException(400, "OF_FILE_INVALID", "relationOps 必须是数组");
 			for (JsonNode operation : operations) {
-				rejectRelationFields(operation);
+				rejectRelationFields(operation, catalog);
 				String op = operation.path("op").asString();
 				if ("remove".equals(op)) {
 					String relationId = operation.path("relationId").asString();
@@ -194,6 +202,7 @@ public class FactCommands {
 					String source = operation.path("sourceInstanceId").asString(id), target = operation.path("targetInstanceId").asString();
 					if (!id.equals(source) && !id.equals(target)) throw new FactException(400, "OF_RELATION_SCOPE_INVALID", "新增关系必须关联当前实例");
 					ObjectNode edge = relation(state, operation.path("relationTypeRef").asString(), source, target, catalog);
+					RelationRecords.apply(edge, operation, catalog.relations.get(operation.path("relationTypeRef").asString()), true);
 					state.withArray("relationInstances").add(edge); changes.add(edge.deepCopy());
 					affected.add(source); affected.add(target);
 				} else throw new FactException(400, "OF_FILE_INVALID", "关系操作仅支持 add/remove");
@@ -334,9 +343,9 @@ public class FactCommands {
 		if (catalog.relations.containsKey(ref)) relation.put("binding", FactCatalog.relationSignature(catalog.relations.get(ref)));
 		return relation;
 	}
-	private static void rejectRelationFields(JsonNode value) {
+	private static void rejectRelationFields(JsonNode value, FactCatalog catalog) {
 		rejectRetiredFields(value);
-		if (value.has("propertyValues")) throw new FactException(400, "OF_FIELD_REMOVED", "关系属性能力已移除，连线不接受 propertyValues");
+		if ((value.has("propertyValues") || value.has("referenceLinks")) && !RelationRecords.enabled(catalog.relations.get(value.path("relationTypeRef").asString()))) throw new FactException(400, "OF_FIELD_REMOVED", "请先在关系定义中启用关系记录属性");
 	}
 	private static void rejectRetiredFields(JsonNode value) {
 		String field = ModelPayloads.retiredField(value);
@@ -352,6 +361,14 @@ public class FactCommands {
 	}
 	private static ObjectNode done(ObjectNode state, ObjectNode response) { response.put("revision", state.path("revision").asLong() + 1); return response; }
 	private static long sequence(ObjectNode state, String key) { return state.path("meta").path("idSequence").path(key).asLong(); }
+	private static void restoreId(ObjectNode state, ObjectNode record, String field, String sequenceKey, String prefix, JsonNode input, Set<String> ids, List<Violation> errors) {
+		if (input.isMissingNode()) { ids.add(record.path(field).asString()); return; }
+		if (!input.isString() || !input.asString().matches(prefix + "\\d{6,}") || !ids.add(input.asString())) { errors.add(new Violation("", field, "STRUCT_INVALID", "恢复标识格式非法或已存在")); return; }
+		try {
+			long number = Long.parseLong(input.asString().substring(prefix.length()));
+			record.put(field, input.asString()); state.withObject("meta").withObject("idSequence").put(sequenceKey, Math.max(sequence(state, sequenceKey), number));
+		} catch (NumberFormatException error) { errors.add(new Violation("", field, "STRUCT_INVALID", "标识序号超出支持范围")); }
+	}
 	private static String next(ObjectNode state, String key, String prefix) { long number = sequence(state, key) + 1; state.withObject("meta").withObject("idSequence").put(key, number); return prefix + String.format("%06d", number); }
 	public static List<JsonNode> list(JsonNode values) { List<JsonNode> result = new ArrayList<>(); values.forEach(result::add); return result; }
 	public static ObjectNode find(ObjectNode state, String id) {
@@ -361,6 +378,8 @@ public class FactCommands {
 	private static void protect(ObjectNode state, String id) {
 		List<JsonNode> refs = list(state.path("relationInstances")).stream().filter(edge -> id.equals(edge.path("sourceInstanceId").asString()) || id.equals(edge.path("targetInstanceId").asString())).toList();
 		if (!refs.isEmpty()) throw new FactException(409, "OF_DELETE_PROTECTED", "实例仍有关联关系，请先明确解除引用", refs);
+		for (JsonNode record : state.path("relationInstances")) for (JsonNode targets : record.path("referenceLinks")) for (JsonNode target : targets)
+			if (id.equals(target.asString())) throw new FactException(409, "OF_DELETE_PROTECTED", "实例仍被关系记录引用，请先解除引用");
 	}
 	private static void removeInstance(ObjectNode state, String id) { ArrayNode values = state.withArray("instances"); for (int i = 0; i < values.size(); i++) if (id.equals(values.get(i).path("instanceId").asString())) { values.remove(i); return; } }
 	private static void reject(List<Violation> errors) { if (!errors.isEmpty()) throw new FactException(422, "OF_VALIDATION_FAILED", "实例校验未通过", errors); }

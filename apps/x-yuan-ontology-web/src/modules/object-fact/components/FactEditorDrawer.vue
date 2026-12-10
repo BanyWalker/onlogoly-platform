@@ -161,6 +161,7 @@
 									relation.other.displayName
 								}}</ElButton>
 							</div>
+							<ElButton v-if="!editing" size="small" text type="primary" @click="emit('open-relation', relation)">记录详情</ElButton>
 							<ElButton
 								v-if="editing"
 								size="small"
@@ -272,6 +273,7 @@ const emit = defineEmits<{
 	(event: "reload"): void;
 	(event: "select", id: string): void;
 	(event: "focus", id: string): void;
+	(event: "open-relation", context: import("../types").RelationRecordContext): void;
 }>();
 const activeTab = ref("overview"),
 	typeId = ref("");

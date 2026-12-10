@@ -35,6 +35,11 @@ export interface FactSummary {
 	updatedAt?: string;
 }
 export interface FactRelation {
+	groupId?: string;
+	recordId?: string;
+	recordRevision?: number;
+	propertyValues?: Record<string, unknown>;
+	referenceLinks?: Record<string, string[]>;
 	relationId: string;
 	relationTypeRef: string;
 	relationName: string;
@@ -42,6 +47,25 @@ export interface FactRelation {
 	targetInstanceId: string;
 	sourceRef: string;
 	batchId?: string;
+}
+export interface FactRelationGroup extends Omit<FactRelation, "relationId"> {
+	groupId: string;
+	relationId?: string;
+	recordCount: number;
+	recordIds: string[];
+	recordPreview: FactRelation[];
+}
+export interface RelationRecordContext {
+	createRecord?: boolean;
+	groupId?: string;
+	relationTypeRef: string;
+	sourceInstanceId: string;
+	targetInstanceId: string;
+}
+export interface RelationRecordDetail extends FactRelation {
+	recordId: string;
+	revision: number;
+	referenceValues: Record<string, FactSummary[]>;
 }
 export interface FactReference extends FactRelation {
 	other: FactSummary;
@@ -66,7 +90,7 @@ export interface FactList extends Revisioned {
 }
 export interface FactGraph extends Revisioned {
 	nodes: FactSummary[];
-	edges: FactRelation[];
+	edges: FactRelationGroup[];
 	total: number;
 	truncated: boolean;
 }
@@ -122,7 +146,7 @@ export interface FactCheck {
 }
 export interface FactRecord {
 	operationId: string;
-	recordKind: "IMPORT" | "PURGE" | "EDIT" | "INSTANCE_DELETE" | "INSTANCE_CREATE";
+	recordKind: "IMPORT" | "PURGE" | "EDIT" | "INSTANCE_DELETE" | "INSTANCE_CREATE" | "RELATION_RECORD_CREATE" | "RELATION_RECORD_UPDATE" | "RELATION_RECORD_DELETE";
 	operatedAt: string;
 	operatedBy: string;
 	batchId?: string;

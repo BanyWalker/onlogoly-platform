@@ -8,9 +8,15 @@
 
 专用关系角色能力已删除：不再提供角色定义、策略、角色基数、互斥组、实例角色录入或角色名称解析。对象/关系写请求携带 `relationRoles`、`rolePolicy`、`roleId`、`roleName` 时返回 `400 FIELD_REMOVED`；事实写请求返回 `400 OF_FIELD_REMOVED`，失败不写数据。
 
-关系属性能力已删除。关系写请求携带 `properties`（包括空数组）返回 `400 FIELD_REMOVED`；实例连线及导入携带 `propertyValues` 返回 `400 OF_FIELD_REMOVED`，失败不写数据或操作记录。运行目录及详情过滤旧关系属性定义和实例边取值，不再执行其必填、类型或枚举校验。对象属性及对象实例的 `propertyValues` 继续可用；普通关系仍保留端点、方向、双向基数与关系类型。身份认证的权限角色与本次删除的业务建模功能无关。
+## 关系属性与关系记录
 
-平台升级兼容存储中的旧字段及历史修订，正常编辑不会静默清除。运行目录、有效模型及详情响应过滤旧字段；原始模型导出保留归档内容，供显式数据迁移使用。旧字段不再触发专用校验或引用阻断，`RetiredRelationFieldsIntegrationTests` 验证该边界。当前调试模型为`investment-v0.3.0`：6个领域、9类对象（1类抽象）、21条有向关系、136项对象本层属性和0项关系属性。持股、控制、任职改为直接关系，未新增平台业务分支或推理执行。资料正文、派生链及自持股／自控制等业务约束仍由离线检查器核对，未作为API自动执行。详见[模型数据说明](../../ontology/model-packages/company-investment/README.md)。
+关系类型可通过 `recordSchema.attributes` 定义关系属性，并通过 `recordPolicy.maxRecordsPerPair` 配置同一对实例允许的记录数。记录不作为普通业务对象类型或画布节点；每条记录具有 `RELI-*` 稳定标识，属性值按属性稳定 ID 保存。相同关系类型、相同有向源实例和目标实例的记录聚合为一条画布线；任一条件不同均分别显示。双端基数与对象 Reference 按不同对端对象计数。普通关系保持原单条连线行为，启用记录结构后支持多记录。
+
+在对象建模画布点击关系，进入“属性与记录”启用和配置；实例画布点击关系线管理记录。支持标量、枚举、多值、空值、只读以及指向普通对象实例的 Reference，引用写入 `referenceLinks`。记录创建、更新、删除写入事实事务及操作流水；创建支持 `Idempotency-Key`，写入须提供事实集合 `If-Match`。模型变更导致现有记录失效时会阻止保存。
+
+接口包括 `POST /api/v1/facts/relation-records`、`GET/PATCH/DELETE /api/v1/facts/relation-records/{id}`、`GET /api/v1/facts/relation-records/{id}/history`、`GET /api/v1/facts/relation-groups/{id}/records`。`GET /api/v1/facts/export` 导出 2.0 拓扑，保留记录、属性、引用及实例和记录标识；导入兼容 1.0 和 2.0，2.0 标识不得与目标空间已有标识冲突。图查询 `relationFilters` 对同一条记录匹配全部条件，路径按关系组去重。时间条件由调用方明确提供，平台不自动推断当前有效性。
+
+旧版 `properties` 字段及专用关系角色保持移除，历史字段不会自动启用或迁移；原始模型导出保留归档内容。记录级规则执行、有效期重叠自动约束、RDF/Neo4j 交换及权限细化尚未接入；记录变更前后留痕覆盖新记录专用写接口。详见 OpenAPI 及 `RelationRecordsIntegrationTests`。
 
 String属性支持`textFormat=singleline/multiline`和`displayAsName`。文本格式只改变输入方式，正文仍作为纯文本存储；每个有效类型含继承成员最多配置一个单值文本作为完整业务名称来源，摘要查询据此提供只读`fullName`。原件位置只保存URI，没有新增上传或OCR。
 

@@ -42,7 +42,7 @@ export function initialFields(type: ObjectTypeDetail | undefined, values?: Recor
 		for (const [key, value] of Object.entries(values)) if (!(key in result)) result[key] = JSON.parse(JSON.stringify(value));
 	return result;
 }
-export function propertyValues(type: ObjectTypeDetail | undefined, fields: Record<string, unknown>) {
+export function propertyValues(type: Pick<ObjectTypeDetail, "attributes"> | undefined, fields: Record<string, unknown>) {
 	const result: Record<string, unknown> = {};
 	for (const attribute of type?.attributes ?? []) {
 		if (attribute.dataType === "Reference") continue;

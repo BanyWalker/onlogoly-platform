@@ -445,7 +445,7 @@ function buildEdges(plans: ConnectionPlan[]) {
 		const color = props.edgeColor ?? blendColor(objectColorOf(sourceType), "#ffffff", 0.22);
 		const tooltipText = collapsed
 			? `${objectIndex.value.get(sourceType)?.name} ${relationSeparator.value} ${objectIndex.value.get(targetType)?.name}\n${relations.map(item => `${item.name} · ${relationRangeText(item)}${item.definition?.trim() ? `\n${item.definition.trim()}` : ""}`).join("\n")}\n点击数量展开，点击连线查看明细`
-			: `${relation.name} · ${relationRangeText(relation)}${relation.definition?.trim() ? `\n${relation.definition.trim()}` : ""}`;
+			: relation.tooltip ?? `${relation.name} · ${relationRangeText(relation)}${relation.definition?.trim() ? `\n${relation.definition.trim()}` : ""}`;
 		const rawLabel = collapsed ? `${relations.length} 种关系` : relation.annotation?.showLabel === false ? "" : relation.name;
 		const labelText = collapsed ? String(relations.length) : routeLabelText(rawLabel, route?.points ?? []);
 		const relationLabels = [

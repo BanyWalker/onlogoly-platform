@@ -71,7 +71,10 @@ public final class FactCatalog {
 		return signature(attribute, "id", "name", "dataType", "required", "nullable", "nullMeaning", "cardinality", "allowedValues", "readOnlyNature", "relationRef", "referenceTarget");
 	}
 	public static String relationSignature(JsonNode relation) {
-		return signature(relation, "id", "sourceType", "targetType", "sourceCardinality", "targetCardinality");
+		if (!RelationRecords.enabled(relation)) return signature(relation, "id", "sourceType", "targetType", "sourceCardinality", "targetCardinality");
+		ObjectNode semantic = (ObjectNode) relation.deepCopy();
+		for (JsonNode attribute : semantic.path("recordSchema").path("attributes")) ((ObjectNode) attribute).remove(List.of("name", "termRefs", "valueSemantics", "displayAsName", "textFormat"));
+		return signature(semantic, "id", "sourceType", "targetType", "sourceCardinality", "targetCardinality", "recordSchema", "recordPolicy");
 	}
 	public ObjectNode binding(JsonNode instance) {
 		ObjectNode output = JsonNodeFactory.instance.objectNode();

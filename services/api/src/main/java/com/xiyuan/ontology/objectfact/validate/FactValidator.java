@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.xiyuan.ontology.objectfact.service.FactCatalog;
+import com.xiyuan.ontology.objectfact.service.RelationRecords;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
@@ -35,16 +36,22 @@ public final class FactValidator {
 			return errors;
 		}
 		if (type.path("isAbstract").asBoolean()) errors.add(new Violation(key, "objectTypeRef", "ABSTRACT_TYPE_NOT_INSTANTIABLE", "抽象类型不能创建实例，请选择具体子类型"));
-		JsonNode values = instance.path("propertyValues");
+		errors.addAll(values(instance.path("propertyValues"), type, key, false));
+		return errors;
+	}
+
+	/** Both entity and relation records use the same scalar/null/enum/cardinality validation. */
+	public List<Violation> values(JsonNode values, JsonNode type, String key, boolean byId) {
+		List<Violation> errors = new ArrayList<>();
 		if (!values.isObject()) { errors.add(new Violation(key, "propertyValues", "STRUCT_INVALID", "属性取值必须是 JSON 对象")); return errors; }
 		for (String name : values.propertyNames()) {
 			JsonNode attribute = FactCatalog.attribute(type, name);
-			if (attribute == null || !name.equals(attribute.path("name").asString())) errors.add(new Violation(key, "propertyValues." + name, "PROPERTY_NOT_FOUND", "属性未在对象类型中定义"));
+			if (attribute == null || !name.equals(attribute.path(byId ? "id" : "name").asString())) errors.add(new Violation(key, "propertyValues." + name, "PROPERTY_NOT_FOUND", "属性未在类型中定义"));
 			else if ("Reference".equals(attribute.path("dataType").asString())) errors.add(new Violation(key, "propertyValues." + name, "REFERENCE_PROPERTY_DUAL_WRITE", "引用型属性由关系派生，请通过关系编辑"));
 		}
 		for (JsonNode attribute : type.path("attributes")) {
 			if ("Reference".equals(attribute.path("dataType").asString())) continue;
-			String name = attribute.path("name").asString();
+			String name = attribute.path(byId ? "id" : "name").asString();
 			JsonNode value = values.path(name);
 			String path = "propertyValues." + name;
 			boolean required = attribute.path("required").asBoolean(false);
@@ -128,6 +135,9 @@ public final class FactValidator {
 		instances.forEach(instance -> byId.put(instance.path("instanceId").asString(), instance));
 		Map<String, Integer> out = new HashMap<>(), in = new HashMap<>();
 		Set<String> duplicates = new HashSet<>();
+		Map<String, Integer> pairCounts = new HashMap<>();
+		Set<String> identities = new HashSet<>();
+		Set<String> externalIds = new HashSet<>();
 		for (JsonNode edge : relations) {
 			String source = edge.path("sourceInstanceId").asString(), target = edge.path("targetInstanceId").asString(), ref = edge.path("relationTypeRef").asString();
 			boolean relevant = affected.contains(source) || affected.contains(target);
@@ -141,10 +151,23 @@ public final class FactValidator {
 				if (relevant) errors.add(new Violation(key, path, "RELATION_TYPE_MISMATCH", "源与目标对象类型不符合关系定义"));
 				continue;
 			}
-			String triple = ref + ":" + source + ":" + target;
-			if (!duplicates.add(triple) && relevant) errors.add(new Violation(key, path, "RELATION_DUPLICATE", "相同关系已存在，请勿重复连线"));
-			out.merge(ref + ":" + source, 1, Integer::sum);
-			in.merge(ref + ":" + target, 1, Integer::sum);
+			String triple = RelationRecords.groupId(edge);
+			int count = pairCounts.merge(triple, 1, Integer::sum);
+			JsonNode maximum = definition.path("recordPolicy").path("maxRecordsPerPair");
+			int max = RelationRecords.enabled(definition) ? ("N".equals(maximum.asString("N")) ? Integer.MAX_VALUE : maximum.asInt(1)) : 1;
+			if (count > max && relevant) errors.add(new Violation(key, path, "RELATION_DUPLICATE", "同一对实例的关系记录数量超过限制"));
+			if (duplicates.add(triple)) { out.merge(ref + ":" + source, 1, Integer::sum); in.merge(ref + ":" + target, 1, Integer::sum); }
+			if (relevant) errors.addAll(RelationRecords.validate(edge, definition, byId, catalog));
+			ObjectNode identity = JsonNodeFactory.instance.objectNode();
+			for (JsonNode attribute : definition.path("recordSchema").path("identitySpec").path("attributes")) identity.set(attribute.asString(), edge.path("propertyValues").path(attribute.asString()));
+			if (!identity.isEmpty() && !identities.add(triple + ":" + FactCatalog.digest(identity)) && relevant)
+				errors.add(new Violation(key, path, "IDENTITY_DUPLICATE", "相同端点的关系记录业务标识重复"));
+			if (edge.has("externalRecordId")) {
+				JsonNode external = edge.path("externalRecordId");
+				String externalKey = FactCatalog.digest(JsonNodeFactory.instance.arrayNode().add(edge.path("sourceRef").asString()).add(external.asString()));
+				if ((!external.isString() || external.asString().isBlank() || !externalIds.add(externalKey)) && relevant)
+					errors.add(new Violation(key, path, "IDENTITY_DUPLICATE", "外部关系记录须有非空且在来源系统内唯一的标识"));
+			}
 		}
 		for (JsonNode instance : instances) {
 			String id = instance.path("instanceId").asString(), type = instance.path("objectTypeRef").asString();

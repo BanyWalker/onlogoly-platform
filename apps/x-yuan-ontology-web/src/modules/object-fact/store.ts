@@ -5,6 +5,7 @@ import { relationshipLayout, type Positions } from "@/modules/object-model/canva
 import { layoutEngine } from "@/modules/object-model/layout-engine";
 import { factApi } from "./api";
 import { factTypeColor } from "./presentation";
+import { displayValue } from "./form";
 import { factTypeFamily, factTypeFilter } from "./type-hierarchy";
 import type { FactCatalog, FactDetail, FactError, FactGraph, FactList, FactRole, FactTypeItem } from "./types";
 
@@ -98,16 +99,22 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 	const relations = computed<GraphRelation[]>(() =>
 		graph.value.edges.map(edge => {
 			const definition = catalog.value.relations.find(value => value.id === edge.relationTypeRef);
+			const label = edge.recordCount > 1 ? `${edge.relationName} · ${edge.recordCount}条记录` : edge.relationName;
+			const previews = (edge.recordPreview ?? []).map(record => {
+				const values = (definition?.recordSchema?.attributes ?? []).filter(attribute => attribute.dataType !== "Reference" && record.propertyValues?.[attribute.id] !== undefined).slice(0, 4).map(attribute => `${attribute.name}：${displayValue(record.propertyValues?.[attribute.id], attribute)}`);
+				return `${record.recordId ?? record.relationId}${values.length ? ` · ${values.join('；')}` : ''}`;
+			});
 			return {
-				id: edge.relationId,
-				name: edge.relationName,
+				id: edge.groupId,
+				name: label,
+				tooltip: `${edge.relationName} · ${edge.recordCount}条记录\n${previews.join('\n')}\n点击查看记录详情`,
 				showCardinality: false,
 				sourceType: edge.sourceInstanceId,
 				targetType: edge.targetInstanceId,
 				sourceCardinality: { min: 0, max: 1 },
 				targetCardinality: { min: 0, max: 1 },
 				compositionKind: definition?.compositionKind ?? "Association",
-				annotation: { label: edge.relationName, showLabel: true },
+				annotation: { label, showLabel: true },
 				status: "active",
 				revision: 1
 			};

@@ -1,0 +1,32 @@
+{
+  "domains": [{"domainId":"DOMAIN-RR","name":"关系记录验收域"}],
+  "objects": [
+    {"id":"OBJ-RR-ENTITY","name":"参与主体","definition":"用于关系记录验收的具体主体","domainId":"DOMAIN-RR","status":"active","identitySpec":{"mode":"SINGLE","attributes":["ATTR-RR-CODE"]},"attributes":[
+      {"id":"ATTR-RR-CODE","name":"code","dataType":"String","required":true,"nullable":false,"cardinality":{"min":1,"max":1}},
+      {"id":"ATTR-RR-TARGETS","name":"关联主体","dataType":"Reference","relationRef":"REL-RR-LINK","referenceTarget":["OBJ-RR-ENTITY"],"required":false,"nullable":true,"cardinality":{"min":0,"max":"N"}}
+    ]}
+  ],
+  "relations": [
+    {"id":"REL-RR-LINK","name":"关联","sourceType":"OBJ-RR-ENTITY","targetType":"OBJ-RR-ENTITY","sourceCardinality":{"min":0,"max":"N"},"targetCardinality":{"min":0,"max":"N"},"domainId":"DOMAIN-RR","compositionKind":"Association","status":"active","revision":1,
+      "recordPolicy":{"maxRecordsPerPair":"N"},
+      "recordSchema":{"identitySpec":{"mode":"SINGLE","attributes":["RP-RR-KEY"]},"attributes":[
+        {"id":"RP-RR-KEY","name":"记录编号","dataType":"String","required":true,"nullable":false,"readOnlyNature":"创建后只读","cardinality":{"min":1,"max":1}},
+        {"id":"RP-RR-ROLE","name":"角色","dataType":"Enumeration","required":true,"nullable":false,"allowedValues":[{"code":"DIRECTOR"},{"code":"ADVISOR"}],"cardinality":{"min":1,"max":1}},
+        {"id":"RP-RR-DATE","name":"观察日","dataType":"String","required":true,"nullable":false,"cardinality":{"min":1,"max":1}},
+        {"id":"RP-RR-VALUE","name":"数值","dataType":"Decimal","required":false,"nullable":true,"nullMeaning":"UNKNOWN","cardinality":{"min":0,"max":1}},
+        {"id":"RP-RR-EVIDENCE","name":"依据主体","dataType":"Reference","required":false,"nullable":true,"referenceTarget":["OBJ-RR-ENTITY"],"cardinality":{"min":0,"max":"N"}}
+      ]}
+    },
+    {"id":"REL-RR-OTHER","name":"另一联系","sourceType":"OBJ-RR-ENTITY","targetType":"OBJ-RR-ENTITY","sourceCardinality":{"min":0,"max":"N"},"targetCardinality":{"min":0,"max":"N"},"domainId":"DOMAIN-RR","compositionKind":"Association","status":"active","revision":1,"recordSchema":{"attributes":[]},"recordPolicy":{"maxRecordsPerPair":"N"}}
+  ],
+  "instances": [
+    {"objectTypeRef":"OBJ-RR-ENTITY","displayName":"甲主体","propertyValues":{"code":"A"}},
+    {"objectTypeRef":"OBJ-RR-ENTITY","displayName":"乙主体","propertyValues":{"code":"B"}},
+    {"objectTypeRef":"OBJ-RR-ENTITY","displayName":"丙主体","propertyValues":{"code":"C"}},
+    {"objectTypeRef":"OBJ-RR-ENTITY","displayName":"依据主体","propertyValues":{"code":"E"}}
+  ],
+  "records": [
+    {"relationTypeRef":"REL-RR-LINK","propertyValues":{"RP-RR-KEY":"FIRST","RP-RR-ROLE":"DIRECTOR","RP-RR-DATE":"2019-01-01","RP-RR-VALUE":20}},
+    {"relationTypeRef":"REL-RR-LINK","propertyValues":{"RP-RR-KEY":"SECOND","RP-RR-ROLE":"ADVISOR","RP-RR-DATE":"2025-01-01","RP-RR-VALUE":30}}
+  ]
+}

@@ -1,4 +1,6 @@
 <template>
+	<ElTabs v-model="activeTab">
+		<ElTabPane label="概要" name="overview">
 	<ElForm label-position="top" class="relation-editor">
 		<ElAlert v-if="creating" title="关系端点已由画布连线预填，可继续调整后保存。" type="info" :closable="false" show-icon />
 		<ElAlert v-if="validationError" :title="validationError" type="error" :closable="false" show-icon />
@@ -46,15 +48,49 @@
 			<ElCheckbox v-model="wholePart.partIndependent">部分可独立存在</ElCheckbox>
 		</div>
 	</ElForm>
+		</ElTabPane>
+		<ElTabPane label="属性与记录" name="attributes">
+			<template v-if="!draft.recordSchema">
+				<p>启用后可配置关系属性，并为同一对实例保存多条独立记录。</p>
+				<ElButton type="primary" plain @click="enableRecords">启用关系属性与记录</ElButton>
+			</template>
+			<template v-else>
+				<ElFormItem label="同一对实例允许的记录数">
+					<ElSelect v-model="recordMaximum"><ElOption label="多条记录" value="N" /><ElOption label="最多一条" :value="1" /></ElSelect>
+				</ElFormItem>
+				<p class="field-hint">只有关系类型、起点实例和终点实例全部相同的记录，才在实例画布上聚合成一条线。</p>
+				<AttributesEditor v-if="recordOwner" ref="attributesEditor" :object="recordOwner" :objects="objects" :relations="[]" owner-kind="relation" />
+			</template>
+		</ElTabPane>
+	</ElTabs>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { cardinalityText } from "../../types";
-import type { Cardinality, CompositionKind, GraphObject, RelationDetail } from "../../types";
+import type { Cardinality, CompositionKind, GraphObject, ObjectTypeDetail, RelationDetail } from "../../types";
+import AttributesEditor from "./AttributesEditor.vue";
 
 const props = defineProps<{ relation: Partial<RelationDetail>; objects: GraphObject[]; creating: boolean }>();
 const draft = props.relation;
+const activeTab = ref("overview");
+const attributesEditor = ref<InstanceType<typeof AttributesEditor>>();
+function enableRecords() {
+	draft.recordSchema = { attributes: [], identitySpec: { attributes: [], mode: "SINGLE" } };
+	draft.recordPolicy = { maxRecordsPerPair: "N" };
+}
+const recordMaximum = computed({ get: () => draft.recordPolicy?.maxRecordsPerPair ?? "N", set: value => { draft.recordPolicy = { maxRecordsPerPair: value }; } });
+const recordOwner = computed<ObjectTypeDetail | null>(() => {
+	if (!draft.recordSchema) return null;
+	const schema = draft.recordSchema;
+	schema.identitySpec ??= { attributes: [], mode: "SINGLE" };
+	return {
+		id: draft.id ?? "relation-record", name: draft.name ?? "关系记录", definition: draft.definition ?? "", domainId: draft.domainId ?? "",
+		get attributes() { return schema.attributes; }, set attributes(value) { schema.attributes = value; },
+		get identitySpec() { return schema.identitySpec!; }, set identitySpec(value) { schema.identitySpec = value; },
+		staticConstraints: [], termRefs: [], completeness: "complete", status: "active", revision: draft.revision ?? 1
+	};
+});
 const validationError = ref("");
 watch(
 	() => draft.id,
@@ -127,6 +163,8 @@ function validate(): string | null {
 		return (validationError.value = "请选择有效基数，如 1..1 或 1..N");
 	if (draft.compositionKind !== "Association" && (!wholePart.value.wholeEnd.trim() || !wholePart.value.partEnd.trim()))
 		return (validationError.value = "聚合或组合关系需要填写整体端和部分端名称");
+	const attributeError = attributesEditor.value?.validate();
+	if (attributeError) { activeTab.value = "attributes"; return attributeError; }
 	draft.crossDomainDeclared = crossDomainMismatch.value;
 	draft.inverse = null;
 	return null;

@@ -407,7 +407,12 @@ public class ModelingService {
 				throw ApiException.notFound("RELATION_NOT_FOUND", "关系不存在: " + id);
 			}
 			assertRevision(relation, ifMatch, id);
+			ObjectNode previous = relation.deepCopy();
 			buildRelation(doc, id, body, relation);
+			if (body.has("recordSchema") || body.has("recordPolicy") || body.has("sourceCardinality") || body.has("targetCardinality") || body.has("sourceType") || body.has("targetType")) {
+				ObjectNode snapshot = new TypeSchema(doc.schemaSnapshot()).factSnapshot();
+				for (ModelReferenceGuard guard : referenceGuards) guard.validateRelationChange(previous, relation, snapshot);
+			}
 			bumpRevision(relation, body);
 			appendRevision(doc, id, "UPDATE", relation.path("changeReason").asString(), relation);
 			return relation;
@@ -657,7 +662,11 @@ public class ModelingService {
 				if (refers) result.addObject().put("kind", "attribute").put("id", attr.path("id").asString()).put("name", attr.path("name").asString());
 			}
 		}
-		if ("object".equals(kind)) for (JsonNode relation : doc.relations()) if (endpointsInclude(relation, id)) result.addObject().put("kind", "relation").put("id", relation.path("id").asString()).put("name", relation.path("name").asString());
+		if ("object".equals(kind)) for (JsonNode relation : doc.relations()) {
+			if (endpointsInclude(relation, id)) result.addObject().put("kind", "relation").put("id", relation.path("id").asString()).put("name", relation.path("name").asString());
+			for (JsonNode attribute : relation.path("recordSchema").path("attributes")) for (JsonNode target : attribute.path("referenceTarget"))
+				if (id.equals(target.asString())) result.addObject().put("kind", "relation-record-reference").put("id", relation.path("id").asString()).put("name", attribute.path("name").asString());
+		}
 		for (ModelReferenceGuard guard : referenceGuards) guard.references(kind, id, doc.elementKey("object".equals(kind) ? requireObject(doc, id) : findRelation(doc, id))).forEach(result::add);
 		return result;
 	}
@@ -937,6 +946,37 @@ public class ModelingService {
 		else if (!relation.has("termRefs")) {
 			relation.set("termRefs", JsonNodeFactory.instance.arrayNode());
 		}
+		if (body.has("recordSchema")) {
+			JsonNode input = body.path("recordSchema");
+			if (!input.isObject() || !input.path("attributes").isArray()) throw ApiException.badRequest("RELATION_SCHEMA_INVALID", "关系记录结构须包含 attributes 数组");
+			ObjectNode schema = JsonNodeFactory.instance.objectNode();
+			ArrayNode attributes = schema.putArray("attributes");
+			Set<String> ids = new LinkedHashSet<>(), names = new LinkedHashSet<>();
+			int titles = 0;
+			for (JsonNode item : input.path("attributes")) {
+				String attrId = requireText(item, "id", "OBJ_REQUIRED_MISSING", id); validateId(attrId);
+				if (!ids.add(attrId) || !names.add(item.path("name").asString().strip().toLowerCase(java.util.Locale.ROOT))) throw ApiException.badRequest("RELATION_SCHEMA_INVALID", "关系属性标识及名称不能重复");
+				if (item.hasNonNull("relationRef")) throw ApiException.badRequest("RELATION_SCHEMA_INVALID", "关系记录的 Reference 由内部引用链接承载，无需绑定普通关系");
+				ObjectNode oldAttribute = null;
+				for (JsonNode old : relation.path("recordSchema").path("attributes")) if (attrId.equals(old.path("id").asString())) oldAttribute = (ObjectNode) old.deepCopy();
+				ObjectNode attribute = buildAttribute(doc, relation, attrId, item, oldAttribute);
+				if (attribute.path("displayAsName").asBoolean() && (++titles > 1 || !"String".equals(attribute.path("dataType").asString()) || attribute.path("cardinality").path("max").asInt() != 1)) throw ApiException.badRequest("RELATION_SCHEMA_INVALID", "记录标题只能使用一个单值文本属性");
+				attributes.add(attribute);
+			}
+			JsonNode identity = input.path("identitySpec");
+			if (!identity.isMissingNode() && (!identity.isObject() || !identity.path("attributes").isArray())) throw ApiException.badRequest("RELATION_SCHEMA_INVALID", "identitySpec.attributes 须为属性标识数组");
+			for (JsonNode ref : identity.path("attributes")) {
+				JsonNode attribute = null; for (JsonNode item : attributes) if (ref.asString().equals(item.path("id").asString())) attribute = item;
+				if (attribute == null || "Reference".equals(attribute.path("dataType").asString()) || attribute.path("cardinality").path("max").asInt() != 1) throw ApiException.badRequest("RELATION_SCHEMA_INVALID", "业务标识须引用单值普通属性");
+			}
+			if (!identity.isMissingNode()) schema.set("identitySpec", identity.deepCopy());
+			relation.set("recordSchema", schema);
+		}
+		if (body.has("recordPolicy")) {
+			JsonNode maximum = body.path("recordPolicy").path("maxRecordsPerPair");
+			if (!body.path("recordPolicy").isObject() || !("N".equals(maximum.asString()) || (maximum.isIntegralNumber() && maximum.asInt() >= 1))) throw ApiException.badRequest("RELATION_SCHEMA_INVALID", "每对实例的记录上限须为正整数或 N");
+			relation.set("recordPolicy", body.path("recordPolicy").deepCopy());
+		}
 
 		if (existing == null) {
 			relation.put("status", "active");
@@ -1039,6 +1079,11 @@ public class ModelingService {
 			}
 			else if (oldId.equals(targetType.asString())) {
 				rel.put("targetType", newId);
+			}
+			for (JsonNode attribute : rel.path("recordSchema").path("attributes")) if (attribute.path("referenceTarget").isArray()) {
+				ArrayNode updated = JsonNodeFactory.instance.arrayNode();
+				for (JsonNode target : attribute.path("referenceTarget")) updated.add(oldId.equals(target.asString()) ? newId : target.asString());
+				((ObjectNode) attribute).set("referenceTarget", updated);
 			}
 			if (!before.equals(rel)) {
 				bumpRevision(rel, null);

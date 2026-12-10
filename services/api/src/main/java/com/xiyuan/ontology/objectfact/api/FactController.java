@@ -4,6 +4,7 @@ import java.util.Map;
 import org.springframework.web.bind.annotation.*;
 import com.xiyuan.ontology.objectfact.service.FactCommands;
 import com.xiyuan.ontology.objectfact.service.FactQueries;
+import com.xiyuan.ontology.objectfact.service.RelationRecordService;
 import tools.jackson.databind.node.ObjectNode;
 
 @RestController
@@ -11,8 +12,20 @@ import tools.jackson.databind.node.ObjectNode;
 public class FactController {
 	private final FactCommands commands;
 	private final FactQueries queries;
-	public FactController(FactCommands commands, FactQueries queries) { this.commands = commands; this.queries = queries; }
+	private final RelationRecordService relationRecords;
+	public FactController(FactCommands commands, FactQueries queries, RelationRecordService relationRecords) { this.commands = commands; this.queries = queries; this.relationRecords = relationRecords; }
+	@GetMapping("/relation-records/{id}") public Map<String, Object> relationRecord(@PathVariable String id) { return FactResponses.ok(relationRecords.detail(id)); }
+	@GetMapping("/relation-records/{id}/history") public Map<String, Object> relationRecordHistory(@PathVariable String id) { return FactResponses.ok(relationRecords.history(id)); }
+	@GetMapping("/relation-groups/{id}/records") public Map<String, Object> relationGroup(@PathVariable String id, @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "50") int pageSize) { return FactResponses.ok(relationRecords.group(id, page, pageSize)); }
+	@PostMapping("/relation-records") public Map<String, Object> createRelationRecord(@RequestBody ObjectNode body,
+		@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision,
+		@RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) { return FactResponses.ok(relationRecords.create(body, actor, revision, idempotencyKey)); }
+	@PatchMapping("/relation-records/{id}") public Map<String, Object> updateRelationRecord(@PathVariable String id, @RequestBody ObjectNode body,
+		@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) { return FactResponses.ok(relationRecords.update(id, body, actor, revision)); }
+	@DeleteMapping("/relation-records/{id}") public Map<String, Object> deleteRelationRecord(@PathVariable String id,
+		@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) { return FactResponses.ok(relationRecords.delete(id, actor, revision)); }
 	@GetMapping("/object-types") public Map<String, Object> catalog() { return FactResponses.ok(queries.catalog()); }
+	@GetMapping("/export") public Map<String, Object> exportTopology() { return FactResponses.ok(queries.exportTopology()); }
 	@GetMapping("/instances") public Map<String, Object> instances(@RequestParam(required = false) String type, @RequestParam(required = false) String domain,
 			@RequestParam(required = false) String q, @RequestParam(required = false) String mark, @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "50") int pageSize, @RequestParam(defaultValue = "false") boolean includeSubtypes) {
 		return FactResponses.ok(queries.instances(type, domain, q, mark, page, pageSize, includeSubtypes));

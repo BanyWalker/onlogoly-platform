@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.xiyuan.ontology.objectfact.graph.GraphSnapshot;
+import com.xiyuan.ontology.objectfact.service.RelationRecords;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -17,6 +18,7 @@ public final class FactReadSnapshot {
 	private final Map<String, JsonNode> instances = new LinkedHashMap<>(), relations = new LinkedHashMap<>();
 	private final Map<String, Integer> typeCounts = new LinkedHashMap<>();
 	private final GraphSnapshot graph;
+	private final Map<String, List<JsonNode>> edgeRecords = new LinkedHashMap<>();
 
 	FactReadSnapshot(ObjectNode committed) {
 		state = committed;
@@ -36,7 +38,16 @@ public final class FactReadSnapshot {
 		}
 		for (JsonNode edge : state.path("relationInstances")) {
 			String id = edge.path("relationId").asString(); relations.put(id, edge);
-			edges.add(new GraphSnapshot.Edge(id, edge.path("relationTypeRef").asString(), edge.path("sourceInstanceId").asString(), edge.path("targetInstanceId").asString()));
+		}
+		for (var group : RelationRecords.groups(relations.values()).entrySet()) {
+			JsonNode first = group.getValue().getFirst();
+			if (group.getValue().stream().anyMatch(record -> record.has("recordSchemaVersion"))) {
+				edgeRecords.put(group.getKey(), List.copyOf(group.getValue()));
+				edges.add(new GraphSnapshot.Edge(group.getKey(), first.path("relationTypeRef").asString(), first.path("sourceInstanceId").asString(), first.path("targetInstanceId").asString()));
+			} else for (JsonNode record : group.getValue()) {
+				String id = record.path("relationId").asString(); edgeRecords.put(id, List.of(record));
+				edges.add(new GraphSnapshot.Edge(id, record.path("relationTypeRef").asString(), record.path("sourceInstanceId").asString(), record.path("targetInstanceId").asString()));
+			}
 		}
 		graph = new GraphSnapshot(revision(), nodes, edges);
 	}
@@ -47,6 +58,9 @@ public final class FactReadSnapshot {
 	public GraphSnapshot graph() { return graph; }
 	public ObjectNode instance(String id) { JsonNode value = instances.get(id); return value == null ? null : (ObjectNode) value.deepCopy(); }
 	public ObjectNode relation(String id) { JsonNode value = relations.get(id); return value == null ? null : (ObjectNode) value.deepCopy(); }
+	public List<JsonNode> edgeRecords(String id) { return edgeRecords.getOrDefault(id, List.of()).stream().map(JsonNode::deepCopy).map(value -> (JsonNode) value).toList(); }
+	public List<JsonNode> relationRecords() { return relations.values().stream().map(JsonNode::deepCopy).map(value -> (JsonNode) value).toList(); }
+	public int relationGroupCount() { return edgeRecords.size(); }
 	public boolean hasMark(String id, String mark) {
 		for (JsonNode flag : instances.get(id).path("marks")) if (mark.equals(flag.path("markKind").asString())) return true;
 		return false;

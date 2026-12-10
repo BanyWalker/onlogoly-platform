@@ -79,7 +79,7 @@
 						</ElSelect>
 						<div class="field-hint">引用类型必须声明目标对象类型，可包含本对象（自引用）。</div>
 					</ElFormItem>
-					<ElFormItem label="复用业务关系">
+					<ElFormItem v-if="ownerKind !== 'relation'" label="复用业务关系">
 						<ElSelect v-model="editingAttribute.relationRef" class="full-width" clearable placeholder="选择已有出向关系（可选）">
 							<ElOption v-for="relation in outboundRelations" :key="relation.id" :label="relationOptionLabel(relation)" :value="relation.id" />
 						</ElSelect>
@@ -132,7 +132,7 @@ import { enumValueMeaning, enumValueText, setEnumValueMeaning } from "../../enum
 
 import { DATA_TYPES, NULL_MEANINGS, type AllowedValue, type AttributeDef, type DataType, type GraphObject, type GraphRelation, type NullMeaning, type ObjectTypeDetail } from "../../types";
 
-const props = defineProps<{ object: ObjectTypeDetail; objects: GraphObject[]; relations: GraphRelation[] }>();
+const props = defineProps<{ object: ObjectTypeDetail; objects: GraphObject[]; relations: GraphRelation[]; ownerKind?: "object" | "relation" }>();
 
 const editingId = ref<string | null>(null);
 const isCreating = ref(false);

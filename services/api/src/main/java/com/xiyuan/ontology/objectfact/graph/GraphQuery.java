@@ -37,8 +37,12 @@ public interface GraphQuery {
 		}
 	}
 	record Request(Mode mode, String source, String target, Direction direction, Set<String> relationTypes,
-		Set<String> resultTypes, List<Step> pattern, List<PropertyFilter> nodeFilters,
+		Set<String> resultTypes, List<Step> pattern, List<PropertyFilter> nodeFilters, List<PropertyFilter> relationFilters,
 		int minDepth, int maxDepth, int maxNodes, int maxPaths, int maxExpansions) {
+		public Request(Mode mode, String source, String target, Direction direction, Set<String> relationTypes,
+			Set<String> resultTypes, List<Step> pattern, List<PropertyFilter> nodeFilters, int minDepth, int maxDepth, int maxNodes, int maxPaths, int maxExpansions) {
+			this(mode, source, target, direction, relationTypes, resultTypes, pattern, nodeFilters, List.of(), minDepth, maxDepth, maxNodes, maxPaths, maxExpansions);
+		}
 		public Request {
 			if (mode == null || direction == null || source == null || source.isBlank()) throw new IllegalArgumentException("mode/source/direction are required");
 			if ((mode == Mode.PATHS || mode == Mode.SHORTEST_PATH) && (target == null || target.isBlank())) throw new IllegalArgumentException("target is required for path queries");
@@ -46,8 +50,8 @@ public interface GraphQuery {
 				|| maxExpansions < 1 || maxExpansions > 100000) throw new IllegalArgumentException("Invalid graph query limits");
 			if (mode == Mode.NEIGHBORS && (maxDepth != 1 || minDepth > 1)) throw new IllegalArgumentException("NEIGHBORS uses maxDepth=1");
 			relationTypes = Set.copyOf(relationTypes); resultTypes = Set.copyOf(resultTypes);
-			pattern = List.copyOf(pattern); nodeFilters = List.copyOf(nodeFilters);
-			if (pattern.size() > 16 || nodeFilters.size() > 32) throw new IllegalArgumentException("Too many pattern steps or filters");
+			pattern = List.copyOf(pattern); nodeFilters = List.copyOf(nodeFilters); relationFilters = List.copyOf(relationFilters);
+			if (pattern.size() > 16 || nodeFilters.size() > 32 || relationFilters.size() > 32) throw new IllegalArgumentException("Too many pattern steps or filters");
 		}
 	}
 	record Path(List<String> nodeIds, List<String> relationIds) {

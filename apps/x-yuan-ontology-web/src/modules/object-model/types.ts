@@ -139,6 +139,8 @@ export interface RelationAnnotation {
 }
 
 export interface RelationDetail {
+	recordSchema?: { attributes: AttributeDef[]; identitySpec?: IdentitySpec };
+	recordPolicy?: { maxRecordsPerPair: number | "N" };
 	id: string;
 	name: string;
 	definition?: string | null;
@@ -182,6 +184,7 @@ export interface GraphObject {
 }
 
 export interface GraphRelation {
+	tooltip?: string;
 	id: string;
 	showCardinality?: boolean;
 	name: string;

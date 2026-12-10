@@ -13,7 +13,7 @@ public final class GraphQueryPayload {
 	private GraphQueryPayload() { }
 	public static GraphQuery.Request parse(JsonNode body) {
 		try {
-			fields(body, Set.of("mode", "source", "target", "direction", "relationTypes", "resultTypes", "pattern", "nodeFilters", "minDepth", "maxDepth", "maxNodes", "maxPaths", "maxExpansions"));
+			fields(body, Set.of("mode", "source", "target", "direction", "relationTypes", "resultTypes", "pattern", "nodeFilters", "relationFilters", "minDepth", "maxDepth", "maxNodes", "maxPaths", "maxExpansions"));
 			GraphQuery.Mode mode = enumeration(body, "mode", GraphQuery.Mode.class, GraphQuery.Mode.REACHABLE);
 			GraphQuery.Direction direction = enumeration(body, "direction", GraphQuery.Direction.class, GraphQuery.Direction.OUT);
 			List<GraphQuery.Step> pattern = new ArrayList<>();
@@ -29,8 +29,16 @@ public final class GraphQueryPayload {
 				if (filter.has("value") && scalar == null) throw new IllegalArgumentException("Filter value must be a string, number or boolean");
 				filters.add(new GraphQuery.PropertyFilter(strings(filter, "nodeTypes"), text(filter, "property", null), enumeration(filter, "operator", GraphQuery.Operator.class, GraphQuery.Operator.EQ), scalar));
 			}
+			List<GraphQuery.PropertyFilter> relationFilters = new ArrayList<>();
+			for (JsonNode filter : array(body, "relationFilters")) {
+				fields(filter, Set.of("relationTypes", "property", "operator", "value"));
+				JsonNode value = filter.path("value");
+				Object scalar = value.isString() ? value.asString() : value.isNumber() ? new BigDecimal(value.asString()) : value.isBoolean() ? value.asBoolean() : null;
+				if (filter.has("value") && scalar == null) throw new IllegalArgumentException("Filter value must be a scalar");
+				relationFilters.add(new GraphQuery.PropertyFilter(strings(filter, "relationTypes"), text(filter, "property", null), enumeration(filter, "operator", GraphQuery.Operator.class, GraphQuery.Operator.EQ), scalar));
+			}
 			return new GraphQuery.Request(mode, text(body, "source", null), text(body, "target", null), direction,
-				strings(body, "relationTypes"), strings(body, "resultTypes"), pattern, filters,
+				strings(body, "relationTypes"), strings(body, "resultTypes"), pattern, filters, relationFilters,
 				integer(body, "minDepth", 1), integer(body, "maxDepth", mode == GraphQuery.Mode.NEIGHBORS ? 1 : 6),
 				integer(body, "maxNodes", 500), integer(body, "maxPaths", 100), integer(body, "maxExpansions", 10000));
 		} catch (IllegalArgumentException error) { throw new FactException(400, "OF_QUERY_INVALID", error.getMessage()); }

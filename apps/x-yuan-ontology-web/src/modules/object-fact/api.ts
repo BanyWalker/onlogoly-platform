@@ -12,6 +12,7 @@ import type {
 	FactRecord,
 	FactRole
 } from "./types";
+import type { RelationRecordContext, RelationRecordDetail } from "./types";
 
 const http = axios.create({ baseURL: "/api/v1/facts", timeout: 30000 });
 
@@ -36,6 +37,14 @@ const headers = (role: FactRole, revision?: number) => ({
 });
 
 export const factApi = {
+	export: () => request<Record<string, unknown>>(() => http.get("/export")),
+	relationRecords: (groupId: string, page = 1) => request<{ items: RelationRecordDetail[]; total: number; revision: number }>(() => http.get(`/relation-groups/${encodeURIComponent(groupId)}/records`, { params: { page, pageSize: 50 } })),
+	relationRecordHistory: (id: string) => request<{ items: { operatedAt: string; operatedBy: string; recordKind: string; before?: { propertyValues?: Record<string, unknown> }; after?: { propertyValues?: Record<string, unknown> } }[] }>(() => http.get(`/relation-records/${encodeURIComponent(id)}/history`)),
+	createRelationRecord: (body: RelationRecordContext & { propertyValues?: Record<string, unknown>; referenceLinks?: Record<string, string[]> }, role: FactRole, revision: number, key: string) =>
+		request<RelationRecordDetail>(() => http.post("/relation-records", body, { headers: { ...headers(role, revision), "Idempotency-Key": key } })),
+	updateRelationRecord: (id: string, body: { propertyValues: Record<string, unknown>; referenceLinks: Record<string, string[]>; unsetProperties?: string[] }, role: FactRole, revision: number) =>
+		request<RelationRecordDetail>(() => http.patch(`/relation-records/${encodeURIComponent(id)}`, body, { headers: headers(role, revision) })),
+	deleteRelationRecord: (id: string, role: FactRole, revision: number) => request<{ revision: number }>(() => http.delete(`/relation-records/${encodeURIComponent(id)}`, { headers: headers(role, revision) })),
 	catalog: () => request<FactCatalog>(() => http.get("/object-types")),
 	list: (params: { type?: string; domain?: string; q?: string; mark?: string; page?: number; pageSize?: number; includeSubtypes?: boolean } = {}) =>
 		request<FactList>(() => http.get("/instances", { params })),

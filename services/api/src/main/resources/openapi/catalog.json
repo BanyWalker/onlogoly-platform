@@ -892,6 +892,28 @@
             "type": "integer",
             "description": "关系定义修订号",
             "example": 1
+          },
+          "recordSchema": {
+            "$ref": "#/components/schemas/RelationRecordSchema"
+          },
+          "recordPolicy": {
+            "type": "object",
+            "properties": {
+              "maxRecordsPerPair": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "N"
+                    ]
+                  }
+                ]
+              }
+            }
           }
         },
         "additionalProperties": true,
@@ -1296,6 +1318,22 @@
                 "relationId": {
                   "type": "string",
                   "description": "移除时的关系实例ID"
+                },
+                "propertyValues": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "以稳定属性ID为键的关系记录属性值"
+                },
+                "referenceLinks": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
+                  "description": "以Reference属性ID为键的内部引用链接"
                 }
               },
               "additionalProperties": true
@@ -1355,6 +1393,10 @@
             "pattern": "\\S",
             "description": "Platform fixed instance display label, independent of propertyValues and business identity.",
             "example": "Demo"
+          },
+          "instanceId": {
+            "type": "string",
+            "description": "2.0恢复时保留的稳定实例标识"
           }
         },
         "additionalProperties": true,
@@ -1386,7 +1428,23 @@
           },
           "propertyValues": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": true,
+            "description": "以稳定属性ID为键的关系记录属性值"
+          },
+          "referenceLinks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "description": "以Reference属性ID为键的内部引用链接"
+          },
+          "recordId": {
+            "type": "string",
+            "description": "2.0恢复时保留的稳定记录标识"
           }
         },
         "additionalProperties": true,
@@ -1402,8 +1460,10 @@
         "properties": {
           "schemaVersion": {
             "type": "string",
-            "description": "固定为1.0",
-            "example": "1.0"
+            "enum": [
+              "1.0",
+              "2.0"
+            ]
           },
           "kind": {
             "type": "string",
@@ -1536,7 +1596,7 @@
           "edges": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/JsonObject"
+              "$ref": "#/components/schemas/RelationGroup"
             },
             "description": "列表"
           },
@@ -3821,6 +3881,28 @@
             "type": "integer",
             "description": "关系定义修订号",
             "example": 1
+          },
+          "recordSchema": {
+            "$ref": "#/components/schemas/RelationRecordSchema"
+          },
+          "recordPolicy": {
+            "type": "object",
+            "properties": {
+              "maxRecordsPerPair": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "N"
+                    ]
+                  }
+                ]
+              }
+            }
           }
         },
         "additionalProperties": true,
@@ -4088,6 +4170,14 @@
             "minimum": 1,
             "maximum": 100000,
             "default": 10000
+          },
+          "relationFilters": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/GraphRelationFilter"
+            },
+            "description": "所有条件须由同一条记录同时满足，再按关系类型和两端实例聚合"
           }
         },
         "example": {
@@ -4167,6 +4257,273 @@
                 }
               }
             }
+          }
+        }
+      },
+      "RelationRecordSchema": {
+        "type": "object",
+        "required": [
+          "attributes"
+        ],
+        "properties": {
+          "attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attribute"
+            }
+          },
+          "identitySpec": {
+            "type": "object",
+            "properties": {
+              "attributes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "RelationRecordCreate": {
+        "type": "object",
+        "required": [
+          "relationTypeRef",
+          "sourceInstanceId",
+          "targetInstanceId"
+        ],
+        "properties": {
+          "relationTypeRef": {
+            "type": "string"
+          },
+          "sourceInstanceId": {
+            "type": "string"
+          },
+          "targetInstanceId": {
+            "type": "string"
+          },
+          "propertyValues": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "以稳定属性ID为键的关系记录属性值"
+          },
+          "referenceLinks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "description": "以Reference属性ID为键的内部引用链接"
+          },
+          "sourceRef": {
+            "type": "string"
+          },
+          "externalRecordId": {
+            "type": "string"
+          }
+        }
+      },
+      "RelationRecordPatch": {
+        "type": "object",
+        "properties": {
+          "propertyValues": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "以稳定属性ID为键的关系记录属性值"
+          },
+          "referenceLinks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "description": "以Reference属性ID为键的内部引用链接"
+          },
+          "unsetProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RelationRecord": {
+        "type": "object",
+        "properties": {
+          "relationTypeRef": {
+            "type": "string"
+          },
+          "sourceInstanceId": {
+            "type": "string"
+          },
+          "targetInstanceId": {
+            "type": "string"
+          },
+          "propertyValues": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "以稳定属性ID为键的关系记录属性值"
+          },
+          "referenceLinks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "description": "以Reference属性ID为键的内部引用链接"
+          },
+          "sourceRef": {
+            "type": "string"
+          },
+          "externalRecordId": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          },
+          "relationId": {
+            "type": "string",
+            "description": "兼容稳定记录ID"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "recordRevision": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "referenceValues": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/FactInstance"
+              }
+            }
+          }
+        }
+      },
+      "RelationRecordPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelationRecord"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "integer"
+          }
+        }
+      },
+      "RelationGroup": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "relationId": {
+            "type": "string",
+            "description": "旧式单记录关系提供"
+          },
+          "relationTypeRef": {
+            "type": "string"
+          },
+          "sourceInstanceId": {
+            "type": "string"
+          },
+          "targetInstanceId": {
+            "type": "string"
+          },
+          "recordCount": {
+            "type": "integer"
+          },
+          "visibleRecordCount": {
+            "type": "integer"
+          },
+          "matchedRecordCount": {
+            "type": "integer"
+          },
+          "recordIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recordPreview": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/RelationRecord"
+            }
+          }
+        }
+      },
+      "GraphRelationFilter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "property"
+        ],
+        "description": "对指定类型的节点应用标量属性条件；其他类型放行。缺失/null/带nullReason的值不匹配。日期使用相同格式的ISO日期字符串比较。",
+        "properties": {
+          "property": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "EQ",
+              "LT",
+              "LTE",
+              "GT",
+              "GTE",
+              "EXISTS"
+            ],
+            "default": "EQ"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "EXISTS时省略，其余算子必填"
+          },
+          "relationTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
           }
         }
       }
@@ -6577,12 +6934,155 @@
     "FactController.queryGraph.POST": {
       "tag": "07 对象实例与事实",
       "summary": "执行只读图查询",
-      "description": "查看者可调用的只读POST，不修改事实或操作流水。支持邻居、可达性、简单路径和最短路径，限定方向、关系类型、重复路径模式及标量属性条件。返回事实修订和模型版本；预算截断不等于查询无结果。日期等业务字段由请求声明，平台不内置行业语义。",
+      "description": "查看者可调用的只读POST，不修改事实或操作流水。支持邻居、可达性、简单路径和最短路径，限定方向、关系类型、重复路径模式及标量属性条件。返回事实修订和模型版本；预算截断不等于查询无结果。日期等业务字段由请求声明，平台不内置行业语义。 relationFilters的全部条件须匹配同一条记录；路径按关系组去重。",
       "requestSchema": "GraphQueryRequest",
       "responseSchema": "GraphQueryResult",
       "errors": [
         "400",
         "404",
+        "503"
+      ]
+    },
+    "FactController.relationRecord.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "读取关系记录",
+      "description": "关系记录有独立标识；仅关系类型和有向端点均相同的记录聚合展示。属性以稳定ID为键，引用使用referenceLinks。写操作须携带事实If-Match。",
+      "responseSchema": "RelationRecord",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "FactController.relationRecordHistory.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "读取关系记录变更历史",
+      "description": "关系记录有独立标识；仅关系类型和有向端点均相同的记录聚合展示。属性以稳定ID为键，引用使用referenceLinks。写操作须携带事实If-Match。",
+      "responseSchema": "JsonObject",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "FactController.relationGroup.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "分页读取关系组记录",
+      "description": "关系记录有独立标识；仅关系类型和有向端点均相同的记录聚合展示。属性以稳定ID为键，引用使用referenceLinks。写操作须携带事实If-Match。",
+      "responseSchema": "RelationRecordPage",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "FactController.createRelationRecord.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "创建关系记录",
+      "description": "关系记录有独立标识；仅关系类型和有向端点均相同的记录聚合展示。属性以稳定ID为键，引用使用referenceLinks。写操作须携带事实If-Match。",
+      "responseSchema": "RelationRecord",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "requestSchema": "RelationRecordCreate",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ]
+    },
+    "FactController.updateRelationRecord.PATCH": {
+      "tag": "07 对象实例与事实",
+      "summary": "修改关系记录",
+      "description": "关系记录有独立标识；仅关系类型和有向端点均相同的记录聚合展示。属性以稳定ID为键，引用使用referenceLinks。写操作须携带事实If-Match。",
+      "responseSchema": "RelationRecord",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "requestSchema": "RelationRecordPatch",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ]
+    },
+    "FactController.deleteRelationRecord.DELETE": {
+      "tag": "07 对象实例与事实",
+      "summary": "删除关系记录",
+      "description": "关系记录有独立标识；仅关系类型和有向端点均相同的记录聚合展示。属性以稳定ID为键，引用使用referenceLinks。写操作须携带事实If-Match。",
+      "responseSchema": "Deleted",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ]
+    },
+    "FactController.exportTopology.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "导出完整实例与关系记录",
+      "description": "导出2.0拓扑，逐条保留实例和关系记录的标识、属性和引用，可恢复到相同模型的空事实空间。",
+      "responseSchema": "TopologyImport",
+      "errors": [
         "503"
       ]
     }

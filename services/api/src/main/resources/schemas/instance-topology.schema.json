@@ -1,21 +1,148 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "$id":"urn:ontology-platform:instance-topology:1.0",
-  "title":"实例拓扑交换格式",
-  "type":"object",
-  "required":["schemaVersion","kind","sourceRef","instances","relations"],
-  "properties":{
-    "schemaVersion":{"const":"1.0"},
-    "kind":{"const":"instance-topology"},
-    "sourceRef":{"type":"string","minLength":1},
-    "instances":{"type":"array","maxItems":5000,"items":{"$ref":"#/$defs/instance"}},
-    "relations":{"type":"array","maxItems":10000,"items":{"$ref":"#/$defs/relation"}}
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ontology-platform:instance-topology:1.0",
+  "title": "实例拓扑交换格式",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "kind",
+    "sourceRef",
+    "instances",
+    "relations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "enum": [
+        "1.0",
+        "2.0"
+      ]
+    },
+    "kind": {
+      "const": "instance-topology"
+    },
+    "sourceRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instances": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "$ref": "#/$defs/instance"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/relation"
+      }
+    }
   },
-  "$defs":{
-    "displayName":{"type":"string","minLength":1,"maxLength":80,"pattern":"\\S","description":"平台固定字段，使用简称或约定俗称；短名称可与全称一致。由数据提供，不是业务属性或业务标识。"},
-    "instance":{"type":"object","required":["instanceKey","objectTypeRef","displayName","propertyValues"],"properties":{"instanceKey":{"type":"string","minLength":1},"objectTypeRef":{"type":"string","minLength":1},"displayName":{"$ref":"#/$defs/displayName"},"propertyValues":{"type":"object","description":"仅保存模型定义的业务属性；全称及资料完整标题继续保留。"}}},
-    "relation":{"type":"object","required":["relationTypeRef","sourceKey","targetKey"],"properties":{"relationTypeRef":{"type":"string"},"sourceKey":{"type":"string"},"targetKey":{"type":"string"}},"not":{"required":["propertyValues"]}},
-    "create":{"type":"object","required":["objectTypeRef","displayName","propertyValues"],"properties":{"objectTypeRef":{"type":"string"},"displayName":{"$ref":"#/$defs/displayName"},"propertyValues":{"type":"object"}}},
-    "patch":{"type":"object","properties":{"displayName":{"$ref":"#/$defs/displayName"},"propertyValues":{"type":"object"}}}
+  "$defs": {
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S",
+      "description": "平台固定字段，使用简称或约定俗称；短名称可与全称一致。由数据提供，不是业务属性或业务标识。"
+    },
+    "instance": {
+      "type": "object",
+      "required": [
+        "instanceKey",
+        "objectTypeRef",
+        "displayName",
+        "propertyValues"
+      ],
+      "properties": {
+        "instanceKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objectTypeRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "displayName": {
+          "$ref": "#/$defs/displayName"
+        },
+        "propertyValues": {
+          "type": "object",
+          "description": "仅保存模型定义的业务属性；全称及资料完整标题继续保留。"
+        },
+        "instanceId": {
+          "type": "string"
+        }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "required": [
+        "relationTypeRef",
+        "sourceKey",
+        "targetKey"
+      ],
+      "properties": {
+        "relationTypeRef": {
+          "type": "string"
+        },
+        "sourceKey": {
+          "type": "string"
+        },
+        "targetKey": {
+          "type": "string"
+        },
+        "propertyValues": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "以稳定属性ID为键的关系记录属性值"
+        },
+        "referenceLinks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "description": "以Reference属性ID为键的内部引用链接"
+        },
+        "recordId": {
+          "type": "string"
+        }
+      }
+    },
+    "create": {
+      "type": "object",
+      "required": [
+        "objectTypeRef",
+        "displayName",
+        "propertyValues"
+      ],
+      "properties": {
+        "objectTypeRef": {
+          "type": "string"
+        },
+        "displayName": {
+          "$ref": "#/$defs/displayName"
+        },
+        "propertyValues": {
+          "type": "object"
+        }
+      }
+    },
+    "patch": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "$ref": "#/$defs/displayName"
+        },
+        "propertyValues": {
+          "type": "object"
+        }
+      }
+    }
   }
 }
