@@ -83,7 +83,7 @@ try {
 	const drawer = page.locator(".el-drawer:visible").last();
 	await drawer.locator(".record-card").nth(1).waitFor(); assert.equal(await drawer.locator(".record-card").count(), 2);
 	await page.screenshot({ path: resolve(output, "relation-records-list.png") });
-	await drawer.getByRole("button", { name: "新增记录", exact: true }).click();
+	await drawer.getByRole("button", { name: "新增关系记录", exact: true }).click();
 	const attributes = fixture.relations[0].recordSchema.attributes;
 	const field = attribute => drawer.locator(".fact-property-field").filter({ has: page.locator(".property-label", { hasText: attribute.name }) });
 	await field(attributes[0]).locator("input").fill("BROWSER-NEW");
@@ -105,7 +105,12 @@ try {
 	await page.goto(`${base}/object-model`, { waitUntil: "networkidle" }); await canvasReady();
 	await page.evaluate(id => document.querySelector(".object-canvas").__vueParentComponent.emit("select-relation", id), definitions[0].id);
 	const modelDrawer = page.locator(".model-drawer:visible");
-	await modelDrawer.getByRole("tab", { name: "属性与记录", exact: true }).click();
+	await modelDrawer.getByRole("tab", { name: "关系属性", exact: true }).click();
+	assert(await modelDrawer.getByText("定义这类关系需要记录的信息，例如任职关系中的职务、开始日期和结束日期。", { exact: true }).isVisible());
+	assert.equal(await modelDrawer.getByRole("tab", { name: "关系规则", exact: true }).count(), 0);
+	assert(await modelDrawer.getByText("相同两个对象之间的关系数量", { exact: true }).isVisible());
+	await modelDrawer.locator(".el-tab-pane:visible .el-select").click();
+	await page.getByRole("option", { name: "最多一条", exact: true }).click();
 	await modelDrawer.locator(".attribute-card").filter({ hasText: attributes[3].name }).click();
 	await modelDrawer.getByPlaceholder("如 serviceCode").fill("浏览器改名数值");
 	await modelDrawer.getByRole("button", { name: "返回属性清单", exact: true }).last().click();
@@ -115,6 +120,7 @@ try {
 	await modelDrawer.getByRole("button", { name: "保存", exact: true }).click();
 	await page.waitForResponse(response => response.url().includes("/object-model/graph") && response.status() === 200);
 	assert.equal(definitionPatch.recordSchema.attributes.length, attributes.length + 1);
+	assert.equal(definitionPatch.recordPolicy.maxRecordsPerPair, 1);
 	assert.equal(definitionPatch.recordSchema.attributes.find(attribute => attribute.id === attributes[3].id).name, "浏览器改名数值");
 	checks.push("Relation definition reuses the attribute editor; add and rename survive save without creating a model node");
 	await page.screenshot({ path: resolve(output, "relation-property-editor.png") });

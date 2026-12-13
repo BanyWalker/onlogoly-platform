@@ -1,6 +1,6 @@
 # 后端模块边界与实施入口
 
-当前需求基线为 SRS-OM-001 v1.7.0（Approved），技术设计以 [TDD-OM-002 v1.2.4](../../../../曦元本体平台SDD开发/02_技术设计/TDD-OM-002_对象建模工作台详细设计.md)（Draft）为唯一事实源（TDD-OM-001 主稿文件已不存在，其关键结论——布局独立 layoutRevision、模块化单体、领域=划分维度——已被 TDD-OM-002 吸收）。ADR-OM-001/002 v0.5.0 仍 Proposed，ADR-OM-003 暂缓详细设计；本轮聚焦对象图、属性关系、领域和完整 JSON。
+当前需求基线为 SRS-OM-001 v1.7.0（Approved），技术设计以 [TDD-OM-002 v1.2.4](../../../../本体平台需求及设计资料/本体平台SDD开发/02_技术设计/TDD-OM-002_对象建模工作台详细设计.md)（Draft）为唯一事实源（TDD-OM-001 主稿文件已不存在，其关键结论——布局独立 layoutRevision、模块化单体、领域=划分维度——已被 TDD-OM-002 吸收）。ADR-OM-001/002 v0.5.0 仍 Proposed，ADR-OM-003 暂缓详细设计；本轮聚焦对象图、属性关系、领域和完整 JSON。
 
 实际 Java 代码放在 ../src/main/java/com/xiyuan/ontology/。对象建模期模块边界（TDD-OM-002 §10.6，Spring Modulith 构建期校验）：
 

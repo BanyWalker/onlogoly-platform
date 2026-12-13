@@ -149,7 +149,9 @@ def validate_business(model, constraints, facts, complete=False):
             violation = False
             if kind == 'ordered_fields':
                 start, end = value(rule['startRef']), value(rule['endRef'])
-                violation = isinstance(start, str) and isinstance(end, str) and len(start) == len(end) == 10 and start > end
+                numeric = type(start) in {int, float} and type(end) in {int, float}
+                dates = isinstance(start, str) and isinstance(end, str) and len(start) == len(end) == 10
+                violation = (numeric and math.isfinite(start) and math.isfinite(end) or dates) and start > end
             elif kind == 'numeric_range':
                 v = value(rule['fieldRef'])
                 violation = v is not None and (type(v) not in {int, float} or not math.isfinite(v) or not rule['min'] <= v <= rule['max'])

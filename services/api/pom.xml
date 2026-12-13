@@ -11,8 +11,8 @@
 	<groupId>com.xiyuan</groupId>
 	<artifactId>ontology-api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>OntologyApi</name>
-	<description>Xiyuan ontology platform backend foundation</description>
+	<name>本体平台 API</name>
+	<description>本体平台后端基础服务</description>
 	<url/>
 	<licenses>
 		<license/>

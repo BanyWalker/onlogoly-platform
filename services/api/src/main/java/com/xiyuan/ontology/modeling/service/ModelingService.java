@@ -123,7 +123,7 @@ public class ModelingService {
 			ObjectNode export = doc.export();
 			ObjectNode meta = JsonNodeFactory.instance.objectNode();
 			meta.put("generatedAt", Instant.now().toString());
-			meta.put("generator", "xiyuan-modeling-api/1.0");
+			meta.put("generator", "ontology-modeling-api/1.0");
 			ObjectNode counts = meta.putObject("counts");
 			counts.put("objects", export.path("objects").size());
 			counts.put("relations", export.path("relations").size());

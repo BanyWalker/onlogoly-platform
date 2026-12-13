@@ -259,7 +259,7 @@
 				/><ElTableColumn prop="recordCount" label="记录数" width="90"
 			/></ElTable>
 			<p class="fact-help">
-				同一对实例的多条记录聚合为一行，解除引用将移除该组全部记录。可以在关系页签逐组解除，或在记录详情中逐条删除。若被删实例存在必选关系，可将解除引用与删除作为一次整体操作，按删除后剩余拓扑校验。
+				同一关系下相同两个对象的多条记录显示为一行，解除引用将移除该组全部记录。可以在关系页签逐组解除，或在关系记录中逐条删除。若被删实例存在必选关系，可将解除引用与删除作为一次整体操作，按删除后剩余拓扑校验。
 			</p>
 			<template #footer
 				><ElButton @click="protectedVisible = false">返回编辑</ElButton

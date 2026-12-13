@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-13",
+  "runtimeCommit": {
+    "storageSchemaVersion": 1,
+    "commitId": "20588b31-b825-407b-9fe9-ca327991b547",
+    "commitVersion": 360
+  },
+  "factsRevision": 515,
+  "modelFile": "company-investment.v0.17.0.json",
+  "sourcePlans": [
+    "tool-results/model-instance-repair-20261213/model-fixes.json",
+    "tool-results/model-instance-repair-20261213/guidance-model.json"
+  ],
+  "retiredHistoricalRules": [
+    {
+      "id": "HOLDING_PERCENTAGE",
+      "reason": "Unknown constraint type",
+      "status": "HISTORICAL_NOT_APPLICABLE"
+    },
+    {
+      "id": "POSITION_DATE_ORDER",
+      "reason": "Unknown constraint type",
+      "status": "HISTORICAL_NOT_APPLICABLE"
+    },
+    {
+      "id": "POSITION_ACTIVE_END",
+      "reason": "Unknown constraint type",
+      "status": "HISTORICAL_NOT_APPLICABLE"
+    },
+    {
+      "id": "POSITION_LEFT_END",
+      "reason": "Unknown constraint type",
+      "status": "HISTORICAL_NOT_APPLICABLE"
+    },
+    {
+      "id": "HOLDING_SHARES_RANGE",
+      "reason": "Unknown constraint type",
+      "status": "HISTORICAL_NOT_APPLICABLE"
+    },
+    {
+      "id": "HOLDING_ANY_FACT",
+      "reason": "Unknown constraint type",
+      "status": "HISTORICAL_NOT_APPLICABLE"
+    }
+  ],
+  "remaining": [
+    "External 16 types/65 relations not deployed",
+    "Automated bitemporal value resolution not implemented",
+    "Historical appointment terms require primary evidence",
+    "Remaining legacy evidence and market snapshots require review"
+  ]
+}

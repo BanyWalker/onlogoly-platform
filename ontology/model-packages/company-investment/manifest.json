@@ -1,22 +1,29 @@
 {
   "schemaVersion": "1.0",
   "packageId": "company-investment",
-  "modelFile": "company-investment.v0.13.0.json",
-  "designFile": "company-investment-design.v0.13.0.json",
-  "terminologyFile": "company-investment-terminology.v0.13.0.json",
-  "constraintsFile": "constraints.v0.13.0.json",
-  "validationCasesFile": "validation-cases.v0.13.0.json",
-  "instancesFile": "instances-aecc3.v0.11.json",
+  "modelFile": "company-investment.v0.18.0.json",
+  "designFile": "company-investment-design.v0.18.0.json",
+  "terminologyFile": "company-investment-terminology.v0.18.0.json",
+  "constraintsFile": "constraints.v0.18.0.json",
+  "validationCasesFile": "validation-cases.v0.18.0.json",
+  "instancesFile": "instances-aecc3.v0.16.json",
   "expectedCounts": {
-    "objects": 24,
-    "relations": 23,
+    "objects": 39,
+    "relations": 88,
     "domains": 6,
-    "attributes": 216,
+    "attributes": 494,
     "abstractTypes": 2,
-    "referenceAttributes": 19,
-    "scalarAttributes": 197,
+    "referenceAttributes": 17,
+    "scalarAttributes": 477,
     "relationProperties": 0
   },
-  "verificationFile": "verification.v0.13.0.json",
-  "authority": "modelFile defines the exchange model; the workspace commit chain is runtime authority; code never defines business objects"
+  "verificationFile": "verification.v0.18.0.json",
+  "authority": "modelFile defines the exchange model; the workspace commit chain is runtime authority; code never defines business objects",
+  "runtimeCommit": {
+    "storageSchemaVersion": 1,
+    "commitId": "d03005b1-43da-4033-b68f-97f9ce6d1b32",
+    "commitVersion": 535
+  },
+  "factsRevision": 697,
+  "designScope": "Deployed unified company and external-environment model; research candidates retain explicit review status."
 }

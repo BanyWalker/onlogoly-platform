@@ -39,6 +39,6 @@
     ".mjs",
     ".cjs"
   ],
-  "modelFile": "ontology/model-packages/company-investment/company-investment.v0.6.0.json",
+  "modelFile": "ontology/model-packages/company-investment/company-investment.v0.18.0.json",
   "workspacePointer": "services/workspace-data/workspaces/ENV-OM-001/.store/current.json"
 }

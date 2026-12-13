@@ -7,4 +7,4 @@
 | `integration/` | 应用、数据库和外部适配边界测试 |
 | `acceptance/` | 对应 SRS 验收条件的可执行测试 |
 
-测试数据优先引用 `ontology/model-packages/ops/fixtures/` 的合成数据，不接入生产数据。验收测试通过后，证据和结论归档到 `曦元本体平台SDD开发/04_验证与验收/`。
+测试数据优先引用 `ontology/model-packages/ops/fixtures/` 的合成数据，不接入生产数据。验收测试通过后，证据和结论归档到[本体平台 SDD 验证与验收目录](../../本体平台需求及设计资料/本体平台SDD开发/04_验证与验收/)。

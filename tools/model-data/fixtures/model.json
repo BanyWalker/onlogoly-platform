@@ -5,7 +5,8 @@
     ]},
     {"id": "TYPE-SENSOR", "name": "测点", "parentTypeId": "TYPE-RESOURCE", "identitySpec": {"attributes": []}, "attributes": [
       {"id": "FIELD-NAME", "name": "测点名称", "dataType": "String", "displayAsName": true, "cardinality": {"min": 0, "max": 1}},
-      {"id": "FIELD-READING", "name": "测量值", "dataType": "Decimal", "cardinality": {"min": 0, "max": 1}}
+      {"id": "FIELD-READING", "name": "测量值", "dataType": "Decimal", "cardinality": {"min": 0, "max": 1}},
+      {"id": "FIELD-UPPER", "name": "测量上界", "dataType": "Decimal", "cardinality": {"min": 0, "max": 1}}
     ]}
   ],
   "relations": [

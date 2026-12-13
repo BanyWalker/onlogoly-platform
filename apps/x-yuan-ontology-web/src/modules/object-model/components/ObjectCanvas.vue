@@ -45,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import { Graph } from "@antv/x6";
+import { Graph, type Edge, type Node } from "@antv/x6";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import { cardinalityText, relationCardinalityText, relationTargetIds, type GraphObject, type GraphRelation } from "../types";
@@ -110,8 +110,12 @@ let dragState: {
 } | null = null;
 let applyingGroupMove = false;
 let connectionFrame: number | undefined;
+let connectionViewFrame: number | undefined;
 let hoveredEdgeId: string | null = null;
 let hoveredNodeId: string | null = null;
+const nodeAppearanceCache = new WeakMap<Node, string>();
+const edgeAppearanceCache = new WeakMap<Edge, string>();
+let appliedSearchText = "";
 
 const objectIndex = computed(() => {
 	const result = new Map<string, GraphObject>();
@@ -435,6 +439,18 @@ function cardPorts(objectId: string, plans: ConnectionPlan[]) {
 
 function buildEdges(plans: ConnectionPlan[]) {
 	const edges: Record<string, unknown>[] = [];
+	const positions = Object.fromEntries(uniqueObjects().map(object => [object.id, positionOf(object.id)]));
+	const labelRoutes = new Map<string, ConnectionRoute>();
+	const labelTexts = new Map<string, string>();
+	for (const plan of plans) {
+		if (!plan.route) continue;
+		labelRoutes.set(plan.id, plan.route);
+		labelTexts.set(plan.id, plan.collapsed ? String(plan.relations.length) : plan.relations[0]!.annotation?.showLabel === false ? "" : routeLabelText(plan.relations[0]!.name, plan.route.points));
+	}
+	// Label placement and card crossings depend on geometry, not pointer focus.
+	// Compute them only when building or moving connections, keeping hover cheap
+	// and labels stationary while the user follows a relationship.
+	placeRouteLabels(labelRoutes, positions, labelTexts);
 	for (const { id, sourceType, targetType, relations, groupId, collapsed, route } of plans) {
 		const relation = relations[0]!;
 		const selected = relations.some(item => item.id === props.selectedRelationId);
@@ -486,7 +502,7 @@ function buildEdges(plans: ConnectionPlan[]) {
 									pointerEvents: "none"
 								}
 							},
-							position: 0.5
+							position: { distance: route?.label?.distance ?? 0.5, offset: 0, options: { keepGradient: false, ensureLegibility: true } }
 						}
 					]
 				: [])
@@ -510,7 +526,7 @@ function buildEdges(plans: ConnectionPlan[]) {
 				}
 			},
 			labels: relationLabels,
-			data: { sourceType, targetType, relationId: collapsed ? undefined : relation.id, relationIds: relations.map(item => item.id), groupId, bundleId: id, part: "trunk", collapsed, selected, focused, labelText, routePoints: route?.points, tooltipText }
+			data: { sourceType, targetType, relationId: collapsed ? undefined : relation.id, relationIds: relations.map(item => item.id), groupId, bundleId: id, part: "trunk", collapsed, selected, focused, labelText, routePoints: route?.points, tooltipText, crossedNodeIds: crossedNodeIds(sourceType, targetType, route?.points ?? [], positions) }
 		});
 	}
 	return edges;
@@ -655,6 +671,7 @@ function redraw(center = false) {
 	// A model reset removes every previous SVG view in one transaction. This
 	// avoids stale views that looked like a copied node after a drag or filter.
 	graph.fromJSON({ cells });
+	appliedSearchText = props.searchText ?? "";
 	if ((center || !centeredOnce) && uniqueObjects().length > 0) {
 		centeredOnce = showDefaultView();
 	}
@@ -669,7 +686,8 @@ function updateConnectedEdges() {
 		const existing = node.getPorts();
 		const next = cardPorts(node.id, plans);
 		if (next.length !== existing.length || next.some((port, i) => port.id !== existing[i].id || port.args?.x !== existing[i].args?.x || port.args?.y !== existing[i].args?.y)) {
-			node.setPropByPath("ports/items", next, { rewrite: true });
+			node.setPropByPath("ports/items", next, { rewrite: true, async: false });
+			nodeAppearanceCache.delete(node);
 		}
 	}
 	for (const metadata of buildEdges(plans)) {
@@ -682,14 +700,18 @@ function updateConnectedEdges() {
 		edge.setConnector((metadata.connector ?? { name: "normal" }) as { name: string });
 		if (metadata.labels) edge.setLabels(metadata.labels as Parameters<typeof edge.setLabels>[0]);
 		edge.setData(metadata.data, { overwrite: true });
+		edgeAppearanceCache.delete(edge);
 	}
 	if (plans.length) updateSelection();
+	scheduleConnectionViewRefresh();
 }
 
 function updateSelection() {
 	if (!graph) return;
 	const selectedObjects = selectedIds();
-	const positions = Object.fromEntries(uniqueObjects().map(object => [object.id, positionOf(object.id)]));
+	const searchText = props.searchText ?? "";
+	const searchChanged = appliedSearchText !== searchText;
+	appliedSearchText = searchText;
 	const edges = graph.getEdges();
 	const hoveredBundle = hoveredEdgeId ? graph.getCellById(hoveredEdgeId)?.getData()?.bundleId : undefined;
 	const focus = canvasFocus(new Set(graph.getNodes().map(node => node.id)), edges.map(edge => {
@@ -703,18 +725,13 @@ function updateSelection() {
 		selectedRelationId: props.selectedRelationId
 	});
 	const { nodes: focusedNodes, edges: focusedEdges, active: focusActive } = focus;
-	const crossings = new Map<string, string[]>();
-	for (const edge of edges) {
-		const data = edge.getData();
-		const source = data?.sourceType ?? edge.getSourceCellId(), target = data?.targetType ?? edge.getTargetCellId();
-		const crossed = crossedNodeIds(source, target, data?.routePoints ?? [], positions);
-		crossings.set(edge.id, crossed);
-	}
 	for (const node of graph.getNodes()) {
 		const object = objectIndex.value.get(node.id);
 		if (!object) continue;
 		const emphasized = focusedNodes.has(node.id);
 		const dimmed = focusActive && !focusedNodes.has(node.id);
+		const appearanceKey = `${emphasized}:${dimmed}:${hoveredNodeId === node.id}`;
+		if (!searchChanged && nodeAppearanceCache.get(node) === appearanceKey) continue;
 		const appearance = nodeVisibility(focusedNodes.has(node.id), dimmed, object.status === "deprecated");
 		// Keep the hovered card's real port hit areas above focused edge paths,
 		// so dragging exactly from a visible dot still starts a new connection.
@@ -725,18 +742,23 @@ function updateSelection() {
 			domainChipBg: { opacity: appearance.chip },
 			domainDot: { opacity: appearance.metadata },
 			domainLabel: { opacity: appearance.metadata },
-			title: { annotations: searchAnnotations(object.name), opacity: appearance.text },
-			codeText: { annotations: searchAnnotations(object.displayCode ?? object.id), opacity: appearance.metadata },
+			title: { opacity: appearance.text },
+			codeText: { opacity: appearance.metadata },
 			markLabel: { opacity: appearance.metadata }
 		};
 		const view = graph.findViewByCell?.(node);
 		node.attr(attrs, { silent: true });
+		if (searchChanged) node.attr({ title: { annotations: searchAnnotations(object.name) }, codeText: { annotations: searchAnnotations(object.displayCode ?? object.id) } }, { silent: true });
 		if (view?.isNodeView()) {
-			view.update();
-			for (const port of node.getPorts()) {
-				if (!port.id || port.id.startsWith("p-")) continue;
-				view.findPortElem(port.id, "circle")?.setAttribute("opacity", String(Number(port.attrs?.circle?.opacity ?? 0) * appearance.metadata));
+			// Updating the entire X6 node measures text and rebuilds every port.
+			// Hover changes presentation only; preserve the existing SVG and magnets.
+			if (searchChanged) view.update();
+			for (const [selector, attributes] of Object.entries(attrs)) {
+				const element = view.findOne(selector);
+				for (const [name, value] of Object.entries(attributes)) element?.setAttribute(name === "strokeWidth" ? "stroke-width" : name, String(value));
 			}
+			(view.container as SVGElement).style.setProperty("--canvas-port-opacity", String(appearance.metadata));
+			nodeAppearanceCache.set(node, appearanceKey);
 		}
 	}
 	for (const edge of edges) {
@@ -745,61 +767,58 @@ function updateSelection() {
 		const selected = !focus.nodeHover && !!props.selectedRelationId && !!data.relationIds?.includes(props.selectedRelationId);
 		const focused = focusedEdges.has(edge.id);
 		const dimmed = focusActive && !focused && !selected;
-		const crossed = crossings.get(edge.id) ?? [];
-		edge.setData({ ...data, selected, focused, crossedNodeIds: crossed }, { silent: true, overwrite: true });
+		const appearanceKey = `${selected}:${focused}:${dimmed}`;
+		if (edgeAppearanceCache.get(edge) === appearanceKey) continue;
+		const crossed = data.crossedNodeIds ?? [];
+		if (data.selected !== selected || data.focused !== focused) edge.setData({ ...data, selected, focused }, { silent: true, overwrite: true });
 		const appearance = relationVisibility(selected, focused, dimmed);
 		// A focused through-line remains continuous above an intervening card;
 		// otherwise that card looks like a false endpoint of this relationship.
 		const layer = focused || selected ? 11 : 1;
 		if (edge.getZIndex() !== layer) edge.setZIndex(layer);
 		edge.attr({ line: appearance }, { silent: true });
-		edge.getLabels().forEach((_, index) => edge.prop(["labels", String(index), "attrs", "label", "fill"], edgeLabelColor(selected, dimmed), { silent: true }));
 		const view = graph.findViewByCell(edge);
-		const points = data.routePoints as Point[] | undefined;
-		if (view?.isEdgeView() && points && points.length >= 2 && view.sourcePoint && view.targetPoint && (
-			Math.hypot(view.sourcePoint.x - points[0].x, view.sourcePoint.y - points[0].y) > 0.02 ||
-			Math.hypot(view.targetPoint.x - points[points.length - 1].x, view.targetPoint.y - points[points.length - 1].y) > 0.02
-		)) {
-			// Rebuilt port markup may keep the same port ID. Rebind stale X6
-			// magnets after rendering instead of keeping the old SVG anchors.
-			if (view.updateTerminalProperties("source") && view.updateTerminalProperties("target")) view.update();
-		}
 		const line = view?.findOne("line");
 		line?.setAttribute("opacity", String(appearance.opacity));
 		line?.setAttribute("stroke-opacity", String(appearance.strokeOpacity));
 		line?.setAttribute("stroke-width", String(appearance.strokeWidth));
-		view?.container.querySelectorAll(".relationship-label-text").forEach(label => label.setAttribute("fill", edgeLabelColor(selected, dimmed)));
-		const labelGroup = view?.container.querySelector<SVGGElement>(".x6-edge-labels");
-		if (labelGroup) labelGroup.setAttribute("opacity", String(focused || selected ? 1 : dimmed ? 0.25 : crossed.length ? 0.65 : 1));
-	}
-	const labelRoutes = new Map<string, ConnectionRoute>();
-	const labelTexts = new Map<string, string>();
-	edges.sort((a, b) => Number(!!b.getData()?.selected) - Number(!!a.getData()?.selected) || Number(!!b.getData()?.focused) - Number(!!a.getData()?.focused));
-	for (const edge of edges) {
-		const data = edge.getData();
-		if (!data?.labelText || !data.routePoints) continue;
-		labelRoutes.set(edge.id, { vertices: [], points: data.routePoints });
-		labelTexts.set(edge.id, data.labelText);
-	}
-	placeRouteLabels(labelRoutes, Object.fromEntries(uniqueObjects().map(object => [object.id, positionOf(object.id)])), labelTexts);
-	for (const edge of edges) {
-		const placement = labelRoutes.get(edge.id)?.label;
-		const data = edge.getData();
-		if (!data?.labelText) continue;
-		const view = graph.findViewByCell(edge);
-		const labels = view?.container.querySelector<SVGGElement>(".x6-edge-labels");
-		if (labels) labels.style.display = "";
-		if (placement && view?.isEdgeView()) {
-			edge.prop(["labels", "0", "position"], { distance: placement.distance, offset: 0, options: { keepGradient: false, ensureLegibility: true } }, { silent: true });
+		if (view) {
+			const style = (view.container as SVGElement).style;
+			style.setProperty("--canvas-label-color", edgeLabelColor(selected, dimmed));
+			style.setProperty("--canvas-label-opacity", String(focused || selected ? 1 : dimmed ? 0.25 : crossed.length ? 0.65 : 1));
 		}
-		if (placement && view?.isEdgeView()) view.updateLabelPositions();
 		if (view && !view.container.querySelector(".relationship-tooltip")) {
 			const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
 			title.classList.add("relationship-tooltip");
 			title.textContent = data?.tooltipText ?? "";
 			view.container.prepend(title);
 		}
+		if (view) edgeAppearanceCache.set(edge, appearanceKey);
 	}
+	if (searchChanged) scheduleConnectionViewRefresh();
+}
+
+function scheduleConnectionViewRefresh() {
+	if (connectionViewFrame === undefined) connectionViewFrame = requestAnimationFrame(() => {
+		connectionViewFrame = undefined;
+		refreshConnectionViews();
+	});
+}
+
+function refreshConnectionViews() {
+	if (!graph) return;
+	for (const edge of graph.getEdges()) {
+		const view = graph.findViewByCell(edge);
+		const points = edge.getData()?.routePoints as Point[] | undefined;
+		if (view?.isEdgeView() && points && points.length >= 2 && view.sourcePoint && view.targetPoint && (
+			Math.hypot(view.sourcePoint.x - points[0].x, view.sourcePoint.y - points[0].y) > 0.02 ||
+			Math.hypot(view.targetPoint.x - points[points.length - 1].x, view.targetPoint.y - points[points.length - 1].y) > 0.02
+		)) {
+			// Ports can retain their IDs after a move while their SVG magnets change.
+			if (view.updateTerminalProperties("source") && view.updateTerminalProperties("target")) view.update();
+		}
+	}
+	updateSelection();
 }
 
 onMounted(() => {
@@ -926,6 +945,7 @@ onMounted(() => {
 		}
 	});
 
+	graph.on("render:done", scheduleConnectionViewRefresh);
 	graph.on("node:click", ({ node, e }) => {
 		if (dragState?.moved) return;
 		activeGroupId.value = null;
@@ -1077,6 +1097,7 @@ watch(() => [props.searchText, props.highlightedIds, props.selectedObjectIds, pr
 onBeforeUnmount(() => {
 	cancelHoverClose();
 	if (connectionFrame !== undefined) cancelAnimationFrame(connectionFrame);
+	if (connectionViewFrame !== undefined) cancelAnimationFrame(connectionViewFrame);
 	resizeObserver?.disconnect();
 	resizeObserver = null;
 	graph?.dispose();
@@ -1122,10 +1143,10 @@ defineExpose({ focusReadable, showDefaultView, zoomToFit, zoomIn, zoomOut, reset
 	padding: 14px;
 	overflow: hidden;
 	color: #2b5170;
+	outline: none;
 	background: #fff;
 	border: 1px solid #e5eaf2;
 	border-radius: 14px;
-	outline: none;
 	box-shadow: 0 8px 28px rgb(33 51 79 / 12%);
 }
 
@@ -1138,8 +1159,8 @@ defineExpose({ focusReadable, showDefaultView, zoomToFit, zoomIn, zoomOut, reset
 
 .relation-group-header strong {
 	min-width: 0;
-	overflow-wrap: anywhere;
 	font-size: 14px;
+	overflow-wrap: anywhere;
 }
 
 .relation-group-close {
@@ -1190,19 +1211,31 @@ defineExpose({ focusReadable, showDefaultView, zoomToFit, zoomIn, zoomOut, reset
 }
 
 .relation-group-name {
-	overflow-wrap: anywhere;
 	font-size: 13px;
 	font-weight: 600;
+	overflow-wrap: anywhere;
 }
 
 .relation-group-detail {
-	overflow-wrap: anywhere;
 	font-size: 11px;
 	color: #8290a6;
+	overflow-wrap: anywhere;
 }
 
 :deep(.x6-node) {
 	filter: drop-shadow(0 2px 4px rgb(33 51 79 / 8%));
+}
+
+:deep(.x6-port) {
+	opacity: var(--canvas-port-opacity, 1);
+}
+
+:deep(.relationship-label-text) {
+	fill: var(--canvas-label-color);
+}
+
+:deep(.x6-edge-labels) {
+	opacity: var(--canvas-label-opacity, 1);
 }
 
 :not(.is-read-only) :deep(.x6-node:hover .object-link-circle) {

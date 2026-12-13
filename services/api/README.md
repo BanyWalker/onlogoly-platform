@@ -12,7 +12,7 @@
 
 关系类型可通过 `recordSchema.attributes` 定义关系属性，并通过 `recordPolicy.maxRecordsPerPair` 配置同一对实例允许的记录数。记录不作为普通业务对象类型或画布节点；每条记录具有 `RELI-*` 稳定标识，属性值按属性稳定 ID 保存。相同关系类型、相同有向源实例和目标实例的记录聚合为一条画布线；任一条件不同均分别显示。双端基数与对象 Reference 按不同对端对象计数。普通关系保持原单条连线行为，启用记录结构后支持多记录。
 
-在对象建模画布点击关系，进入“属性与记录”启用和配置；实例画布点击关系线管理记录。支持标量、枚举、多值、空值、只读以及指向普通对象实例的 Reference，引用写入 `referenceLinks`。记录创建、更新、删除写入事实事务及操作流水；创建支持 `Idempotency-Key`，写入须提供事实集合 `If-Match`。模型变更导致现有记录失效时会阻止保存。
+在对象建模画布点击关系，进入“关系属性”定义字段，并设置同一关系下相同两个对象之间允许的记录数；实例画布点击关系线管理关系记录。支持标量、枚举、多值、空值、只读以及指向普通对象实例的 Reference，引用写入 `referenceLinks`。记录创建、更新、删除写入事实事务及操作流水；创建支持 `Idempotency-Key`，写入须提供事实集合 `If-Match`。模型变更导致现有记录失效时会阻止保存。
 
 接口包括 `POST /api/v1/facts/relation-records`、`GET/PATCH/DELETE /api/v1/facts/relation-records/{id}`、`GET /api/v1/facts/relation-records/{id}/history`、`GET /api/v1/facts/relation-groups/{id}/records`。`GET /api/v1/facts/export` 导出 2.0 拓扑，保留记录、属性、引用及实例和记录标识；导入兼容 1.0 和 2.0，2.0 标识不得与目标空间已有标识冲突。图查询 `relationFilters` 对同一条记录匹配全部条件，路径按关系组去重。时间条件由调用方明确提供，平台不自动推断当前有效性。
 
@@ -105,7 +105,7 @@ String属性支持`textFormat=singleline/multiline`和`displayAsName`。文本�
 
 专项验证：`mvn -B -ntp "-Dtest=GraphQueryTests,FactStorageTests,ObjectFactIntegrationTests,FactModuleIsolationTests,ApiDocumentationTests" test`。所有测试均使用隔离数据。
 
-事实存储采用 `.facts-store/current.json` 同时提交当前数据与只增流水，根目录 `object-facts.json`、`fact-batches.jsonl` 为查看副本；备份须包含 `.facts-store`。实例事实与模型定义隔离，模型通过公开 `ModelingReadFacade` 快照读取。详细实施契约与案例映射见 [PLAN-OF-001](../../../曦元本体平台SDD开发/03_任务与实施/PLAN-OF-001_对象实例建模实施记录.md)。新增或修改后端代码后须重启进程。
+事实存储采用 `.facts-store/current.json` 同时提交当前数据与只增流水，根目录 `object-facts.json`、`fact-batches.jsonl` 为查看副本；备份须包含 `.facts-store`。实例事实与模型定义隔离，模型通过公开 `ModelingReadFacade` 快照读取。详细实施契约与案例映射见 [PLAN-OF-001](../../../本体平台需求及设计资料/本体平台SDD开发/03_任务与实施/PLAN-OF-001_对象实例建模实施记录.md)。新增或修改后端代码后须重启进程。
 
 对象事实专项验证可执行 `mvnw.cmd -B -ntp "-Dtest=ObjectFactIntegrationTests,FactStorageTests,FactModuleIsolationTests,ObjectFactHttpSmokeTests" test`。测试使用隔离工作空间与 `src/test/resources/fix-of-001/` 模型/拓扑，不修改开发工作空间。
 
@@ -187,7 +187,7 @@ api/
     └── OntologyApiApplicationTests.java
 ```
 
-当前需求基线为 SRS-OM-001 v1.7.0（Approved），技术设计以 [TDD-OM-002 v1.2.4](../../../曦元本体平台SDD开发/02_技术设计/TDD-OM-002_对象建模工作台详细设计.md)（Draft）为唯一事实源（TDD-OM-001 主稿文件已不存在、其结论已被吸收），ADR-OM-001/002 v0.5.0 仍待批准。对象建模期模块边界按 TDD-OM-002 §10.6：modeling.object（图命令、完整 JSON 组装、布局 Repository、文件存储）+ modeling.domaincontext（领域 API 完整实现，DEV-1）+ workspace.commonquery，Spring Modulith 构建期校验，禁止跨模块 Repository 访问。定义、领域和布局原子提交，纯布局独立修订（layout.json 唯一坐标源）；数据写入权、存储五文件布局与完整 JSON 结构见 TDD-OM-002 §10/§5。本轮对象优先，规则/术语原设计保留，领域专门管理及检查/报告/核查暂缓。
+当前需求基线为 SRS-OM-001 v1.7.0（Approved），技术设计以 [TDD-OM-002 v1.2.4](../../../本体平台需求及设计资料/本体平台SDD开发/02_技术设计/TDD-OM-002_对象建模工作台详细设计.md)（Draft）为唯一事实源（TDD-OM-001 主稿文件已不存在、其结论已被吸收），ADR-OM-001/002 v0.5.0 仍待批准。对象建模期模块边界按 TDD-OM-002 §10.6：modeling.object（图命令、完整 JSON 组装、布局 Repository、文件存储）+ modeling.domaincontext（领域 API 完整实现，DEV-1）+ workspace.commonquery，Spring Modulith 构建期校验，禁止跨模块 Repository 访问。定义、领域和布局原子提交，纯布局独立修订（layout.json 唯一坐标源）；数据写入权、存储五文件布局与完整 JSON 结构见 TDD-OM-002 §10/§5。本轮对象优先，规则/术语原设计保留，领域专门管理及检查/报告/核查暂缓。
 
 ## 验证与打包
 
@@ -214,6 +214,6 @@ java -jar .\target\ontology-api-0.0.1-SNAPSHOT.jar
 
 数据权威文件为 `${xiyuan.workspace.dir}/terminology/current.json`，空工作空间不自动填充示例。通过独占锁、原子替换和保存后更新内存保证目录与归属一致，损坏文件保留并关闭该模块读写。此目录不向对象/规则模块提供固定修订来源，也不自动导入浏览器原型数据。
 
-专项测试：`mvnw.cmd -B -ntp "-Dtest=TerminologyIntegrationTests,TerminologyStoreTests" test`。完整实现、并发和备份边界见 [TDD-TM-001](../../../曦元本体平台SDD开发/02_技术设计/TDD-TM-001_术语管理实现设计.md)。
+专项测试：`mvnw.cmd -B -ntp "-Dtest=TerminologyIntegrationTests,TerminologyStoreTests" test`。实现、并发和备份边界的设计资料归档到[本体平台 SDD 技术设计目录](../../../本体平台需求及设计资料/本体平台SDD开发/02_技术设计/)。
 
 2026-10-23 按用户要求共享领域选择：`GET /api/v1/terminology/domains` 返回当前工作空间的只读领域目录（`data.items`），沿用术语查看权限。`TerminologyReadFacade` 是其他业务模块的公开读取边界。对象保存选择的新领域时，在同一模型事务内选入领域快照并保留 `terminologyDomainId`；已有模型领域身份不迁移。规则目录补充尚未进入模型的当前领域，使新领域可通过归属检查。共享领域目录不改变规则端术语固定修订来源的可用性。

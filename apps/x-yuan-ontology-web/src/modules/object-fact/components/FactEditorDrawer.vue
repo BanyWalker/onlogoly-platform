@@ -164,7 +164,7 @@
 								}}</ElButton
 								><ElTag v-if="relation.recordCount > 1" size="small" type="info" effect="plain">{{ relation.recordCount }} 条记录</ElTag>
 							</div>
-							<ElButton v-if="!editing" size="small" text type="primary" @click="emit('open-relation', relation)">记录详情</ElButton>
+							<ElButton v-if="!editing" size="small" text type="primary" @click="emit('open-relation', relation)">关系记录</ElButton>
 							<ElButton
 								v-if="editing"
 								size="small"
@@ -180,7 +180,7 @@
 							暂无{{ direction === "outbound" ? "出向" : "入向" }}关系
 						</div>
 					</template>
-					<p v-if="editing" class="fact-help">同一对实例的多条记录聚合为一行；如需只删除其中一条，请使用“记录详情”。</p>
+					<p v-if="editing" class="fact-help">同一关系下相同两个对象的多条记录显示为一行；如需只删除其中一条，请使用“关系记录”。</p>
 					<div v-for="(addition, index) in additions" :key="index" class="fact-relation-row is-added">
 						<span
 							><ElTag size="small" type="success">新增</ElTag> {{ relationName(addition.relationTypeRef) }} →

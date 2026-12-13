@@ -1,5 +1,5 @@
 <template>
-	<ElDrawer :model-value="modelValue" :append-to="overlayTarget" :title="`${definition?.name ?? '关系'} · 记录详情`" size="680px" :before-close="close" @closed="reset">
+	<ElDrawer :model-value="modelValue" :append-to="overlayTarget" :title="`关系记录 · ${definition?.name ?? '关系'}`" size="680px" :before-close="close" @closed="reset">
 		<p class="endpoints">{{ instanceName(context?.sourceInstanceId) }} → {{ definition?.name }} → {{ instanceName(context?.targetInstanceId) }}</p>
 		<ElAlert v-if="error" :title="error.message" type="error" :closable="false" show-icon>
 			<div v-for="(item, index) in error.details ?? []" :key="index">{{ item.fieldPath }}：{{ item.message }}</div>
@@ -7,7 +7,7 @@
 		</ElAlert>
 		<div v-loading="loading || busy">
 			<template v-if="editing">
-				<p>{{ selected ? `编辑记录 ${selected.recordId}` : '新增一条独立关系记录' }}</p>
+				<p>{{ selected ? `编辑关系记录 ${selected.recordId}` : '新增关系记录' }}</p>
 				<FactPropertyField v-for="attribute in scalarAttributes" :key="attribute.id" v-model="fields[attribute.id]" :attribute="attribute" :editing="writable" :creating="!selected" :identity="definition?.recordSchema?.identitySpec?.attributes.includes(attribute.id)" />
 				<ElForm label-position="top">
 					<ElFormItem v-for="attribute in referenceAttributes" :key="attribute.id" :label="attribute.name" :required="attribute.required">
@@ -20,18 +20,18 @@
 				<div class="actions"><ElButton :disabled="busy" @click="cancelEdit">取消编辑</ElButton><ElButton type="primary" :disabled="!writable" :loading="busy" @click="save">保存记录</ElButton></div>
 			</template>
 			<template v-else>
-				<div class="actions"><span>共 {{ total }} 条记录</span><ElButton v-if="writable && canAdd" type="primary" plain @click="beginEdit()">新增记录</ElButton></div>
-				<ElEmpty v-if="!records.length" description="暂无记录" />
+				<div class="actions"><span>关系记录（{{ total }}）</span><ElButton v-if="writable && canAdd" type="primary" plain @click="beginEdit()">新增关系记录</ElButton></div>
+				<ElEmpty v-if="!records.length" description="暂无关系记录" />
 				<article v-for="record in records" :key="record.recordId" class="record-card">
 					<div class="record-heading"><strong>{{ recordTitle(record) }}</strong><span>{{ record.recordId }}</span></div>
 					<dl><template v-for="attribute in scalarAttributes" :key="attribute.id"><dt>{{ attribute.name }}</dt><dd>{{ displayValue(record.propertyValues?.[attribute.id], attribute) }}</dd></template>
 						<template v-for="attribute in referenceAttributes" :key="attribute.id"><dt>{{ attribute.name }}</dt><dd>{{ record.referenceValues[attribute.id]?.map(item => item.displayName).join('、') || '未关联' }}</dd></template></dl>
-					<div class="actions"><span>来源：{{ record.sourceRef }}</span><ElButton v-if="writable && definition?.recordSchema" text type="primary" @click="beginEdit(record)">编辑</ElButton><ElButton v-if="writable" text type="danger" @click="remove(record)">删除此记录</ElButton><ElButton text @click="showHistory(record)">变更记录</ElButton></div>
+					<div class="actions"><span>来源：{{ record.sourceRef }}</span><ElButton v-if="writable && definition?.recordSchema" text type="primary" @click="beginEdit(record)">编辑</ElButton><ElButton v-if="writable" text type="danger" @click="remove(record)">删除此记录</ElButton><ElButton text @click="showHistory(record)">修改历史</ElButton></div>
 				</article>
 				<ElPagination v-if="total > 50" v-model:current-page="page" :page-size="50" :total="total" layout="prev, pager, next, total" @current-change="load" />
 			</template>
 		</div>
-		<ElDialog v-model="historyVisible" :append-to="overlayTarget" title="关系记录变更" width="760px"><ElTable :data="historyRows" max-height="420"><ElTableColumn prop="time" label="时间" width="200" /><ElTableColumn prop="action" label="操作" width="80" /><ElTableColumn prop="actor" label="操作人" width="120" /><ElTableColumn prop="changes" label="变更内容" min-width="240" /></ElTable></ElDialog>
+		<ElDialog v-model="historyVisible" :append-to="overlayTarget" title="关系记录修改历史" width="760px"><ElTable :data="historyRows" max-height="420"><ElTableColumn prop="time" label="时间" width="200" /><ElTableColumn prop="action" label="操作" width="80" /><ElTableColumn prop="actor" label="操作人" width="120" /><ElTableColumn prop="changes" label="变更内容" min-width="240" /></ElTable></ElDialog>
 	</ElDrawer>
 </template>
 

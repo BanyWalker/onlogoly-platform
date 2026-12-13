@@ -107,7 +107,7 @@ export const useObjectFactStore = defineStore("object-fact", () => {
 			return {
 				id: edge.groupId,
 				name: label,
-				tooltip: `${edge.relationName} · ${edge.recordCount}条记录\n${previews.join('\n')}\n点击查看记录详情`,
+				tooltip: `${edge.relationName} · ${edge.recordCount}条记录\n${previews.join('\n')}\n点击查看关系记录`,
 				showCardinality: false,
 				sourceType: edge.sourceInstanceId,
 				targetType: edge.targetInstanceId,

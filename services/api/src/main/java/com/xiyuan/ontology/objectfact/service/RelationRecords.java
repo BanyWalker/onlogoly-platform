@@ -39,6 +39,9 @@ public final class RelationRecords {
 	public static void apply(ObjectNode record, JsonNode input, JsonNode type, boolean creating) {
 		if (!enabled(type)) {
 			if (input.has("propertyValues") || input.has("referenceLinks")) throw new FactException(400, "OF_FIELD_REMOVED", "请先在关系定义中启用关系记录属性");
+			record.put("binding", FactCatalog.relationSignature(type));
+			if (creating) { record.put("recordRevision", 1); record.put("createdAt", Instant.now().toString()); }
+			record.put("updatedAt", Instant.now().toString());
 			return;
 		}
 		if (!record.has("recordSchemaVersion")) { record.putObject("propertyValues"); record.putObject("referenceLinks"); }

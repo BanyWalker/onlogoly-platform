@@ -50,7 +50,7 @@ Controller / ModelingService
 
 ## 配置与旧数据移动
 
-从 `services/api/` 执行 `mvnw.cmd spring-boot:run`，默认读取 `../workspace-data/workspaces/ENV-OM-001/`。从其他目录启动或部署 JAR 时使用绝对路径：
+从项目内的开发环境或构建产物启动时，默认读取 `services/workspace-data/workspaces/ENV-OM-001/`，与启动命令所在目录无关。独立部署的 JAR 默认读取 JAR 同目录下的 `workspace-data`。需要覆盖数据目录时，可指定绝对路径：
 
 ```powershell
 $env:XIYUAN_DATA_DIR = 'D:\code\本体平台\onlogoly-platform\services\workspace-data'
