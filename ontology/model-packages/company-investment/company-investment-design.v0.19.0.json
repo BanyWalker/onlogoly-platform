@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-15",
+  "runtimeCommit": {
+    "storageSchemaVersion": 1,
+    "commitId": "84ab9b06-01bc-49e2-bff1-e72e1cbc4890",
+    "commitVersion": 577
+  },
+  "factsRevision": 697,
+  "modelFile": "company-investment.v0.19.0.json",
+  "sourcePlans": [
+    "本体建模/建模方案/投资公司本体_对象建模重构方案_v0.5.md",
+    "本体建模/建模方案/配套文件/公司建模_兼容整理_v0.1.json"
+  ],
+  "remaining": [
+    "历史任职、控制有效期、预测公开日及旧行情等存量复核债务继续保留。",
+    "自动新闻采集、实体归并、来源冲突裁决、依赖重算和通用双时态查询尚未实现。",
+    "31字段及X065已配置；34项主题加10项全局、合计44项专项业务场景尚未逐项完成验收。",
+    "研究情景、公司美元利率敞口候选、机构模式及评估仍待业务复核；未到期登记不计命中。",
+    "字段目录覆盖当前39类与88关系；API只强制类型、枚举、基数与引用等通用结构，新增14项业务规则为离线检查。",
+    "FRED只归档网页核对的两项摘录，原始CSV超时；Axios原文下载403，未导入该媒体实例。",
+    "术语快照沿用当前词库，新模型的termRefs未逐项绑定；术语说明按运行模型更新。",
+    "六项业务类型归属已调整；辅助定义独立注册、字段地址、扩展模式、投影、类型拆分和实例迁移仍按v0.5适配清单推进，不新建研究业务域。"
+  ],
+  "limits": [
+    "工作空间提交链是运行权威；模型和实例经API应用，未直接编辑权威文件。",
+    "封存清单的SHA-256证明内容未换，不证明原始陈述真实或研究已通过业务复核。",
+    "本次只新增明确的资料、事件和研究记录，未将历史兼容影响标签改成已复核评估。"
+  ],
+  "implementationScope": "C1 only: ownership and scope metadata; no schema, relation, instance or fact changes",
+  "fullTargetImplemented": false
+}

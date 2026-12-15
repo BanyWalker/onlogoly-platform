@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "stage": "COMPATIBLE_OWNERSHIP_AND_BOUNDARIES",
+  "fullTargetReconstruction": false,
+  "patchedTypes": 39,
+  "domainMoves": 6,
+  "objects": 39,
+  "directedRelations": 88,
+  "instances": 198,
+  "relationRecords": 308,
+  "factsUnchanged": true,
+  "domainCatalogUnchanged": true,
+  "modelBeforeSha256": "ff5b8addcb2555ba29ae064b5e15e16c409989f711287998984023fe24b90222",
+  "modelAfterSha256": "0182b5e74e71993e4535c9ec0b154cd1ed00d073f04a6c0974cfc3b1563fdddd",
+  "factsSha256": "a7343e175a380dba5ee40fc93d8513362c87015e12910d143fcdfbcb8783feba",
+  "atomicity": "Each PATCH atomic; batch is sequential with per-type receipts",
+  "limits": "Extension registration, type splitting, projections and fact runtime not delivered by this metadata change",
+  "relationMetadataUpdates": 1,
+  "relationStructuresUnchanged": true,
+  "objectSchemasAndRelationStructuresUnchanged": true,
+  "date": "2026-12-15",
+  "runtimeCommit": {
+    "storageSchemaVersion": 1,
+    "commitId": "84ab9b06-01bc-49e2-bff1-e72e1cbc4890",
+    "commitVersion": 577
+  },
+  "factsRevision": 697,
+  "checkScope": "C1 compatibility metadata only; full reconstruction and business acceptance not claimed",
+  "inheritanceCheck": {
+    "status": "PASS",
+    "runtimeCommit": {
+      "storageSchemaVersion": 1,
+      "commitId": "84ab9b06-01bc-49e2-bff1-e72e1cbc4890",
+      "commitVersion": 577
+    },
+    "source": "Raw model export plus parentTypeId from graph API at the same commit; runtime untouched",
+    "resolvedParents": [
+      {
+        "id": "OBJ-INV-COMPANY",
+        "parentTypeId": "OBJ-INV-AGENT"
+      },
+      {
+        "id": "OBJ-INV-NATURAL_PERSON",
+        "parentTypeId": "OBJ-INV-AGENT"
+      },
+      {
+        "id": "OBJ-INV-ORGANIZATION",
+        "parentTypeId": "OBJ-INV-AGENT"
+      },
+      {
+        "id": "OBJ-INV-POST-DIRECTOR",
+        "parentTypeId": "OBJ-INV-POST"
+      },
+      {
+        "id": "OBJ-INV-POST-SUPERVISOR",
+        "parentTypeId": "OBJ-INV-POST"
+      },
+      {
+        "id": "OBJ-INV-POST-EXECUTIVE",
+        "parentTypeId": "OBJ-INV-POST"
+      },
+      {
+        "id": "OBJ-INV-POST-TECH",
+        "parentTypeId": "OBJ-INV-POST"
+      }
+    ],
+    "parentsUnchanged": true,
+    "issue": "Full JSON export omits parentTypeId; graph API preserves it. Platform export fix remains an adaptation task."
+  }
+}

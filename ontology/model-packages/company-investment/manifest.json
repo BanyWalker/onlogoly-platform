@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
   "packageId": "company-investment",
-  "modelFile": "company-investment.v0.18.0.json",
-  "designFile": "company-investment-design.v0.18.0.json",
+  "modelFile": "company-investment.v0.19.0.json",
+  "designFile": "company-investment-design.v0.19.0.json",
   "terminologyFile": "company-investment-terminology.v0.18.0.json",
   "constraintsFile": "constraints.v0.18.0.json",
   "validationCasesFile": "validation-cases.v0.18.0.json",
@@ -17,13 +17,13 @@
     "scalarAttributes": 477,
     "relationProperties": 0
   },
-  "verificationFile": "verification.v0.18.0.json",
+  "verificationFile": "verification.v0.19.0.json",
   "authority": "modelFile defines the exchange model; the workspace commit chain is runtime authority; code never defines business objects",
   "runtimeCommit": {
     "storageSchemaVersion": 1,
-    "commitId": "d03005b1-43da-4033-b68f-97f9ce6d1b32",
-    "commitVersion": 535
+    "commitId": "84ab9b06-01bc-49e2-bff1-e72e1cbc4890",
+    "commitVersion": 577
   },
   "factsRevision": 697,
-  "designScope": "Deployed unified company and external-environment model; research candidates retain explicit review status."
+  "designScope": "C1 compatible ownership and scope metadata deployed. Existing 39 types and 88 relations retained; v0.5 full target and platform adaptations not deployed."
 }

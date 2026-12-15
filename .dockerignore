@@ -1,0 +1,29 @@
+# 版本控制与本地环境
+.git
+.gitignore
+.vscode
+.idea
+**/.env
+**/.env.*
+!**/.env.example
+
+# 依赖与构建产物
+**/node_modules
+**/dist
+**/target
+**/build
+**/.cache
+**/.tmp
+**/*.tsbuildinfo
+**/*.log
+
+# 运行期数据（通过数据卷挂载，不进入构建上下文）
+services/workspace-data
+database/data
+ontology/exports
+data/
+
+# 与镜像构建无关的目录
+_archive
+tool-results
+tests

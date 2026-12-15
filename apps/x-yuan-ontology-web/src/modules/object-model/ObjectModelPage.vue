@@ -193,6 +193,7 @@
 						:selected-object-ids="selectedObjectIds"
 						:selected-object-id="store.selectedObjectId || undefined"
 						:selected-relation-id="store.drawerVisible ? store.currentRelation?.id : undefined"
+						open-selected-object-only
 						@select-object="store.openObject"
 						@select-relation="store.openRelation"
 						@create-relation="store.startCreateRelation"
@@ -923,6 +924,11 @@ function selectZoomPreset(value: number | string) {
 
 function handleSelectionChange(ids: string[]) {
 	selectedObjectIds.value = [...new Set(ids)];
+	const selectedId = selectedObjectIds.value.length === 1 ? selectedObjectIds.value[0]! : "";
+	if (store.selectedObjectId !== selectedId) {
+		store.closeDrawer();
+		store.selectedObjectId = selectedId;
+	}
 }
 
 function handleCanvasClick() {

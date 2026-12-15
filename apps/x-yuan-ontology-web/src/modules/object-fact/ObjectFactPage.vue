@@ -101,8 +101,9 @@
 						:highlighted-ids="store.highlightedIds"
 						:search-text="store.filters.q"
 						:selected-object-ids="selectedIds"
-						:selected-object-id="store.selected?.instanceId"
+						:selected-object-id="store.selected && selectedIds.includes(store.selected.instanceId) ? store.selected.instanceId : undefined"
 						:selected-relation-id="selectedRelation"
+						:open-selected-object-only="!linkMode"
 						:read-only="!store.writable"
 						allow-parallel
 						relation-display="expanded"
@@ -110,7 +111,7 @@
 						@select-relation="pickEdge"
 						@create-relation="beginLink"
 						@nodes-moved="moveNodes"
-						@selection-change="selectedIds = $event"
+						@selection-change="handleCanvasSelection"
 						@zoom-change="zoom = $event"
 						@canvas-click="blankClick"
 					/>
@@ -332,7 +333,7 @@ const {
 	isFullscreen,
 	overlayTarget,
 	toggleFullscreen: requestFullscreen
-} = useCanvasFullscreen(canvasHost, () => canvas.value?.zoomToFit());
+} = useCanvasFullscreen(canvasHost);
 const drawerVisible = ref(false),
 	creating = ref(false),
 	busy = ref(false),
@@ -428,10 +429,11 @@ async function pick(id: string) {
 	saveError.value = null;
 	creating.value = false;
 	selectedRelation.value = "";
+	selectedIds.value = [id];
 	try {
 		await store.select(id);
+		if (selectedIds.value.length !== 1 || selectedIds.value[0] !== id || store.selected?.instanceId !== id) return false;
 		drawerVisible.value = true;
-		selectedIds.value = [id];
 		return true;
 	} catch (error) {
 		ElMessage.error({ message: (error as FactError).message, appendTo: overlayTarget.value });
@@ -447,6 +449,10 @@ async function canvasPick(id: string) {
 		linkSource.value = id;
 		selectedIds.value = [id];
 	} else await beginLink(linkSource.value, id);
+}
+function handleCanvasSelection(ids: string[]) {
+	selectedIds.value = ids;
+	if (ids.length) selectedRelation.value = "";
 }
 async function pickEdge(id: string) {
 	const edge = store.graph.edges.find(value => value.groupId === id);
@@ -527,7 +533,7 @@ async function applyLayout(command: "horizontal" | "vertical") {
 	if (!(await waitForRefresh()) || request !== layoutRequest) return;
 	store.layout(command);
 	await nextTick();
-	canvas.value?.zoomToFit();
+	canvas.value?.showDefaultView();
 }
 async function focusInstance(id: string) {
 	if (!(await allowedToLeave())) return;
@@ -544,7 +550,7 @@ async function clearFocus() {
 	store.focus = "";
 	await store.refresh();
 	await nextTick();
-	canvas.value?.zoomToFit();
+	canvas.value?.showDefaultView();
 }
 async function toggleLink() {
 	if (!(await allowedToLeave())) return;
@@ -792,7 +798,7 @@ watch(
 		store.filters.page = 1;
 		await store.refresh();
 		await nextTick();
-		canvas.value?.zoomToFit();
+		canvas.value?.showDefaultView();
 	}
 );
 watch(
@@ -803,7 +809,7 @@ watch(
 			store.filters.page = 1;
 			await store.refresh();
 			await nextTick();
-			canvas.value?.zoomToFit();
+			canvas.value?.showDefaultView();
 		}, 250);
 	}
 );

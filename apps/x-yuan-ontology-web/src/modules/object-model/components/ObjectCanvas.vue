@@ -70,6 +70,7 @@ const props = defineProps<{
 	selectedObjectIds?: string[];
 	selectedObjectId?: string;
 	selectedRelationId?: string;
+	openSelectedObjectOnly?: boolean;
 	readOnly?: boolean;
 	allowParallel?: boolean;
 	edgeColor?: string;
@@ -601,7 +602,7 @@ function fitAndCenter(minScale = 0.25) {
 	if (!nodeBounds) {
 		return false;
 	}
-	const footer = viewportRef.value.parentElement?.querySelector(".canvas-footer")?.getBoundingClientRect();
+	const footer = viewportRef.value.parentElement?.querySelector(".canvas-footer, .fact-canvas-footer")?.getBoundingClientRect();
 	const padding = { ...GRAPH_PADDING, bottom: Math.max(GRAPH_PADDING.bottom, (footer?.height ?? 0) + 28) };
 	const scale = Math.max(minScale, Math.min(1, (rect.width - padding.left - padding.right) / nodeBounds.width, (rect.height - padding.top - padding.bottom) / nodeBounds.height));
 	graph.zoomTo(scale);
@@ -957,8 +958,9 @@ onMounted(() => {
 			emit("selection-change", [...current]);
 			return;
 		}
+		const alreadySelected = current.has(node.id) || (!current.size && props.selectedObjectId === node.id);
 		emit("selection-change", [node.id]);
-		emit("select-object", node.id);
+		if (!props.openSelectedObjectOnly || alreadySelected) emit("select-object", node.id);
 	});
 	graph.on("node:mouseenter", ({ node }) => {
 		cancelHoverClose();
