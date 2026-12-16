@@ -78,6 +78,28 @@ class ObjectFactIntegrationTests {
 		assertEquals("FIX-OF-001/topo-base", ledger.path("sourceRef").asString()); assertTrue(ledger.has("importedAt"));
 	}
 
+	@Test void bulkReplacementSkipsModelAndBusinessValidationAndPreservesStableIds() throws Exception {
+		imported();
+		ObjectNode exported = (ObjectNode) data(get("/api/v1/facts/export"), 200);
+		ObjectNode instance = (ObjectNode) exported.path("instances").get(0).deepCopy();
+		String stableId = instance.path("instanceId").asString();
+		instance.put("objectTypeRef", "OBJ-RENAMED-BUT-NOT-YET-IMPORTED");
+		instance.putObject("propertyValues").put("futureAttribute", "kept as raw import data");
+		exported.putArray("instances").add(instance);
+		exported.putArray("relations");
+		var missingRevision = http.perform(put("/api/v1/facts/import").header("X-Xiyuan-Role", "MODELER")
+			.contentType(APPLICATION_JSON).content(exported.toString()))
+			.andReturn().getResponse();
+		assertEquals(400, missingRevision.getStatus());
+		JsonNode result = data(write(put("/api/v1/facts/import"), exported), 200);
+		assertEquals("ACCEPTED", result.path("result").asString());
+		assertEquals(1, result.path("instanceCount").asInt());
+		assertEquals(0, result.path("relationCount").asInt());
+		assertEquals(1, count());
+		assertEquals(stableId, data(get("/api/v1/facts/export"), 200).path("instances").get(0).path("instanceId").asString());
+		assertEquals("OBJ-RENAMED-BUT-NOT-YET-IMPORTED", facts.read(state -> state.path("instances").get(0).path("objectTypeRef").asString()));
+	}
+
 	@Test void fixedDisplayNameIsStoredIndependentlyAndUsedAcrossQueriesAndReferences() throws Exception {
 		imported(); String serviceId = id("svc1");
 		JsonNode before = data(get("/api/v1/facts/instances/" + serviceId), 200);

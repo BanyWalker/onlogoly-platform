@@ -56,6 +56,20 @@ final class JsonModelSession implements ModelWriteSession, AutoCloseable {
 	}
 
 	@Override
+	public void allowUnvalidatedModelReplacement() {
+		checkWritable();
+		this.state.unvalidatedModelReplacement = true;
+	}
+
+	@Override
+	public void markModelValidated() {
+		checkWritable();
+		this.state.unvalidatedModelReplacement = false;
+	}
+
+	boolean unvalidatedModelReplacement() { return this.state.unvalidatedModelReplacement; }
+
+	@Override
 	public List<ElementIdentity> identities() {
 		checkOpen();
 		return List.copyOf(this.state.identities.values());

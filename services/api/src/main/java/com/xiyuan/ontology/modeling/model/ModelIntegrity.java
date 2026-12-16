@@ -71,6 +71,24 @@ public final class ModelIntegrity {
 		require(objectKeys.containsAll(layout.positions().keySet()), "Layout references an unknown object key");
 	}
 
+	/** Durable storage invariants that do not imply semantic model validity. */
+	public static void validateStorage(Collection<ModelDefinition> definitions, LayoutState layout) {
+		Set<String> ids = new HashSet<>();
+		Set<UUID> keys = new HashSet<>(), objectKeys = new HashSet<>();
+		for (ModelDefinition definition : definitions) {
+			require(ids.add(definition.id()) && keys.add(definition.elementKey()), "Duplicate element identity: " + definition.id());
+			if (definition.kind() == Kind.OBJECT) objectKeys.add(definition.elementKey());
+			if (definition.kind() == Kind.OBJECT) {
+				for (Object value : list(definition.properties().get("attributes"))) {
+					Map<?, ?> attribute = (Map<?, ?>) value;
+					String id = (String) attribute.get("id");
+					require(id != null && !id.isBlank() && ids.add(id), "Duplicate or missing attribute id: " + id);
+				}
+			}
+		}
+		require(objectKeys.containsAll(layout.positions().keySet()), "Layout references an unknown object key");
+	}
+
 	private static List<?> list(Object value) {
 		return value instanceof List<?> values ? values : List.of();
 	}

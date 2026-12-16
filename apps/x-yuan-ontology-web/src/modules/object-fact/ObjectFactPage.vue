@@ -206,8 +206,9 @@
 				><input ref="fileInput" type="file" accept=".json,application/json" hidden @change="chooseFile" />
 			</div>
 			<p class="fact-help">
-				文件须包含实例、关系和来源标识，关系通过文件内 instanceKey 互相引用。重复业务标识将整批拒绝；更新整批事实前须单独清除。
+				文件须包含实例和关系，关系通过文件内 instanceKey 互相引用。{{ replaceImport ? "覆盖模式会原子替换当前全部实例与关系，不执行对象模型、属性、业务标识或关系规则校验。" : "追加模式会校验数据并拒绝重复业务标识；已有数据不会覆盖。" }}
 			</p>
+			<ElCheckbox v-model="replaceImport" :disabled="!store.writable || initialLoading || busy">覆盖当前全部实例与关系（不执行规则校验）</ElCheckbox>
 			<ElAlert v-if="importError" type="error" :title="importError" :closable="false" />
 			<ElAlert
 				v-if="importResult"
@@ -232,7 +233,7 @@
 					:disabled="!importFile || !store.writable || store.loading || importResult?.result === 'ACCEPTED'"
 					:loading="busy"
 					@click="submitImport"
-					>校验并导入</ElButton
+					>{{ replaceImport ? "覆盖导入全部数据" : "校验并导入" }}</ElButton
 				></template
 			>
 		</ElDialog>
@@ -351,6 +352,7 @@ const linkMode = ref(false),
 const linkPair = ref({ source: "", target: "", revision: 0 });
 const importVisible = ref(false),
 	importFile = ref<File | null>(null),
+	replaceImport = ref(false),
 	fileInput = ref<HTMLInputElement>(),
 	importError = ref(""),
 	importResult = ref<FactImport | null>(null);
@@ -363,6 +365,7 @@ const historyVisible = ref(false),
 	historyPage = ref(1);
 const recordNames: Record<FactRecord["recordKind"], string> = {
 	IMPORT: "拓扑导入",
+	IMPORT_REPLACE: "覆盖式导入",
 	PURGE: "数据清除",
 	EDIT: "实例编辑",
 	INSTANCE_DELETE: "实例删除",
@@ -606,6 +609,7 @@ async function openImport() {
 	importFile.value = null;
 	importResult.value = null;
 	importError.value = "";
+	replaceImport.value = false;
 	importVisible.value = true;
 }
 function setFile(file?: File) {
@@ -633,9 +637,19 @@ async function submitImport() {
 			importError.value = "文件无法解析，请提供 UTF-8 编码的有效 JSON";
 			return;
 		}
-		importResult.value = await factApi.import(document, store.role, store.revision);
+		if (replaceImport.value) {
+			await ElMessageBox.confirm(
+				`这会删除当前全部 ${store.catalog.instanceCount} 个实例及其关系，再完整写入文件中的数据；此操作不执行模型或业务规则校验。继续吗？`,
+				"确认覆盖实例与关系",
+				{ type: "warning", confirmButtonText: "覆盖全部数据", cancelButtonText: "取消", distinguishCancelAndClose: true }
+			);
+			importResult.value = await factApi.replace(document, store.role, store.revision);
+		} else {
+			importResult.value = await factApi.import(document, store.role, store.revision);
+		}
 		await store.refresh();
 	} catch (error) {
+		if (error === "cancel" || error === "close") return;
 		const failure = error as FactError;
 		importError.value = failure.message;
 		if (failure.details?.length)

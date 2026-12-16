@@ -124,6 +124,7 @@ public class ModelingService {
 			ObjectNode meta = JsonNodeFactory.instance.objectNode();
 			meta.put("generatedAt", Instant.now().toString());
 			meta.put("generator", "ontology-modeling-api/1.0");
+			meta.put("modelVersion", doc.modelVersion());
 			ObjectNode counts = meta.putObject("counts");
 			counts.put("objects", export.path("objects").size());
 			counts.put("relations", export.path("relations").size());
@@ -135,6 +136,48 @@ public class ModelingService {
 			counts.put("domains", export.path("domains").size());
 			export.set("meta", meta);
 			return export;
+		});
+	}
+
+	/** Replace the complete object and relationship definition set without model-level validation. */
+	public ObjectNode replaceModel(JsonNode body, Long ifMatch) {
+		if (ifMatch == null) throw ApiException.badRequest("REVISION_REQUIRED", "批量覆盖导入必须携带 If-Match 模型版本号");
+		if (body == null || !body.isObject() || !body.path("objects").isArray() || !body.path("relations").isArray()) {
+			throw ApiException.badRequest("MODEL_IMPORT_INVALID", "导入文件须包含 objects[] 和 relations[]");
+		}
+		Set<String> elementIds = new LinkedHashSet<>();
+		for (String field : List.of("objects", "relations")) {
+			for (JsonNode item : body.path(field)) {
+				if (!item.isObject() || !item.path("id").isString() || item.path("id").asString().isBlank()
+						|| !elementIds.add(item.path("id").asString())) {
+					throw ApiException.badRequest("MODEL_IMPORT_INVALID", field + " 中每项须包含唯一非空 id");
+				}
+			}
+		}
+		return ModelReferenceCoordinator.write(workspaceId, () -> {
+			if (directory != null) return directory.withDomains(domains -> replaceModel(body, domains, ifMatch));
+			return replaceModel(body, null, ifMatch);
+		});
+	}
+
+	private ObjectNode replaceModel(JsonNode body, ArrayNode domains, long ifMatch) {
+		return storage.write(workspaceId, session -> {
+			if (session.metadata().commitVersion() != ifMatch) {
+				throw ApiException.conflict("REVISION_CONFLICT", "对象模型已更新，请重新导出或刷新后重试");
+			}
+			session.allowUnvalidatedModelReplacement();
+			ModelDocument document = new ModelDocument(session, codec, domains);
+			document.replaceDefinitions(body.path("objects"), body.path("relations"), ACTOR);
+			document.flush();
+			session.audit().append(newEvent("MODEL_REPLACED", workspaceId));
+			ObjectNode result = JsonNodeFactory.instance.objectNode();
+			result.put("objectCount", body.path("objects").size());
+			result.put("relationCount", body.path("relations").size());
+			int attributes = 0;
+			for (JsonNode object : body.path("objects")) attributes += object.path("attributes").size();
+			result.put("attributeCount", attributes);
+			result.put("modelVersion", session.metadata().commitVersion() + 1);
+			return result;
 		});
 	}
 
@@ -595,6 +638,7 @@ public class ModelingService {
 			ModelDocument document = new ModelDocument(session, this.codec, domains);
 			ObjectNode result = action.apply(document);
 			new TypeSchema(document.schemaSnapshot()).validate();
+			session.markModelValidated();
 			document.flush();
 			String elementId = eventElementId == null ? result.path("id").asString(result.path("domainId").asString()) : eventElementId;
 			session.audit().append(newEvent(eventType, elementId));

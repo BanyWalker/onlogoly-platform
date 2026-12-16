@@ -56,10 +56,12 @@ final class JsonWorkspaceCodec {
 			throw new IllegalStateException("Invalid model kind or workspace identity: " + directory);
 		}
 		JsonWorkspaceState state = new JsonWorkspaceState();
+		state.unvalidatedModelReplacement = "UNVALIDATED".equals(document.path("modelValidationMode").asString());
 		Map<String, Object> metadata = this.models.properties(document);
 		metadata.remove("objects");
 		metadata.remove("relations");
 		metadata.remove("domains");
+		metadata.remove("modelValidationMode");
 		state.metadata = new WorkspaceMetadata(workspaceId, version, SCHEMA_VERSION, metadata);
 		Path registryPath = directory.resolve("elements.json");
 		if (Files.exists(registryPath)) {
@@ -164,6 +166,7 @@ final class JsonWorkspaceCodec {
 
 	ObjectNode document(JsonWorkspaceState state) {
 		ObjectNode result = this.models.json(state.metadata.properties());
+		if (state.unvalidatedModelReplacement) result.put("modelValidationMode", "UNVALIDATED");
 		for (Kind kind : Kind.values()) {
 			ArrayNode definitions = result.putArray(field(kind));
 			state.definitions.get(kind).values().forEach(definition -> definitions.add(this.models.json(definition)));

@@ -45,6 +45,10 @@ public class FactController {
 			@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) {
 		return FactResponses.ok(commands.importTopology(body, actor, revision));
 	}
+	@PutMapping("/import") public Map<String, Object> replaceTopology(@RequestBody ObjectNode body,
+			@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) {
+		return FactResponses.ok(commands.replaceTopology(body, actor, revision));
+	}
 	@PostMapping("/instances") public Map<String, Object> create(@RequestBody ObjectNode body,
 			@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) {
 		return FactResponses.ok(commands.create(body, actor, revision));

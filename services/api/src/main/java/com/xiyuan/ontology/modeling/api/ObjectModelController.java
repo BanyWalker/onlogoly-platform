@@ -38,6 +38,12 @@ public class ObjectModelController {
 		return ApiResponses.ok(this.modelingService.exportModel());
 	}
 
+	@PutMapping("/import")
+	public Map<String, Object> replaceModel(@RequestHeader(value = "If-Match", required = false) Long ifMatch,
+			@RequestBody ObjectNode body) {
+		return ApiResponses.ok(this.modelingService.replaceModel(body, ifMatch));
+	}
+
 	@PutMapping("/layout")
 	public Map<String, Object> saveLayout(@RequestHeader(value = "If-Match", required = false) Integer ifMatch,
 			@RequestBody ObjectNode body) {

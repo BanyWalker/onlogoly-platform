@@ -277,7 +277,13 @@ public class JsonModelStorage implements ModelStorage, AutoCloseable {
 	}
 
 	private static void validate(JsonWorkspaceState state) {
-		ModelIntegrity.validate(state.definitions.values().stream().flatMap(definitions -> definitions.values().stream()).toList(), state.layout);
+		var definitions = state.definitions.values().stream().flatMap(values -> values.values().stream()).toList();
+		if (state.unvalidatedModelReplacement) ModelIntegrity.validateStorage(definitions, state.layout);
+		else ModelIntegrity.validate(definitions, state.layout);
+		validateIdentities(state);
+	}
+
+	private static void validateIdentities(JsonWorkspaceState state) {
 		for (ElementIdentity identity : state.identities.values()) {
 			var definition = state.definitions.get(identity.kind()).get(identity.elementKey());
 			if (identity.deleted() ? definition != null : definition == null || !identity.id().equals(definition.id())) {

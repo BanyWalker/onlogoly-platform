@@ -61,6 +61,12 @@ export const objectModelApi = {
 		return request<Record<string, unknown>>(() => http.get("/object-model/export"));
 	},
 
+	replaceModel(body: Record<string, unknown>, modelVersion: number) {
+		return request<{ objectCount: number; relationCount: number; attributeCount: number; modelVersion: number }>(() =>
+			http.put("/object-model/import", body, { headers: { "If-Match": modelVersion }, timeout: 60000 })
+		);
+	},
+
 	saveLayout(layoutRevision: number, positions: Record<string, { x: number; y: number }>) {
 		return request<{ layoutRevision: number }>(() =>
 			http.put("/object-model/layout", { positions }, { headers: { "If-Match": layoutRevision } })

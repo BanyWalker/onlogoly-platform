@@ -61,6 +61,10 @@ final class ModelDocument {
 		return this.session.layout().get().revision();
 	}
 
+	long modelVersion() {
+		return this.session.metadata().commitVersion();
+	}
+
 	List<JsonNode> objects() {
 		return all(Kind.OBJECT);
 	}
@@ -102,6 +106,36 @@ final class ModelDocument {
 
 	void addDomain(ObjectNode domain) {
 		add(Kind.DOMAIN, domain);
+	}
+
+	void replaceDefinitions(JsonNode objects, JsonNode relations, String actor) {
+		replaceKind(Kind.OBJECT, objects, actor);
+		replaceKind(Kind.RELATION, relations, actor);
+	}
+
+	private void replaceKind(Kind kind, JsonNode replacements, String actor) {
+		String idField = kind == Kind.DOMAIN ? "domainId" : "id";
+		Map<String, ObjectNode> current = new LinkedHashMap<>();
+		for (JsonNode value : all(kind)) current.put(value.path(idField).asString(), (ObjectNode) value);
+		Set<String> retained = new LinkedHashSet<>();
+		for (JsonNode value : replacements) {
+			ObjectNode imported = ((ObjectNode) value).deepCopy();
+			String id = imported.path(idField).asString();
+			ObjectNode existing = current.get(id);
+			if (existing == null) {
+				if (kind == Kind.OBJECT) addObject(imported); else addRelation(imported);
+				existing = imported;
+			} else {
+				int nextRevision = Math.max(existing.path("revision").asInt(1), imported.path("revision").asInt(1)) + 1;
+				existing.remove(existing.propertyNames());
+				existing.setAll(imported);
+				existing.put("revision", nextRevision);
+				existing.put("updatedAt", Instant.now().toString());
+			}
+			retained.add(id);
+			appendRevision(id, "IMPORT_REPLACE", "批量覆盖导入", actor, existing);
+		}
+		for (var entry : current.entrySet()) if (!retained.contains(entry.getKey())) this.removed.add(this.entries.get(entry.getValue()).key());
 	}
 
 	void removeRelation(String id) {

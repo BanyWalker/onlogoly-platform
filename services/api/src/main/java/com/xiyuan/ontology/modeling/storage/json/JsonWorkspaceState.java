@@ -23,6 +23,8 @@ final class JsonWorkspaceState {
 
 	Map<String, Object> reviewFlags;
 
+	boolean unvalidatedModelReplacement;
+
 	final Map<Kind, LinkedHashMap<UUID, ModelDefinition>> definitions = new EnumMap<>(Kind.class);
 
 	final Map<UUID, ElementIdentity> identities = new LinkedHashMap<>();
@@ -42,6 +44,7 @@ final class JsonWorkspaceState {
 		copy.metadata = this.metadata;
 		copy.layout = this.layout;
 		copy.reviewFlags = this.reviewFlags;
+		copy.unvalidatedModelReplacement = this.unvalidatedModelReplacement;
 		this.definitions.forEach((kind, elements) -> copy.definitions.get(kind).putAll(elements));
 		copy.identities.putAll(this.identities);
 		copy.revisions.addAll(this.revisions);

@@ -175,6 +175,8 @@
 							重做
 						</ElButton>
 					</div>
+					<ElButton size="small" plain :icon="Upload" :disabled="modelImportBusy || store.saving || store.layoutBusy || drawerDirty" @click="openModelImport">批量覆盖导入</ElButton>
+					<input ref="modelImportInput" type="file" accept=".json,application/json" hidden @change="importModelFile" />
 					<ElButton size="small" type="primary" :icon="Download" @click="exportModel">导出 JSON</ElButton>
 				</div>
 				<div ref="canvasHostRef" v-loading="store.loading" class="canvas-host">
@@ -464,7 +466,7 @@
 </template>
 
 <script setup lang="ts">
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import {
 	Aim,
 	ArrowDown,
@@ -476,6 +478,7 @@ import {
 	Refresh,
 	Search,
 	Sort,
+	Upload,
 	ZoomIn,
 	ZoomOut
 } from "@element-plus/icons-vue";
@@ -509,6 +512,8 @@ import type {
 } from "./types";
 
 const store = useObjectModelStore();
+const modelImportInput = ref<HTMLInputElement>();
+const modelImportBusy = ref(false);
 const canvasRef = ref<InstanceType<typeof ObjectCanvas>>();
 const canvasHostRef = ref<HTMLElement>();
 const hierarchyRef = ref<InstanceType<typeof TypeHierarchyPanel>>();
@@ -1185,6 +1190,52 @@ async function exportModel() {
 		URL.revokeObjectURL(url);
 	} catch {
 		ElMessage.error("导出失败");
+	}
+}
+
+function openModelImport() {
+	if (drawerDirty.value || store.saving || store.layoutBusy || modelImportBusy.value) {
+		ElMessage.warning("请先保存或撤销当前修改，并等待布局保存完成");
+		return;
+	}
+	modelImportInput.value?.click();
+}
+
+async function importModelFile(event: Event) {
+	const input = event.target as HTMLInputElement;
+	const file = input.files?.[0];
+	input.value = "";
+	if (!file || modelImportBusy.value) return;
+	let document: Record<string, unknown>;
+	try {
+		document = JSON.parse((await file.text()).replace(/^\uFEFF/, "")) as Record<string, unknown>;
+	} catch {
+		ElMessage.error("文件无法解析，请提供有效 JSON");
+		return;
+	}
+	if (!Array.isArray(document.objects) || !Array.isArray(document.relations)) {
+		ElMessage.error("模型文件须包含 objects[] 和 relations[]");
+		return;
+	}
+	try {
+		await ElMessageBox.confirm(
+			`将用“${file.name}”完整替换当前全部对象类型、属性和关系定义。此操作不执行模型规则校验，已删除定义的历史修订仍保留。继续吗？`,
+			"确认覆盖对象模型",
+			{ type: "warning", confirmButtonText: "覆盖导入", cancelButtonText: "取消", distinguishCancelAndClose: true }
+		);
+		modelImportBusy.value = true;
+		const current = await objectModelApi.fetchExport();
+		const modelVersion = Number((current.meta as Record<string, unknown> | undefined)?.modelVersion);
+		if (!Number.isSafeInteger(modelVersion) || modelVersion < 0) throw new Error("无法获取当前模型版本，请刷新后重试");
+		const result = await objectModelApi.replaceModel(document, modelVersion);
+		store.closeDrawer();
+		await refreshGraph();
+		ElMessage.success(`覆盖完成：${result.objectCount} 个对象、${result.relationCount} 条关系`);
+	} catch (error) {
+		if (error === "cancel" || error === "close") return;
+		ElMessage.error((error as { message?: string }).message || "模型覆盖导入失败");
+	} finally {
+		modelImportBusy.value = false;
 	}
 }
 </script>

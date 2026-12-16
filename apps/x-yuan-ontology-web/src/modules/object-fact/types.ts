@@ -156,7 +156,7 @@ export interface FactCheck {
 }
 export interface FactRecord {
 	operationId: string;
-	recordKind: "IMPORT" | "PURGE" | "EDIT" | "INSTANCE_DELETE" | "INSTANCE_CREATE" | "RELATION_RECORD_CREATE" | "RELATION_RECORD_UPDATE" | "RELATION_RECORD_DELETE";
+	recordKind: "IMPORT" | "IMPORT_REPLACE" | "PURGE" | "EDIT" | "INSTANCE_DELETE" | "INSTANCE_CREATE" | "RELATION_RECORD_CREATE" | "RELATION_RECORD_UPDATE" | "RELATION_RECORD_DELETE";
 	operatedAt: string;
 	operatedBy: string;
 	batchId?: string;

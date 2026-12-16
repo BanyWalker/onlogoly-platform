@@ -14,7 +14,7 @@
 
 在对象建模画布点击关系，进入“关系属性”定义字段，并设置同一关系下相同两个对象之间允许的记录数；实例画布点击关系线管理关系记录。支持标量、枚举、多值、空值、只读以及指向普通对象实例的 Reference，引用写入 `referenceLinks`。记录创建、更新、删除写入事实事务及操作流水；创建支持 `Idempotency-Key`，写入须提供事实集合 `If-Match`。模型变更导致现有记录失效时会阻止保存。
 
-接口包括 `POST /api/v1/facts/relation-records`、`GET/PATCH/DELETE /api/v1/facts/relation-records/{id}`、`GET /api/v1/facts/relation-records/{id}/history`、`GET /api/v1/facts/relation-groups/{id}/records`。`GET /api/v1/facts/export` 导出 2.0 拓扑，保留记录、属性、引用及实例和记录标识；导入兼容 1.0 和 2.0，2.0 标识不得与目标空间已有标识冲突。图查询 `relationFilters` 对同一条记录匹配全部条件，路径按关系组去重。时间条件由调用方明确提供，平台不自动推断当前有效性。
+接口包括 `POST /api/v1/facts/relation-records`、`GET/PATCH/DELETE /api/v1/facts/relation-records/{id}`、`GET /api/v1/facts/relation-records/{id}/history`、`GET /api/v1/facts/relation-groups/{id}/records`。`GET /api/v1/facts/export` 导出 2.0 拓扑，保留记录、属性、引用及实例和记录标识；`POST /api/v1/facts/import` 追加导入并校验，`PUT /api/v1/facts/import` 原子覆盖全部实例和关系、保留有效稳定 ID、跳过模型及业务规则校验并仍要求 `If-Match`。图查询 `relationFilters` 对同一条记录匹配全部条件，路径按关系组去重。时间条件由调用方明确提供，平台不自动推断当前有效性。
 
 旧版 `properties` 字段及专用关系角色保持移除，历史字段不会自动启用或迁移；原始模型导出保留归档内容。记录级规则执行、有效期重叠自动约束、RDF/Neo4j 交换及权限细化尚未接入；记录变更前后留痕覆盖新记录专用写接口。详见 OpenAPI 及 `RelationRecordsIntegrationTests`。
 
@@ -60,7 +60,9 @@ String属性支持`textFormat=singleline/multiline`和`displayAsName`。文本�
 
 此目录从 [Spring Initializr](https://start.spring.io/) 下载并适配，当前包含对象建模 `modeling`、服务接入 `integration` 和对象事实 `objectfact` 业务模块。术语、规则及审批治理能力按各自后续增量推进。
 
-对象实例建模端点统一位于 `/api/v1/facts`，包含 `/object-types`、`/instances`、`/instances/{id}/references`、`/graph`、`/import`、`/check`、`/data`、`/batches`。写操作携带 `X-Xiyuan-Role: MODELER`；缺省为查看者。PATCH/DELETE 实例以及清除数据必须携带从查询取得的 `If-Match` 修订号。失败为统一错误信封，导入校验拒绝为 HTTP 200 + `data.result=REJECTED`，结构非法为 400，单实例校验失败为 422，引用保护/并发冲突为 409。
+对象实例建模端点统一位于 `/api/v1/facts`，包含 `/object-types`、`/instances`、`/instances/{id}/references`、`/graph`、`/export`、`/import`、`/check`、`/data`、`/batches`。写操作携带 `X-Xiyuan-Role: MODELER`；缺省为查看者。PATCH/DELETE 实例以及清除、覆盖数据必须携带从查询取得的 `If-Match` 修订号。失败为统一错误信封，追加导入校验拒绝为 HTTP 200 + `data.result=REJECTED`，结构非法为 400，单实例校验失败为 422，引用保护/并发冲突为 409。
+
+对象模型通过 `GET /api/v1/object-model/export` 导出完整 JSON，`PUT /api/v1/object-model/import` 按文件中的 `objects[]`、`relations[]` 原子替换全部对象、属性和关系定义。覆盖入口需用导出 `meta.modelVersion` 作为 `If-Match`，不执行类型引用、字段组合、继承或基数规则校验；平台仍维护存储所需的元素 ID 与布局索引一致性。领域目录由术语模块管理，模型包中的领域 ID 作为引用保留，不会在该接口中创建或替换领域。元素历史和审计流水追加保留，布局坐标从包中的对象 `graph` 恢复。
 
 `GET /api/v1/facts/graph` 支持 `types`、`domains`、`q`、`mark`、`focus`、`hops`、`limit`；`q`（业务标识 / 名称）与 `mark`（一致性标记）和实例查询共用筛选逻辑。筛选发生在节点数量截断之前，返回 `total` 为匹配节点数，边仅保留两端都在返回节点内的关系。
 

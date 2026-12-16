@@ -64,6 +64,8 @@ export const factApi = {
 		),
 	import: (body: unknown, role: FactRole, revision: number) =>
 		request<FactImport>(() => http.post("/import", body, { headers: headers(role, revision) })),
+	replace: (body: unknown, role: FactRole, revision: number) =>
+		request<FactImport>(() => http.put("/import", body, { headers: headers(role, revision), timeout: 60000 })),
 	check: (role: FactRole, revision: number) =>
 		request<FactCheck>(() => http.post("/check", {}, { headers: headers(role, revision) })),
 	purge: (role: FactRole, revision: number) =>

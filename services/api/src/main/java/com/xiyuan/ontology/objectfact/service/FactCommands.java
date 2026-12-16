@@ -73,7 +73,8 @@ public class FactCommands {
 					}
 					ObjectNode relation = relation(candidate, input.path("relationTypeRef").asString(), source, target, catalog);
 					if ("2.0".equals(body.path("schemaVersion").asString())) restoreId(candidate, relation, "relationId", "relation", "RELI-", input.path("recordId"), relationIds, errors);
-					RelationRecords.apply(relation, input, catalog.relations.get(input.path("relationTypeRef").asString()), true);
+					JsonNode relationType = catalog.relations.get(input.path("relationTypeRef").asString());
+					if (relationType != null) RelationRecords.apply(relation, input, relationType, true);
 					relation.put("sourceRef", input.path("sourceRef").asString(body.path("sourceRef").asString())); relation.put("batchId", batchId);
 					if (input.has("externalRecordId")) relation.set("externalRecordId", input.path("externalRecordId").deepCopy());
 					relations.add(relation);
@@ -109,6 +110,105 @@ public class FactCommands {
 		});
 		if (!structure.isEmpty()) throw new FactException(400, "OF_FILE_INVALID", "拓扑文件结构不合法", response.path("errors"));
 		return response;
+	}
+
+	/** Whole-workspace replacement. This intentionally skips model and business-rule validation. */
+	public ObjectNode replaceTopology(JsonNode body, String actor, Long revision) {
+		requireRevision(revision);
+		if (body == null || !body.isObject() || !body.path("instances").isArray() || !body.path("relations").isArray())
+			throw new FactException(400, "OF_FILE_INVALID", "拓扑文件须包含 instances[] 和 relations[]");
+		if (body.path("instances").size() > maxImport || body.path("relations").size() > 10000)
+			throw new FactException(400, "OF_FILE_INVALID", "单文件最多 " + maxImport + " 个实例和 10000 条关系，请拆分拓扑");
+		Set<String> keysInFile = new HashSet<>();
+		for (JsonNode input : body.path("instances")) {
+			String key = input.path("instanceKey").asString(input.path("instanceId").asString(""));
+			if (!input.isObject() || key.isBlank() || !keysInFile.add(key)
+					|| !input.path("objectTypeRef").isString() || !input.path("propertyValues").isObject())
+				throw new FactException(400, "OF_FILE_INVALID", "instances[] 须包含唯一 instanceKey、objectTypeRef 和 propertyValues 对象");
+		}
+		for (JsonNode input : body.path("relations")) {
+			if (!input.isObject() || !input.path("relationTypeRef").isString()
+					|| !input.path("sourceKey").isString() || !input.path("targetKey").isString()
+					|| !keysInFile.contains(input.path("sourceKey").asString()) || !keysInFile.contains(input.path("targetKey").asString()))
+				throw new FactException(400, "OF_FILE_INVALID", "relations[] 须引用文件内存在的 sourceKey 和 targetKey");
+		}
+		return write(revision, state -> {
+			state.putArray("instances");
+			state.putArray("relationInstances");
+			state.remove("lastCheck");
+			String sourceRef = body.path("sourceRef").asString("BULK_REPLACE");
+			String batchId = next(state, "batch", "BATCH-");
+			Map<String, String> keys = new HashMap<>();
+			Set<String> instanceIds = new HashSet<>(), relationIds = new HashSet<>();
+			for (JsonNode input : body.path("instances")) reserveId(state, "instance", input.path("instanceId"), "INST-", instanceIds);
+			for (JsonNode input : body.path("relations")) reserveId(state, "relation", input.path("recordId"), "RELI-", relationIds);
+			List<ObjectNode> imported = new ArrayList<>();
+			FactCatalog catalog = new FactCatalog(models.snapshot());
+			for (JsonNode input : body.path("instances")) {
+				String key = input.path("instanceKey").asString("");
+				String originalId = input.path("instanceId").asString("");
+				String id = instanceIds.remove(originalId) ? originalId : next(state, "instance", "INST-");
+				if (key.isBlank()) key = id;
+				ObjectNode instance = input.isObject() ? (ObjectNode) input.deepCopy() : JsonNodeFactory.instance.objectNode();
+				instance.put("instanceId", id);
+				instance.put("objectTypeRef", input.path("objectTypeRef").asString("UNKNOWN"));
+				if (!input.has("displayName")) instance.put("displayName", "");
+				if (!input.path("propertyValues").isObject()) instance.set("propertyValues", JsonNodeFactory.instance.objectNode());
+				instance.put("sourceRef", input.path("sourceRef").asString(sourceRef));
+				List<Violation> ignored = new ArrayList<>();
+				instance.set("businessIdentity", input.path("businessIdentity").isObject()
+						? input.path("businessIdentity").deepCopy() : validator.identity(instance, catalog, ignored));
+				instance.set("marks", input.path("marks").isArray()
+						? input.path("marks").deepCopy() : JsonNodeFactory.instance.arrayNode());
+				instance.set("binding", input.path("binding").isObject()
+						? input.path("binding").deepCopy() : catalog.binding(instance));
+				String now = Instant.now().toString();
+				if (input.has("createdAt")) instance.set("createdAt", input.path("createdAt").deepCopy()); else instance.put("createdAt", now);
+				if (input.has("updatedAt")) instance.set("updatedAt", input.path("updatedAt").deepCopy()); else instance.put("updatedAt", now);
+				instance.put("batchId", batchId);
+				keys.put(key, id);
+				imported.add(instance);
+			}
+			for (ObjectNode instance : imported) state.withArray("instances").add(instance);
+			for (JsonNode input : body.path("relations")) {
+				String source = keys.get(input.path("sourceKey").asString());
+				String target = keys.get(input.path("targetKey").asString());
+				ObjectNode relation = input.isObject() ? (ObjectNode) input.deepCopy() : JsonNodeFactory.instance.objectNode();
+				String originalId = input.path("recordId").asString("");
+				String id = relationIds.remove(originalId) ? originalId : next(state, "relation", "RELI-");
+				relation.put("relationId", id);
+				relation.put("relationTypeRef", input.path("relationTypeRef").asString("UNKNOWN"));
+				relation.put("sourceInstanceId", source == null ? input.path("sourceKey").asString("") : source);
+				relation.put("targetInstanceId", target == null ? input.path("targetKey").asString("") : target);
+				relation.remove(List.of("recordId", "sourceKey", "targetKey"));
+				relation.put("sourceRef", input.path("sourceRef").asString(sourceRef));
+				if (input.has("externalRecordId")) relation.set("externalRecordId", input.path("externalRecordId").deepCopy());
+				if (input.has("propertyValues")) relation.set("propertyValues", input.path("propertyValues").deepCopy());
+				if (input.has("referenceLinks")) relation.set("referenceLinks", input.path("referenceLinks").deepCopy());
+				if (input.has("recordSchemaVersion")) relation.set("recordSchemaVersion", input.path("recordSchemaVersion").deepCopy());
+				if (input.has("recordRevision")) relation.set("recordRevision", input.path("recordRevision").deepCopy());
+				String now = Instant.now().toString();
+				if (input.has("createdAt")) relation.set("createdAt", input.path("createdAt").deepCopy()); else relation.put("createdAt", now);
+				if (input.has("updatedAt")) relation.set("updatedAt", input.path("updatedAt").deepCopy()); else relation.put("updatedAt", now);
+				relation.put("batchId", batchId);
+				if (input.has("binding")) relation.set("binding", input.path("binding").deepCopy());
+				state.withArray("relationInstances").add(relation);
+			}
+			ObjectNode record = record(state, "IMPORT_REPLACE", actor);
+			record.put("batchId", batchId);
+			record.put("sourceRef", sourceRef);
+			record.put("importedAt", Instant.now().toString());
+			record.put("instanceCount", imported.size());
+			record.put("relationCount", body.path("relations").size());
+			record.put("result", "REPLACED");
+			ObjectNode result = record.deepCopy();
+			result.put("revision", state.path("revision").asLong() + 1);
+			result.put("instanceCount", imported.size());
+			result.put("relationCount", body.path("relations").size());
+			result.put("result", "ACCEPTED");
+			result.putArray("errors");
+			return result;
+		});
 	}
 
 	private List<Violation> structure(JsonNode body) {
@@ -361,6 +461,14 @@ public class FactCommands {
 	}
 	private static ObjectNode done(ObjectNode state, ObjectNode response) { response.put("revision", state.path("revision").asLong() + 1); return response; }
 	private static long sequence(ObjectNode state, String key) { return state.path("meta").path("idSequence").path(key).asLong(); }
+	private static void reserveId(ObjectNode state, String key, JsonNode input, String prefix, Set<String> reserved) {
+		String value = input.asString("");
+		if (!value.matches(prefix + "\\d{6,}")) return;
+		try {
+			long number = Long.parseLong(value.substring(prefix.length()));
+			if (number > 0 && reserved.add(value)) state.withObject("meta").withObject("idSequence").put(key, Math.max(sequence(state, key), number));
+		} catch (NumberFormatException ignored) { }
+	}
 	private static void restoreId(ObjectNode state, ObjectNode record, String field, String sequenceKey, String prefix, JsonNode input, Set<String> ids, List<Violation> errors) {
 		if (input.isMissingNode()) { ids.add(record.path(field).asString()); return; }
 		if (!input.isString() || !input.asString().matches(prefix + "\\d{6,}") || !ids.add(input.asString())) { errors.add(new Violation("", field, "STRUCT_INVALID", "恢复标识格式非法或已存在")); return; }

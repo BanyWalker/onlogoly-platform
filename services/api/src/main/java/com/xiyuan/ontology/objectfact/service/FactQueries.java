@@ -50,16 +50,19 @@ public class FactQueries {
 			ObjectNode result = JsonNodeFactory.instance.objectNode().put("schemaVersion", "2.0").put("kind", "instance-topology").put("sourceRef", "WORKSPACE_EXPORT");
 			ArrayNode instances = result.putArray("instances"), relations = result.putArray("relations");
 			for (String id : state.graph().nodes().keySet()) {
-				JsonNode instance = state.instance(id); ObjectNode item = instances.addObject().put("instanceKey", id).put("instanceId", id);
-				item.set("objectTypeRef", instance.path("objectTypeRef")); item.put("displayName", summary(instance, catalog).path("displayName").asString()); item.set("propertyValues", instance.path("propertyValues"));
+				JsonNode instance = state.instance(id);
+				ObjectNode item = (ObjectNode) instance.deepCopy();
+				item.put("instanceKey", id);
+				item.put("displayName", summary(instance, catalog).path("displayName").asString());
+				instances.add(item);
 			}
 			for (JsonNode record : state.relationRecords()) {
-				ObjectNode item = relations.addObject().put("recordId", record.path("relationId").asString()).put("relationTypeRef", record.path("relationTypeRef").asString());
-				item.put("sourceKey", record.path("sourceInstanceId").asString()); item.put("targetKey", record.path("targetInstanceId").asString()); item.set("sourceRef", record.path("sourceRef"));
-				if (record.has("externalRecordId")) item.set("externalRecordId", record.path("externalRecordId"));
-				if (record.has("recordSchemaVersion") && RelationRecords.enabled(catalog.relations.get(record.path("relationTypeRef").asString()))) {
-					item.set("propertyValues", record.path("propertyValues")); item.set("referenceLinks", record.path("referenceLinks"));
-				}
+				ObjectNode item = (ObjectNode) record.deepCopy();
+				item.put("recordId", record.path("relationId").asString());
+				item.put("sourceKey", record.path("sourceInstanceId").asString());
+				item.put("targetKey", record.path("targetInstanceId").asString());
+				item.remove(List.of("relationId", "sourceInstanceId", "targetInstanceId"));
+				relations.add(item);
 			}
 			return result;
 		});
