@@ -5,6 +5,7 @@ import { ElDialog, ElMessage, ElMessageBox } from "element-plus";
 import BusinessFlow from "./BusinessFlow.vue";
 import { eventApi, newOperationKey } from "./api";
 import type { BusinessCase, Capabilities, Definition, EventResource, ModelObject, Transition } from "./types";
+import { enumValueCode, enumValueMeaning } from "../object-model/enum-values";
 import "./event-modeling.css";
 
 const route = useRoute();
@@ -226,8 +227,8 @@ function chooseObject() {
 function chooseAttribute() {
 	const attribute = attributes.value.find(item => item.id === payload.value.attributeId);
 	payload.value.states = (attribute?.allowedValues ?? []).map((item, index) => ({
-		code: item.code,
-		label: item.label ?? item.name ?? item.meaning ?? item.code,
+		code: enumValueCode(item),
+		label: enumValueMeaning(item) || enumValueCode(item),
 		initial: index === 0,
 		final: false
 	}));
@@ -252,11 +253,11 @@ function toggleState(code: string) {
 	const index = payload.value.states.findIndex(item => item.code === code);
 	if (index >= 0) payload.value.states.splice(index, 1);
 	else {
-		const option = stateOptions.value.find(item => item.code === code);
+		const option = stateOptions.value.find(item => enumValueCode(item) === code);
 		if (option)
 			payload.value.states.push({
 				code,
-				label: option.meaning ?? option.label ?? option.name ?? code,
+				label: enumValueMeaning(option) || code,
 				initial: false,
 				final: false
 			});
@@ -526,12 +527,12 @@ onMounted(() =>
 								<div class="ev-actions">
 									<ElCheckbox
 										v-for="option in stateOptions"
-										:key="option.code"
+									:key="enumValueCode(option)"
 										class="ev-check"
-										:model-value="payload.states?.some(item => item.code === option.code)"
+										:model-value="payload.states?.some(item => item.code === enumValueCode(option))"
 										:disabled="!canEdit"
-										@change="toggleState(option.code)"
-										>{{ option.meaning ?? option.label ?? option.code }}</ElCheckbox
+										@change="toggleState(enumValueCode(option))"
+										>{{ enumValueMeaning(option) || enumValueCode(option) }}</ElCheckbox
 									>
 								</div>
 								<div class="ev-state-options">

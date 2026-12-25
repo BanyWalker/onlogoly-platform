@@ -48,6 +48,9 @@ public class FactStorage {
 			if (Files.exists(authority)) {
 				state = (ObjectNode) mapper.readTree(Files.readString(authority, StandardCharsets.UTF_8));
 				verify(state);
+				// Keep the audit ledger unchanged. The next successful commit persists the normalized records.
+				for (var relation : state.path("relationInstances"))
+					((ObjectNode) relation).remove(java.util.List.of("domainId", "crossDomainDeclared"));
 			} else {
 				if (Files.exists(this.workspace.resolve("object-facts.json"))) throw new IllegalStateException("存在无权威提交的实例文件，请显式迁移");
 				state = empty();

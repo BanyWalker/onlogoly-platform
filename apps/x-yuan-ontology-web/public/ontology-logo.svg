@@ -1,20 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48" fill="none">
+  <title>本体平台 · 晨曦光环</title>
   <defs>
-    <linearGradient id="ontology-blue" x1="4" y1="2" x2="44" y2="48" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#62C5FF"/>
-      <stop offset="1" stop-color="#2466E8"/>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFAE14" />
+      <stop offset="0.5" stop-color="#FF3068" />
+      <stop offset="1" stop-color="#AE25FC" />
     </linearGradient>
+    <radialGradient id="shine0" cx="0.03" cy="0.08" r="0.5">
+      <stop stop-color="#FFEB62" stop-opacity="1" />
+      <stop offset="1" stop-color="#FFEB62" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="shine1" cx="1" cy="0.21" r="0.65">
+      <stop stop-color="#FA4AA2" stop-opacity="1" />
+      <stop offset="1" stop-color="#FA4AA2" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="shine2" cx="0.97" cy="0.95" r="0.6">
+      <stop stop-color="#6A2BFB" stop-opacity="1" />
+      <stop offset="1" stop-color="#6A2BFB" stop-opacity="0" />
+    </radialGradient>
   </defs>
-  <rect width="48" height="48" rx="12" fill="url(#ontology-blue)"/>
-  <path d="m24 10 12 7v14l-12 7-12-7V17Z" stroke="white" stroke-opacity=".8" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M24 10v14m12-7-12 7m12 7-12-7m0 14V24m-12 7 12-7m-12-7 12 7" stroke="white" stroke-opacity=".55" stroke-width="2"/>
-  <g fill="white">
-    <circle cx="24" cy="10" r="3"/>
-    <circle cx="36" cy="17" r="3"/>
-    <circle cx="36" cy="31" r="3"/>
-    <circle cx="24" cy="38" r="3"/>
-    <circle cx="12" cy="31" r="3"/>
-    <circle cx="12" cy="17" r="3"/>
-    <circle cx="24" cy="24" r="4"/>
-  </g>
+  <rect width="48" height="48" rx="12" fill="url(#base)" />
+  <rect width="48" height="48" rx="12" fill="url(#shine0)" />
+  <rect width="48" height="48" rx="12" fill="url(#shine1)" />
+  <rect width="48" height="48" rx="12" fill="url(#shine2)" />
+  <path d="M24 9.7L36.384 16.85L36.384 31.15L24 38.3L11.616 31.15L11.616 16.85Z" fill="none" stroke="#FFFFFF" stroke-width="2.15" stroke-opacity="0.92" stroke-linejoin="round" stroke-linecap="round" />
+  <path d="M24 24L24 9.7M24 24L36.384 16.85M24 24L36.384 31.15M24 24L24 38.3M24 24L11.616 31.15M24 24L11.616 16.85" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.82" stroke-linejoin="round" stroke-linecap="round" />
+  <circle cx="24" cy="9.7" r="3.45" fill="#FFFFFF" />
+  <circle cx="36.384" cy="16.85" r="3.45" fill="#FFFFFF" />
+  <circle cx="36.384" cy="31.15" r="3.45" fill="#FFFFFF" />
+  <circle cx="24" cy="38.3" r="3.45" fill="#FFFFFF" />
+  <circle cx="11.616" cy="31.15" r="3.45" fill="#FFFFFF" />
+  <circle cx="11.616" cy="16.85" r="3.45" fill="#FFFFFF" />
+  <circle cx="24" cy="24" r="5.2" fill="#FFFFFF" />
+  <circle cx="24" cy="24" r="2.45" fill="#FF3B76" />
 </svg>

@@ -74,6 +74,35 @@ class EventModelIntegrationTests {
 		assertEquals("REJECTED", publish(saved, UUID.randomUUID().toString()).path("state").asText());
 	}
 
+	@Test void stagedProgressCanBePublishedButCasesDoNotExecuteOnFacts() throws Exception {
+		var fixture = JSON.readTree(getClass().getResourceAsStream("/fix-event-publication.json"));
+		var type = (ObjectNode) fixture.path("type");
+		type.put("domainId", call(get("/api/v1/domains"), null, 200).get(0).path("domainId").asText());
+		call(post("/api/v1/object-types").header("X-Xiyuan-Role","MODELER"), type, 200);
+		var revision = facts.snapshot().revision();
+		var event = reviewed(create("EVENT_TYPE", fixture.path("event")));
+		var published = publish(event, UUID.randomUUID().toString());
+		assertEquals("PUBLISHED", published.path("state").asText(), published.toString());
+		var machine = fixture.path("machine");
+		for (var transition : machine.path("transitions")) {
+			((ObjectNode)transition).put("eventResourceKey", event.path("resourceKey").asText())
+				.put("eventRevision", published.at("/publication/revision").asInt());
+		}
+		var draft = create("STATE_MACHINE", machine);
+		var body = object();
+		body.set("payload", machine);
+		body.set("cases", fixture.path("cases"));
+		var saved = call(put(path(draft) + "/draft").header("If-Match", draft.path("revision").asLong()), body, 200);
+		var signed = call(post(path(draft) + "/reviews").header("If-Match", saved.path("revision").asLong()),
+				object().put("token", saved.path("reviewToken").asText()), 200);
+		var report = publish(signed, UUID.randomUUID().toString());
+		assertEquals("PUBLISHED", report.path("state").asText(), report.toString());
+		assertEquals(fixture.path("cases"), report.at("/publication/cases"));
+		assertEquals(2, report.at("/publication/payload/transitions").size());
+		assertFalse(call(get(ROOT + "/capabilities"), null, 200).path("liveRuntimeAvailable").asBoolean());
+		assertEquals(revision, facts.snapshot().revision());
+	}
+
 	@Test void stateMachineReusesModelEnumAndPublishesOnlyLegalPaths() throws Exception {
 		var draft = reviewed(create("STATE_MACHINE", machineDefinition()));
 		assertEquals("PUBLISHED", publish(draft, UUID.randomUUID().toString()).path("state").asText());

@@ -60,7 +60,92 @@ class ObjectFactIntegrationTests {
 			fixture.path("relations").forEach(value -> session.relations().save(codec.definition(UUID.randomUUID(), Kind.RELATION, (ObjectNode) value)));
 			return null;
 		});
-		facts.write(null, state -> { state.putArray("instances"); state.putArray("relationInstances"); state.putArray("records"); state.remove("lastCheck"); return null; });
+		facts.write(null, state -> { state.putArray("instances"); state.putArray("relationInstances"); state.putArray("records"); state.remove("classificationDimensions"); state.remove("lastCheck"); state.withObject("meta").remove("constraintMode"); return null; });
+	}
+
+	@Test void dimensionsCanPrecedeTheirObjectsAndKeepTheTreeWhenLinked() throws Exception {
+		String api = "/api/v1/facts/classifications";
+		ObjectNode command = json("""
+			{"op":"create","id":"independent","dimension":{"id":"independent","name":"分类测试",
+			"multi":false,"leaf":true,"summary":true,"filter":true,"terms":[{"id":"a","name":"A"}]}}
+			""");
+		ObjectNode definition = command.withObject("dimension");
+		JsonNode created = data(write(post(api), command), 200).path("classificationDimensions").get(0);
+		assertFalse(created.path("linked").asBoolean());
+		assertEquals("", created.path("objectTypeRef").asString());
+		definition.withArray("terms").addObject().put("id","b").put("parentId","a").put("name","B");
+		data(write(post(api), command.put("op","configure")), 200);
+		JsonNode file = data(get("/api/v1/facts/export"), 200);
+		data(write(put("/api/v1/facts/import"), (ObjectNode) file), 200);
+		assertEquals(file.path("classificationDimensions"), data(get("/api/v1/facts/object-types"), 200).path("classificationDimensions"));
+		ObjectNode bind = json("""
+			{"op":"link","ids":["independent"],"linked":true}
+			""");
+		data(write(post(api), bind), 400);
+		data(write(post(api), bind.put("objectTypeRef","not-a-type")), 400);
+		imported();
+		String instance = id("svc1");
+		String type = data(get("/api/v1/facts/instances/" + instance), 200).path("objectTypeRef").asString();
+		ObjectNode assign = json("{\"op\":\"assign\",\"id\":\"independent\"}");
+		assign.putObject("changes").putArray(instance).add("b");
+		data(write(post(api), assign), 400);
+		JsonNode linked = data(write(post(api), bind.put("objectTypeRef",type)), 200).path("classificationDimensions").get(0);
+		assertTrue(linked.path("linked").asBoolean());
+		assertEquals(type, linked.path("objectTypeRef").asString());
+		assertEquals("a",linked.path("terms").get(1).path("parentId").asString());
+		assertEquals("",data(write(post(api), bind.put("linked", false)), 200).path("classificationDimensions").get(0).path("objectTypeRef").asString());
+		data(write(post(api), bind.put("linked", true)), 200);
+		data(write(post(api), assign), 200);
+		JsonNode detached = data(write(post(api), bind.put("linked", false)), 200).path("classificationDimensions").get(0);
+		assertFalse(detached.path("linked").asBoolean());
+		assertEquals(type, detached.path("objectTypeRef").asString());
+		assertEquals("b", detached.path("links").path(instance).get(0).asString());
+	}
+
+	@Test void classificationsCommitWithFactsProtectLinksAndRoundTrip() throws Exception {
+		imported();
+		String api = "/api/v1/facts/classifications", key = id("svc1");
+		String instance = "/api/v1/facts/instances/" + key;
+		String type = data(get(instance), 200).path("objectTypeRef").asString();
+		ObjectNode create = json("""
+			{"op":"create","id":"d","dimension":{"id":"d","name":"分类测试","multi":false,"leaf":true,"linked":true,
+			"summary":true,"filter":true,"terms":[{"id":"a","name":"A"},{"id":"b","name":"B","parentId":"a"},{"id":"c","name":"C"}]}}
+			""");
+		create.withObject("dimension").put("objectTypeRef", type);
+		data(post(api).contentType(APPLICATION_JSON).content(create.toString()), 403);
+		long before = revision();
+		data(write(post(api), create), 200);
+		data(post(api).header("X-Xiyuan-Role", "MODELER").header("If-Match", before).contentType(APPLICATION_JSON).content(create.toString()), 409);
+		ObjectNode update = json("""
+			{"displayName":"Example","classifications":{"d":["a"]}}
+			""");
+		data(write(patch(instance), update), 400);
+		assertNotEquals("Example", data(get(instance), 200).path("displayName").asString());
+		update.withObject("classifications").putArray("d").add("b");
+		data(write(patch(instance), update), 200);
+		ObjectNode assign = json("{\"op\":\"assign\",\"id\":\"d\"}");
+		assign.putObject("changes").putArray(key).add("b").add("c");
+		data(write(post(api), assign), 400);
+		create.put("op", "configure");
+		create.withObject("dimension").put("multi", true);
+		data(write(post(api), create), 200);
+		data(write(post(api), assign), 200);
+		ArrayNode terms = create.withObject("dimension").withArray("terms");
+		((ObjectNode) terms.get(0)).put("parentId", "b");
+		data(write(post(api), create), 400);
+		((ObjectNode) terms.get(0)).put("parentId", "");
+		terms.remove(1);
+		data(write(post(api), create), 400);
+		ObjectNode link = json("{\"op\":\"link\",\"ids\":[\"d\"],\"linked\":false}");
+		data(write(post(api), link), 200);
+		data(write(patch(instance), update), 400);
+		JsonNode linked = data(write(post(api), link.put("linked", true)), 200);
+		assertEquals(2, linked.path("classificationDimensions").get(0).path("links").path(key).size());
+		assertEquals(6, data(get("/api/v1/facts/batches").param("dimensionId", "d"), 200).path("total").asInt());
+		assertEquals(0, data(get("/api/v1/facts/batches").param("dimensionId", "other"), 200).path("total").asInt());
+		ObjectNode backup = (ObjectNode) data(get("/api/v1/facts/export"), 200);
+		data(write(put("/api/v1/facts/import"), backup), 200);
+		assertEquals(backup.path("classificationDimensions"), data(get("/api/v1/facts/object-types"), 200).path("classificationDimensions"));
 	}
 
 	@Test void cases001_008_009_015_021_022_023_026_027_importDetailReferencesAndLedger() throws Exception {
@@ -138,6 +223,7 @@ class ObjectFactIntegrationTests {
 	}
 
 	@Test void cases002_003_004_005_006_007_010_011_012_013_014_collectAllErrorsWithoutPartialWrites() throws Exception {
+		mode("STRICT");
 		ObjectNode body = resource("topo-base.json"); body.remove("relations"); data(write(post("/api/v1/facts/import"), body), 400); assertEquals(0, count());
 		body = resource("topo-base.json"); ((ObjectNode) body.path("instances").get(0)).put("objectTypeRef", "UNKNOWN");
 		((ObjectNode) body.path("instances").get(1).path("propertyValues")).put("criticality", "Extreme");
@@ -153,6 +239,7 @@ class ObjectFactIntegrationTests {
 	}
 
 	@Test void cases012_013_relationUpperAndLowerBounds() throws Exception {
+		mode("STRICT");
 		ObjectNode body = resource("topo-base.json"); ((ArrayNode) body.path("relations")).addObject().put("relationTypeRef", "REL-OF-ALERT-SERVICE").put("sourceKey", "alt1").put("targetKey", "svc2");
 		assertTrue(data(write(post("/api/v1/facts/import"), body), 200).path("errors").toString().contains("CARDINALITY_OUT_OF_RANGE"));
 		body = resource("topo-base.json"); ((ArrayNode) body.path("relations")).remove(2); assertTrue(data(write(post("/api/v1/facts/import"), body), 200).path("errors").toString().contains("CARDINALITY_OUT_OF_RANGE")); assertEquals(0, count());
@@ -225,6 +312,7 @@ class ObjectFactIntegrationTests {
 	}
 
 	@Test void cases031_032_037_relationEditCanvasPathAndNetCardinality() throws Exception {
+		mode("STRICT");
 		imported(); String alert = id("alt2"), service1 = id("svc1"), service2 = id("svc2");
 		data(write(patch("/api/v1/facts/instances/" + alert), addRelation("REL-OF-ALERT-SERVICE", service1)), 200);
 		JsonNode detail = data(get("/api/v1/facts/instances/" + alert), 200); assertEquals(service1, detail.path("referenceValues").path("service").get(0).path("instanceId").asString());
@@ -340,6 +428,96 @@ class ObjectFactIntegrationTests {
 
 	private ObjectNode resource(String name) throws Exception { try (var input = getClass().getResourceAsStream("/fix-of-001/" + name)) { return (ObjectNode) mapper.readTree(input); } }
 	private ObjectNode json(String value) { return (ObjectNode) mapper.readTree(value); }
+	private void mode(String value) throws Exception {
+		data(write(put("/api/v1/facts/constraint-mode"), mapper.createObjectNode().put("mode", value)), 200);
+		assertEquals(value, data(get("/api/v1/facts/object-types"), 200).path("constraintMode").asString());
+	}
+
+	@Test void relaxedDefaultsPreserveIdentityAndExposeRepairableDeviations() throws Exception {
+		assertEquals("RELAXED", data(get("/api/v1/facts/object-types"), 200).path("constraintMode").asString());
+		ObjectNode body = resource("topo-base.json");
+		((ArrayNode) body.path("relations")).remove(2);
+		JsonNode result = data(write(post("/api/v1/facts/import"), body), 200);
+		assertEquals("ACCEPTED", result.path("result").asString());
+		assertTrue(result.path("warnings").toString().contains("CARDINALITY_OUT_OF_RANGE"));
+		String alert = id("alt2");
+		String url = "/api/v1/facts/instances/" + alert;
+		result = data(write(patch(url), addRelation("REL-OF-ALERT-SERVICE", id("wo1"))), 200);
+		assertTrue(result.path("warnings").toString().contains("RELATION_TYPE_MISMATCH"));
+		JsonNode group = data(get(url), 200).path("outbound").valueStream()
+				.filter(r -> "REL-OF-ALERT-SERVICE".equals(r.path("relationTypeRef").asString())).findFirst().orElseThrow();
+		assertEquals("DEVIATION", group.path("modelStatus").asString());
+		assertTrue(data(get("/api/v1/facts/instances/" + id("wo1")), 200).path("marks").toString().contains("pendingReview"));
+		data(write(delete("/api/v1/facts/relation-records/" + group.path("relationId").asString()), null), 200);
+		assertFalse(data(get(url), 200).path("marks").toString().contains(group.path("relationId").asString()));
+		data(write(patch(url), addRelation("REL-OF-ALERT-SERVICE", "nonexistent")), 422);
+		data(write(patch(url), addRelation("misspelled", id("svc1"))), 422);
+		data(write(put("/api/v1/facts/constraint-mode"), mapper.createObjectNode().put("mode", "INVALID")), 400);
+		data(put("/api/v1/facts/constraint-mode").contentType(APPLICATION_JSON).content("{}"), 403);
+	}
+
+	@Test void customPredicateRoundTripsAndPromotesWithoutChangingRecordId() throws Exception {
+		imported();
+		String alert = id("alt2"), service = id("svc1");
+		String url = "/api/v1/facts/instances/" + alert;
+		ObjectNode body = mapper.createObjectNode();
+		body.putArray("relationOps").addObject().put("op", "add").put("customName", "待核对关联")
+				.put("targetInstanceId", service).put("note", "核对原文").put("sourceRef", "sample");
+		assertTrue(data(write(patch(url), body), 200).path("warnings").toString().contains("CUSTOM_RELATION"));
+		JsonNode group = data(get(url), 200).path("outbound").valueStream()
+				.filter(r -> "CUSTOM".equals(r.path("modelStatus").asString())).findFirst().orElseThrow();
+		String record = group.path("relationId").asString();
+		assertEquals("待核对关联", group.path("relationName").asString());
+		assertTrue(data(get("/api/v1/facts/graph/index"), 200).toString().contains("待核对关联"));
+		assertTrue(data(write(post("/api/v1/facts/check"), json("{}")), 200).path("invalidRef").isEmpty());
+		ObjectNode query = mapper.createObjectNode().put("mode", "PATHS").put("source", alert).put("target", service);
+		query.putArray("relationTypes").add(group.path("relationTypeRef").asString());
+		assertTrue(data(post("/api/v1/facts/graph/query").contentType(APPLICATION_JSON).content(query.toString()), 200).path("found").asBoolean());
+		ObjectNode exported = (ObjectNode) data(get("/api/v1/facts/export"), 200);
+		data(write(delete("/api/v1/facts/data"), mapper.createObjectNode().put("confirm", true)), 200);
+		assertEquals("ACCEPTED", data(write(post("/api/v1/facts/import"), exported), 200).path("result").asString());
+		String endpoint = "/api/v1/facts/relation-records/" + record;
+		assertEquals("核对原文", data(get(endpoint), 200).path("note").asString());
+		mode("STRICT");
+		data(write(patch("/api/v1/facts/instances/" + service), body), 422);
+		ObjectNode bind = mapper.createObjectNode().put("relationTypeRef", "REL-OF-ALERT-SERVICE");
+		JsonNode promoted = data(write(post(endpoint + "/promote"), bind), 200);
+		assertEquals(record, promoted.path("recordId").asString());
+		assertEquals("sample", promoted.path("sourceRef").asString());
+		assertFalse(promoted.has("customName"));
+		assertFalse(data(get(url), 200).path("marks").toString().contains("待核对关联"));
+		assertTrue(data(get(endpoint + "/history"), 200).toString().contains("RELATION_PROMOTE"));
+		data(write(post(endpoint + "/promote"), bind), 409);
+	}
+
+	@Test void strictAllowsRepairOfOneCustomRecordWhileKeepingAnother() throws Exception {
+		ObjectNode body = resource("topo-base.json");
+		for (String target : List.of("svc1", "svc2"))
+			body.withArray("relations").addObject().put("customName", "待分类").put("sourceKey", "alt2").put("targetKey", target);
+		JsonNode result = data(write(post("/api/v1/facts/import"), body), 200);
+		assertEquals("ACCEPTED", result.path("result").asString());
+		String url = "/api/v1/facts/instances/" + id("alt2");
+		var groups = data(get(url), 200).path("outbound").valueStream()
+				.filter(g -> "CUSTOM".equals(g.path("modelStatus").asString())).toList();
+		assertEquals(2, groups.size());
+		assertEquals(groups.get(0).path("relationTypeRef"), groups.get(1).path("relationTypeRef"));
+		mode("STRICT");
+		data(write(delete("/api/v1/facts/relation-records/" + groups.get(0).path("relationId").asString()), null), 200);
+		assertTrue(data(get(url), 200).path("marks").toString().contains("待分类"));
+	}
+
+	@Test void explorationAllowsMissingPropertiesButRequiresIdentity() throws Exception {
+		ObjectNode input = (ObjectNode) resource("topo-base.json").path("instances").get(0);
+		input.withObject("propertyValues").remove("name");
+		data(write(post("/api/v1/facts/instances"), input), 422);
+		mode("EXPLORE");
+		JsonNode created = data(write(post("/api/v1/facts/instances"), input), 200);
+		assertTrue(created.path("warnings").toString().contains("PROPERTY_REQUIRED_MISSING"));
+		data(write(post("/api/v1/facts/instances"), input), 422);
+		input.withObject("propertyValues").remove("serviceCode");
+		data(write(post("/api/v1/facts/instances"), input), 422);
+	}
+
 	private long revision() { return facts.read(state -> state.path("revision").asLong()); }
 	private int count() { return facts.read(state -> state.path("instances").size()); }
 	private String id(String key) { return facts.read(state -> { for (JsonNode instance : state.path("instances")) if (key.equals(instance.path("instanceKey").asString())) return instance.path("instanceId").asString(); throw new IllegalArgumentException(key); }); }

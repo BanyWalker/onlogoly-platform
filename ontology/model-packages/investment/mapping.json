@@ -1,0 +1,5025 @@
+{
+  "published": [
+    {
+      "id": "L029",
+      "platformId": "L029_Company",
+      "name": "GICS 行业 · 2025-02",
+      "group": "行业标准",
+      "table": "gics",
+      "sourceCodes": [],
+      "sourceRows": 163,
+      "termCount": 273,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "同一标准、版本和口径只选一个主类。研究候选单列，关联上级自动汇总。",
+      "version": "GICS 行业 · 2025-02"
+    },
+    {
+      "id": "L030",
+      "platformId": "L030_Company",
+      "name": "中证行业 · 2025-11",
+      "group": "行业标准",
+      "table": "csi",
+      "sourceCodes": [],
+      "sourceRows": 260,
+      "termCount": 404,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "同一标准、版本和口径只选一个主类。研究候选单列，关联上级自动汇总。",
+      "version": "中证行业 · 2025-11"
+    },
+    {
+      "id": "L031",
+      "platformId": "L031_Company",
+      "name": "申万行业 · 2021",
+      "group": "行业标准",
+      "table": "sw",
+      "sourceCodes": [],
+      "sourceRows": 346,
+      "termCount": 511,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "同一标准、版本和口径只选一个主类。研究候选单列，关联上级自动汇总。",
+      "version": "申万行业 · 2021"
+    },
+    {
+      "id": "L032",
+      "platformId": "L032_Company",
+      "name": "ICB 行业 · v5.2",
+      "group": "行业标准",
+      "table": "other",
+      "sourceCodes": [],
+      "sourceRows": 20,
+      "termCount": 31,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "只使用已收录层级。按所选标准确认分类单位，不补造下级。",
+      "version": "其他标准 · ICB v5.2"
+    },
+    {
+      "id": "L033",
+      "platformId": "L033_Company",
+      "name": "ISIC 行业 · Rev. 5",
+      "group": "行业标准",
+      "table": "other",
+      "sourceCodes": [],
+      "sourceRows": 22,
+      "termCount": 22,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "只使用已收录层级。按所选标准确认分类单位，不补造下级。",
+      "version": "其他标准 · ISIC Rev. 5"
+    },
+    {
+      "id": "L034",
+      "platformId": "L034_Company",
+      "name": "NACE 行业 · Rev. 2.1",
+      "group": "行业标准",
+      "table": "other",
+      "sourceCodes": [],
+      "sourceRows": 22,
+      "termCount": 22,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "只使用已收录层级。按所选标准确认分类单位，不补造下级。",
+      "version": "其他标准 · NACE Rev. 2.1"
+    },
+    {
+      "id": "L035",
+      "platformId": "L035_Company",
+      "name": "NAICS 行业 · 2022 美国版",
+      "group": "行业标准",
+      "table": "other",
+      "sourceCodes": [],
+      "sourceRows": 20,
+      "termCount": 20,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "只使用已收录层级。按所选标准确认分类单位，不补造下级。",
+      "version": "其他标准 · NAICS 2022 美国版"
+    },
+    {
+      "id": "L036",
+      "platformId": "L036_Company",
+      "name": "国民经济行业分类 · 2017（含修改单）",
+      "group": "行业标准",
+      "table": "other",
+      "sourceCodes": [],
+      "sourceRows": 20,
+      "termCount": 20,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "只使用已收录层级。按所选标准确认分类单位，不补造下级。",
+      "version": "其他标准 · GB/T 4754 2017（含修改单）"
+    },
+    {
+      "id": "L015",
+      "platformId": "L015_Company",
+      "name": "法律形式",
+      "group": "公司类型",
+      "table": "entity",
+      "sourceCodes": [
+        "ENT-01",
+        "ENT-02",
+        "ENT-03",
+        "ENT-04",
+        "ENT-05",
+        "ENT-06",
+        "ENT-07",
+        "ENT-08"
+      ],
+      "sourceRows": 8,
+      "termCount": 8,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "按公司登记文件识别法律形式。投资基金和信托按核算边界单独判断。",
+      "version": "1.0"
+    },
+    {
+      "id": "L018",
+      "platformId": "L018_Company",
+      "name": "经营职能",
+      "group": "公司类型",
+      "table": "entity",
+      "sourceCodes": [
+        "ENT-16",
+        "ENT-17",
+        "ENT-18",
+        "ENT-19"
+      ],
+      "sourceRows": 4,
+      "termCount": 6,
+      "objectTypeRef": "Company",
+      "selection": "多选",
+      "rule": "以实际经营和授权范围为准。",
+      "version": "1.0"
+    },
+    {
+      "id": "L019",
+      "platformId": "L019_Company",
+      "name": "上市状态",
+      "group": "公司类型",
+      "table": "entity",
+      "sourceCodes": [
+        "ENT-20"
+      ],
+      "sourceRows": 1,
+      "termCount": 3,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "结合发行关系、挂牌区间和主体披露。缺挂牌信息保留未知。",
+      "version": "1.0"
+    },
+    {
+      "id": "L023",
+      "platformId": "L023_Company",
+      "name": "经济部门",
+      "group": "公司性质",
+      "table": "nature",
+      "sourceCodes": [
+        "NAT-01",
+        "NAT-02"
+      ],
+      "sourceRows": 2,
+      "termCount": 2,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "按机构单位主要活动判断。",
+      "version": "1.0"
+    },
+    {
+      "id": "L024",
+      "platformId": "L024_Company",
+      "name": "所有权",
+      "group": "公司性质",
+      "table": "nature",
+      "sourceCodes": [
+        "NAT-03",
+        "NAT-04",
+        "NAT-05",
+        "NAT-06"
+      ],
+      "sourceRows": 4,
+      "termCount": 4,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "按持股结构判断，不能直接等同控制。",
+      "version": "1.0"
+    },
+    {
+      "id": "L025",
+      "platformId": "L025_Company",
+      "name": "控制主体",
+      "group": "公司性质",
+      "table": "nature",
+      "sourceCodes": [
+        "NAT-07",
+        "NAT-08",
+        "NAT-09"
+      ],
+      "sourceRows": 3,
+      "termCount": 3,
+      "objectTypeRef": "Company",
+      "selection": "多选",
+      "rule": "查 T017 控制依据，可有多个控制方。",
+      "version": "1.0"
+    },
+    {
+      "id": "L026",
+      "platformId": "L026_Company",
+      "name": "控制方式",
+      "group": "公司性质",
+      "table": "nature",
+      "sourceCodes": [
+        "NAT-10",
+        "NAT-11"
+      ],
+      "sourceRows": 2,
+      "termCount": 2,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "没有资料不表示无单一控制人。",
+      "version": "1.0"
+    },
+    {
+      "id": "L027",
+      "platformId": "L027_Company",
+      "name": "资本来源",
+      "group": "公司性质",
+      "table": "nature",
+      "sourceCodes": [
+        "NAT-12"
+      ],
+      "sourceRows": 1,
+      "termCount": 3,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "指定观察经济体后核对实际出资人。",
+      "version": "1.0"
+    },
+    {
+      "id": "L028",
+      "platformId": "L028_Company",
+      "name": "经营目的",
+      "group": "公司性质",
+      "table": "nature",
+      "sourceCodes": [
+        "NAT-13",
+        "NAT-14",
+        "NAT-15"
+      ],
+      "sourceRows": 3,
+      "termCount": 3,
+      "objectTypeRef": "Company",
+      "selection": "多选",
+      "rule": "按章程和授权判断。",
+      "version": "1.0"
+    },
+    {
+      "id": "L054",
+      "platformId": "L054_Company",
+      "name": "客户类型",
+      "group": "经营特征",
+      "table": "operations",
+      "sourceCodes": [
+        "OPE-01",
+        "OPE-02",
+        "OPE-03"
+      ],
+      "sourceRows": 3,
+      "termCount": 3,
+      "objectTypeRef": "Company",
+      "selection": "多选",
+      "rule": "根据客户合同和实际付款方判断，注明适用期。",
+      "version": "1.0"
+    },
+    {
+      "id": "L056",
+      "platformId": "L056_Company",
+      "name": "收入模式",
+      "group": "经营特征",
+      "table": "operations",
+      "sourceCodes": [
+        "OPE-05",
+        "OPE-06",
+        "OPE-07",
+        "OPE-08",
+        "OPE-09"
+      ],
+      "sourceRows": 5,
+      "termCount": 10,
+      "objectTypeRef": "Company",
+      "selection": "多选",
+      "rule": "按主体或具体业务判断，注明适用期。",
+      "version": "1.0"
+    },
+    {
+      "id": "L057",
+      "platformId": "L057_Company",
+      "name": "生产模式",
+      "group": "经营特征",
+      "table": "operations",
+      "sourceCodes": [
+        "OPE-10"
+      ],
+      "sourceRows": 1,
+      "termCount": 3,
+      "objectTypeRef": "Company",
+      "selection": "多选",
+      "rule": "按主体或具体业务判断，注明适用期。",
+      "version": "1.0"
+    },
+    {
+      "id": "L058",
+      "platformId": "L058_Company",
+      "name": "资产模式",
+      "group": "经营特征",
+      "table": "operations",
+      "sourceCodes": [
+        "OPE-11"
+      ],
+      "sourceRows": 1,
+      "termCount": 2,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "按主体或具体业务判断，注明适用期。",
+      "version": "1.0"
+    },
+    {
+      "id": "L059",
+      "platformId": "L059_Company",
+      "name": "经营方式",
+      "group": "经营特征",
+      "table": "operations",
+      "sourceCodes": [
+        "OPE-12"
+      ],
+      "sourceRows": 1,
+      "termCount": 4,
+      "objectTypeRef": "Company",
+      "selection": "多选",
+      "rule": "按主体或具体业务判断，注明适用期。",
+      "version": "1.0"
+    },
+    {
+      "id": "L060",
+      "platformId": "L060_Company",
+      "name": "业务范围",
+      "group": "经营特征",
+      "table": "operations",
+      "sourceCodes": [
+        "OPE-13"
+      ],
+      "sourceRows": 1,
+      "termCount": 2,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "按主体或具体业务判断，注明适用期。",
+      "version": "1.0"
+    },
+    {
+      "id": "L061",
+      "platformId": "L061_Company",
+      "name": "产业布局",
+      "group": "经营特征",
+      "table": "operations",
+      "sourceCodes": [
+        "OPE-14"
+      ],
+      "sourceRows": 1,
+      "termCount": 2,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "按主体或具体业务判断，注明适用期。",
+      "version": "1.0"
+    },
+    {
+      "id": "L062",
+      "platformId": "L062_Company",
+      "name": "市场范围",
+      "group": "经营特征",
+      "table": "operations",
+      "sourceCodes": [
+        "OPE-15"
+      ],
+      "sourceRows": 1,
+      "termCount": 4,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "按主体或具体业务判断，注明适用期。",
+      "version": "1.0"
+    },
+    {
+      "id": "L063",
+      "platformId": "L063_Company",
+      "name": "发展阶段",
+      "group": "经营特征",
+      "table": "operations",
+      "sourceCodes": [
+        "OPE-16",
+        "OPE-17"
+      ],
+      "sourceRows": 2,
+      "termCount": 6,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "按本公司的经营和增长情况判断，区分行业所处阶段。",
+      "version": "1.0"
+    },
+    {
+      "id": "L065",
+      "platformId": "L065_Company",
+      "name": "企业规模",
+      "group": "公司研究",
+      "table": "invest",
+      "sourceCodes": [
+        "INV-02"
+      ],
+      "sourceRows": 1,
+      "termCount": 4,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "注明报告期、指标口径及比较范围。",
+      "version": "1.0"
+    },
+    {
+      "id": "L069",
+      "platformId": "L069_Company",
+      "name": "盈利状态",
+      "group": "公司研究",
+      "table": "invest",
+      "sourceCodes": [
+        "INV-06"
+      ],
+      "sourceRows": 1,
+      "termCount": 3,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "注明报告期、指标口径及比较范围。",
+      "version": "1.0"
+    },
+    {
+      "id": "L070",
+      "platformId": "L070_Company",
+      "name": "盈利质量",
+      "group": "公司研究",
+      "table": "invest",
+      "sourceCodes": [
+        "INV-07"
+      ],
+      "sourceRows": 1,
+      "termCount": 2,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "注明报告期、指标口径及比较范围。",
+      "version": "1.0"
+    },
+    {
+      "id": "L071",
+      "platformId": "L071_Company",
+      "name": "财务杠杆",
+      "group": "公司研究",
+      "table": "invest",
+      "sourceCodes": [
+        "INV-08"
+      ],
+      "sourceRows": 1,
+      "termCount": 3,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "注明报告期、指标口径及比较范围。",
+      "version": "1.0"
+    },
+    {
+      "id": "L072",
+      "platformId": "L072_Company",
+      "name": "研发强度",
+      "group": "公司研究",
+      "table": "invest",
+      "sourceCodes": [
+        "INV-09"
+      ],
+      "sourceRows": 1,
+      "termCount": 2,
+      "objectTypeRef": "Company",
+      "selection": "单选",
+      "rule": "注明报告期、指标口径及比较范围。",
+      "version": "1.0"
+    },
+    {
+      "id": "L073",
+      "platformId": "L073_Company",
+      "name": "竞争地位",
+      "group": "公司研究",
+      "table": "invest",
+      "sourceCodes": [
+        "INV-10"
+      ],
+      "sourceRows": 1,
+      "termCount": 3,
+      "objectTypeRef": "Company",
+      "selection": "多选",
+      "rule": "注明报告期、指标口径及比较范围。",
+      "version": "1.0"
+    }
+  ],
+  "otherConcepts": [
+    {
+      "id": "L001",
+      "name": "参与方类型",
+      "source": "投资参与方 · 全表",
+      "sourceCodes": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P18",
+        "P19",
+        "P20",
+        "P21",
+        "P22",
+        "P23",
+        "P24",
+        "P25",
+        "P26",
+        "P27",
+        "P28"
+      ],
+      "treatment": "对象类型",
+      "target": [
+        "Party",
+        "Person",
+        "Household",
+        "Company",
+        "Fund"
+      ],
+      "reason": "主体身份由具体业务类型承接，详见“参与方”。"
+    },
+    {
+      "id": "L002",
+      "name": "业务角色",
+      "source": "业务角色 · 全表",
+      "sourceCodes": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R36",
+        "R37",
+        "R38",
+        "R39",
+        "R40",
+        "R41",
+        "R42",
+        "R43",
+        "R44"
+      ],
+      "treatment": "业务关系",
+      "target": [
+        "T010",
+        "T013",
+        "T014",
+        "T018"
+      ],
+      "reason": "优先采用专用关系。活动中的角色随事件保存。"
+    },
+    {
+      "id": "L003",
+      "name": "机构职能",
+      "source": "机构职能 · 全表",
+      "sourceCodes": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "G07",
+        "G08",
+        "G09",
+        "G10",
+        "G11",
+        "G12",
+        "G13",
+        "G14",
+        "G15",
+        "G16",
+        "G17",
+        "G18",
+        "G19",
+        "G20",
+        "G21",
+        "G22",
+        "G23",
+        "G24",
+        "G25",
+        "G26"
+      ],
+      "treatment": "职责及授权",
+      "target": [
+        "Organization.functions",
+        "T086"
+      ],
+      "reason": "机构可履行多个职能，每项职能按管辖范围及期间核实。"
+    },
+    {
+      "id": "L004",
+      "name": "资产类别",
+      "source": "投资标的 · 全表",
+      "sourceCodes": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A45",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A46",
+        "A19",
+        "A20",
+        "A47",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42",
+        "A48",
+        "A49",
+        "A43",
+        "A44"
+      ],
+      "treatment": "标的参考",
+      "target": [
+        "Asset",
+        "Unit"
+      ],
+      "reason": "按实际取得的权利选择标的类型。ETF 等称呼回查品种词典。"
+    },
+    {
+      "id": "L005",
+      "name": "市场品种",
+      "source": "品种速查 · 全表",
+      "sourceCodes": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B18",
+        "B19",
+        "B20",
+        "B21",
+        "B22",
+        "B23",
+        "B24",
+        "B25",
+        "B26",
+        "B27",
+        "B28",
+        "B29",
+        "B30",
+        "B31",
+        "B32",
+        "B33",
+        "B34",
+        "B35",
+        "B36",
+        "B37",
+        "B38",
+        "B39",
+        "B40",
+        "B41",
+        "B45",
+        "B42",
+        "B46",
+        "B43",
+        "B44"
+      ],
+      "treatment": "标的参考",
+      "target": [
+        "Asset",
+        "Unit"
+      ],
+      "reason": "按实际取得的权利选择标的类型。ETF 等称呼回查品种词典。"
+    },
+    {
+      "id": "L006",
+      "name": "风险来源类别",
+      "source": "收益影响因素 · 全表",
+      "sourceCodes": [
+        "X01",
+        "X02",
+        "X03",
+        "X04",
+        "X05",
+        "X06",
+        "X07",
+        "X08",
+        "X09",
+        "X10",
+        "X11",
+        "X12",
+        "X13",
+        "X14",
+        "X15",
+        "X16",
+        "X17",
+        "X18",
+        "X19"
+      ],
+      "treatment": "风险来源",
+      "target": [
+        "Exposure",
+        "T083"
+      ],
+      "reason": "根据实际风险来源、估值时点和方法说明敞口。"
+    },
+    {
+      "id": "L007",
+      "name": "市场机制",
+      "source": "市场机制 · 全表",
+      "sourceCodes": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20"
+      ],
+      "treatment": "业务依据",
+      "target": [
+        "Venue",
+        "T099",
+        "T086"
+      ],
+      "reason": "场所规则保存为资料依据，板块按挂牌记录，监管授权注明文件、条款位置和例外。"
+    },
+    {
+      "id": "L008",
+      "name": "注册地区",
+      "source": "NAT-16",
+      "sourceCodes": [],
+      "treatment": "地区字段",
+      "target": [
+        "Organization.registeredRegion",
+        "Organization.headquarters",
+        "Party.residency",
+        "Organization.operatingRegions",
+        "Segment.revenueRegions"
+      ],
+      "reason": "地区按对象属性中的原始口径保留。"
+    },
+    {
+      "id": "L009",
+      "name": "总部地区",
+      "source": "NAT-16",
+      "sourceCodes": [],
+      "treatment": "地区字段",
+      "target": [
+        "Organization.registeredRegion",
+        "Organization.headquarters",
+        "Party.residency",
+        "Organization.operatingRegions",
+        "Segment.revenueRegions"
+      ],
+      "reason": "地区按对象属性中的原始口径保留。"
+    },
+    {
+      "id": "L010",
+      "name": "常住地区",
+      "source": "NAT-16",
+      "sourceCodes": [],
+      "treatment": "地区字段",
+      "target": [
+        "Organization.registeredRegion",
+        "Organization.headquarters",
+        "Party.residency",
+        "Organization.operatingRegions",
+        "Segment.revenueRegions"
+      ],
+      "reason": "地区按对象属性中的原始口径保留。"
+    },
+    {
+      "id": "L011",
+      "name": "经营地区",
+      "source": "NAT-17",
+      "sourceCodes": [],
+      "treatment": "地区字段",
+      "target": [
+        "Organization.registeredRegion",
+        "Organization.headquarters",
+        "Party.residency",
+        "Organization.operatingRegions",
+        "Segment.revenueRegions"
+      ],
+      "reason": "地区按对象属性中的原始口径保留。"
+    },
+    {
+      "id": "L012",
+      "name": "收入地区",
+      "source": "NAT-17",
+      "sourceCodes": [],
+      "treatment": "地区字段",
+      "target": [
+        "Organization.registeredRegion",
+        "Organization.headquarters",
+        "Party.residency",
+        "Organization.operatingRegions",
+        "Segment.revenueRegions"
+      ],
+      "reason": "地区按对象属性中的原始口径保留。"
+    },
+    {
+      "id": "L013",
+      "name": "挂牌市场",
+      "source": "主要交易所",
+      "sourceCodes": [],
+      "treatment": "场所及挂牌",
+      "target": [
+        "T099",
+        "Venue.venueType"
+      ],
+      "reason": "从交易场所和有效挂牌明细读取，避免重复标注。"
+    },
+    {
+      "id": "L014",
+      "name": "场所类别",
+      "source": "主要交易所",
+      "sourceCodes": [],
+      "treatment": "场所及挂牌",
+      "target": [
+        "T099",
+        "Venue.venueType"
+      ],
+      "reason": "从交易场所和有效挂牌明细读取，避免重复标注。"
+    },
+    {
+      "id": "L016",
+      "name": "组织层次",
+      "source": "公司类型 · ENT-10 至 ENT-12",
+      "sourceCodes": [
+        "ENT-10",
+        "ENT-11",
+        "ENT-12"
+      ],
+      "treatment": "组织结构",
+      "target": [
+        "Group",
+        "Company",
+        "OrgUnit",
+        "T019",
+        "T020",
+        "T017"
+      ],
+      "reason": "公司、集团、分支按身份分开。母子关系须有对端和有效期。"
+    },
+    {
+      "id": "L017",
+      "name": "集团关系",
+      "source": "公司类型 · ENT-13 至 ENT-15",
+      "sourceCodes": [
+        "ENT-13",
+        "ENT-14",
+        "ENT-15"
+      ],
+      "treatment": "组织结构",
+      "target": [
+        "Group",
+        "Company",
+        "OrgUnit",
+        "T019",
+        "T020",
+        "T017"
+      ],
+      "reason": "公司、集团、分支按身份分开。母子关系须有对端和有效期。"
+    },
+    {
+      "id": "L020",
+      "name": "上市安排",
+      "source": "公司类型 · ENT-21",
+      "sourceCodes": [
+        "ENT-21"
+      ],
+      "treatment": "挂牌推导",
+      "target": [
+        "T034",
+        "T099"
+      ],
+      "reason": "按同一时间点去重计算已确认挂牌的市场数。"
+    },
+    {
+      "id": "L021",
+      "name": "融资阶段",
+      "source": "公司类型 · ENT-22",
+      "sourceCodes": [
+        "ENT-22"
+      ],
+      "treatment": "融资批次",
+      "target": [
+        "Financing",
+        "T065"
+      ],
+      "reason": "按具体融资的轮次及工具确认，不固化为公司标签。"
+    },
+    {
+      "id": "L022",
+      "name": "融资方式",
+      "source": "公司类型 · ENT-23",
+      "sourceCodes": [
+        "ENT-23"
+      ],
+      "treatment": "融资批次",
+      "target": [
+        "Financing",
+        "T065"
+      ],
+      "reason": "按具体融资的轮次及工具确认，不固化为公司标签。"
+    },
+    {
+      "id": "L037",
+      "name": "业务分类",
+      "source": "业务分类 · 全表",
+      "sourceCodes": [
+        "BUS-01",
+        "BUS-02",
+        "BUS-03",
+        "BUS-04",
+        "BUS-05",
+        "BUS-06",
+        "BUS-07",
+        "BUS-08",
+        "BUS-09",
+        "BUS-10",
+        "BUS-11",
+        "BUS-12",
+        "BUS-13",
+        "BUS-14",
+        "BUS-15",
+        "BUS-16",
+        "BUS-17",
+        "BUS-18",
+        "BUS-19",
+        "BUS-20",
+        "BUS-21"
+      ],
+      "treatment": "经营对象",
+      "target": [
+        "Activity",
+        "Offering",
+        "Stage",
+        "T027",
+        "T032"
+      ],
+      "reason": "业务、产品、链条环节有独立边界，允许不同公司参与。"
+    },
+    {
+      "id": "L038",
+      "name": "产品大类",
+      "source": "产品分类 · PRO-01 至 PRO-10",
+      "sourceCodes": [
+        "PRO-01",
+        "PRO-02",
+        "PRO-03",
+        "PRO-04",
+        "PRO-05",
+        "PRO-06",
+        "PRO-07",
+        "PRO-08",
+        "PRO-09",
+        "PRO-10"
+      ],
+      "treatment": "经营对象",
+      "target": [
+        "Activity",
+        "Offering",
+        "Stage",
+        "T027",
+        "T032"
+      ],
+      "reason": "业务、产品、链条环节有独立边界，允许不同公司参与。"
+    },
+    {
+      "id": "L039",
+      "name": "产品细类",
+      "source": "产品分类 · PRO-11 至 PRO-18",
+      "sourceCodes": [
+        "PRO-11",
+        "PRO-12",
+        "PRO-13",
+        "PRO-14",
+        "PRO-15",
+        "PRO-16",
+        "PRO-17",
+        "PRO-18"
+      ],
+      "treatment": "经营对象",
+      "target": [
+        "Activity",
+        "Offering",
+        "Stage",
+        "T027",
+        "T032"
+      ],
+      "reason": "业务、产品、链条环节有独立边界，允许不同公司参与。"
+    },
+    {
+      "id": "L040",
+      "name": "产业链环节",
+      "source": "产业链 · 全表",
+      "sourceCodes": [
+        "CHA-01",
+        "CHA-02",
+        "CHA-03",
+        "CHA-04",
+        "CHA-05",
+        "CHA-06",
+        "CHA-07",
+        "CHA-08",
+        "CHA-09",
+        "CHA-10",
+        "CHA-11",
+        "CHA-12",
+        "CHA-13",
+        "CHA-14",
+        "CHA-15",
+        "CHA-16",
+        "CHA-17"
+      ],
+      "treatment": "经营对象",
+      "target": [
+        "Activity",
+        "Offering",
+        "Stage",
+        "T027",
+        "T032"
+      ],
+      "reason": "业务、产品、链条环节有独立边界，允许不同公司参与。"
+    },
+    {
+      "id": "L041",
+      "name": "投资主题",
+      "source": "投资主题 · 全表",
+      "sourceCodes": [
+        "THE-01",
+        "THE-02",
+        "THE-03",
+        "THE-04",
+        "THE-05",
+        "THE-06",
+        "THE-07"
+      ],
+      "treatment": "主题研究",
+      "target": [
+        "Company",
+        "Activity",
+        "Offering"
+      ],
+      "reason": "保留研究词表。需核对产品和收入，不能从行业自动推断。"
+    },
+    {
+      "id": "L042",
+      "name": "产业层次",
+      "source": "行业特征 · MAR-01",
+      "sourceCodes": [
+        "MAR-01"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L043",
+      "name": "经济周期",
+      "source": "行业特征 · MAR-02",
+      "sourceCodes": [
+        "MAR-02"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L044",
+      "name": "发展阶段",
+      "source": "行业特征 · MAR-03",
+      "sourceCodes": [
+        "MAR-03"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L045",
+      "name": "竞争格局",
+      "source": "行业特征 · MAR-04",
+      "sourceCodes": [
+        "MAR-04"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L046",
+      "name": "要素投入",
+      "source": "行业特征 · MAR-05",
+      "sourceCodes": [
+        "MAR-05"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L047",
+      "name": "需求来源",
+      "source": "行业特征 · MAR-06",
+      "sourceCodes": [
+        "MAR-06"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L048",
+      "name": "产业链位置",
+      "source": "行业特征 · MAR-07",
+      "sourceCodes": [
+        "MAR-07"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L049",
+      "name": "准入壁垒",
+      "source": "行业特征 · MAR-08",
+      "sourceCodes": [
+        "MAR-08"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L050",
+      "name": "政策影响",
+      "source": "行业特征 · MAR-09",
+      "sourceCodes": [
+        "MAR-09"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L051",
+      "name": "定价方式",
+      "source": "行业特征 · MAR-10",
+      "sourceCodes": [
+        "MAR-10"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L052",
+      "name": "技术变化",
+      "source": "行业特征 · MAR-11",
+      "sourceCodes": [
+        "MAR-11"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L053",
+      "name": "全球化程度",
+      "source": "行业特征 · MAR-12",
+      "sourceCodes": [
+        "MAR-12"
+      ],
+      "treatment": "行业研究",
+      "target": [
+        "Observation.subjectIndustry"
+      ],
+      "reason": "研究行业自身，需明确标准、地区、期间和证据。行业特征不赋给单家公司。"
+    },
+    {
+      "id": "L055",
+      "name": "交易组织",
+      "source": "经营特征 · OPE-04",
+      "sourceCodes": [
+        "OPE-04"
+      ],
+      "treatment": "交易场景",
+      "target": [
+        "Activity"
+      ],
+      "reason": "原材料只有 C2C 个人间交易。保留为业务说明，暂不建立单选目录。"
+    },
+    {
+      "id": "L064",
+      "name": "市值规模",
+      "source": "投资特征 · INV-01",
+      "sourceCodes": [
+        "INV-01"
+      ],
+      "treatment": "证券研究",
+      "target": [
+        "Asset",
+        "Observation"
+      ],
+      "reason": "按具体证券及观察时点评估，不把证券特征固化为公司性质。"
+    },
+    {
+      "id": "L066",
+      "name": "投资风格",
+      "source": "投资特征 · INV-03",
+      "sourceCodes": [
+        "INV-03"
+      ],
+      "treatment": "证券研究",
+      "target": [
+        "Asset",
+        "Observation"
+      ],
+      "reason": "按具体证券及观察时点评估，不把证券特征固化为公司性质。"
+    },
+    {
+      "id": "L067",
+      "name": "经济敏感性",
+      "source": "投资特征 · INV-04",
+      "sourceCodes": [
+        "INV-04"
+      ],
+      "treatment": "证券研究",
+      "target": [
+        "Asset",
+        "Observation"
+      ],
+      "reason": "按具体证券及观察时点评估，不把证券特征固化为公司性质。"
+    },
+    {
+      "id": "L068",
+      "name": "分红特征",
+      "source": "投资特征 · INV-05",
+      "sourceCodes": [
+        "INV-05"
+      ],
+      "treatment": "证券研究",
+      "target": [
+        "Asset",
+        "Observation"
+      ],
+      "reason": "按具体证券及观察时点评估，不把证券特征固化为公司性质。"
+    },
+    {
+      "id": "L074",
+      "name": "交易风格",
+      "source": "资金类型 · F01",
+      "sourceCodes": [
+        "F01"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L075",
+      "name": "跨境投资",
+      "source": "资金类型 · F02、F29",
+      "sourceCodes": [
+        "F02",
+        "F29"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L076",
+      "name": "投资者身份",
+      "source": "资金类型 · F03、F05",
+      "sourceCodes": [
+        "F03",
+        "F05"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L077",
+      "name": "市场称呼",
+      "source": "资金类型 · F04、F10",
+      "sourceCodes": [
+        "F04",
+        "F10"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L078",
+      "name": "资金来源",
+      "source": "资金类型 · F06、F12、F13、F14、F15",
+      "sourceCodes": [
+        "F06",
+        "F12",
+        "F13",
+        "F14",
+        "F15"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L079",
+      "name": "投资目的",
+      "source": "资金类型 · F07",
+      "sourceCodes": [
+        "F07"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L080",
+      "name": "出资背景",
+      "source": "资金类型 · F08、F09、F11",
+      "sourceCodes": [
+        "F08",
+        "F09",
+        "F11"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L081",
+      "name": "账户归属",
+      "source": "资金类型 · F16、F18",
+      "sourceCodes": [
+        "F16",
+        "F18"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L082",
+      "name": "产品来源",
+      "source": "资金类型 · F17、F19、F20、F23",
+      "sourceCodes": [
+        "F17",
+        "F19",
+        "F20",
+        "F23"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L083",
+      "name": "投资阶段",
+      "source": "资金类型 · F21 至 F22",
+      "sourceCodes": [
+        "F21",
+        "F22"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L084",
+      "name": "资金来源地",
+      "source": "资金类型 · F24",
+      "sourceCodes": [
+        "F24"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L085",
+      "name": "交易通道",
+      "source": "资金类型 · F25 至 F26",
+      "sourceCodes": [
+        "F25",
+        "F26"
+      ],
+      "treatment": "交易字段",
+      "target": [
+        "Trade.channel",
+        "Trade.channelDirection",
+        "T102"
+      ],
+      "reason": "核对实际通道、方向和场所，不能据此判断投资者身份。"
+    },
+    {
+      "id": "L086",
+      "name": "投资资格",
+      "source": "资金类型 · F27 至 F28",
+      "sourceCodes": [
+        "F27",
+        "F28"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L087",
+      "name": "投资策略",
+      "source": "资金类型 · F30 至 F32",
+      "sourceCodes": [
+        "F30",
+        "F31",
+        "F32"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L088",
+      "name": "交易方式",
+      "source": "资金类型 · F33",
+      "sourceCodes": [
+        "F33"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L089",
+      "name": "杠杆使用",
+      "source": "资金类型 · F34",
+      "sourceCodes": [
+        "F34"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L090",
+      "name": "持有期限",
+      "source": "资金类型 · F35",
+      "sourceCodes": [
+        "F35"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L091",
+      "name": "行情统计",
+      "source": "资金类型 · F36",
+      "sourceCodes": [
+        "F36"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    },
+    {
+      "id": "L092",
+      "name": "交易目的",
+      "source": "资金类型 · F37 至 F38",
+      "sourceCodes": [
+        "F37",
+        "F38"
+      ],
+      "treatment": "资金研究",
+      "target": [
+        "Account",
+        "Trade",
+        "Observation"
+      ],
+      "reason": "结合观察口径、时间和证据判断，市场称谓不能代替主体身份。"
+    }
+  ],
+  "participants": [
+    {
+      "code": "P01",
+      "term": "个人",
+      "objectTypes": [
+        "Person"
+      ],
+      "handling": "独立对象",
+      "relations": [
+        "T058",
+        "T059"
+      ],
+      "rationale": "自然人按个人身份登记，开户和持仓按实际账户及头寸确认。交易风格不参与身份判定。"
+    },
+    {
+      "code": "P02",
+      "term": "家庭",
+      "objectTypes": [
+        "Household"
+      ],
+      "handling": "独立汇总范围",
+      "relations": [
+        "T022"
+      ],
+      "rationale": "按成员期间核对共同统计范围，不继承参与方。收付与权属回到每名实际成员。"
+    },
+    {
+      "code": "P03",
+      "term": "非金融企业",
+      "objectTypes": [
+        "Company"
+      ],
+      "handling": "公司性质",
+      "relations": [
+        "T025"
+      ],
+      "rationale": "在公司上选择经济部门“非金融企业”。业务变化时核对部门归属，沿用原公司身份。"
+    },
+    {
+      "code": "P04",
+      "term": "控股公司或项目公司",
+      "objectTypes": [
+        "Company"
+      ],
+      "handling": "公司职能",
+      "relations": [
+        "T016",
+        "T017"
+      ],
+      "rationale": "控股公司、项目公司可同时适用。实际持股和控制逐笔核对对象、比例和时点。"
+    },
+    {
+      "code": "P05",
+      "term": "存款类金融机构",
+      "objectTypes": [
+        "Company",
+        "Institution",
+        "OrgUnit"
+      ],
+      "handling": "机构及分支",
+      "relations": [
+        "T098",
+        "T047",
+        "T019"
+      ],
+      "rationale": "按持牌主体的法律形式选公司或其他机构。分支有独立编号和业务范围时另建，集团不替代开户机构。"
+    },
+    {
+      "code": "P06",
+      "term": "非存款类融资机构",
+      "objectTypes": [
+        "Company",
+        "Institution"
+      ],
+      "handling": "机构及债权",
+      "relations": [
+        "T038",
+        "T040"
+      ],
+      "rationale": "按合同确定融资主体、债权人及偿付义务。贷款服务人另核授权。"
+    },
+    {
+      "code": "P07",
+      "term": "证券期货经营机构",
+      "objectTypes": [
+        "Company"
+      ],
+      "handling": "辅助角色",
+      "relations": [
+        "T018",
+        "T010"
+      ],
+      "rationale": "同一券商可以在一笔发行中承销，在另一笔交易中做市。角色跟随业务记录。"
+    },
+    {
+      "code": "P08",
+      "term": "保险机构",
+      "objectTypes": [
+        "Company",
+        "Institution"
+      ],
+      "handling": "机构及义务",
+      "relations": [
+        "T038",
+        "T059"
+      ],
+      "rationale": "按承保主体建档，承保责任和自有资金持仓分别查证。"
+    },
+    {
+      "code": "P09",
+      "term": "投资管理及咨询机构",
+      "objectTypes": [
+        "Company",
+        "Institution"
+      ],
+      "handling": "授权关系",
+      "relations": [
+        "T012",
+        "T013"
+      ],
+      "rationale": "管理人和投资载体分别识别。按委托范围、管理权限和有效期核对，咨询合同不自动授予管理权。"
+    },
+    {
+      "code": "P10",
+      "term": "受托服务机构",
+      "objectTypes": [
+        "Company",
+        "Institution"
+      ],
+      "handling": "受托关系",
+      "relations": [
+        "T012",
+        "T014",
+        "T015"
+      ],
+      "rationale": "在相应范围区分受托、托管和受益。不能由代持推断最终受益人。"
+    },
+    {
+      "code": "P11",
+      "term": "投资基金",
+      "objectTypes": [
+        "Fund",
+        "Company"
+      ],
+      "handling": "独立对象",
+      "relations": [
+        "T013",
+        "T035"
+      ],
+      "rationale": "独立核算的基金按财产边界建档。若登记公司本身即基金，T035 可直接引用该公司。管理公司单独履职。"
+    },
+    {
+      "code": "P12",
+      "term": "养老金计划",
+      "objectTypes": [
+        "Pension"
+      ],
+      "handling": "核对独立基金",
+      "relations": [
+        "T013",
+        "T015"
+      ],
+      "rationale": "计划规定缴费和领取条件。只有独立核算的资产池建为养老基金，计划列作依据。无独立资产池时不虚设基金。"
+    },
+    {
+      "code": "P13",
+      "term": "公共投资基金",
+      "objectTypes": [
+        "Fund",
+        "PublicBody"
+      ],
+      "handling": "按设立文件",
+      "relations": [
+        "T011",
+        "T013"
+      ],
+      "rationale": "独立核算的公共基金按基金建档。公共机构直接投资时记录实际主体，出资和管理分开。"
+    },
+    {
+      "code": "P14",
+      "term": "信托及证券化载体",
+      "objectTypes": [
+        "Trust",
+        "PoolVehicle",
+        "Company"
+      ],
+      "handling": "按财产边界",
+      "relations": [
+        "T021",
+        "T043",
+        "T044"
+      ],
+      "rationale": "核对受托财产边界。已按信托或公司建档时不重复建立专项载体，另查具体偿付资产池。"
+    },
+    {
+      "code": "P15",
+      "term": "公益机构",
+      "objectTypes": [
+        "Institution",
+        "Fund"
+      ],
+      "handling": "按财产边界",
+      "relations": [
+        "T011",
+        "T013"
+      ],
+      "rationale": "公益机构按章程识别。另有独立核算的捐赠基金时才单独登记基金。"
+    },
+    {
+      "code": "P16",
+      "term": "交易场所运营机构",
+      "objectTypes": [
+        "Company",
+        "Institution",
+        "PublicBody"
+      ],
+      "handling": "场所运营",
+      "relations": [
+        "T052"
+      ],
+      "rationale": "运营机构按法律身份登记，场所另建。运营许可届满后仍保留该机构和场所各自的历史。"
+    },
+    {
+      "code": "P17",
+      "term": "金融基础设施服务机构",
+      "objectTypes": [
+        "Company",
+        "Institution",
+        "PublicBody"
+      ],
+      "handling": "系统运营",
+      "relations": [
+        "T052",
+        "T056",
+        "T057"
+      ],
+      "rationale": "区分服务机构、市场系统和交易。清算按机构查，交收按实际系统查。"
+    },
+    {
+      "code": "P18",
+      "term": "信息服务机构",
+      "objectTypes": [
+        "Company",
+        "Institution"
+      ],
+      "handling": "信息发布",
+      "relations": [
+        "T080",
+        "T010"
+      ],
+      "rationale": "数据商以机构身份登记。发布的观测值、指数及评价对象分别识别。"
+    },
+    {
+      "code": "P19",
+      "term": "专业服务机构",
+      "objectTypes": [
+        "Company",
+        "Institution",
+        "Person"
+      ],
+      "handling": "服务角色",
+      "relations": [
+        "T012",
+        "T010"
+      ],
+      "rationale": "审计、法律、评估服务按签约方和受托事项识别，保留合同范围。"
+    },
+    {
+      "code": "P20",
+      "term": "政府部门",
+      "objectTypes": [
+        "PublicBody"
+      ],
+      "handling": "公共机构",
+      "relations": [
+        "T034",
+        "T038"
+      ],
+      "rationale": "区分发债经办、实际偿债和规则发布。不能仅凭政府隶属关系认定责任。"
+    },
+    {
+      "code": "P21",
+      "term": "货币当局",
+      "objectTypes": [
+        "PublicBody"
+      ],
+      "handling": "法定职能",
+      "relations": [
+        "T059",
+        "T086"
+      ],
+      "rationale": "货币政策、储备管理和监管职权可以并存。按法定主体及其授权登记一次。"
+    },
+    {
+      "code": "P22",
+      "term": "金融监管及处置机构",
+      "objectTypes": [
+        "PublicBody"
+      ],
+      "handling": "法定职能",
+      "relations": [
+        "T086"
+      ],
+      "rationale": "记录监管对象、管辖范围和授权条款。机构更名或职责调整时核对法定延续性。"
+    },
+    {
+      "code": "P23",
+      "term": "立法和司法机构",
+      "objectTypes": [
+        "PublicBody"
+      ],
+      "handling": "法定职能",
+      "relations": [
+        "T010"
+      ],
+      "rationale": "机构按法定身份建档。发布文件时记录资料出处，裁判和执行需按具体职责另核。"
+    },
+    {
+      "code": "P24",
+      "term": "国际金融机构",
+      "objectTypes": [
+        "Institution",
+        "PublicBody"
+      ],
+      "handling": "按设立文件",
+      "relations": [
+        "T034",
+        "T040"
+      ],
+      "rationale": "按条约、章程和实际法律地位识别。发行和放贷分别查明，跨境流动不改变主体身份。"
+    },
+    {
+      "code": "P25",
+      "term": "国际协调和标准组织",
+      "objectTypes": [
+        "Institution",
+        "PublicBody"
+      ],
+      "handling": "协调或制定标准",
+      "relations": [
+        "T086"
+      ],
+      "rationale": "发布标准的机构列作资料来源。只有实际获授权的机构才建立监管关系，记录本地采纳情况。"
+    },
+    {
+      "code": "P26",
+      "term": "行业协会和自律组织",
+      "objectTypes": [
+        "Institution"
+      ],
+      "handling": "自律职责",
+      "relations": [
+        "T086",
+        "T010"
+      ],
+      "rationale": "按协会身份建档。有明确授权时连接具体监管范围，一般会员服务只记相应职责。"
+    },
+    {
+      "code": "P27",
+      "term": "监管协调组织",
+      "objectTypes": [
+        "PublicBody",
+        "Institution",
+        "OrgUnit"
+      ],
+      "handling": "按组织边界",
+      "relations": [
+        "T019",
+        "T010"
+      ],
+      "rationale": "协调机构和执法成员分别核对。内设协调单位只有能独立识别且需要引用时才建档。"
+    },
+    {
+      "code": "P28",
+      "term": "内设机构及委员会",
+      "objectTypes": [
+        "OrgUnit"
+      ],
+      "handling": "有条件建档",
+      "relations": [
+        "T019"
+      ],
+      "rationale": "有独立授权、任期或反复被引用时建为分支部门，保留上级机构。只有称谓时沿用所属组织。"
+    }
+  ],
+  "objectReview": [
+    {
+      "previous": "Party",
+      "decision": "调整",
+      "target": [
+        "Party",
+        "T018",
+        "T058",
+        "T059",
+        "T101"
+      ],
+      "reason": "只给具体子类建实例。排除仅用于加总的家庭和集团。资金归属、签约资格、发行资格分别核实。",
+      "oldDomain": "投资主体",
+      "oldName": "参与方"
+    },
+    {
+      "previous": "Person",
+      "decision": "保留",
+      "target": [
+        "Person",
+        "T015",
+        "T016",
+        "T017",
+        "T022"
+      ],
+      "reason": "投资、受益、管理、控制是这名个人在具体事项中的身份。按授权范围内的标识和来源去重。",
+      "oldDomain": "投资主体",
+      "oldName": "个人"
+    },
+    {
+      "previous": "Organization",
+      "decision": "保留",
+      "target": [
+        "Organization",
+        "T019",
+        "T052",
+        "T080",
+        "T086"
+      ],
+      "reason": "需要统一指向机构的关系复用该类型。组织身份本身不授权其开户、运营市场或实施监管。",
+      "oldDomain": "投资主体",
+      "oldName": "组织"
+    },
+    {
+      "previous": "Company",
+      "decision": "保留",
+      "target": [
+        "Company",
+        "T034",
+        "T014",
+        "T018",
+        "T025"
+      ],
+      "reason": "公司使用原有行业、法律形式等目录。金融业务资格要有依据、范围和期间。集团、证券、分部不替代企业身份。",
+      "oldDomain": "投资主体",
+      "oldName": "公司"
+    },
+    {
+      "previous": "PublicBody",
+      "decision": "保留",
+      "target": [
+        "PublicBody",
+        "T086",
+        "T080"
+      ],
+      "reason": "按法定身份及辖区识别。央行、财政部门、监管机关等具体职能可以重合。国有公司仍按企业核实。",
+      "oldDomain": "投资主体",
+      "oldName": "公共机构"
+    },
+    {
+      "previous": "Institution",
+      "decision": "调整",
+      "target": [
+        "Institution",
+        "T010",
+        "T080",
+        "T086"
+      ],
+      "reason": "仅接收已核实的协会、公益组织、标准组织等。资料缺失、法律形式不明的记录先待核，不能都放入此类。",
+      "oldDomain": "投资主体",
+      "oldName": "其他机构"
+    },
+    {
+      "previous": "OrgUnit",
+      "decision": "调整",
+      "target": [
+        "OrgUnit",
+        "T019",
+        "T013",
+        "T086"
+      ],
+      "reason": "保留组织子类。明确上级和授权期限，只有部门称谓时随资料记录。付款、发行和担责按实际凭证核实。",
+      "oldDomain": "投资主体",
+      "oldName": "分支部门"
+    },
+    {
+      "previous": "Vehicle",
+      "decision": "保留",
+      "target": [
+        "Vehicle",
+        "T011",
+        "T013",
+        "T014",
+        "T015",
+        "T021",
+        "T035"
+      ],
+      "reason": "依据设立文件和核算边界识别。载体、管理人、托管人和投资者取得的权利分别表达。",
+      "oldDomain": "投资主体",
+      "oldName": "投资载体"
+    },
+    {
+      "previous": "Fund",
+      "decision": "保留",
+      "target": [
+        "Fund",
+        "T035",
+        "T076",
+        "T059"
+      ],
+      "reason": "按设立文件、登记或核算范围识别。产品形式和策略可分类。份额类别、交易柜台、持仓分别记录。",
+      "oldDomain": "投资主体",
+      "oldName": "投资基金"
+    },
+    {
+      "previous": "Trust",
+      "decision": "调整",
+      "target": [
+        "Trust",
+        "T015",
+        "T021",
+        "T035"
+      ],
+      "reason": "先查财产边界。仅有信托合同名称先留依据。已识别为投资基金或养老基金的同一财产，只注明信托形式。",
+      "oldDomain": "投资主体",
+      "oldName": "信托"
+    },
+    {
+      "previous": "Pension",
+      "decision": "保留",
+      "target": [
+        "Pension",
+        "T013",
+        "T015",
+        "T059"
+      ],
+      "reason": "和投资基金并列在投资载体下。领取规则、参保计划留作依据。未证明有独立财产时不生成基金实例。",
+      "oldDomain": "投资主体",
+      "oldName": "养老基金"
+    },
+    {
+      "previous": "PoolVehicle",
+      "decision": "暂缓扩用",
+      "target": [
+        "PoolVehicle",
+        "T021",
+        "T035",
+        "T043",
+        "T044"
+      ],
+      "reason": "保留现有引用，优先使用公司、基金或信托财产。确有独立核算边界时才考虑扩大使用。",
+      "oldDomain": "投资主体",
+      "oldName": "专项载体"
+    },
+    {
+      "previous": "Group",
+      "decision": "调整",
+      "target": [
+        "Group",
+        "T020",
+        "T079",
+        "T083",
+        "T086",
+        "T103",
+        "T104"
+      ],
+      "reason": "取消参与方继承。集团成员按期间记录，合并口径按版本保留。成员企业实际签约、持仓和偿付仍查对应主体。",
+      "oldDomain": "投资主体",
+      "oldName": "企业集团"
+    },
+    {
+      "previous": "Household",
+      "decision": "调整",
+      "target": [
+        "Household",
+        "T022",
+        "T079"
+      ],
+      "reason": "取消参与方继承。确需长期追踪家庭成员或合并资产时建档，临时汇总用查询。成员变动需要时间依据。",
+      "oldDomain": "投资主体",
+      "oldName": "家庭"
+    },
+    {
+      "previous": "Activity",
+      "decision": "调整",
+      "target": [
+        "Activity",
+        "T025",
+        "T104",
+        "T026",
+        "T027",
+        "T032"
+      ],
+      "reason": "改名为经营业务。能独立追踪经营范围、产品和投入产出，区别于事件和披露分部。",
+      "oldDomain": "企业经营",
+      "oldName": "业务活动"
+    },
+    {
+      "previous": "Offering",
+      "decision": "保留",
+      "target": [
+        "Offering",
+        "T027",
+        "T028",
+        "T033"
+      ],
+      "reason": "常规研究到产品族即可。只在规格影响定价、供给或替代关系时细分。",
+      "oldDomain": "企业经营",
+      "oldName": "产品或服务"
+    },
+    {
+      "previous": "Segment",
+      "decision": "保留",
+      "target": [
+        "Segment",
+        "T024",
+        "T103",
+        "T026",
+        "T079"
+      ],
+      "reason": "允许一项分部涵盖多项业务。重组后核对可比性，不能将同名分部直接拼接。",
+      "oldDomain": "企业经营",
+      "oldName": "报告分部"
+    },
+    {
+      "previous": "Stage",
+      "decision": "保留",
+      "target": [
+        "Stage",
+        "T031",
+        "T032",
+        "T033"
+      ],
+      "reason": "需要查上下游和交接内容时使用。只有上、中、下游标签时用分类，不依环节推断真实供货。",
+      "oldDomain": "企业经营",
+      "oldName": "产业环节"
+    },
+    {
+      "previous": "Site",
+      "decision": "暂缓扩用",
+      "target": [
+        "Site",
+        "T023",
+        "T029"
+      ],
+      "reason": "保留 T023、T029。普通地址直接记在主体上，持续跟踪工厂级产能或交付时再启用。",
+      "oldDomain": "企业经营",
+      "oldName": "经营场所"
+    },
+    {
+      "previous": "Asset",
+      "decision": "保留",
+      "target": [
+        "Asset",
+        "T060",
+        "T064",
+        "T099",
+        "T100"
+      ],
+      "reason": "要求能说明取得了什么权利、如何计量。只供实际标的类型继承。",
+      "oldDomain": "投资标的",
+      "oldName": "投资标的"
+    },
+    {
+      "previous": "Money",
+      "decision": "保留",
+      "target": [
+        "Money",
+        "T047",
+        "T060"
+      ],
+      "reason": "现金按币种，存款还要核对存款机构和提取条款。数量随账户余额记录。",
+      "oldDomain": "投资标的",
+      "oldName": "现金及存款"
+    },
+    {
+      "previous": "Equity",
+      "decision": "调整",
+      "target": [
+        "Equity",
+        "T034",
+        "T037",
+        "T046",
+        "T099"
+      ],
+      "reason": "股类按权利区分。存托凭证另建实例并强制核对其代表关系，不与原股合并。",
+      "oldDomain": "投资标的",
+      "oldName": "股票及其他股权"
+    },
+    {
+      "previous": "DebtSecurity",
+      "decision": "保留",
+      "target": [
+        "DebtSecurity",
+        "T034",
+        "T039",
+        "T043"
+      ],
+      "reason": "发行人类型、可转换性、偿付来源分别核实。发行批次和条款决定实例。",
+      "oldDomain": "投资标的",
+      "oldName": "债务证券"
+    },
+    {
+      "previous": "Unit",
+      "decision": "调整",
+      "target": [
+        "Unit",
+        "T035",
+        "T099",
+        "T060"
+      ],
+      "reason": "按投资产品份额类别识别。每类份额定位一个归属主体，多个柜台保留多份挂牌。",
+      "oldDomain": "投资标的",
+      "oldName": "产品份额"
+    },
+    {
+      "previous": "Benefit",
+      "decision": "调整",
+      "target": [
+        "Benefit",
+        "T036",
+        "T015"
+      ],
+      "reason": "仅凭受益人称谓不能建。明确权利、责任方或取得条件后，排除股权、产品份额和合同债权。",
+      "oldDomain": "投资标的",
+      "oldName": "其他金融权益"
+    },
+    {
+      "previous": "Claim",
+      "decision": "保留",
+      "target": [
+        "Claim",
+        "T039",
+        "T040"
+      ],
+      "reason": "贷款、应收等作为品种。逐期履约责任只有在担保、到期或核销等需要时再单独追踪。",
+      "oldDomain": "投资标的",
+      "oldName": "合同债权"
+    },
+    {
+      "previous": "Derivative",
+      "decision": "保留",
+      "target": [
+        "Derivative",
+        "T045",
+        "T060"
+      ],
+      "reason": "先用合约类型、期限、结算条款、乘数和挂钩对象区分，需要强制差异约束再评估子类型。",
+      "oldDomain": "投资标的",
+      "oldName": "衍生合约"
+    },
+    {
+      "previous": "Physical",
+      "decision": "保留",
+      "target": [
+        "Physical",
+        "T060",
+        "T042"
+      ],
+      "reason": "权属决定资产识别。持有人的储备资格和资产用途附在相应持仓。",
+      "oldDomain": "投资标的",
+      "oldName": "实物资产"
+    },
+    {
+      "previous": "Intangible",
+      "decision": "保留",
+      "target": [
+        "Intangible",
+        "T060"
+      ],
+      "reason": "区分所有权、使用许可和已经确认的应收债权。",
+      "oldDomain": "投资标的",
+      "oldName": "无形资产"
+    },
+    {
+      "previous": "Digital",
+      "decision": "保留",
+      "target": [
+        "Digital",
+        "T060",
+        "T064"
+      ],
+      "reason": "先判断是否只代表已有权利，再确认独立性、赎回条件和风险。",
+      "oldDomain": "投资标的",
+      "oldName": "数字资产"
+    },
+    {
+      "previous": "Venue",
+      "decision": "保留",
+      "target": [
+        "Venue",
+        "T052",
+        "T099",
+        "T102"
+      ],
+      "reason": "运营法人在投资主体建档。交易所名称按所指对象分别识别，板块和柜台保存在挂牌明细。",
+      "oldDomain": "交易市场",
+      "oldName": "交易场所"
+    },
+    {
+      "previous": "System",
+      "decision": "保留",
+      "target": [
+        "System",
+        "T052",
+        "T057",
+        "T101"
+      ],
+      "reason": "系统被交收、运营等多次引用时建实例。单纯服务名称使用属性或枚举。",
+      "oldDomain": "交易市场",
+      "oldName": "市场系统"
+    },
+    {
+      "previous": "Account",
+      "decision": "保留",
+      "target": [
+        "Account",
+        "T058",
+        "T098",
+        "T061",
+        "T100"
+      ],
+      "reason": "账户持有人、授权使用人和开户机构分别识别。账户记录不代替现金余额。",
+      "oldDomain": "投资活动",
+      "oldName": "账户"
+    },
+    {
+      "previous": "Portfolio",
+      "decision": "保留",
+      "target": [
+        "Portfolio",
+        "T062",
+        "T063",
+        "T075",
+        "T110"
+      ],
+      "reason": "可跨账户，同一持仓可以部分纳入不同组合。临时筛选结果不必建组合。",
+      "oldDomain": "投资活动",
+      "oldName": "投资组合"
+    },
+    {
+      "previous": "Position",
+      "decision": "保留",
+      "target": [
+        "Position",
+        "T059",
+        "T060",
+        "T061",
+        "T062",
+        "T082"
+      ],
+      "reason": "需被投资组合和风险敞口直接引用，保留独立记录。变动分录用 T100。",
+      "oldDomain": "投资活动",
+      "oldName": "投资持仓"
+    },
+    {
+      "previous": "Obligation",
+      "decision": "保留",
+      "target": [
+        "Obligation",
+        "T038",
+        "T039",
+        "T040",
+        "T041",
+        "T042",
+        "T101"
+      ],
+      "reason": "需要定位责任人、债权人、担保或还款进度时使用。一般付款仅用 T101。",
+      "oldDomain": "投资活动",
+      "oldName": "偿付义务"
+    },
+    {
+      "previous": "Pool",
+      "decision": "保留",
+      "target": [
+        "Pool",
+        "T043",
+        "T044",
+        "T105"
+      ],
+      "reason": "暂放投资活动，按入池退出和偿付来源维护。单纯持仓合计或投资载体不能代替资产池。",
+      "oldDomain": "投资活动",
+      "oldName": "资产池"
+    },
+    {
+      "previous": "Event",
+      "decision": "保留",
+      "target": [
+        "Event",
+        "T018",
+        "T066",
+        "T100",
+        "T101"
+      ],
+      "reason": "现阶段保留共同引用入口。待真实实例事件能稳定引用、去重、更正和回放后，再评估是否合并。",
+      "oldDomain": "投资活动",
+      "oldName": "投资事件"
+    },
+    {
+      "previous": "Trade",
+      "decision": "调整",
+      "target": [
+        "Trade",
+        "T064",
+        "T102",
+        "T056",
+        "T057"
+      ],
+      "reason": "按来源、交易日和明细号识别。原始订单号用于归组，一笔订单可以没有或有多次成交。",
+      "oldDomain": "投资活动",
+      "oldName": "交易"
+    },
+    {
+      "previous": "Financing",
+      "decision": "保留",
+      "target": [
+        "Financing",
+        "T065",
+        "T034",
+        "T101"
+      ],
+      "reason": "资金形成、证券发行、认缴和实际到账分开。上市股票在二级市场易手不能据此认定发生融资。",
+      "oldDomain": "投资活动",
+      "oldName": "融资事件"
+    },
+    {
+      "previous": "Action",
+      "decision": "保留",
+      "target": [
+        "Action",
+        "T107",
+        "T100",
+        "T101"
+      ],
+      "reason": "分开公告、登记、生效和到账。分红、拆股、转股等先作事项类别。",
+      "oldDomain": "投资活动",
+      "oldName": "权益变动事件"
+    },
+    {
+      "previous": "Metric",
+      "decision": "保留",
+      "target": [
+        "Metric",
+        "T078",
+        "T079"
+      ],
+      "reason": "指标定义保留口径、单位和频率。换公司、换报告期复用定义，具体值通过观测引用。",
+      "oldDomain": "投资分析",
+      "oldName": "指标"
+    },
+    {
+      "previous": "Index",
+      "decision": "保留",
+      "target": [
+        "Index",
+        "T076",
+        "T077",
+        "T084"
+      ],
+      "reason": "继承指标，同时需要成分、权重和编制约束。指数和跟踪它的份额分别识别。",
+      "oldDomain": "投资分析",
+      "oldName": "市场指数"
+    },
+    {
+      "previous": "Observation",
+      "decision": "保留",
+      "target": [
+        "Observation",
+        "T078",
+        "T079",
+        "T080",
+        "T081"
+      ],
+      "reason": "明确来源和发布时间，保留更正前版本。内部试算没有发布日期时不伪填。",
+      "oldDomain": "投资分析",
+      "oldName": "指标观测"
+    },
+    {
+      "previous": "Exposure",
+      "decision": "保留",
+      "target": [
+        "Exposure",
+        "T082",
+        "T083",
+        "T110"
+      ],
+      "reason": "跨期追踪或被引用时冻结输入及方法。临时估计可以只查询计算。",
+      "oldDomain": "投资分析",
+      "oldName": "风险敞口"
+    },
+    {
+      "previous": "Strategy",
+      "decision": "保留",
+      "target": [
+        "Strategy",
+        "T075",
+        "T108",
+        "T109"
+      ],
+      "reason": "纯风格筛选使用分类。策略实施方法、限制或基准需要复用时建实例。",
+      "oldDomain": "投资分析",
+      "oldName": "投资策略"
+    },
+    {
+      "previous": "item01",
+      "decision": "复用现有结构",
+      "target": [
+        "Company",
+        "T086",
+        "T018"
+      ],
+      "reason": "同一机构可以多业经营。先引用登记主体，必要时设置可复用的机构业务分类，单列资质证据。若存在必须继承的专属字段或端点约束再拆子类。",
+      "oldDomain": "投资主体",
+      "oldName": "银行、券商、保险机构"
+    },
+    {
+      "previous": "item02",
+      "decision": "复用现有结构",
+      "target": [
+        "T013",
+        "T014",
+        "T034",
+        "T010",
+        "T018"
+      ],
+      "reason": "优先查管理、托管、发行等专门关系。没有专门关系时才评估通用角色和事件角色。",
+      "oldDomain": "投资主体",
+      "oldName": "管理人、托管人、发行人"
+    },
+    {
+      "previous": "item03",
+      "decision": "复用现有结构",
+      "target": [
+        "Trust",
+        "Pension",
+        "T015",
+        "T035"
+      ],
+      "reason": "只有计划名称、缴费和给付条款时先留依据。若要独立跟踪参保、缴费和给付，再讨论计划类型。",
+      "oldDomain": "投资主体",
+      "oldName": "信托计划、养老金计划"
+    },
+    {
+      "previous": "item04",
+      "decision": "复用现有结构",
+      "target": [
+        "Judgment",
+        "T018",
+        "T101"
+      ],
+      "reason": "交易风格和跨境属性可叠加。记录依据、区间和不确定性，不以称呼给主体重复建档。",
+      "oldDomain": "投资主体",
+      "oldName": "游资、国际资本"
+    },
+    {
+      "previous": "item05",
+      "decision": "复用现有结构",
+      "target": [
+        "Stage",
+        "T025",
+        "T031",
+        "T032"
+      ],
+      "reason": "行业目录使用平台分类。链名称、范围和版本随环节。以后若有整条产业链独立版本管理需求再评估。",
+      "oldDomain": "企业经营",
+      "oldName": "行业和产业链名称"
+    },
+    {
+      "previous": "item06",
+      "decision": "复用现有结构",
+      "target": [
+        "Company",
+        "T033"
+      ],
+      "reason": "复用主体和供应关系，保存交付物、期间等信息。只有匿名集中度时保留观测，不猜企业身份。",
+      "oldDomain": "企业经营",
+      "oldName": "客户和供应商"
+    },
+    {
+      "previous": "item07",
+      "decision": "复用现有结构",
+      "target": [
+        "Asset",
+        "T034",
+        "T035"
+      ],
+      "reason": "现有共用接口由投资标的承担。没有新增统一身份规则或强制约束时不再增加中间父类。",
+      "oldDomain": "投资标的",
+      "oldName": "证券及份额"
+    },
+    {
+      "previous": "item08",
+      "decision": "复用现有结构",
+      "target": [
+        "Equity",
+        "T037",
+        "T099"
+      ],
+      "reason": "股权型凭证单独建标的实例并指回原股。若需强制维护不同基础权利或存托安排，再评估专属类型。",
+      "oldDomain": "投资标的",
+      "oldName": "存托凭证"
+    },
+    {
+      "previous": "item09",
+      "decision": "复用现有结构",
+      "target": [
+        "Fund",
+        "Unit",
+        "T035",
+        "T076",
+        "T099"
+      ],
+      "reason": "基金、份额、挂牌和持仓各有自己的识别范围。投资品种按需评估多维分类。",
+      "oldDomain": "投资标的",
+      "oldName": "ETF、LOF"
+    },
+    {
+      "previous": "item10",
+      "decision": "复用现有结构",
+      "target": [
+        "Position",
+        "T059",
+        "T060"
+      ],
+      "reason": "核实原始权利，储备资格随持仓保存。没有证据时不依持有人名称推断。",
+      "oldDomain": "投资标的",
+      "oldName": "官方储备资格"
+    },
+    {
+      "previous": "item11",
+      "decision": "复用现有结构",
+      "target": [
+        "T099",
+        "T102"
+      ],
+      "reason": "沿用 T099。按柜台和挂牌期区分历史，支持同一端点对多条记录。",
+      "oldDomain": "交易市场",
+      "oldName": "挂牌记录"
+    },
+    {
+      "previous": "item12",
+      "decision": "复用现有结构",
+      "target": [
+        "Trade",
+        "T099",
+        "T102"
+      ],
+      "reason": "板块随挂牌，通道和方向随交易。均不作为资金来源或投资者身份。",
+      "oldDomain": "交易市场",
+      "oldName": "市场板块、交易通道"
+    },
+    {
+      "previous": "item13",
+      "decision": "复用现有结构",
+      "target": [
+        "T101"
+      ],
+      "reason": "沿用 T101，按业务号和分期序号区分。应付转实付更新版本。多笔成交合并付款时仅保留实际付款一次。",
+      "oldDomain": "投资活动",
+      "oldName": "现金流"
+    },
+    {
+      "previous": "item14",
+      "decision": "复用现有结构",
+      "target": [
+        "T100",
+        "T060"
+      ],
+      "reason": "沿用 T100，按凭证号和行号核对。不得用成交回报重复增加持仓。合并分录的来源不明确时待核。",
+      "oldDomain": "投资活动",
+      "oldName": "持仓变动"
+    },
+    {
+      "previous": "item15",
+      "decision": "暂缓新增",
+      "target": [
+        "Trade",
+        "T064"
+      ],
+      "reason": "已成交部分用交易明细的委托编号归组。未成交、撤单和指令状态暂不采集。T012 只记录业务委托。",
+      "oldDomain": "投资活动",
+      "oldName": "交易委托"
+    },
+    {
+      "previous": "item16",
+      "decision": "暂缓新增",
+      "target": [
+        "Trade",
+        "T100",
+        "T101"
+      ],
+      "reason": "先核验是否可用关系内的分配明细表达。确有可引用批次且需跨记录对账再单列。",
+      "oldDomain": "投资活动",
+      "oldName": "合并交收批次"
+    },
+    {
+      "previous": "item17",
+      "decision": "新增",
+      "target": [
+        "Judgment",
+        "T111",
+        "T112",
+        "T113"
+      ],
+      "reason": "独立保留各作者在当时证据下的判断、假设、反证和复核条件。T111 定位对象，T112 引用输入，T113 追溯前版。",
+      "oldDomain": "投资分析",
+      "oldName": "分析判断"
+    },
+    {
+      "previous": "item18",
+      "decision": "复用现有结构",
+      "target": [
+        "Observation",
+        "Exposure"
+      ],
+      "reason": "可复算时按需展示。需要冻结时优先用相应专用记录或附在研究稿保存输入。待出现跨业务复用需要时再评估。",
+      "oldDomain": "投资分析",
+      "oldName": "通用计算结果"
+    },
+    {
+      "previous": "item19",
+      "decision": "复用现有结构",
+      "target": [
+        "PublicBody",
+        "Institution",
+        "T086"
+      ],
+      "reason": "复用投资主体档案。央行职能和具体监管权限分别核实。",
+      "oldDomain": "监管",
+      "oldName": "监管机构"
+    },
+    {
+      "previous": "item20",
+      "decision": "复用现有结构",
+      "target": [
+        "T086"
+      ],
+      "reason": "直接查 T086 的职能、辖区、对象、门槛和例外。该关系不设置所属领域。",
+      "oldDomain": "监管",
+      "oldName": "监管授权"
+    },
+    {
+      "previous": "item21",
+      "decision": "复用现有结构",
+      "target": [
+        "T086"
+      ],
+      "reason": "版本、文号、条款、适用期限和例外随具体事实保存。需要跨版本或逐条比较采纳时才考虑独立对象。",
+      "oldDomain": "监管",
+      "oldName": "规则文件和条款"
+    },
+    {
+      "previous": "item22",
+      "decision": "暂缓新增",
+      "target": [
+        "T086"
+      ],
+      "reason": "仅证明一次资格时留依据。进入持续牌照跟踪或同一许可被多业务引用时，再按许可编号、持证人、机关和期限建档。",
+      "oldDomain": "监管",
+      "oldName": "监管许可"
+    },
+    {
+      "previous": "item23",
+      "decision": "暂缓新增",
+      "target": [
+        "T086",
+        "Judgment"
+      ],
+      "reason": "先保留原始资料。按实际授权复核监管范围，另存研究影响。立案、复议等程序需要持续追踪时再建案件类型。",
+      "oldDomain": "监管",
+      "oldName": "监管案件"
+    }
+  ],
+  "version": "1.5",
+  "historyReview": [
+    {
+      "previous": "Security",
+      "decision": "撤销抽象层",
+      "target": [
+        "Equity",
+        "DebtSecurity",
+        "Unit"
+      ],
+      "reason": "证券及份额把不同权利放进同一层，仅共用三个字段。发行关系直接指向实际品种，股类、面值和发行日分别保留。",
+      "oldDomain": "投资标的",
+      "oldName": "证券及份额"
+    },
+    {
+      "previous": "Receipt",
+      "decision": "并入股权类标的",
+      "target": [
+        "Equity",
+        "T037"
+      ],
+      "reason": "存托凭证有自己的代码和价格，应独立建档。以存托安排区分凭证和原股，按有效期记录换算比例，不生成第二份直接持仓。",
+      "oldDomain": "投资标的",
+      "oldName": "存托凭证"
+    },
+    {
+      "previous": "Unit",
+      "decision": "扩大适用范围",
+      "target": [
+        "Unit",
+        "T035"
+      ],
+      "reason": "基金份额和按份额核算的资管、信托产品都要区分费率、申赎和分配方式。同一类别的多个柜台共用一项份额标的。",
+      "oldDomain": "投资标的",
+      "oldName": "基金份额"
+    },
+    {
+      "previous": "Rule",
+      "decision": "随业务保存",
+      "target": [
+        "T086",
+        "Venue"
+      ],
+      "reason": "监管授权随监管关系保存文件名、发布方、文号和版本。市场规则随场所、挂牌或交易附原文依据。",
+      "oldDomain": "市场治理",
+      "oldName": "规则文件"
+    },
+    {
+      "previous": "Clause",
+      "decision": "随业务保存",
+      "target": [
+        "T086",
+        "T099"
+      ],
+      "reason": "条号、门槛和例外跟随实际授权或适用事实。当前不做逐条法规检索或条文沿革比对。",
+      "oldDomain": "市场治理",
+      "oldName": "规则条款"
+    },
+    {
+      "previous": "Reserve",
+      "decision": "分开处理",
+      "target": [
+        "Physical",
+        "Benefit",
+        "Position"
+      ],
+      "reason": "储备资格取决于持有人及日期。货币黄金仍是黄金，特别提款权按其他金融权益下的单独权利识别。",
+      "oldDomain": "投资标的",
+      "oldName": "官方储备权益"
+    },
+    {
+      "previous": "Pool",
+      "decision": "移至投资活动",
+      "target": [
+        "Pool",
+        "T043",
+        "T044"
+      ],
+      "reason": "一项证券可追溯到一组分期变化的偿付资产。资产池可单独核验，不能当成另一笔投资。",
+      "oldDomain": "投资标的",
+      "oldName": "资产池"
+    },
+    {
+      "previous": "Board",
+      "decision": "改为挂牌字段",
+      "target": [
+        "T099"
+      ],
+      "reason": "板块代码只在所属市场内有意义。按挂牌期间保存板块，准入要求查当时有效的场所规则。",
+      "oldDomain": "交易市场",
+      "oldName": "市场板块"
+    },
+    {
+      "previous": "Channel",
+      "decision": "改为交易字段",
+      "target": [
+        "Trade",
+        "T102"
+      ],
+      "reason": "按每笔成交记录实际通道和方向。场所查成交关系，参与账户查事件明细，资金来源另核。",
+      "oldDomain": "交易市场",
+      "oldName": "交易通道"
+    },
+    {
+      "previous": "ValueChain",
+      "decision": "改为环节字段",
+      "target": [
+        "Stage",
+        "T031"
+      ],
+      "reason": "当前只需按产业链和版本定位上下游。链名、范围和版本直接记在环节上。",
+      "oldDomain": "企业经营",
+      "oldName": "产业链"
+    },
+    {
+      "previous": "Fund",
+      "decision": "明确名称",
+      "target": [
+        "Fund",
+        "T035"
+      ],
+      "reason": "同一投资基金可有多个份额类别。基金自身有独立持仓、管理人和投资目标。",
+      "oldDomain": "投资主体",
+      "oldName": "基金"
+    },
+    {
+      "previous": "Trust",
+      "decision": "限定核算边界",
+      "target": [
+        "Trust",
+        "T015"
+      ],
+      "reason": "只对有明确财产边界的信托建档，信托公司另按机构登记。一般资管合同不能直接认定为信托。",
+      "oldDomain": "投资主体",
+      "oldName": "信托计划"
+    },
+    {
+      "previous": "Pension",
+      "decision": "改按基金建档",
+      "target": [
+        "Pension"
+      ],
+      "reason": "养老金计划规定缴费和领取条件。养老基金承载可投资资产。采用信托形式时只保留一个基金，计划列作依据。",
+      "oldDomain": "投资主体",
+      "oldName": "养老金计划"
+    },
+    {
+      "previous": "PoolVehicle",
+      "decision": "保留",
+      "target": [
+        "PoolVehicle",
+        "T021"
+      ],
+      "reason": "受托主体、授权和资产边界可独立变化。公司型载体已按公司登记时避免重复。",
+      "oldDomain": "投资主体",
+      "oldName": "专项载体"
+    },
+    {
+      "previous": "Asset",
+      "decision": "保留抽象类型",
+      "target": [
+        "Asset"
+      ],
+      "reason": "交易、持仓、挂牌和付款统一引用实际标的。抽象类型本身不能持有。",
+      "oldDomain": "投资标的",
+      "oldName": "投资标的"
+    },
+    {
+      "previous": "Money",
+      "decision": "明确名称",
+      "target": [
+        "Money",
+        "T047"
+      ],
+      "reason": "现金按币种、存款按机构和条款核对。账户是记账位置，余额是某个时点的数值。",
+      "oldDomain": "投资标的",
+      "oldName": "货币及存款"
+    },
+    {
+      "previous": "Equity",
+      "decision": "明确权利形式",
+      "target": [
+        "Equity",
+        "T034",
+        "T037"
+      ],
+      "reason": "同一公司不同股类可以独立交易。上市状态改变时不另建一份股权。",
+      "oldDomain": "投资标的",
+      "oldName": "股权"
+    },
+    {
+      "previous": "DebtSecurity",
+      "decision": "保留",
+      "target": [
+        "DebtSecurity",
+        "T038"
+      ],
+      "reason": "债务证券有独立发行批次、到期日和顺位。同一发行人多只债券不能合并。",
+      "oldDomain": "投资标的",
+      "oldName": "债务证券"
+    },
+    {
+      "previous": "Benefit",
+      "decision": "限定适用范围",
+      "target": [
+        "Benefit",
+        "T036"
+      ],
+      "reason": "只对有可核对权利文件、可独立计量的其他权益建档。单纯受益人身份由受益关系表示。",
+      "oldDomain": "投资标的",
+      "oldName": "受益权"
+    },
+    {
+      "previous": "Claim",
+      "decision": "保留",
+      "target": [
+        "Claim",
+        "T039"
+      ],
+      "reason": "贷款、应收款和回购债权按合同确认。偿付义务从责任方核对，不能重复计入债权资产。",
+      "oldDomain": "投资标的",
+      "oldName": "合同债权"
+    },
+    {
+      "previous": "Derivative",
+      "decision": "保留",
+      "target": [
+        "Derivative",
+        "T045"
+      ],
+      "reason": "同一标的可有多个到期日和行权价，须分别结算。持仓承担多空方向。",
+      "oldDomain": "投资标的",
+      "oldName": "衍生合约"
+    },
+    {
+      "previous": "Physical",
+      "decision": "保留",
+      "target": [
+        "Physical"
+      ],
+      "reason": "实物按权属和批次识别，可独立交割。持有黄金基金份额时不记直接黄金持仓。",
+      "oldDomain": "投资标的",
+      "oldName": "实物资产"
+    },
+    {
+      "previous": "Intangible",
+      "decision": "保留",
+      "target": [
+        "Intangible"
+      ],
+      "reason": "专利许可、资源使用权的地域、期限和转让条件可不同，需要独立追踪。",
+      "oldDomain": "投资标的",
+      "oldName": "无形资产"
+    },
+    {
+      "previous": "Digital",
+      "decision": "保留",
+      "target": [
+        "Digital"
+      ],
+      "reason": "可直接持有的数字资产按网络和资产标识核对。仅以代币登记的证券沿用原证券。",
+      "oldDomain": "投资标的",
+      "oldName": "数字资产"
+    },
+    {
+      "previous": "Party",
+      "decision": "保留抽象类型",
+      "target": [
+        "Party",
+        "T101"
+      ],
+      "reason": "同一收付款关系允许不同种类的付款方、收款方。具体身份由下级类型确定。",
+      "oldDomain": "投资主体",
+      "oldName": "参与方"
+    },
+    {
+      "previous": "Person",
+      "decision": "保留",
+      "target": [
+        "Person",
+        "T058"
+      ],
+      "reason": "个人可独立开户和签约，身份不随交易角色改变。",
+      "oldDomain": "投资主体",
+      "oldName": "个人"
+    },
+    {
+      "previous": "Household",
+      "decision": "有条件保留",
+      "target": [
+        "Household",
+        "T022"
+      ],
+      "reason": "仅在需要合并核算且存在可核实成员范围时建档。个人权属仍按各成员记录。",
+      "oldDomain": "投资主体",
+      "oldName": "家庭"
+    },
+    {
+      "previous": "Organization",
+      "decision": "保留抽象类型",
+      "target": [
+        "Organization",
+        "T019"
+      ],
+      "reason": "不同组织共享设立依据、存续期和隶属关系，个人和家庭不继承这些职责。",
+      "oldDomain": "投资主体",
+      "oldName": "组织"
+    },
+    {
+      "previous": "Company",
+      "decision": "保留",
+      "target": [
+        "Company",
+        "T016"
+      ],
+      "reason": "公司承担独立的签约和偿付责任，可发行证券并有股东。公司分类只绑定此类。",
+      "oldDomain": "投资主体",
+      "oldName": "公司"
+    },
+    {
+      "previous": "PublicBody",
+      "decision": "保留",
+      "target": [
+        "PublicBody",
+        "T086"
+      ],
+      "reason": "公共机构按法定身份和辖区识别，可承担发债、监管等不同责任。",
+      "oldDomain": "投资主体",
+      "oldName": "公共机构"
+    },
+    {
+      "previous": "Institution",
+      "decision": "有条件保留",
+      "target": [
+        "Institution"
+      ],
+      "reason": "独立协会、公益组织等有专属章程和签约边界。资料不明时先待核，不能当作未知主体的默认类型。",
+      "oldDomain": "投资主体",
+      "oldName": "其他机构"
+    },
+    {
+      "previous": "OrgUnit",
+      "decision": "有条件保留",
+      "target": [
+        "OrgUnit",
+        "T019"
+      ],
+      "reason": "分支机构只有独立编号、授权或被多笔业务直接引用时才单独追踪。",
+      "oldDomain": "投资主体",
+      "oldName": "分支部门"
+    },
+    {
+      "previous": "Group",
+      "decision": "保留",
+      "target": [
+        "Group",
+        "T020"
+      ],
+      "reason": "跨公司合并范围随期间变化。实际签约法人和集团披露主体须分开。",
+      "oldDomain": "投资主体",
+      "oldName": "企业集团"
+    },
+    {
+      "previous": "Vehicle",
+      "decision": "保留抽象类型",
+      "target": [
+        "Vehicle",
+        "T013"
+      ],
+      "reason": "管理、托管、受益职责都需要指向有独立财产边界的载体。",
+      "oldDomain": "投资主体",
+      "oldName": "投资载体"
+    },
+    {
+      "previous": "Site",
+      "decision": "有条件保留",
+      "target": [
+        "Site",
+        "T023"
+      ],
+      "reason": "可独立核实的工厂或网点可被多项业务引用。只有一个地址时直接使用组织所在地。",
+      "oldDomain": "企业经营",
+      "oldName": "经营场所"
+    },
+    {
+      "previous": "Segment",
+      "decision": "保留",
+      "target": [
+        "Segment",
+        "T026"
+      ],
+      "reason": "同一分部可覆盖多项业务，一个业务也可分摊给多个分部。分部收入按报告期查询。",
+      "oldDomain": "企业经营",
+      "oldName": "报告分部"
+    },
+    {
+      "previous": "Activity",
+      "decision": "保留",
+      "target": [
+        "Activity",
+        "T027"
+      ],
+      "reason": "经营活动能对应多种投入、产品、场所和监管范围，行业代码无法回答实际生产什么。",
+      "oldDomain": "企业经营",
+      "oldName": "业务活动"
+    },
+    {
+      "previous": "Offering",
+      "decision": "保留",
+      "target": [
+        "Offering",
+        "T028"
+      ],
+      "reason": "一种产品可以同时是上游产出和下游投入，还可被供应关系直接引用。",
+      "oldDomain": "企业经营",
+      "oldName": "产品或服务"
+    },
+    {
+      "previous": "Stage",
+      "decision": "保留",
+      "target": [
+        "Stage",
+        "T031"
+      ],
+      "reason": "产业环节能被不同企业的业务共同引用，并且有可核查的前后工序。",
+      "oldDomain": "企业经营",
+      "oldName": "产业环节"
+    },
+    {
+      "previous": "Venue",
+      "decision": "保留",
+      "target": [
+        "Venue",
+        "T099"
+      ],
+      "reason": "场所能独立发生挂牌、成交和监管关系。运营主体变更不改变既有挂牌历史。",
+      "oldDomain": "交易市场",
+      "oldName": "交易场所"
+    },
+    {
+      "previous": "System",
+      "decision": "保留",
+      "target": [
+        "System",
+        "T057"
+      ],
+      "reason": "同一系统可完成多笔交易的交收，也可被现金流直接引用。交易场所不能替代结算系统。",
+      "oldDomain": "交易市场",
+      "oldName": "市场系统"
+    },
+    {
+      "previous": "Account",
+      "decision": "保留",
+      "target": [
+        "Account",
+        "T100"
+      ],
+      "reason": "账户可同时被付款、授权和记账分录引用，是复核资金流的必要依据。",
+      "oldDomain": "投资活动",
+      "oldName": "账户"
+    },
+    {
+      "previous": "Portfolio",
+      "decision": "保留",
+      "target": [
+        "Portfolio",
+        "T062"
+      ],
+      "reason": "可跨账户组合持仓并按权重分摊，还需单独核对业绩基准。",
+      "oldDomain": "投资活动",
+      "oldName": "投资组合"
+    },
+    {
+      "previous": "Position",
+      "decision": "保留快照",
+      "target": [
+        "Position",
+        "T060"
+      ],
+      "reason": "余额按持有人、账户、方向、批次和日期组合识别，还被投资组合和风险测算直接引用。",
+      "oldDomain": "投资活动",
+      "oldName": "投资持仓"
+    },
+    {
+      "previous": "Obligation",
+      "decision": "保留",
+      "target": [
+        "Obligation",
+        "T041",
+        "T101"
+      ],
+      "reason": "同一义务可有担保、抵押及多期付款。单笔支付无法代表未偿余额。",
+      "oldDomain": "投资活动",
+      "oldName": "偿付义务"
+    },
+    {
+      "previous": "Event",
+      "decision": "保留抽象类型",
+      "target": [
+        "Event",
+        "T100",
+        "T101"
+      ],
+      "reason": "同一事件可触发多条持仓分录和现金流，提供核对同一笔业务的共同依据。",
+      "oldDomain": "投资活动",
+      "oldName": "投资事件"
+    },
+    {
+      "previous": "Trade",
+      "decision": "保留",
+      "target": [
+        "Trade",
+        "T064"
+      ],
+      "reason": "一笔交易有独立成交号，可拆分多笔付款及分录，交易日和实际交收日可不同。",
+      "oldDomain": "投资活动",
+      "oldName": "交易"
+    },
+    {
+      "previous": "Financing",
+      "decision": "保留",
+      "target": [
+        "Financing",
+        "T065"
+      ],
+      "reason": "同一批融资可关联多项标的和多次到账。募集金额与已到账金额须分别查证。",
+      "oldDomain": "投资活动",
+      "oldName": "融资事件"
+    },
+    {
+      "previous": "Action",
+      "decision": "保留",
+      "target": [
+        "Action",
+        "T107"
+      ],
+      "reason": "一项分红或拆股可涉及多名持有人。登记日、生效日和支付日须区别。",
+      "oldDomain": "投资活动",
+      "oldName": "权益变动事件"
+    },
+    {
+      "previous": "Strategy",
+      "decision": "有条件保留",
+      "target": [
+        "Strategy",
+        "T075"
+      ],
+      "reason": "只有被组合或载体复用且有版本和跟踪基准的策略才建档。单一风格称呼留作研究描述。",
+      "oldDomain": "投资分析",
+      "oldName": "投资策略"
+    },
+    {
+      "previous": "Metric",
+      "decision": "保留",
+      "target": [
+        "Metric",
+        "T078"
+      ],
+      "reason": "同一指标定义可跨期复用，并被合约挂钩或组合引用。",
+      "oldDomain": "投资分析",
+      "oldName": "指标"
+    },
+    {
+      "previous": "Index",
+      "decision": "保留",
+      "target": [
+        "Index",
+        "T077"
+      ],
+      "reason": "指数有独立编制规则、收益口径和成分历史。跟踪同一指数的基金仍各自持仓。",
+      "oldDomain": "投资分析",
+      "oldName": "市场指数"
+    },
+    {
+      "previous": "Observation",
+      "decision": "保留记录",
+      "target": [
+        "Observation",
+        "T081"
+      ],
+      "reason": "同一指标可多次发布并修订，必须能回查当时可知值和原披露。",
+      "oldDomain": "投资分析",
+      "oldName": "指标观测"
+    },
+    {
+      "previous": "Exposure",
+      "decision": "保留记录",
+      "target": [
+        "Exposure",
+        "T083"
+      ],
+      "reason": "同一组合可对多个来源按不同方法测算风险。直接值、穿透值与估计值需要分别核对。",
+      "oldDomain": "投资分析",
+      "oldName": "风险敞口"
+    }
+  ],
+  "releaseChanges": [
+    {
+      "id": "Asset",
+      "change": "调整",
+      "name": "投资标的",
+      "definition": "持仓可以直接指向的资产、金融权利或合约。"
+    },
+    {
+      "id": "Obligation",
+      "change": "调整",
+      "name": "偿付义务",
+      "definition": "一个责任组合按同一权利依据、期次、交付项目和币种或资产单位承担的一项到期责任。按债权范围核对部分履行及逾期。"
+    },
+    {
+      "id": "Event",
+      "change": "调整",
+      "name": "投资事项",
+      "definition": "可被核算凭证、履约责任或后续研究单独引用的业务记录的抽象父类。保留旧技术编号。公告、到账等一次发生沿用业务键，不为状态变化另建类型。"
+    },
+    {
+      "id": "Trade",
+      "change": "调整",
+      "name": "成交明细",
+      "definition": "同一市场或协议下已确认的一笔单工具成交。双方视角共用成交键。委托、申赎确认和交收单独核对。"
+    },
+    {
+      "id": "Financing",
+      "change": "调整",
+      "name": "融资批次",
+      "definition": "同一责任组合的一次资金募集、发行或提款。与老股转让分开。融资人和标的必须明确，筹资意向留在融资安排。"
+    },
+    {
+      "id": "Action",
+      "change": "调整",
+      "name": "权益方案",
+      "definition": "有责任方、权利范围和实施条款的一版分派、拆并股、转股或赎回安排。违约按具体义务跟踪。"
+    },
+    {
+      "id": "FinancingPlan",
+      "change": "新增",
+      "name": "融资安排",
+      "definition": "一份可被多次发行、提款或催缴引用的协议、额度或募集方案。仅有一笔已确认融资且不需单独跟踪安排时可省略。"
+    },
+    {
+      "id": "Subscription",
+      "change": "新增",
+      "name": "申赎确认",
+      "definition": "登记机构确认的一笔申购或赎回。连接份额、申赎人、组合证券和现金差额。存量份额交易归成交明细。"
+    },
+    {
+      "id": "Settlement",
+      "change": "新增",
+      "name": "交收批次",
+      "definition": "同一交付凭据下可独立核对的合并交收、部分交付或直接划转。单笔简单支付可直接使用收付记录。"
+    },
+    {
+      "id": "Project",
+      "change": "新增",
+      "name": "投资项目",
+      "definition": "能独立跟踪建设、资金用途、运营和许可的项目。项目公司归投资主体，持有的股份或物权归投资标的。"
+    },
+    {
+      "id": "Valuation",
+      "change": "新增",
+      "name": "估值测算",
+      "definition": "一组确定对象、估值日、方法、假设和输入版本的可复算结果。每种情景分别保留。"
+    },
+    {
+      "id": "Measure",
+      "change": "新增",
+      "name": "监管措施版本",
+      "definition": "一项影响资格、成本或可投资范围的标准、规则或本地实施措施的特定版本。保留发布主体、适用条件和效力时间。"
+    },
+    {
+      "id": "Decision",
+      "change": "新增",
+      "name": "监管决定",
+      "definition": "对确定主体、项目或产品作出的许可、豁免、处罚或撤销决定。保留适用依据和结果。"
+    },
+    {
+      "id": "T010",
+      "change": "调整",
+      "name": "担任角色",
+      "definition": "限定实际业务对象和职责范围。专门关系优先，参与事项用 T018。"
+    },
+    {
+      "id": "T013",
+      "change": "调整",
+      "name": "管理",
+      "definition": "按受托权限管理。公司目标仅限已核实的公司制投资产品。"
+    },
+    {
+      "id": "T014",
+      "change": "调整",
+      "name": "托管",
+      "definition": "按托管协议明确范围。公司目标限公司制产品财产，不推定一般公司的全部资产。"
+    },
+    {
+      "id": "T018",
+      "change": "调整",
+      "name": "参与事项",
+      "definition": "记录出资人、承销商、代理人、经纪人等其他身份。融资人、主要交易方、分派责任人及申赎人走专门关系。"
+    },
+    {
+      "id": "T034",
+      "change": "调整",
+      "name": "发行",
+      "definition": "发行主体指向实际发行的股票、存托凭证、债务证券或份额。按发行批次单独核实。"
+    },
+    {
+      "id": "T038",
+      "change": "调整",
+      "name": "承担义务",
+      "definition": "支付方和担保方分别识别。"
+    },
+    {
+      "id": "T039",
+      "change": "调整",
+      "name": "权利依据",
+      "definition": "每项义务恰有一个原始依据。优先引用合同债权、债券等工具，缺独立工具时可引用方案或成交。另有触发事项走 T120。"
+    },
+    {
+      "id": "T040",
+      "change": "调整",
+      "name": "享有债权",
+      "definition": "不以经纪人或托管人代替债权人。"
+    },
+    {
+      "id": "T045",
+      "change": "调整",
+      "name": "挂钩",
+      "definition": "只表达合约挂钩，不产生直接持仓。"
+    },
+    {
+      "id": "T065",
+      "change": "调整",
+      "name": "融资工具",
+      "definition": "已确认批次至少对应一项新发工具或合同债权。存量转让使用成交明细。"
+    },
+    {
+      "id": "T066",
+      "change": "调整",
+      "name": "关联事项",
+      "definition": "只记更正、替代、撤销或同一组合等，指向原事项。不替代专门的执行关系。"
+    },
+    {
+      "id": "T079",
+      "change": "调整",
+      "name": "观察对象",
+      "definition": "观察具体对象。与行业、地区三选一，统计覆盖地区可另填。"
+    },
+    {
+      "id": "T086",
+      "change": "调整",
+      "name": "监管",
+      "definition": "机关的职权范围，不据此推定某个对象已经获批。"
+    },
+    {
+      "id": "T100",
+      "change": "调整",
+      "name": "增减持仓",
+      "definition": "某账户因一次投资事项对一项标的登记的一行数量变动。"
+    },
+    {
+      "id": "T101",
+      "change": "调整",
+      "name": "支付给",
+      "definition": "一笔单币种支付或同笔支付的一个期次，付款方指向收款方。实付才计入实际现金。"
+    },
+    {
+      "id": "T107",
+      "change": "调整",
+      "name": "适用标的",
+      "definition": "按受影响的存量权利、旧工具、取得工具或分配基准分别记录。"
+    },
+    {
+      "id": "T111",
+      "change": "调整",
+      "name": "判断对象",
+      "definition": "结论的首要研究对象。"
+    },
+    {
+      "id": "T112",
+      "change": "调整",
+      "name": "引用数据",
+      "definition": "保留当时可获得的观测、风险测算或估值运行。"
+    },
+    {
+      "id": "T114",
+      "change": "新增",
+      "name": "成交当事人",
+      "definition": "每一成交至少有一名可核实当事人。买方、卖方按方向分行，公开匿名行情只入观测。"
+    },
+    {
+      "id": "T115",
+      "change": "新增",
+      "name": "融资人",
+      "definition": "承担本批筹资责任的一方或多方。受托代收、审计、承销均不构成该责任。"
+    },
+    {
+      "id": "T116",
+      "change": "新增",
+      "name": "资金使用方",
+      "definition": "仅当有用途约定或实际用款证据时登记。约定与实际分开。"
+    },
+    {
+      "id": "T117",
+      "change": "新增",
+      "name": "所属融资安排",
+      "definition": "一批提款或发行对应一个可独立维护的安排。跨协议时按责任范围拆批。"
+    },
+    {
+      "id": "T118",
+      "change": "新增",
+      "name": "实施责任方",
+      "definition": "承担分红、换股、赎回等方案义务的主体。代付行另记经办身份。"
+    },
+    {
+      "id": "T119",
+      "change": "新增",
+      "name": "享有方案权益",
+      "definition": "以登记账户、权利类别和行权单号区分应享及实际选择。未取得持有人名单时不生成明细。"
+    },
+    {
+      "id": "T120",
+      "change": "新增",
+      "name": "触发事项",
+      "definition": "T039 以工具为依据时，可同时指明使本期义务成立的发行、分配或成交。禁止重复引用同一依据。"
+    },
+    {
+      "id": "T121",
+      "change": "新增",
+      "name": "分摊款项",
+      "definition": "沿付款方到收款方，匹配一笔实际支付的业务号与期次。只分配用途，不增加一笔现金。"
+    },
+    {
+      "id": "T122",
+      "change": "新增",
+      "name": "申赎人",
+      "definition": "按登记确认单定位申赎主体。受托代理另记。"
+    },
+    {
+      "id": "T123",
+      "change": "新增",
+      "name": "申赎份额",
+      "definition": "每次确认只涉及一个发行份额类别。"
+    },
+    {
+      "id": "T124",
+      "change": "新增",
+      "name": "申赎篮子",
+      "definition": "按交付方向及行号登记实物篮子。现金替代按实际收付款核对。"
+    },
+    {
+      "id": "T125",
+      "change": "新增",
+      "name": "交收明细",
+      "definition": "每条分配指向具体成交、申赎、权益、融资或义务。可双向多笔匹配。纯账户划转无需虚构成交。"
+    },
+    {
+      "id": "T126",
+      "change": "新增",
+      "name": "交收账户",
+      "definition": "注明转出、转入或中间账户。内部划拨按两端核对，不形成投资收益。"
+    },
+    {
+      "id": "T127",
+      "change": "新增",
+      "name": "办理系统",
+      "definition": "记录负责该批最终交付的系统。单笔成交的交收结果保留 T057。"
+    },
+    {
+      "id": "T128",
+      "change": "新增",
+      "name": "融资安排责任方",
+      "definition": "依协议承担筹资或提款责任。每次实际融资再核对 T115。"
+    },
+    {
+      "id": "T129",
+      "change": "新增",
+      "name": "承诺出资",
+      "definition": "按承诺合同和分期编号保存承诺上限，催缴沿义务、到账沿收付款核对。"
+    },
+    {
+      "id": "T130",
+      "change": "新增",
+      "name": "运营项目",
+      "definition": "按运营授权登记，运营不转移资产权属。"
+    },
+    {
+      "id": "T131",
+      "change": "新增",
+      "name": "项目使用资产",
+      "definition": "分别记录使用、租赁、特许经营或投资对象。所有人根据权属资料核实。"
+    },
+    {
+      "id": "T132",
+      "change": "新增",
+      "name": "资金投向项目",
+      "definition": "按承诺和实际投入分行，有金额时写明币种。"
+    },
+    {
+      "id": "T133",
+      "change": "新增",
+      "name": "公司制产品跟踪",
+      "definition": "仅公司制基金本身确为唯一产品主体时使用。无独立基金重复实例。"
+    },
+    {
+      "id": "T134",
+      "change": "新增",
+      "name": "份额专属基准",
+      "definition": "只在份额类别的对冲、币种或基准版本与产品层不同时使用。"
+    },
+    {
+      "id": "T135",
+      "change": "新增",
+      "name": "公司制产品采用策略",
+      "definition": "仅对核实具有公司制产品身份的主体开放。"
+    },
+    {
+      "id": "T136",
+      "change": "新增",
+      "name": "估值对象",
+      "definition": "每次测算对应一个明确的研究口径。"
+    },
+    {
+      "id": "T137",
+      "change": "新增",
+      "name": "采用观测",
+      "definition": "沿输入角色引用具体版本，检查可知时间和量纲。"
+    },
+    {
+      "id": "T138",
+      "change": "新增",
+      "name": "发布机关",
+      "definition": "联合发布可有多家，发布不等于执行授权。"
+    },
+    {
+      "id": "T139",
+      "change": "新增",
+      "name": "采纳依据",
+      "definition": "当地实施版本指向被采纳标准，保留适用部分和例外。"
+    },
+    {
+      "id": "T140",
+      "change": "新增",
+      "name": "适用对象",
+      "definition": "有明确适用依据才连实际对象。普遍条件保留在措施版本中。"
+    },
+    {
+      "id": "T141",
+      "change": "新增",
+      "name": "决定机关",
+      "definition": "作出具体决定的机关。"
+    },
+    {
+      "id": "T142",
+      "change": "新增",
+      "name": "决定涉及对象",
+      "definition": "区分被许可或受处罚主体、适用项目和具体业务。"
+    },
+    {
+      "id": "T143",
+      "change": "新增",
+      "name": "决定依据",
+      "definition": "指向决定时采用的版本。依据尚不完整时不推定合法性。"
+    },
+    {
+      "id": "T144",
+      "change": "新增",
+      "name": "衍生合约当事人",
+      "definition": "明确合同一方、清算后对手和义务方向。合约模板不虚构交易对手。"
+    },
+    {
+      "id": "T145",
+      "change": "新增",
+      "name": "交付标的",
+      "definition": "非现金履约时指定实际交付资产，允许与原始债务工具不同。"
+    },
+    {
+      "id": "T146",
+      "change": "新增",
+      "name": "出资约定",
+      "definition": "实缴催收或提款偿还可直接回查协议。按责任方和承诺编号定位原承诺。"
+    },
+    {
+      "id": "T147",
+      "change": "新增",
+      "name": "项目权利人",
+      "definition": "按项目文件核实投资权益、特许经营权或产权范围，不由运营关系推导。"
+    }
+  ],
+  "historyNote": "objectReview、implementation、guideReview、historyReview 和 boundaryChecks 为先前版本的历史评审。现行定义以 v1.5 平台模型包为准。",
+  "roleBindings": [
+    {
+      "code": "R01",
+      "term": "出资方",
+      "group": "投资权益",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R02",
+      "term": "投资委托人",
+      "group": "投资权益",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R03",
+      "term": "投资者",
+      "group": "投资权益",
+      "via": "T059",
+      "target": [
+        "Position"
+      ],
+      "note": "须确认经济权益，名义持有不直接认定。"
+    },
+    {
+      "code": "R04",
+      "term": "登记持有人",
+      "group": "投资权益",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "登记持有须有登记证据，不能推断受益人。"
+    },
+    {
+      "code": "R05",
+      "term": "受益人",
+      "group": "投资权益",
+      "via": "T015",
+      "target": [
+        "Vehicle"
+      ],
+      "note": "先查专门关系，不再重复写入角色关系。"
+    },
+    {
+      "code": "R06",
+      "term": "有限合伙人（LP）",
+      "group": "投资权益",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R07",
+      "term": "普通合伙人（GP）",
+      "group": "投资权益",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R08",
+      "term": "控制人",
+      "group": "投资权益",
+      "via": "T017",
+      "target": [
+        "Party"
+      ],
+      "note": "先查专门关系，不再重复写入角色关系。"
+    },
+    {
+      "code": "R09",
+      "term": "发行人",
+      "group": "融资",
+      "via": "T034",
+      "target": [
+        "Equity",
+        "DebtSecurity",
+        "Unit"
+      ],
+      "note": "先查专门关系，不再重复写入角色关系。"
+    },
+    {
+      "code": "R10",
+      "term": "债务人",
+      "group": "融资",
+      "via": "T038",
+      "target": [
+        "Obligation"
+      ],
+      "note": "先查专门关系，不再重复写入角色关系。"
+    },
+    {
+      "code": "R11",
+      "term": "债权人",
+      "group": "融资",
+      "via": "T040",
+      "target": [
+        "Obligation"
+      ],
+      "note": "先查专门关系，不再重复写入角色关系。"
+    },
+    {
+      "code": "R12",
+      "term": "发起人或原始权益人",
+      "group": "融资",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R13",
+      "term": "增信方",
+      "group": "融资",
+      "via": "T041",
+      "target": [
+        "Obligation"
+      ],
+      "note": "担保查 T041，其他增信方式用 T010 注明范围。"
+    },
+    {
+      "code": "R14",
+      "term": "承销商",
+      "group": "融资",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R15",
+      "term": "投资管理人",
+      "group": "资产管理",
+      "via": "T013",
+      "target": [
+        "Vehicle",
+        "Portfolio"
+      ],
+      "note": "先查专门关系，不再重复写入角色关系。"
+    },
+    {
+      "code": "R16",
+      "term": "投资顾问",
+      "group": "资产管理",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R17",
+      "term": "受托人",
+      "group": "资产管理",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R18",
+      "term": "托管人",
+      "group": "资产管理",
+      "via": "T014",
+      "target": [
+        "Account",
+        "Portfolio",
+        "Asset",
+        "Vehicle"
+      ],
+      "note": "先查专门关系，不再重复写入角色关系。"
+    },
+    {
+      "code": "R19",
+      "term": "基金行政服务机构",
+      "group": "资产管理",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R20",
+      "term": "登记过户代理人",
+      "group": "资产管理",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R21",
+      "term": "资产服务人",
+      "group": "资产管理",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R22",
+      "term": "买方",
+      "group": "市场交易",
+      "via": "T114",
+      "target": [
+        "Party"
+      ],
+      "note": "成交明细指向当事人，按成交方向识别买卖双方。"
+    },
+    {
+      "code": "R23",
+      "term": "卖方",
+      "group": "市场交易",
+      "via": "T114",
+      "target": [
+        "Party"
+      ],
+      "note": "成交明细指向当事人，按成交方向识别买卖双方。"
+    },
+    {
+      "code": "R24",
+      "term": "经纪人",
+      "group": "市场交易",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R25",
+      "term": "自营交易商",
+      "group": "市场交易",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R26",
+      "term": "做市商",
+      "group": "市场交易",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R27",
+      "term": "产品销售机构",
+      "group": "市场交易",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R28",
+      "term": "授权参与商（AP）",
+      "group": "市场交易",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R29",
+      "term": "交易对手",
+      "group": "市场交易",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R30",
+      "term": "套期保值者",
+      "group": "市场交易",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R31",
+      "term": "交易场所运营者",
+      "group": "市场基础设施",
+      "via": "T052",
+      "target": [
+        "Venue",
+        "System"
+      ],
+      "note": "须确认业务范围为交易场所。"
+    },
+    {
+      "code": "R32",
+      "term": "中央对手方（CCP）",
+      "group": "市场基础设施",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R33",
+      "term": "清算会员",
+      "group": "市场基础设施",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    },
+    {
+      "code": "R34",
+      "term": "中央证券存管机构（CSD）",
+      "group": "市场基础设施",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "存管与托管各自核实。"
+    },
+    {
+      "code": "R35",
+      "term": "证券结算系统运营机构",
+      "group": "市场基础设施",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "运营记录查 T052，须限定为结算系统。"
+    },
+    {
+      "code": "R36",
+      "term": "支付系统运营机构",
+      "group": "市场基础设施",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "运营记录查 T052，须限定为支付系统。"
+    },
+    {
+      "code": "R37",
+      "term": "交易报告库运营机构",
+      "group": "市场基础设施",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "运营记录查 T052，须限定为报告系统。"
+    },
+    {
+      "code": "R38",
+      "term": "基准管理人",
+      "group": "专业服务",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R39",
+      "term": "信用评级机构",
+      "group": "专业服务",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R40",
+      "term": "审计人",
+      "group": "专业服务",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R41",
+      "term": "资产评估人",
+      "group": "专业服务",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R42",
+      "term": "法律顾问",
+      "group": "专业服务",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "按所涉对象、职责范围及有效期确认。"
+    },
+    {
+      "code": "R43",
+      "term": "信息提供方",
+      "group": "专业服务",
+      "via": "T010",
+      "target": [
+        "Party",
+        "Asset",
+        "Pool",
+        "Venue",
+        "System",
+        "Account",
+        "Portfolio",
+        "Obligation",
+        "Activity",
+        "Offering",
+        "Metric",
+        "Observation",
+        "Strategy"
+      ],
+      "note": "提供信息与正式发布资料的身份分别核实。"
+    },
+    {
+      "code": "R44",
+      "term": "实物交割服务机构",
+      "group": "专业服务",
+      "via": "T018",
+      "target": [
+        "Event"
+      ],
+      "note": "按辅助角色码限定。融资人、实施责任方及申赎人分别走 T115、T118、T122。"
+    }
+  ],
+  "relationCrosswalk": [
+    {
+      "code": "E01",
+      "term": "承担",
+      "targetRelations": [
+        "T010",
+        "T018",
+        "T115",
+        "T118"
+      ],
+      "check": "所涉对象、期间、依据、适用地区",
+      "location": "T010 担任角色、T018 参与事项、T115 融资人、T118 实施责任方"
+    },
+    {
+      "code": "E02",
+      "term": "设立或发起",
+      "targetRelations": [
+        "T011"
+      ],
+      "check": "设立文件、日期、身份"
+    },
+    {
+      "code": "E03",
+      "term": "委托管理",
+      "targetRelations": [
+        "T012"
+      ],
+      "check": "委托范围、账户、权限和期限"
+    },
+    {
+      "code": "E04",
+      "term": "管理",
+      "targetRelations": [
+        "T013"
+      ],
+      "check": "授权文件、起止日期",
+      "location": "T013 管理"
+    },
+    {
+      "code": "E05",
+      "term": "托管",
+      "targetRelations": [
+        "T014"
+      ],
+      "check": "协议范围、受托身份"
+    },
+    {
+      "code": "E06",
+      "term": "享有受益权",
+      "targetRelations": [
+        "T015"
+      ],
+      "check": "权利类别、份额及条件"
+    },
+    {
+      "code": "E07",
+      "term": "发行",
+      "targetRelations": [
+        "T034"
+      ],
+      "check": "发行批次、适用法、发行日"
+    },
+    {
+      "code": "E08",
+      "term": "属于",
+      "targetRelations": [
+        "T035",
+        "T036"
+      ],
+      "check": "份额类别、费用、币种"
+    },
+    {
+      "code": "E09",
+      "term": "持有",
+      "targetRelations": [
+        "T059",
+        "T061",
+        "T062"
+      ],
+      "check": "账户、持仓时间、权利归属"
+    },
+    {
+      "code": "E10",
+      "term": "对应",
+      "targetRelations": [
+        "T060"
+      ],
+      "check": "数量、方向、单位、成本、市值"
+    },
+    {
+      "code": "E11",
+      "term": "承担偿付义务",
+      "targetRelations": [
+        "T038",
+        "T039",
+        "T120",
+        "T145"
+      ],
+      "check": "顺位、币种、金额、到期日",
+      "location": "T038 承担义务、T039 权利依据、T120 触发事项、T145 交付标的"
+    },
+    {
+      "code": "E12",
+      "term": "提供担保",
+      "targetRelations": [
+        "T041"
+      ],
+      "check": "担保范围、期限及上限"
+    },
+    {
+      "code": "E13",
+      "term": "作为担保品",
+      "targetRelations": [
+        "T042"
+      ],
+      "check": "估值、折扣率、担保方式"
+    },
+    {
+      "code": "E14",
+      "term": "以资产池为偿付来源",
+      "targetRelations": [
+        "T043",
+        "T044",
+        "T105"
+      ],
+      "check": "证券分层、现金流分配顺序、基准日"
+    },
+    {
+      "code": "E15",
+      "term": "跟踪",
+      "targetRelations": [
+        "T076",
+        "T084",
+        "T109",
+        "T133",
+        "T134"
+      ],
+      "check": "目标、复制方法、版本",
+      "location": "T076 跟踪、T084 比较基准、T109 跟踪、T133 公司制产品跟踪、T134 份额专属基准"
+    },
+    {
+      "code": "E16",
+      "term": "挂钩",
+      "targetRelations": [
+        "T045"
+      ],
+      "check": "计算方式、观测期、结算方式"
+    },
+    {
+      "code": "E17",
+      "term": "包含",
+      "targetRelations": [
+        "T077"
+      ],
+      "check": "权重、成分生效日、版本"
+    },
+    {
+      "code": "E18",
+      "term": "挂牌于",
+      "targetRelations": [
+        "T099",
+        "T102"
+      ],
+      "check": "交易代码、币种、挂牌起止日期",
+      "location": "挂牌区间和柜台查 T099。场内成交以 T102 核对挂牌键。"
+    },
+    {
+      "code": "E19",
+      "term": "运营",
+      "targetRelations": [
+        "T052"
+      ],
+      "check": "业务许可、服务范围"
+    },
+    {
+      "code": "E20",
+      "term": "参与",
+      "targetRelations": [
+        "T018",
+        "T114",
+        "T115",
+        "T118",
+        "T122"
+      ],
+      "check": "角色、账户、时间、数量",
+      "location": "T018 参与事项、T114 成交当事人、T115 融资人、T118 实施责任方、T122 申赎人"
+    },
+    {
+      "code": "E21",
+      "term": "改变",
+      "targetRelations": [
+        "T100",
+        "T101",
+        "T107",
+        "T119"
+      ],
+      "check": "数量变化、币种、记账日",
+      "location": "T100 增减持仓、T101 支付给、T107 适用标的、T119 享有方案权益"
+    },
+    {
+      "code": "E22",
+      "term": "清算",
+      "targetRelations": [
+        "T056"
+      ],
+      "check": "清算规则、账户、会员、时点"
+    },
+    {
+      "code": "E23",
+      "term": "结算",
+      "targetRelations": [
+        "T057",
+        "T101",
+        "T125",
+        "T126",
+        "T127"
+      ],
+      "check": "交收日、结算最终性、交付对象",
+      "location": "T057 交收、T101 支付给、T125 交收明细、T126 交收账户、T127 办理系统"
+    },
+    {
+      "code": "E24",
+      "term": "控制",
+      "targetRelations": [
+        "T017"
+      ],
+      "check": "控制依据、投票权比例、期间"
+    },
+    {
+      "code": "E25",
+      "term": "监管",
+      "targetRelations": [
+        "T086"
+      ],
+      "check": "监管权限、管辖地区、法律依据、有效期",
+      "location": "组织的机构职责保存履职范围，具体监管对象和权限见 T086。"
+    },
+    {
+      "code": "E26",
+      "term": "发布",
+      "targetRelations": [
+        "T138"
+      ],
+      "check": "文件层级、发布日期、生效日",
+      "location": "T138 发布机关"
+    },
+    {
+      "code": "E27",
+      "term": "采纳或落实",
+      "targetRelations": [
+        "T139"
+      ],
+      "check": "对应条款、例外情形、生效日",
+      "location": "T139 采纳依据"
+    },
+    {
+      "code": "E28",
+      "term": "适用于",
+      "targetRelations": [
+        "T140"
+      ],
+      "check": "适用地区、对象、门槛、例外情形、版本",
+      "location": "T140 适用对象"
+    },
+    {
+      "code": "E29",
+      "term": "公布",
+      "targetRelations": [
+        "T078",
+        "T079",
+        "T080",
+        "T081"
+      ],
+      "check": "统计期、发布时间、修订号"
+    },
+    {
+      "code": "E30",
+      "term": "佐证",
+      "targetRelations": [],
+      "check": "原文位置、采集时点、来源版本",
+      "metadata": "$record.evidence",
+      "location": "当前记录直接保留资料版本、时间和原文位置。"
+    },
+    {
+      "code": "E31",
+      "term": "隶属于或构成",
+      "targetRelations": [
+        "T019",
+        "T020"
+      ],
+      "check": "组织关系类型、期间"
+    },
+    {
+      "code": "E32",
+      "term": "代表",
+      "targetRelations": [
+        "T037"
+      ],
+      "check": "换算比例、存托安排、有效期"
+    },
+    {
+      "code": "E33",
+      "term": "产生",
+      "targetRelations": [
+        "T101",
+        "T121"
+      ],
+      "check": "付款人、收款人、金额、日期、状态",
+      "location": "T101 支付给、T121 分摊款项"
+    },
+    {
+      "code": "E34",
+      "term": "具有风险敞口",
+      "targetRelations": [
+        "T082",
+        "T083",
+        "T110"
+      ],
+      "check": "计算方法、权重、时点、币种、依据",
+      "location": "持仓和组合分别使用 T082、T110，每项结果合计只有一个来源范围。"
+    },
+    {
+      "code": "E35",
+      "term": "涉及",
+      "targetRelations": [
+        "T064",
+        "T065",
+        "T066",
+        "T107",
+        "T123",
+        "T124"
+      ],
+      "check": "事项类别、相关条款、生效时间",
+      "location": "T064 交易标的、T065 融资工具、T066 关联事项、T107 适用标的、T123 申赎份额、T124 申赎篮子"
+    },
+    {
+      "code": "E36",
+      "term": "使用",
+      "targetRelations": [
+        "T058",
+        "T098"
+      ],
+      "check": "持有人、授权人、用途、有效期"
+    },
+    {
+      "code": "E37",
+      "term": "具有资金特征",
+      "targetRelations": [],
+      "check": "分类依据、观察时间、来源、是否已核实",
+      "location": "按资金来源、行为证据和观察期研究，实际通道查交易字段。",
+      "analysisRefs": [
+        "L074",
+        "L075",
+        "L076",
+        "L077",
+        "L078",
+        "L079",
+        "L080",
+        "L081",
+        "L082",
+        "L083",
+        "L084",
+        "L085",
+        "L086",
+        "L087",
+        "L088",
+        "L089",
+        "L090",
+        "L091",
+        "L092"
+      ]
+    },
+    {
+      "code": "E38",
+      "term": "通过",
+      "targetRelations": [
+        "T102",
+        "T018"
+      ],
+      "check": "方向、目标市场、交易日、账户",
+      "location": "查交易通道及方向。成交场所用 T102，实际账户用 T018。"
+    }
+  ]
+}

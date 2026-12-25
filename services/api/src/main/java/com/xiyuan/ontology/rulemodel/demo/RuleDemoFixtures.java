@@ -66,7 +66,7 @@ public final class RuleDemoFixtures {
 		ObjectNode values = object(); for (JsonNode attribute : model.path("attributes")) {
 			if (!attribute.path("required").asBoolean(false) && !attribute.path("id").equals(field.path("id"))) continue;
 			String id = attribute.path("id").asText(""); String type = attribute.path("dataType").asText("");
-			if (type.equals("Enumeration") && !attribute.path("allowedValues").isEmpty()) values.set(id, attribute.path("allowedValues").get(0).path("code").deepCopy());
+			if (type.equals("Enumeration") && !attribute.path("allowedValues").isEmpty()) { JsonNode choice = attribute.path("allowedValues").get(0); values.put(id, choice.isString() ? choice.asString() : choice.path("code").asString()); }
 			else if (type.equals("Boolean")) values.put(id, false); else if (type.equals("DateTime")) values.put(id, "2026-10-20T10:00:00+08:00");
 			else if (type.equals("Integer") || type.equals("Decimal")) values.put(id, "1"); else if (type.equals("String")) values.put(id, "示例值"); else values.set(id, object().put("knowledge", "UNKNOWN"));
 		}

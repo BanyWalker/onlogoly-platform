@@ -36,13 +36,14 @@ public class FactCommands {
 	public ObjectNode importTopology(JsonNode body, String actor, Long revision) {
 		rejectRetiredFields(body);
 		for (JsonNode input : body.path("instances")) rejectRetiredFields(input);
-		FactCatalog inputCatalog = new FactCatalog(models.snapshot());
+		FactCatalog inputCatalog = FactCatalog.load(models);
 		for (JsonNode input : body.path("relations")) rejectRelationFields(input, inputCatalog);
 		List<Violation> structure = structure(body);
 		ObjectNode response = write(revision, state -> {
-			FactCatalog catalog = new FactCatalog(models.snapshot());
+			FactCatalog catalog = FactCatalog.load(models);
 			ObjectNode candidate = state.deepCopy();
 			List<Violation> errors = new ArrayList<>(structure);
+			List<Violation> warnings = new ArrayList<>();
 			Map<String, String> keys = new HashMap<>();
 			List<JsonNode> added = new ArrayList<>(), relations = new ArrayList<>();
 			Set<String> affected = new HashSet<>();
@@ -73,14 +74,18 @@ public class FactCommands {
 					}
 					ObjectNode relation = relation(candidate, input.path("relationTypeRef").asString(), source, target, catalog);
 					if ("2.0".equals(body.path("schemaVersion").asString())) restoreId(candidate, relation, "relationId", "relation", "RELI-", input.path("recordId"), relationIds, errors);
-					JsonNode relationType = catalog.relations.get(input.path("relationTypeRef").asString());
-					if (relationType != null) RelationRecords.apply(relation, input, relationType, true);
+					FactPolicy.describe(relation, input, catalog);
+					JsonNode relationType = catalog.relations.get(relation.path("relationTypeRef").asString());
+					if (relationType != null || FactPolicy.custom(relation)) RelationRecords.apply(relation, input, relationType, true);
 					relation.put("sourceRef", input.path("sourceRef").asString(body.path("sourceRef").asString())); relation.put("batchId", batchId);
 					if (input.has("externalRecordId")) relation.set("externalRecordId", input.path("externalRecordId").deepCopy());
 					relations.add(relation);
 				}
 				List<JsonNode> allRelations = list(state.path("relationInstances")); allRelations.addAll(relations);
 				errors.addAll(validator.relations(all, allRelations, catalog, affected, true));
+				FactPolicy policy = FactPolicy.of(state);
+				warnings.addAll(errors.stream().filter(policy::advisory).toList());
+				errors.removeIf(policy::advisory);
 				if (errors.isEmpty()) {
 					for (JsonNode addedInstance : added) {
 						ObjectNode value = (ObjectNode) addedInstance;
@@ -88,6 +93,8 @@ public class FactCommands {
 						state.withArray("instances").add(value);
 					}
 					relations.forEach(value -> state.withArray("relationInstances").add(value));
+					FactClassifications.restore(state, body.path(FactClassifications.KEY), catalog, keys, false);
+					FactReview.refresh(state, catalog, affected);
 					state.withObject("meta").withObject("idSequence").put("instance", sequence(candidate, "instance"));
 					state.withObject("meta").withObject("idSequence").put("relation", sequence(candidate, "relation"));
 				}
@@ -105,7 +112,10 @@ public class FactCommands {
 			record.put("instanceCount", body.path("instances").size()); record.put("relationCount", body.path("relations").size());
 			record.put("result", errors.isEmpty() ? "ACCEPTED" : "REJECTED"); record.put("errorCount", errors.size());
 			record.set("errorDigest", violations(errors.stream().limit(100).toList()));
+			record.put("warningCount", warnings.size());
 			ObjectNode result = record.deepCopy(); result.set("errors", violations(errors));
+			result.set("warnings", violations(warnings.stream().map(error -> new Violation(
+					localKeys.getOrDefault(error.instanceKey(), error.instanceKey()), error.fieldPath(), error.rule(), error.message())).toList()));
 			return done(state, result);
 		});
 		if (!structure.isEmpty()) throw new FactException(400, "OF_FILE_INVALID", "拓扑文件结构不合法", response.path("errors"));
@@ -127,7 +137,7 @@ public class FactCommands {
 				throw new FactException(400, "OF_FILE_INVALID", "instances[] 须包含唯一 instanceKey、objectTypeRef 和 propertyValues 对象");
 		}
 		for (JsonNode input : body.path("relations")) {
-			if (!input.isObject() || !input.path("relationTypeRef").isString()
+			if (!input.isObject() || (!input.path("relationTypeRef").isString() && !input.path("customName").isString())
 					|| !input.path("sourceKey").isString() || !input.path("targetKey").isString()
 					|| !keysInFile.contains(input.path("sourceKey").asString()) || !keysInFile.contains(input.path("targetKey").asString()))
 				throw new FactException(400, "OF_FILE_INVALID", "relations[] 须引用文件内存在的 sourceKey 和 targetKey");
@@ -143,7 +153,7 @@ public class FactCommands {
 			for (JsonNode input : body.path("instances")) reserveId(state, "instance", input.path("instanceId"), "INST-", instanceIds);
 			for (JsonNode input : body.path("relations")) reserveId(state, "relation", input.path("recordId"), "RELI-", relationIds);
 			List<ObjectNode> imported = new ArrayList<>();
-			FactCatalog catalog = new FactCatalog(models.snapshot());
+			FactCatalog catalog = FactCatalog.load(models);
 			for (JsonNode input : body.path("instances")) {
 				String key = input.path("instanceKey").asString("");
 				String originalId = input.path("instanceId").asString("");
@@ -180,7 +190,8 @@ public class FactCommands {
 				relation.put("relationTypeRef", input.path("relationTypeRef").asString("UNKNOWN"));
 				relation.put("sourceInstanceId", source == null ? input.path("sourceKey").asString("") : source);
 				relation.put("targetInstanceId", target == null ? input.path("targetKey").asString("") : target);
-				relation.remove(List.of("recordId", "sourceKey", "targetKey"));
+				relation.remove(List.of("recordId", "sourceKey", "targetKey", "domainId", "crossDomainDeclared"));
+				FactPolicy.describe(relation, input, catalog);
 				relation.put("sourceRef", input.path("sourceRef").asString(sourceRef));
 				if (input.has("externalRecordId")) relation.set("externalRecordId", input.path("externalRecordId").deepCopy());
 				if (input.has("propertyValues")) relation.set("propertyValues", input.path("propertyValues").deepCopy());
@@ -194,6 +205,7 @@ public class FactCommands {
 				if (input.has("binding")) relation.set("binding", input.path("binding").deepCopy());
 				state.withArray("relationInstances").add(relation);
 			}
+			FactClassifications.restore(state, body.path(FactClassifications.KEY), catalog, keys, true);
 			ObjectNode record = record(state, "IMPORT_REPLACE", actor);
 			record.put("batchId", batchId);
 			record.put("sourceRef", sourceRef);
@@ -226,29 +238,44 @@ public class FactCommands {
 			if (key.isBlank() || !keys.add(key) || !input.path("objectTypeRef").isString() || !input.path("propertyValues").isObject())
 				errors.add(new Violation(key, "instances", "STRUCT_INVALID", "实例须有唯一 instanceKey、objectTypeRef 和 propertyValues 对象"));
 		}
-		for (JsonNode input : body.path("relations")) if (!input.path("relationTypeRef").isString() || !input.path("sourceKey").isString() || !input.path("targetKey").isString())
-			errors.add(new Violation("", "relations", "STRUCT_INVALID", "关系须含 relationTypeRef、sourceKey 和 targetKey"));
+		for (JsonNode input : body.path("relations")) if ((!input.path("relationTypeRef").isString() && !input.path("customName").isString()) || !input.path("sourceKey").isString() || !input.path("targetKey").isString())
+			errors.add(new Violation("", "relations", "STRUCT_INVALID", "关系须含 sourceKey、targetKey 以及 relationTypeRef 或 customName"));
 		return errors;
+	}
+
+	public ObjectNode classify(ObjectNode body, String actor, Long revision) {
+		requireRevision(revision);
+		return write(revision, state -> {
+			ObjectNode event = record(state, "CLASSIFICATION", actor);
+			FactClassifications.change(state, body, FactCatalog.load(models), event);
+			ObjectNode result = JsonNodeFactory.instance.objectNode();
+			result.set("classificationDimensions", state.path(FactClassifications.KEY).deepCopy());
+			return done(state, result);
+		});
 	}
 
 	public ObjectNode create(JsonNode body, String actor, Long revision) {
 		rejectRetiredFields(body);
 		return write(revision, state -> {
-			FactCatalog catalog = new FactCatalog(models.snapshot());
+			FactCatalog catalog = FactCatalog.load(models);
 			ObjectNode created = instance(state, body.path("objectTypeRef").asString(), body.path("displayName"), body.path("propertyValues"), "MANUAL", catalog);
 			List<Violation> errors = validator.properties(created, catalog);
 			List<JsonNode> all = list(state.path("instances")); all.add(created);
 			String id = created.path("instanceId").asString();
 			errors.addAll(validator.unique(all, catalog, Set.of(id)));
-			reject(errors);
+			FactPolicy.of(state).enforce(errors);
 			created.set("businessIdentity", validator.identity(created, catalog, new ArrayList<>()));
 			state.withArray("instances").add(created);
 			// Single-point creation validates identity/values. Required relations can be
 			// established in the next whole-card edit; /check reports any missing links.
 			ObjectNode record = record(state, "INSTANCE_CREATE", actor);
+			FactClassifications.patch(state, created, body.path("classifications"), record, catalog);
 			record.put("instanceRef", id); record.put("objectTypeRef", created.path("objectTypeRef").asString());
 			record.set("businessIdentity", created.path("businessIdentity").deepCopy());
-			return done(state, created.deepCopy());
+			JsonNode warnings = FactReview.refresh(state, catalog, Set.of(id)).path("warnings");
+			ObjectNode response = created.deepCopy();
+			response.set("warnings", warnings);
+			return done(state, response);
 		});
 	}
 
@@ -256,9 +283,8 @@ public class FactCommands {
 		rejectRetiredFields(body);
 		requireRevision(revision);
 		return write(revision, state -> {
-			FactCatalog catalog = new FactCatalog(models.snapshot());
+			FactCatalog catalog = FactCatalog.load(models);
 			ObjectNode current = find(state, id);
-			ObjectNode before = current.deepCopy();
 			if (body.has("displayName")) {
 				if (body.path("displayName").isString()) current.put("displayName", body.path("displayName").asString().strip());
 				else current.set("displayName", body.path("displayName").deepCopy());
@@ -302,7 +328,8 @@ public class FactCommands {
 					String source = operation.path("sourceInstanceId").asString(id), target = operation.path("targetInstanceId").asString();
 					if (!id.equals(source) && !id.equals(target)) throw new FactException(400, "OF_RELATION_SCOPE_INVALID", "新增关系必须关联当前实例");
 					ObjectNode edge = relation(state, operation.path("relationTypeRef").asString(), source, target, catalog);
-					RelationRecords.apply(edge, operation, catalog.relations.get(operation.path("relationTypeRef").asString()), true);
+					FactPolicy.describe(edge, operation, catalog);
+					RelationRecords.apply(edge, operation, catalog.relations.get(edge.path("relationTypeRef").asString()), true);
 					state.withArray("relationInstances").add(edge); changes.add(edge.deepCopy());
 					affected.add(source); affected.add(target);
 				} else throw new FactException(400, "OF_FILE_INVALID", "关系操作仅支持 add/remove");
@@ -319,11 +346,10 @@ public class FactCommands {
 			if (!operations.isMissingNode() || deleting) {
 				// Check changed relation definitions on both ends. An unrelated missing
 				// required relationship from manual creation must not block this edit.
-				Set<String> changedTypes = new HashSet<>(); changes.forEach(edge -> changedTypes.add(edge.path("relationTypeRef").asString()));
 				List<Violation> relationErrors = validator.relations(list(state.path("instances")), list(state.path("relationInstances")), catalog, affected, true);
-				for (Violation error : relationErrors) if (!"CARDINALITY_OUT_OF_RANGE".equals(error.rule()) || changedTypes.stream().anyMatch(ref -> error.fieldPath().equals("relations." + ref))) errors.add(error);
+				errors.addAll(FactPolicy.relevant(relationErrors, changes));
 			}
-			reject(errors);
+			JsonNode warnings = FactPolicy.of(state).enforce(errors);
 			if (!deleting) { current.set("businessIdentity", validator.identity(current, catalog, new ArrayList<>())); current.set("binding", catalog.binding(current)); current.put("updatedAt", Instant.now().toString()); }
 			ObjectNode record = record(state, deleting ? "INSTANCE_DELETE" : "EDIT", actor);
 			record.put("instanceRef", id);
@@ -333,8 +359,11 @@ public class FactCommands {
 			summary.set("unsetProperties", body.path("unsetProperties").isMissingNode() ? JsonNodeFactory.instance.arrayNode() : body.path("unsetProperties").deepCopy());
 			summary.set("relationOps", operations.isMissingNode() ? JsonNodeFactory.instance.arrayNode() : operations.deepCopy());
 			summary.put("deleted", deleting);
+			if (!deleting) FactClassifications.patch(state, current, body.path("classifications"), record, catalog);
 			if (deleting) record.set("removedRelationRefs", changes);
+			FactReview.refresh(state, catalog, affected);
 			ObjectNode response = deleting ? JsonNodeFactory.instance.objectNode().put("deleted", true).put("instanceId", id) : current.deepCopy();
+			response.set("warnings", warnings);
 			response.put("operationId", record.path("operationId").asString());
 			return done(state, response);
 		});
@@ -358,65 +387,33 @@ public class FactCommands {
 			record.put("confirmedAt", Instant.now().toString());
 			record.putObject("purgedCounts").put("instances", state.path("instances").size()).put("relations", state.path("relationInstances").size());
 			state.putArray("instances"); state.putArray("relationInstances");
+			FactClassifications.clear(state, null);
 			return done(state, record.deepCopy());
 		});
 	}
 
 	public ObjectNode check(String actor, Long revision) {
 		return write(revision, state -> {
-			FactCatalog catalog = new FactCatalog(models.snapshot());
-			List<JsonNode> instances = list(state.path("instances")), edges = list(state.path("relationInstances"));
-			Set<String> ids = new HashSet<>(); instances.forEach(value -> ids.add(value.path("instanceId").asString()));
-			List<Violation> validation = new ArrayList<>(validator.unique(instances, catalog, ids));
-			validation.addAll(validator.relations(instances, edges, catalog, ids, true));
-			Map<String, JsonNode> byId = new HashMap<>();
-			Map<String, List<JsonNode>> adjacency = new HashMap<>();
-			Map<String, List<Violation>> validationById = new HashMap<>();
-			instances.forEach(value -> byId.put(value.path("instanceId").asString(), value));
-			for (JsonNode edge : edges) {
-				adjacency.computeIfAbsent(edge.path("sourceInstanceId").asString(), ignored -> new ArrayList<>()).add(edge);
-				if (!edge.path("sourceInstanceId").equals(edge.path("targetInstanceId"))) adjacency.computeIfAbsent(edge.path("targetInstanceId").asString(), ignored -> new ArrayList<>()).add(edge);
-			}
-			validation.forEach(error -> validationById.computeIfAbsent(error.instanceKey(), ignored -> new ArrayList<>()).add(error));
-			ObjectNode result = JsonNodeFactory.instance.objectNode();
-			ArrayNode pending = result.putArray("pendingReview"), invalid = result.putArray("invalidRef");
-			for (JsonNode node : instances) {
-				ObjectNode instance = (ObjectNode) node;
-				JsonNode previousMarks = instance.path("marks").deepCopy();
-				ArrayNode marks = instance.putArray("marks");
-				String id = instance.path("instanceId").asString(), typeRef = instance.path("objectTypeRef").asString();
-				JsonNode type = catalog.objects.get(typeRef);
-				if (!FactCatalog.active(type)) mark(marks, "invalidRef", typeRef, "对象类型已删除或废弃");
-				else {
-					JsonNode binding = instance.path("binding");
-					if (!binding.path("identity").asString().equals(FactCatalog.digest(type.path("identitySpec")))) mark(marks, "pendingReview", typeRef, "业务标识定义发生变更");
-					for (String name : binding.path("attributes").propertyNames()) {
-						JsonNode attribute = FactCatalog.attribute(type, name);
-						if (attribute == null || !binding.path("attributes").path(name).asString().equals(FactCatalog.attributeSignature(attribute)))
-							mark(marks, "pendingReview", typeRef + "/" + name, "属性已删除或定义发生变更：" + name);
-					}
-					for (Violation error : validator.properties(instance, catalog)) mark(marks, "pendingReview", typeRef, error.message());
-				}
-				for (JsonNode edge : adjacency.getOrDefault(id, List.of())) {
-					String ref = edge.path("relationTypeRef").asString(); JsonNode definition = catalog.relations.get(ref);
-					if (!FactCatalog.active(definition)) mark(marks, "invalidRef", ref, "关系类型已删除或废弃");
-					else if (!edge.path("binding").asString().equals(FactCatalog.relationSignature(definition))) mark(marks, "pendingReview", ref, "关系两端或基数定义发生变更");
-					String other = id.equals(edge.path("sourceInstanceId").asString()) ? edge.path("targetInstanceId").asString() : edge.path("sourceInstanceId").asString();
-					JsonNode opposite = byId.get(other);
-					if (opposite == null || !FactCatalog.active(catalog.objects.get(opposite.path("objectTypeRef").asString()))) mark(marks, "invalidRef", ref, "关联实例的对象类型已删除或废弃");
-				}
-				for (Violation error : validationById.getOrDefault(id, List.of())) mark(marks, "pendingReview", error.fieldPath(), error.message());
-				for (JsonNode flag : marks) for (JsonNode previous : previousMarks) {
-					if (flag.path("markKind").equals(previous.path("markKind")) && flag.path("modelElementRef").equals(previous.path("modelElementRef")) && flag.path("reason").equals(previous.path("reason")))
-						((ObjectNode) flag).set("markedAt", previous.path("markedAt"));
-				}
-				boolean hasInvalid = false, hasPending = false;
-				for (JsonNode flag : marks) { if ("invalidRef".equals(flag.path("markKind").asString())) hasInvalid = true; else hasPending = true; }
-				if (hasInvalid) invalid.add(id); if (hasPending) pending.add(id);
-			}
-			result.put("checkedAt", Instant.now().toString()); result.put("checkedBy", actor); result.put("checkedCount", instances.size());
-			state.set("lastCheck", result.deepCopy());
+			Set<String> ids = new HashSet<>();
+			state.path("instances").forEach(value -> ids.add(value.path("instanceId").asString()));
+			FactCatalog catalog = FactCatalog.load(models);
+			FactClassifications.validate(state, catalog);
+			ObjectNode result = FactReview.refresh(state, catalog, ids);
+			result.put("checkedAt", Instant.now().toString()); result.put("checkedBy", actor);
+			ObjectNode summary = result.deepCopy();
+			summary.remove("warnings");
+			state.set("lastCheck", summary);
 			return done(state, result);
+		});
+	}
+
+	public ObjectNode constraintMode(JsonNode body, String actor, Long revision) {
+		requireRevision(revision);
+		FactPolicy mode = FactPolicy.parse(body.path("mode").asString(""));
+		return write(revision, state -> {
+			record(state, "CONSTRAINT_MODE", actor).put("previous", FactPolicy.of(state).name()).put("mode", mode.name());
+			state.withObject("meta").put("constraintMode", mode.name());
+			return done(state, JsonNodeFactory.instance.objectNode().put("constraintMode", mode.name()));
 		});
 	}
 
@@ -489,16 +486,11 @@ public class FactCommands {
 		for (JsonNode record : state.path("relationInstances")) for (JsonNode targets : record.path("referenceLinks")) for (JsonNode target : targets)
 			if (id.equals(target.asString())) throw new FactException(409, "OF_DELETE_PROTECTED", "实例仍被关系记录引用，请先解除引用");
 	}
-	private static void removeInstance(ObjectNode state, String id) { ArrayNode values = state.withArray("instances"); for (int i = 0; i < values.size(); i++) if (id.equals(values.get(i).path("instanceId").asString())) { values.remove(i); return; } }
-	private static void reject(List<Violation> errors) { if (!errors.isEmpty()) throw new FactException(422, "OF_VALIDATION_FAILED", "实例校验未通过", errors); }
+	private static void removeInstance(ObjectNode state, String id) { FactClassifications.clear(state, id); ArrayNode values = state.withArray("instances"); for (int i = 0; i < values.size(); i++) if (id.equals(values.get(i).path("instanceId").asString())) { values.remove(i); return; } }
 	private static void requireRevision(Long revision) { if (revision == null) throw new FactException(400, "OF_REVISION_REQUIRED", "修改操作必须携带 If-Match 实例数据修订号"); }
-	private static ArrayNode violations(List<Violation> errors) {
+	static ArrayNode violations(List<Violation> errors) {
 		ArrayNode output = JsonNodeFactory.instance.arrayNode();
 		for (Violation error : errors) { ObjectNode item = output.addObject(); item.put("instanceKey", error.instanceKey()); item.put("fieldPath", error.fieldPath()); item.put("rule", error.rule()); item.put("message", error.message()); ArrayNode conflicts = item.putArray("conflicts"); error.conflicts().forEach(conflicts::add); }
 		return output;
-	}
-	private static void mark(ArrayNode marks, String kind, String ref, String reason) {
-		for (JsonNode existing : marks) if (kind.equals(existing.path("markKind").asString()) && ref.equals(existing.path("modelElementRef").asString()) && reason.equals(existing.path("reason").asString())) return;
-		marks.addObject().put("markKind", kind).put("modelElementRef", ref).put("reason", reason).put("markedAt", Instant.now().toString());
 	}
 }

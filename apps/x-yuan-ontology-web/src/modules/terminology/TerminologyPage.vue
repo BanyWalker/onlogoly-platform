@@ -530,12 +530,15 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 
 .tm-tabs {
 	flex-shrink: 0;
+	padding-inline: var(--page-gutter);
+	border-bottom: var(--page-line);
 }
 
 .tm-tabs :deep(.el-tabs__header) {
 	margin-bottom: 0;
 }
 
+.tm-tabs :deep(.el-tabs__nav-wrap::after),
 .tm-tabs :deep(.el-tabs__content) {
 	display: none;
 }
@@ -552,8 +555,6 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 .tm-query,
 .tm-results {
 	background: var(--el-bg-color);
-	border: 1px solid var(--el-border-color-light);
-	border-radius: var(--ctff-radius-large);
 }
 
 .tm-results {
@@ -575,7 +576,8 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 	flex-wrap: wrap;
 	gap: 16px;
 	align-items: end;
-	padding: var(--ctff-space-16);
+	padding: 14px var(--page-gutter);
+	border-bottom: var(--page-line);
 }
 
 .tm-query-field {
@@ -601,7 +603,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 	flex-shrink: 0;
 	align-items: center;
 	justify-content: space-between;
-	padding: 12px 16px;
+	padding: 12px var(--page-gutter);
 }
 
 .tm-toolbar span {
@@ -655,7 +657,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
 	gap: 12px;
 	align-items: center;
 	justify-content: space-between;
-	padding: 12px 16px;
+	padding: 12px var(--page-gutter);
 	font-size: 13px;
 	color: var(--el-text-color-secondary);
 }

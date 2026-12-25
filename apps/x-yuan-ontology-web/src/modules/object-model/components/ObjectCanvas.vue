@@ -443,10 +443,21 @@ function buildEdges(plans: ConnectionPlan[]) {
 	const positions = Object.fromEntries(uniqueObjects().map(object => [object.id, positionOf(object.id)]));
 	const labelRoutes = new Map<string, ConnectionRoute>();
 	const labelTexts = new Map<string, string>();
+	const pairCounts = new Map<string, number>();
+	const pairKey = (plan: ConnectionPlan) => JSON.stringify([plan.sourceType, plan.targetType].sort());
+	for (const plan of plans) {
+		const key = pairKey(plan);
+		pairCounts.set(key, (pairCounts.get(key) ?? 0) + 1);
+	}
 	for (const plan of plans) {
 		if (!plan.route) continue;
 		labelRoutes.set(plan.id, plan.route);
-		labelTexts.set(plan.id, plan.collapsed ? String(plan.relations.length) : plan.relations[0]!.annotation?.showLabel === false ? "" : routeLabelText(plan.relations[0]!.name, plan.route.points));
+		const first = plan.relations[0]!;
+		let text = plan.collapsed ? String(plan.relations.length) : first.annotation?.showLabel === false ? "" : routeLabelText(first.name, plan.route.points);
+		if (first.modelStatus && (pairCounts.get(pairKey(plan)) ?? 0) > 1 && text.includes("\n")) {
+			text = Array.from(text.split("\n")[0]).slice(0, -1).join("") + "…";
+		}
+		labelTexts.set(plan.id, text);
 	}
 	// Label placement and card crossings depend on geometry, not pointer focus.
 	// Compute them only when building or moving connections, keeping hover cheap
@@ -459,12 +470,12 @@ function buildEdges(plans: ConnectionPlan[]) {
 			? props.highlightedIds.has(relation.sourceType) || relationTargetIds(relation).some(target => props.highlightedIds.has(target))
 			: relationTouches(selectedIds(), relation);
 		const dimmed = hasFocus() && !focused && !selected;
-		const color = props.edgeColor ?? blendColor(objectColorOf(sourceType), "#ffffff", 0.22);
+		const color = relation.modelStatus === "CUSTOM" ? "#2476ce" : relation.modelStatus === "DEVIATION" ? "#d97706" : props.edgeColor ?? blendColor(objectColorOf(sourceType), "#ffffff", 0.22);
 		const tooltipText = collapsed
 			? `${objectIndex.value.get(sourceType)?.name} ${relationSeparator.value} ${objectIndex.value.get(targetType)?.name}\n${relations.map(item => `${item.name} · ${relationRangeText(item)}${item.definition?.trim() ? `\n${item.definition.trim()}` : ""}`).join("\n")}\n点击数量展开，点击连线查看明细`
 			: relation.tooltip ?? `${relation.name} · ${relationRangeText(relation)}${relation.definition?.trim() ? `\n${relation.definition.trim()}` : ""}`;
 		const rawLabel = collapsed ? `${relations.length} 种关系` : relation.annotation?.showLabel === false ? "" : relation.name;
-		const labelText = collapsed ? String(relations.length) : routeLabelText(rawLabel, route?.points ?? []);
+		const labelText = labelTexts.get(id) ?? rawLabel;
 		const relationLabels = [
 			...(labelText
 				? [
@@ -478,7 +489,7 @@ function buildEdges(plans: ConnectionPlan[]) {
 								hitArea: {
 									ref: "label",
 									fill: "#ffffff",
-									fillOpacity: collapsed ? 0.9 : 0.3,
+									fillOpacity: collapsed || relation.modelStatus ? 0.9 : 0.3,
 									stroke: collapsed ? rgba(color, 0.4) : "none",
 									strokeWidth: 0.8,
 									rx: collapsed ? 5 : 3,
@@ -520,6 +531,7 @@ function buildEdges(plans: ConnectionPlan[]) {
 			attrs: {
 				line: {
 					stroke: color,
+					strokeDasharray: relation.modelStatus === "CUSTOM" ? "6 4" : "none",
 					...relationVisibility(selected, focused, dimmed),
 					strokeLinecap: "round",
 					targetMarker: props.hideArrows ? null : { name: "block", size: 6, fill: color, stroke: color },
@@ -527,7 +539,7 @@ function buildEdges(plans: ConnectionPlan[]) {
 				}
 			},
 			labels: relationLabels,
-			data: { sourceType, targetType, relationId: collapsed ? undefined : relation.id, relationIds: relations.map(item => item.id), groupId, bundleId: id, part: "trunk", collapsed, selected, focused, labelText, routePoints: route?.points, tooltipText, crossedNodeIds: crossedNodeIds(sourceType, targetType, route?.points ?? [], positions) }
+			data: { sourceType, targetType, statusColor: relation.modelStatus && relation.modelStatus !== "STANDARD" ? color : undefined, relationId: collapsed ? undefined : relation.id, relationIds: relations.map(item => item.id), groupId, bundleId: id, part: "trunk", collapsed, selected, focused, labelText, routePoints: route?.points, tooltipText, crossedNodeIds: crossedNodeIds(sourceType, targetType, route?.points ?? [], positions) }
 		});
 	}
 	return edges;
@@ -785,7 +797,7 @@ function updateSelection() {
 		line?.setAttribute("stroke-width", String(appearance.strokeWidth));
 		if (view) {
 			const style = (view.container as SVGElement).style;
-			style.setProperty("--canvas-label-color", edgeLabelColor(selected, dimmed));
+			style.setProperty("--canvas-label-color", data.statusColor ?? edgeLabelColor(selected, dimmed));
 			style.setProperty("--canvas-label-opacity", String(focused || selected ? 1 : dimmed ? 0.25 : crossed.length ? 0.65 : 1));
 		}
 		if (view && !view.container.querySelector(".relationship-tooltip")) {
@@ -800,6 +812,7 @@ function updateSelection() {
 }
 
 function scheduleConnectionViewRefresh() {
+	if (!graph?.getEdges().length) return;
 	if (connectionViewFrame === undefined) connectionViewFrame = requestAnimationFrame(() => {
 		connectionViewFrame = undefined;
 		refreshConnectionViews();

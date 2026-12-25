@@ -309,7 +309,7 @@ const config = computed(() => model.value.categoryConfig);
 const results = computed(() =>
 	model.value.category === "Decision" ? (config.value.conclusions ?? []) : (config.value.customCategories ?? [])
 );
-const scalarTypes = ["String", "Integer", "Decimal", "Boolean", "DateTime"];
+const scalarTypes = ["String", "Integer", "Decimal", "Boolean", "Date", "DateTime"];
 const inputVisible = ref(false),
 	inputIndex = ref(-1),
 	inputDraft = ref<InputDefinition>();

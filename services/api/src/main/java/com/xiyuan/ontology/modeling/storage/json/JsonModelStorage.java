@@ -56,6 +56,9 @@ public class JsonModelStorage implements ModelStorage, AutoCloseable {
 
 	private final ResourceLoader resourceLoader;
 
+	@Value("${xiyuan.workspace.empty:false}")
+	private boolean startEmpty;
+
 	private final JsonWorkspaceCodec codec = new JsonWorkspaceCodec();
 
 	private final ReentrantLock lock = new ReentrantLock();
@@ -107,8 +110,15 @@ public class JsonModelStorage implements ModelStorage, AutoCloseable {
 					if (Files.exists(this.workspaceDir.resolve("layout.json")) || Files.exists(this.workspaceDir.resolve("events.jsonl"))) {
 						throw new IllegalStateException("Incomplete workspace; refusing to replace data with a seed");
 					}
-					var seed = this.resourceLoader.getResource("classpath:seed/object-model.json");
-					writeAtomic(main, seed.getContentAsByteArray());
+					if (startEmpty) {
+						ObjectNode empty = JsonNodeFactory.instance.objectNode().put("kind", "object-model").put("schemaVersion", "1.0");
+						empty.putObject("workspace").put("id",workspaceId).put("name",workspaceId);
+						for (String key : List.of("domains","objects","relations")) empty.putArray(key);
+						writeAtomic(main, codec.bytes(empty));
+					} else {
+						var seed = this.resourceLoader.getResource("classpath:seed/object-model.json");
+						writeAtomic(main, seed.getContentAsByteArray());
+					}
 				}
 				this.state = this.codec.load(this.workspaceDir, this.workspaceId, 0);
 				this.codec.loadLegacyHistory(this.state, this.workspaceDir);

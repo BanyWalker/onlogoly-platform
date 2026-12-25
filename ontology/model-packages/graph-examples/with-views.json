@@ -1,0 +1,356 @@
+{
+  "kind": "ontology-graph-package",
+  "schemaVersion": "2.0-draft",
+  "model": {
+    "id": "maintenance",
+    "name": "设备维修管理",
+    "version": "1.0",
+    "domains": [
+      {
+        "id": "client",
+        "name": "服务受理"
+      },
+      {
+        "id": "team",
+        "name": "维修调度"
+      },
+      {
+        "id": "assets",
+        "name": "资产管理"
+      }
+    ],
+    "categories": [
+      {
+        "id": "records",
+        "name": "业务单据"
+      },
+      {
+        "id": "auditable",
+        "name": "可追溯"
+      },
+      {
+        "id": "people",
+        "name": "参与者"
+      }
+    ],
+    "objectTypes": [
+      {
+        "id": "p",
+        "name": "报修人",
+        "domainId": "client",
+        "categoryIds": [
+          "people"
+        ],
+        "attributes": [
+          {
+            "id": "staffId",
+            "name": "人员编号",
+            "dataType": "String",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "ticket",
+        "name": "报修单",
+        "domainId": "client",
+        "categoryIds": [
+          "records",
+          "auditable"
+        ],
+        "attributes": [
+          {
+            "id": "number",
+            "name": "单号",
+            "dataType": "String",
+            "required": true
+          },
+          {
+            "id": "created",
+            "name": "受理时间",
+            "dataType": "DateTime"
+          }
+        ]
+      },
+      {
+        "id": "feedback",
+        "name": "回访记录",
+        "domainId": "client",
+        "categoryIds": [
+          "auditable"
+        ]
+      },
+      {
+        "id": "crew",
+        "name": "维修班组",
+        "domainId": "team",
+        "categoryIds": [
+          "people"
+        ]
+      },
+      {
+        "id": "task",
+        "name": "维修工单",
+        "domainId": "team",
+        "categoryIds": [
+          "records",
+          "auditable"
+        ],
+        "attributes": [
+          {
+            "id": "current",
+            "name": "是否完成",
+            "dataType": "Boolean"
+          }
+        ]
+      },
+      {
+        "id": "result",
+        "name": "完工记录",
+        "domainId": "team",
+        "categoryIds": [
+          "records",
+          "auditable"
+        ]
+      },
+      {
+        "id": "a-root",
+        "name": "资产",
+        "domainId": "assets",
+        "abstract": true,
+        "attributes": [
+          {
+            "id": "asset-code",
+            "name": "资产编码",
+            "dataType": "String",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "unit",
+        "name": "设备",
+        "domainId": "assets",
+        "parentId": "a-root",
+        "categoryIds": [
+          "auditable"
+        ]
+      },
+      {
+        "id": "spare",
+        "name": "备件",
+        "domainId": "assets",
+        "parentId": "a-root"
+      }
+    ],
+    "relationTypes": [
+      {
+        "id": "reports",
+        "name": "发起",
+        "sourceId": "p",
+        "targetIds": [
+          "ticket"
+        ]
+      },
+      {
+        "id": "assigned",
+        "name": "转为",
+        "sourceId": "ticket",
+        "targetIds": [
+          "task"
+        ]
+      },
+      {
+        "id": "follows",
+        "name": "回访",
+        "sourceId": "feedback",
+        "targetIds": [
+          "ticket"
+        ]
+      },
+      {
+        "id": "performs",
+        "name": "承接",
+        "sourceId": "crew",
+        "targetIds": [
+          "task"
+        ]
+      },
+      {
+        "id": "works-on",
+        "name": "检修",
+        "sourceId": "task",
+        "targetIds": [
+          "unit",
+          "spare"
+        ],
+        "attributes": [
+          {
+            "id": "hours",
+            "name": "工时",
+            "dataType": "Decimal"
+          }
+        ]
+      },
+      {
+        "id": "completes",
+        "name": "生成",
+        "sourceId": "task",
+        "targetIds": [
+          "result"
+        ]
+      },
+      {
+        "id": "revisit",
+        "name": "触发",
+        "sourceId": "result",
+        "targetIds": [
+          "feedback"
+        ]
+      },
+      {
+        "id": "owns",
+        "name": "负责保养",
+        "sourceId": "crew",
+        "targetIds": [
+          "a-root"
+        ]
+      },
+      {
+        "id": "parts",
+        "name": "适用备件",
+        "sourceId": "unit",
+        "targetIds": [
+          "spare"
+        ]
+      },
+      {
+        "id": "consumption",
+        "name": "领用",
+        "sourceId": "result",
+        "targetIds": [
+          "spare"
+        ],
+        "attributes": [
+          {
+            "id": "amount",
+            "name": "数量",
+            "dataType": "Decimal"
+          }
+        ]
+      }
+    ]
+  },
+  "appearance": {
+    "domainDefaults": [
+      {
+        "id": "client",
+        "colorKey": "blue",
+        "iconKey": "file-text"
+      },
+      {
+        "id": "team",
+        "colorKey": "violet",
+        "iconKey": "clipboard-check"
+      },
+      {
+        "id": "assets",
+        "colorKey": "teal",
+        "iconKey": "package"
+      }
+    ],
+    "objectOverrides": [
+      {
+        "id": "p",
+        "iconKey": "users"
+      },
+      {
+        "id": "feedback",
+        "iconKey": "quote"
+      },
+      {
+        "id": "crew",
+        "iconKey": "users"
+      },
+      {
+        "id": "unit",
+        "iconKey": "gauge"
+      },
+      {
+        "id": "result",
+        "iconKey": "file-check"
+      }
+    ]
+  },
+  "views": [
+    {
+      "id": "audit",
+      "name": "维修追溯",
+      "emphasis": {
+        "objectIds": [
+          "ticket",
+          "task",
+          "unit"
+        ],
+        "relationIds": [
+          "assigned"
+        ]
+      },
+      "groups": [
+        {
+          "id": "proof",
+          "name": "处理凭据",
+          "objectIds": [
+            "result",
+            "feedback"
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "id": "to-asset",
+          "name": "报修单到设备",
+          "steps": [
+            {
+              "relationId": "assigned",
+              "targetId": "task"
+            },
+            {
+              "relationId": "works-on",
+              "targetId": "unit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "name": "备件使用",
+      "emphasis": {
+        "objectIds": [
+          "result",
+          "spare"
+        ],
+        "relationIds": [
+          "consumption"
+        ]
+      },
+      "paths": [
+        {
+          "id": "stock",
+          "name": "工单到备件",
+          "steps": [
+            {
+              "relationId": "completes",
+              "targetId": "result"
+            },
+            {
+              "relationId": "consumption",
+              "targetId": "spare"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

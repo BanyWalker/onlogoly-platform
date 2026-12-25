@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import com.xiyuan.ontology.modeling.AttributeTypes;
 import com.xiyuan.ontology.modeling.model.ModelDefinition;
 import com.xiyuan.ontology.modeling.model.ModelDefinition.Kind;
 
@@ -26,6 +27,7 @@ public final class ModelJsonCodec {
 	}
 
 	public ModelDefinition definition(UUID key, Kind kind, ObjectNode node) {
+		AttributeTypes.normalizeDefinition(node);
 		Map<String, Object> properties = properties(node);
 		String id = (String) properties.remove(kind == Kind.DOMAIN ? "domainId" : "id");
 		int revision = node.path("revision").asInt(1);

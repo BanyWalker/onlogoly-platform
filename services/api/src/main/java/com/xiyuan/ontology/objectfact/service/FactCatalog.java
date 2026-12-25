@@ -1,5 +1,6 @@
 package com.xiyuan.ontology.objectfact.service;
 
+import com.xiyuan.ontology.modeling.AttributeTypes;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
@@ -7,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.xiyuan.ontology.modeling.ModelingReadFacade;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
@@ -16,12 +18,51 @@ public final class FactCatalog {
 	public final Map<String, JsonNode> relations = new LinkedHashMap<>();
 	public final Map<String, JsonNode> domains = new LinkedHashMap<>();
 	public final long version;
+	private final Map<String, JsonNode> revisions = new LinkedHashMap<>();
 
 	public FactCatalog(ObjectNode snapshot) {
+		this(snapshot, snapshot.path("fieldReferenceHistory") instanceof ObjectNode history ? history : snapshot);
+	}
+	public static FactCatalog load(ModelingReadFacade models) {
+		ObjectNode snapshot = models.snapshot();
+		boolean needsHistory = false;
+		for (JsonNode owner : snapshot.path("objects")) for (JsonNode attribute : owner.path("attributes"))
+			needsHistory |= AttributeTypes.fieldReference(attribute);
+		for (JsonNode owner : snapshot.path("relations")) for (JsonNode attribute : owner.path("recordSchema").path("attributes"))
+			needsHistory |= AttributeTypes.fieldReference(attribute);
+		return new FactCatalog(snapshot, needsHistory ? models.ruleCatalog() : snapshot);
+	}
+	public FactCatalog(ObjectNode snapshot, ObjectNode history) {
 		version = snapshot.path("version").asLong();
 		snapshot.path("objects").forEach(value -> objects.put(value.path("id").asString(), value));
 		snapshot.path("relations").forEach(value -> relations.put(value.path("id").asString(), value));
 		snapshot.path("domains").forEach(value -> domains.put(value.path("domainId").asString(), value));
+		for (String kind : List.of("objects", "relations")) for (JsonNode value : history.path(kind))
+			if (value.hasNonNull("elementKey")) revisions.put(value.path("elementKey").asString() + ":" + value.path("revision").asInt(), value);
+	}
+	public JsonNode fieldOwner(JsonNode reference) {
+		if (!reference.isObject() || reference.size() != 3 || !reference.path("ownerKey").isString()
+				|| !reference.path("ownerRevision").isIntegralNumber() || reference.path("ownerRevision").asInt() < 1
+				|| !reference.path("memberId").isString() || reference.path("memberId").asString().isBlank()) return null;
+		return revisions.get(reference.path("ownerKey").asString() + ":" + reference.path("ownerRevision").asInt());
+	}
+	public boolean validFieldReference(JsonNode reference, JsonNode attribute, String endpointType) {
+		JsonNode owner = fieldOwner(reference);
+		if (owner == null) return false;
+		JsonNode fields = owner.has("recordSchema") ? owner.path("recordSchema").path("attributes") : owner.path("attributes");
+		JsonNode field = null;
+		for (JsonNode candidate : fields) if (reference.path("memberId").asString().equals(candidate.path("id").asString())) { field = candidate; break; }
+		if (field == null || AttributeTypes.fieldReference(field)) return false;
+		JsonNode config = attribute.path("fieldReference");
+		boolean allowed = false;
+		for (JsonNode type : config.path("dataTypes")) if (type.asString().equals(field.path("dataType").asString())) allowed = true;
+		if (!allowed) return false;
+		String scope = config.path("scope").asString("ANY");
+		if ("ANY".equals(scope)) return true;
+		if (endpointType == null || owner.has("recordSchema")) return false;
+		for (JsonNode current : objects.values()) if (current.path("elementKey").asString().equals(reference.path("ownerKey").asString()))
+			return endpointType.equals(current.path("id").asString());
+		return false;
 	}
 
 	public static boolean active(JsonNode node) { return node != null && !"deprecated".equals(node.path("status").asString()); }
@@ -68,7 +109,7 @@ public final class FactCatalog {
 		return value.isMissingNode() ? JsonNodeFactory.instance.nullNode() : value;
 	}
 	public static String attributeSignature(JsonNode attribute) {
-		return signature(attribute, "id", "name", "dataType", "required", "nullable", "nullMeaning", "cardinality", "allowedValues", "readOnlyNature", "relationRef", "referenceTarget");
+		return signature(attribute, "id", "name", "dataType", "timeZonePolicy", "fieldReference", "required", "nullable", "nullMeaning", "cardinality", "allowedValues", "readOnlyNature", "relationRef", "referenceTarget");
 	}
 	public static String relationSignature(JsonNode relation) {
 		if (!RelationRecords.enabled(relation)) return signature(relation, "id", "sourceType", "targetType", "sourceCardinality", "targetCardinality");

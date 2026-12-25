@@ -1,7 +1,24 @@
 <template>
-	<div class="object-fact-page">
-		<section class="fact-shell" aria-label="对象实例建模工作区">
+	<div class="object-fact-page" :class="{ 'with-workbench': store.workbench }">
+		<FactWorkbench
+			v-if="store.workbench"
+			ref="desk"
+			v-model:editing="editing"
+			:busy="initialLoading || store.loading || busy"
+			:focus="typeof route.query.focus === 'string' ? route.query.focus : undefined"
+			@manual="switchCanvas(true)"
+			@refresh="refresh"
+			@export="exportTopology"
+			@import="openImport"
+			@history="moreAction('history')"
+			@check="moreAction('check')"
+			@create="startCreate"
+			@edit="editFromDesk"
+			@records="openRelationRecords"
+		/>
+		<section v-else class="fact-shell" aria-label="对象实例建模工作区">
 			<div class="fact-toolbar">
+				<ElButton size="small" plain :disabled="busy" @click="switchCanvas(false)">返回工作台</ElButton>
 				<ElButton size="small" type="primary" :icon="Upload" :disabled="!store.writable || initialLoading || busy" @click="openImport"
 					>导入拓扑</ElButton
 				>
@@ -177,6 +194,7 @@
 		<FactEditorDrawer
 			ref="editor"
 			v-model="drawerVisible"
+			:workbench="store.workbench"
 			:creating="creating"
 			:detail="store.selected"
 			:catalog="store.catalog"
@@ -191,7 +209,7 @@
 			@focus="focusInstance"
 			@open-relation="openRelationRecords"
 		/>
-		<RelationRecordDrawer ref="relationRecordEditor" v-model="recordDrawerVisible" :context="recordContext" :catalog="store.catalog" :role="store.role" :revision="store.revision" :nodes="store.graph.nodes" @saved="recordsSaved" />
+		<RelationRecordDrawer ref="relationRecordEditor" v-model="recordDrawerVisible" :context="recordContext" :catalog="store.catalog" :role="store.workbench && !editing ? 'VIEWER' : store.role" :revision="store.revision" :nodes="store.graph.nodes" @saved="recordsSaved" />
 		<ElDialog
 			v-model="importVisible"
 			:append-to="overlayTarget"
@@ -206,7 +224,7 @@
 				><input ref="fileInput" type="file" accept=".json,application/json" hidden @change="chooseFile" />
 			</div>
 			<p class="fact-help">
-				文件须包含实例和关系，关系通过文件内 instanceKey 互相引用。{{ replaceImport ? "覆盖模式会原子替换当前全部实例与关系，不执行对象模型、属性、业务标识或关系规则校验。" : "追加模式会校验数据并拒绝重复业务标识；已有数据不会覆盖。" }}
+				文件须包含实例和关系，关系通过文件内 instanceKey 互相引用。{{ replaceImport ? "覆盖模式会替换实例和关系，并恢复文件中的分类维度与归属。旧文件不含分类时保留现有目录，清空原实例归属。" : "追加模式会校验数据并拒绝重复业务标识；已有数据不会覆盖。" }}
 			</p>
 			<ElCheckbox v-model="replaceImport" :disabled="!store.writable || initialLoading || busy">覆盖当前全部实例与关系（不执行规则校验）</ElCheckbox>
 			<ElAlert v-if="importError" type="error" :title="importError" :closable="false" />
@@ -220,6 +238,13 @@
 				"
 				:closable="false"
 			/>
+			<template v-if="importResult?.warnings?.length">
+				<ElAlert type="warning" :closable="false" :title="'有 ' + importResult.warnings.length + ' 项待复核'" />
+				<ElTable :data="importResult.warnings" max-height="200" size="small">
+					<ElTableColumn prop="instanceKey" label="实例" width="130" />
+					<ElTableColumn prop="message" label="说明" />
+				</ElTable>
+			</template>
 			<ElTable v-if="importResult?.errors.length" :data="importResult.errors" max-height="320" size="small"
 				><ElTableColumn prop="instanceKey" label="实例" width="100" /><ElTableColumn
 					prop="fieldPath"
@@ -239,14 +264,12 @@
 		</ElDialog>
 		<ElDialog v-model="linkVisible" :append-to="overlayTarget" title="新增实例关系" width="480px" :close-on-click-modal="false"
 			><p>{{ nodeName(linkPair.source) }} → {{ nodeName(linkPair.target) }}</p>
-			<ElSelect v-model="linkRelation" :append-to="overlayTarget" placeholder="按两端对象类型选择关系"
-				><ElOption v-for="relation in linkOptions" :key="relation.id" :value="relation.id" :label="relation.name"
-			/></ElSelect>
+			<FactRelationPicker v-model="linkRelation" v-model:draft="custom" :catalog="store.catalog" :recommended="linkOptions" />
 			<ElAlert v-if="linkError" :title="linkError.message" type="error" :closable="false"
 				><div v-for="(item, index) in linkError.details ?? []" :key="index">{{ item.message }}</div></ElAlert
 			><template #footer
 				><ElButton :disabled="busy" @click="linkVisible = false">取消</ElButton
-				><ElButton type="primary" :disabled="!linkRelation || !store.writable" :loading="busy" @click="submitLink"
+				><ElButton type="primary" :disabled="!linkRelation || !store.writable || (linkRelation === '__custom__' && !custom.customName.trim())" :loading="busy" @click="submitLink"
 					>保存关系</ElButton
 				></template
 			></ElDialog
@@ -317,16 +340,21 @@ import type { Positions } from "@/modules/object-model/canvas-layout";
 import FactEditorDrawer from "./components/FactEditorDrawer.vue";
 import RelationRecordDrawer from "./components/RelationRecordDrawer.vue";
 import FactTypeList from "./components/FactTypeList.vue";
+import FactWorkbench from "./components/FactWorkbench.vue";
 import { factApi } from "./api";
-import { matchingRelations } from "./form";
+import FactRelationPicker from "./components/FactRelationPicker.vue";
+import { matchingRelations, emptyCustomRelation, relationFields } from "./form";
 import { useCanvasFullscreen } from "./fullscreen";
 import { FACT_EDGE_COLOR } from "./presentation";
 import { useObjectFactStore } from "./store";
-import type { FactCreate, FactEdit, FactError, FactImport, FactRecord, FactReferenceGroup, RelationRecordContext } from "./types";
+import type { FactViolation, FactCreate, FactEdit, FactError, FactImport, FactRecord, FactReferenceGroup, RelationRecordContext } from "./types";
 
 const store = useObjectFactStore(),
 	route = useRoute(),
 	router = useRouter();
+const desk = ref<InstanceType<typeof FactWorkbench>>();
+const editing = ref(false);
+store.workbench = route.query.view !== "canvas";
 const canvas = ref<InstanceType<typeof ObjectCanvas>>(),
 	editor = ref<InstanceType<typeof FactEditorDrawer>>(),
 	canvasHost = ref<HTMLElement>();
@@ -344,6 +372,11 @@ const recordDrawerVisible = ref(false), recordContext = ref<RelationRecordContex
 const selectedIds = ref<string[]>([]),
 	selectedRelation = ref(""),
 	zoom = ref(100);
+const custom = ref(emptyCustomRelation());
+function notifySaved(message: string, warnings?: FactViolation[]) {
+	if (warnings?.length) ElMessage.warning({ message: message + "，有 " + warnings.length + " 项待复核。" + warnings[0].message, appendTo: overlayTarget.value });
+	else ElMessage.success({ message, appendTo: overlayTarget.value });
+}
 const linkMode = ref(false),
 	linkSource = ref(""),
 	linkVisible = ref(false),
@@ -364,7 +397,10 @@ const historyVisible = ref(false),
 	historyTotal = ref(0),
 	historyPage = ref(1);
 const recordNames: Record<FactRecord["recordKind"], string> = {
+	CONSTRAINT_MODE: "约束模式",
+	RELATION_PROMOTE: "关系提升",
 	IMPORT: "拓扑导入",
+	CLASSIFICATION: "多维分类",
 	IMPORT_REPLACE: "覆盖式导入",
 	PURGE: "数据清除",
 	EDIT: "实例编辑",
@@ -422,7 +458,7 @@ async function selectTypes(types: string[]) {
 	linkMode.value = false;
 	linkSource.value = "";
 	store.filters.types = types;
-	await router.replace({ query: {} });
+	await router.replace({ query: { ...route.query, focus: undefined } });
 }
 async function pick(id: string) {
 	if (!(await allowedToLeave())) {
@@ -435,6 +471,13 @@ async function pick(id: string) {
 	selectedIds.value = [id];
 	try {
 		await store.select(id);
+		if (store.selected && store.selected.revision !== store.catalog.revision) {
+			await store.refresh();
+			if (store.error || store.selected?.revision !== store.catalog.revision) {
+				ElMessage.warning("数据版本已更新，请重新选择实例");
+				return false;
+			}
+		}
 		if (selectedIds.value.length !== 1 || selectedIds.value[0] !== id || store.selected?.instanceId !== id) return false;
 		drawerVisible.value = true;
 		return true;
@@ -442,6 +485,15 @@ async function pick(id: string) {
 		ElMessage.error({ message: (error as FactError).message, appendTo: overlayTarget.value });
 		return false;
 	}
+}
+async function editFromDesk(id: string, relations: boolean) {
+	if (!store.writable || !editing.value || !(await pick(id))) return;
+	await nextTick();
+	editor.value?.startEditing(relations);
+}
+async function switchCanvas(manual: boolean) {
+	if (!(await allowedToLeave()) || busy.value) return;
+	await router.replace({ query: { ...route.query, view: manual ? "canvas" : undefined } });
 }
 async function canvasPick(id: string) {
 	if (!linkMode.value) {
@@ -465,6 +517,17 @@ async function pickEdge(id: string) {
 }
 async function openRelationRecords(context: RelationRecordContext) {
 	if (!(await allowedToLeave())) return;
+	if (context.groupId?.startsWith("lookup:")) {
+		try {
+			const detail = await factApi.detail(context.sourceInstanceId);
+			const match = detail.outbound.find(g => g.relationTypeRef === context.relationTypeRef && g.targetInstanceId === context.targetInstanceId);
+			if (!match || detail.revision !== store.revision) throw new Error("关系数据已变化，请刷新工作台");
+			context = { ...context, groupId: match.groupId };
+		} catch (error) {
+			ElMessage.error((error as FactError).message);
+			return;
+		}
+	}
 	drawerVisible.value = false; recordContext.value = { groupId: context.groupId, relationTypeRef: context.relationTypeRef, sourceInstanceId: context.sourceInstanceId, targetInstanceId: context.targetInstanceId, createRecord: context.createRecord }; recordDrawerVisible.value = true;
 }
 async function recordsSaved() { await store.refresh(); if (store.selected) await store.select(store.selected.instanceId); }
@@ -495,16 +558,19 @@ async function save(body: FactCreate | FactEdit) {
 	try {
 		if (!(await waitForRefresh()) || !store.writable) return;
 		let id = store.selected?.instanceId;
+		let warnings: FactViolation[] | undefined;
 		if (creating.value) {
 			const created = await factApi.create(body as FactCreate, store.role, store.revision);
 			id = created.instanceId;
-		} else if (id && store.selected) await factApi.edit(id, body as FactEdit, store.role, store.selected.revision);
-		ElMessage.success({ message: creating.value ? "实例已创建并留痕" : "实例修改已保存并留痕", appendTo: overlayTarget.value });
+			warnings = created.warnings;
+		} else if (id && store.selected) warnings = (await factApi.edit(id, body as FactEdit, store.role, store.selected.revision)).warnings;
+		notifySaved(creating.value ? "实例已创建并留痕" : "实例修改已保存并留痕", warnings);
 		creating.value = false;
 		await store.refresh();
-		if (id) {
-			await store.select(id);
-		}
+		if (id && store.workbench) {
+			drawerVisible.value = false;
+			desk.value?.afterSave(id);
+		} else if (id) await store.select(id);
 	} catch (error) {
 		saveError.value = error as FactError;
 	} finally {
@@ -513,7 +579,9 @@ async function save(body: FactCreate | FactEdit) {
 }
 async function reloadDetail() {
 	if (!store.selected || !(await allowedToLeave())) return;
-	await store.select(store.selected.instanceId);
+	const id = store.selected.instanceId;
+	await store.refresh();
+	await store.select(id);
 	saveError.value = null;
 }
 async function refresh() {
@@ -540,6 +608,11 @@ async function applyLayout(command: "horizontal" | "vertical") {
 }
 async function focusInstance(id: string) {
 	if (!(await allowedToLeave())) return;
+	if (store.workbench) {
+		drawerVisible.value = false;
+		desk.value?.center(id);
+		return;
+	}
 	store.focus = id;
 	store.filters.types = [];
 	store.filters.domain = "";
@@ -566,12 +639,13 @@ async function beginLink(source: string, target: string) {
 	linkPair.value = { source, target, revision: store.revision };
 	linkRelation.value = "";
 	linkError.value = null;
-	if (!linkOptions.value.length) {
+	custom.value = emptyCustomRelation();
+	if (!linkOptions.value.length && store.catalog.constraintMode === "STRICT") {
 		ElMessage.warning({ message: "这两个实例的对象类型之间没有可用关系，请先在对象建模中定义", appendTo: overlayTarget.value });
 		linkSource.value = "";
 		return;
 	}
-	linkRelation.value = linkOptions.value[0].id;
+	linkRelation.value = linkOptions.value[0]?.id ?? "__custom__";
 	linkVisible.value = true;
 }
 async function submitLink() {
@@ -585,16 +659,16 @@ async function submitLink() {
 	busy.value = true;
 	linkError.value = null;
 	try {
-		await factApi.edit(
+		const result = await factApi.edit(
 			linkPair.value.source,
-			{ relationOps: [{ op: "add", relationTypeRef: linkRelation.value, targetInstanceId: linkPair.value.target }] },
+			{ relationOps: [{ op: "add", ...relationFields(linkRelation.value, custom.value), targetInstanceId: linkPair.value.target }] },
 			store.role,
 			linkPair.value.revision
 		);
 		linkVisible.value = false;
 		linkMode.value = false;
 		linkSource.value = "";
-		ElMessage.success({ message: "关系已保存并留痕", appendTo: overlayTarget.value });
+		notifySaved("关系已保存并留痕", result.warnings);
 		await store.refresh();
 		if (store.selected) await store.select(store.selected.instanceId);
 	} catch (error) {
@@ -639,7 +713,7 @@ async function submitImport() {
 		}
 		if (replaceImport.value) {
 			await ElMessageBox.confirm(
-				`这会删除当前全部 ${store.catalog.instanceCount} 个实例及其关系，再完整写入文件中的数据；此操作不执行模型或业务规则校验。继续吗？`,
+				`当前 ${store.catalog.instanceCount} 个实例、关系和归属将被替换。文件带分类目录时也会覆盖当前目录。继续吗？`,
 				"确认覆盖实例与关系",
 				{ type: "warning", confirmButtonText: "覆盖全部数据", cancelButtonText: "取消", distinguishCancelAndClose: true }
 			);
@@ -738,7 +812,7 @@ async function afterDelete() {
 	store.clearSelection();
 	store.focus = "";
 	selectedIds.value = [];
-	await router.replace({ query: {} });
+	await router.replace({ query: { ...route.query, focus: undefined } });
 	await store.refresh();
 	ElMessage.success({ message: "实例已删除并留痕", appendTo: overlayTarget.value });
 }
@@ -837,9 +911,21 @@ watch(
 	}
 );
 watch(
+	() => route.query.view,
+	async value => {
+		if (store.workbench === (value !== "canvas")) return;
+		drawerVisible.value = recordDrawerVisible.value = editing.value = linkMode.value = false;
+		store.clearSelection();
+		store.focus = "";
+		store.graph = { ...store.graph, nodes: [], edges: [] };
+		store.workbench = value !== "canvas";
+		await store.refresh();
+	}
+);
+watch(
 	() => route.query.focus,
 	value => {
-		if (typeof value === "string" && store.selected?.instanceId !== value) void pick(value);
+		if (!store.workbench && typeof value === "string" && store.selected?.instanceId !== value) void pick(value);
 	}
 );
 onBeforeRouteLeave(async () => await allowedToLeave());
@@ -847,7 +933,7 @@ onMounted(async () => {
 	window.addEventListener("keydown", keyDown);
 	try { await store.refresh(); }
 	finally { initialLoading.value = false; }
-	if (pageActive && typeof route.query.focus === "string") await pick(route.query.focus);
+	if (pageActive && !store.workbench && typeof route.query.focus === "string") await pick(route.query.focus);
 });
 onBeforeUnmount(() => {
 	pageActive = false;
@@ -886,6 +972,11 @@ onBeforeUnmount(() => {
 	width: 100%;
 	min-width: 0;
 	min-height: 0;
+}
+
+.object-fact-page.with-workbench {
+	width: calc(100% + 32px);
+	margin: -16px;
 }
 
 .fact-shell {

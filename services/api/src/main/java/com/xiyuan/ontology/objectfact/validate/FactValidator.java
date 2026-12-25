@@ -1,7 +1,7 @@
 package com.xiyuan.ontology.objectfact.validate;
 
-import java.time.OffsetDateTime;
-import java.time.LocalDateTime;
+import com.xiyuan.ontology.modeling.AttributeTypes;
+import com.xiyuan.ontology.modeling.TemporalValues;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.xiyuan.ontology.objectfact.service.FactCatalog;
+import com.xiyuan.ontology.objectfact.service.FactPolicy;
 import com.xiyuan.ontology.objectfact.service.RelationRecords;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeFactory;
@@ -36,21 +37,24 @@ public final class FactValidator {
 			return errors;
 		}
 		if (type.path("isAbstract").asBoolean()) errors.add(new Violation(key, "objectTypeRef", "ABSTRACT_TYPE_NOT_INSTANTIABLE", "抽象类型不能创建实例，请选择具体子类型"));
-		errors.addAll(values(instance.path("propertyValues"), type, key, false));
+		errors.addAll(values(instance.path("propertyValues"), type, key, false, catalog, null, null));
 		return errors;
 	}
 
 	/** Both entity and relation records use the same scalar/null/enum/cardinality validation. */
 	public List<Violation> values(JsonNode values, JsonNode type, String key, boolean byId) {
+		return values(values, type, key, byId, null, null, null);
+	}
+	public List<Violation> values(JsonNode values, JsonNode type, String key, boolean byId, FactCatalog catalog, String sourceType, String targetType) {
 		List<Violation> errors = new ArrayList<>();
 		if (!values.isObject()) { errors.add(new Violation(key, "propertyValues", "STRUCT_INVALID", "属性取值必须是 JSON 对象")); return errors; }
 		for (String name : values.propertyNames()) {
 			JsonNode attribute = FactCatalog.attribute(type, name);
 			if (attribute == null || !name.equals(attribute.path(byId ? "id" : "name").asString())) errors.add(new Violation(key, "propertyValues." + name, "PROPERTY_NOT_FOUND", "属性未在类型中定义"));
-			else if ("Reference".equals(attribute.path("dataType").asString())) errors.add(new Violation(key, "propertyValues." + name, "REFERENCE_PROPERTY_DUAL_WRITE", "引用型属性由关系派生，请通过关系编辑"));
+			else if (AttributeTypes.instanceReference(attribute)) errors.add(new Violation(key, "propertyValues." + name, "REFERENCE_PROPERTY_DUAL_WRITE", "引用型属性由关系派生，请通过关系编辑"));
 		}
 		for (JsonNode attribute : type.path("attributes")) {
-			if ("Reference".equals(attribute.path("dataType").asString())) continue;
+			if (AttributeTypes.instanceReference(attribute)) continue;
 			String name = attribute.path(byId ? "id" : "name").asString();
 			JsonNode value = values.path(name);
 			String path = "propertyValues." + name;
@@ -72,17 +76,22 @@ public final class FactValidator {
 			int count = value.isArray() ? value.size() : 1;
 			int min = attribute.path("cardinality").path("min").asInt(required ? 1 : 0);
 			int max = maximum(attribute.path("cardinality"));
-			if (count < min || count > max) errors.add(new Violation(key, path, "PROPERTY_CARDINALITY", "属性取值数量超出 " + min + ".." + (max == Integer.MAX_VALUE ? "N" : max)));
+			if (count < min || count > max) errors.add(new Violation(key, path, count < min ? "PROPERTY_MINIMUM" : "PROPERTY_CARDINALITY", "属性取值数量超出 " + min + ".." + (max == Integer.MAX_VALUE ? "N" : max)));
 			List<JsonNode> items = new ArrayList<>();
 			if (value.isArray()) value.forEach(items::add); else items.add(value);
 			for (JsonNode item : items) {
-				String dataType = attribute.path("dataType").asString();
+				String dataType = AttributeTypes.valueType(attribute);
 				boolean matches = switch (dataType) {
 					case "String", "Enumeration" -> item.isString();
 					case "Integer" -> item.isIntegralNumber();
 					case "Decimal" -> item.isNumber();
 					case "Boolean" -> item.isBoolean();
-					case "DateTime" -> item.isString() && dateTime(item.asString());
+					case "Date", "DateTime" -> item.isString() && TemporalValues.valid(dataType, item.asString(), "OFFSET_REQUIRED".equals(attribute.path("timeZonePolicy").asString()));
+					case "Reference", "FieldReference" -> {
+						String scope = attribute.path("fieldReference").path("scope").asString("ANY");
+						String endpoint = "SOURCE".equals(scope) ? sourceType : "TARGET".equals(scope) ? targetType : null;
+						yield catalog != null && catalog.validFieldReference(item, attribute, endpoint);
+					}
 					default -> false;
 				};
 				if (!matches) errors.add(new Violation(key, path, "PROPERTY_TYPE_MISMATCH", "属性取值不符合 " + dataType + " 类型"));
@@ -144,18 +153,21 @@ public final class FactValidator {
 			JsonNode definition = catalog.relations.get(ref);
 			String key = byId.containsKey(source) ? key(byId.get(source)) : source;
 			String path = "relations." + edge.path("relationId").asString();
-			if (!FactCatalog.active(definition)) { if (relevant) errors.add(new Violation(key, path, "RELATION_NOT_FOUND", "关系类型未定义或已废弃：" + ref)); continue; }
+			boolean custom = FactPolicy.custom(edge);
+			if (!custom && !FactCatalog.active(definition)) { if (relevant) errors.add(new Violation(key, path, "RELATION_NOT_FOUND", "关系类型未定义或已废弃：" + ref)); continue; }
 			if (!byId.containsKey(source) || !byId.containsKey(target)) { if (relevant) errors.add(new Violation(key, path, "REFERENCE_DANGLING", "关系两端实例必须存在")); continue; }
 			String sourceType = byId.get(source).path("objectTypeRef").asString(), targetType = byId.get(target).path("objectTypeRef").asString();
-			if (!catalog.assignable(sourceType, definition.path("sourceType").asString()) || FactCatalog.targets(definition).stream().noneMatch(expected -> catalog.assignable(targetType, expected))) {
-				if (relevant) errors.add(new Violation(key, path, "RELATION_TYPE_MISMATCH", "源与目标对象类型不符合关系定义"));
-				continue;
+			if (custom) {
+				if (relevant) errors.add(new Violation(key, path, "CUSTOM_RELATION", "模型外关系：" + edge.path("customName").asString()));
+				definition = JsonNodeFactory.instance.objectNode();
+			} else if (!catalog.assignable(sourceType, definition.path("sourceType").asString()) || FactCatalog.targets(definition).stream().noneMatch(expected -> catalog.assignable(targetType, expected))) {
+				if (relevant) errors.add(new Violation(key, path, "RELATION_TYPE_MISMATCH", definition.path("name").asString() + "的源或目标类型不符合关系定义"));
 			}
 			String triple = RelationRecords.groupId(edge);
 			int count = pairCounts.merge(triple, 1, Integer::sum);
 			JsonNode maximum = definition.path("recordPolicy").path("maxRecordsPerPair");
 			int max = RelationRecords.enabled(definition) ? ("N".equals(maximum.asString("N")) ? Integer.MAX_VALUE : maximum.asInt(1)) : 1;
-			if (count > max && relevant) errors.add(new Violation(key, path, "RELATION_DUPLICATE", "同一对实例的关系记录数量超过限制"));
+			if (count > max && relevant) errors.add(new Violation(key, path, RelationRecords.enabled(definition) ? "RECORD_LIMIT_EXCEEDED" : "RELATION_DUPLICATE", "同一对实例的关系记录数量超过限制"));
 			if (duplicates.add(triple)) { out.merge(ref + ":" + source, 1, Integer::sum); in.merge(ref + ":" + target, 1, Integer::sum); }
 			if (relevant) errors.addAll(RelationRecords.validate(edge, definition, byId, catalog));
 			ObjectNode identity = JsonNodeFactory.instance.objectNode();
@@ -191,10 +203,4 @@ public final class FactValidator {
 		return instance.path("instanceId").asString(instance.path("instanceKey").asString());
 	}
 	private static int maximum(JsonNode bounds) { return bounds.path("max").isNumber() ? bounds.path("max").asInt() : Integer.MAX_VALUE; }
-	private static boolean dateTime(String value) {
-		try { OffsetDateTime.parse(value); return true; }
-		catch (java.time.format.DateTimeParseException error) {
-			try { LocalDateTime.parse(value); return true; } catch (java.time.format.DateTimeParseException ignored) { return false; }
-		}
-	}
 }

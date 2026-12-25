@@ -1,4 +1,5 @@
 import axios, { AxiosError } from "axios";
+import type { Catalog } from "@/modules/rule-modeling/types";
 
 import type {
 	ApiError,
@@ -6,6 +7,9 @@ import type {
 	DomainDef,
 	DeletionPreview,
 	GraphData,
+	PackagePreview,
+	GraphStyle,
+	GraphView,
 	ObjectTypeDetail,
 	RelationDetail
 } from "./types";
@@ -47,6 +51,7 @@ async function request<T>(call: () => Promise<{ data: { requestId: string; data:
 }
 
 export const objectModelApi = {
+	fieldCatalog() { return request<Pick<Catalog, "objects" | "relations">>(() => http.get("/object-model/field-catalog")); },
 	deletionPreview(kind: "object" | "relation", id: string) {
 		return request<DeletionPreview>(() => http.get(`/${kind === "object" ? "object-types" : "relationships"}/${encodeURIComponent(id)}/deletion-preview`));
 	},
@@ -55,6 +60,21 @@ export const objectModelApi = {
 	},
 	fetchGraph(domainId?: string) {
 		return request<GraphData>(() => http.get("/object-model/graph", { params: domainId ? { domainId } : {} }));
+	},
+
+	savePresentation(body: { packageId: string; views: GraphView[]; objectOverrides?: GraphStyle[] }, modelVersion: number) {
+		return request<unknown>(() => http.put("/object-model/presentation", body, { headers: { "If-Match": modelVersion } }));
+	},
+	fetchPackage(id: string) {
+		return request<Record<string, unknown>>(() => http.get("/object-model/package", { params: { id } }));
+	},
+	previewPackage(body: object) {
+		return request<PackagePreview>(() => http.post("/object-model/package/preview", body, { timeout: 60000 }));
+	},
+	publishPackage(body: object, token: string, confirmRemovals = false) {
+		const headers: Record<string, string> = { "If-Match": token };
+		if (confirmRemovals) headers["X-Confirm-Removals"] = "true";
+		return request<PackagePreview>(() => http.put("/object-model/package", body, { headers, timeout: 60000 }));
 	},
 
 	fetchExport() {

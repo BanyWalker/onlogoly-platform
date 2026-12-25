@@ -24,6 +24,91 @@
       "type": "string",
       "minLength": 1
     },
+    "classificationDimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "multi",
+          "leaf",
+          "filter",
+          "summary",
+          "terms",
+          "links"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "objectTypeRef": {
+            "type": "string",
+            "description": "独立维度可省略或留空。关联后记录原始定义类型。"
+          },
+          "inheritedTypeRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 },
+            "description": "按直接父子关系逐级启用的类型标识。缺省时仅原始类型适用。"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "multi": {
+            "type": "boolean"
+          },
+          "leaf": {
+            "type": "boolean"
+          },
+          "filter": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "boolean"
+          },
+          "linked": {
+            "type": "boolean"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "parentId": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "instances": {
       "type": "array",
       "maxItems": 5000,
@@ -79,7 +164,6 @@
     "relation": {
       "type": "object",
       "required": [
-        "relationTypeRef",
         "sourceKey",
         "targetKey"
       ],
@@ -111,8 +195,34 @@
         },
         "recordId": {
           "type": "string"
+        },
+        "customName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "模型外关系名称，首次写入省略 relationTypeRef。回传导出数据须保留生成的匹配标识。"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "关系说明或证据"
+        },
+        "sourceRef": {
+          "type": "string",
+          "description": "数据来源"
         }
-      }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "relationTypeRef"
+          ]
+        },
+        {
+          "required": [
+            "customName"
+          ]
+        }
+      ]
     },
     "create": {
       "type": "object",

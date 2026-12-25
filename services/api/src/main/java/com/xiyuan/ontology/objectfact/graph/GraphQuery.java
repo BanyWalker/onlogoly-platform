@@ -30,7 +30,14 @@ public interface GraphQuery {
 			if (operator == Operator.EXISTS) return true;
 			int order;
 			if (actual instanceof Number && value instanceof Number) order = new BigDecimal(actual.toString()).compareTo(new BigDecimal(value.toString()));
-			else if (actual instanceof String a && value instanceof String b) order = a.compareTo(b);
+			else if (actual instanceof String a && value instanceof String b) {
+				String type = node.propertyTypes().getOrDefault(property, "String");
+				if (Set.of("Date", "DateTime").contains(type)) {
+					Integer comparison = com.xiyuan.ontology.modeling.TemporalValues.compare(type, a, b);
+					if (comparison == null) return false;
+					order = comparison;
+				} else order = a.compareTo(b);
+			}
 			else if (actual instanceof Boolean a && value instanceof Boolean b && operator == Operator.EQ) order = a.compareTo(b);
 			else return false;
 			return switch (operator) { case EQ -> order == 0; case LT -> order < 0; case LTE -> order <= 0; case GT -> order > 0; case GTE -> order >= 0; case EXISTS -> true; };

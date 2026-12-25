@@ -29,7 +29,7 @@ await page.route("**/api/**", async route => {
 	return route.continue();
 });
 try {
-	await page.goto(`${base}/object-instance-modeling`);
+	await page.goto(`${base}/object-instance-modeling?view=canvas`);
 	const mask = page.locator(".fact-body > .el-loading-mask");
 	await mask.waitFor({ state: "visible" });
 	assert.match(await mask.innerText(), /正在加载实例和关系/);
@@ -129,7 +129,7 @@ try {
 		if (route.request().url().includes("/facts/graph")) return route.fulfill({ status: 503, json: {} });
 		return route.request().method() === "GET" ? route.continue() : route.abort();
 	});
-	await failure.goto(`${base}/object-instance-modeling`);
+	await failure.goto(`${base}/object-instance-modeling?view=canvas`);
 	await failure.getByText("实例事实暂时无法加载").waitFor();
 	assert.equal(await failure.locator(".fact-body").getAttribute("aria-busy"), "false");
 	await failure.locator(".fact-body > .el-loading-mask").waitFor({ state: "hidden" });

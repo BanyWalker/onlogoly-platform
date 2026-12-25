@@ -1,6 +1,6 @@
 <template>
-	<div class="service-page integration-page">
-		<header class="service-page-header">
+	<div class="service-page integration-page ctff-content-page">
+		<header class="service-page-header ctff-page-heading">
 			<div>
 				<div class="eyebrow">服务接入 / API 服务</div>
 				<h1>API 服务</h1>

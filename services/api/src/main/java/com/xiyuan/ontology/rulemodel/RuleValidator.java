@@ -1,8 +1,9 @@
 package com.xiyuan.ontology.rulemodel;
 
+import com.xiyuan.ontology.modeling.AttributeTypes;
 import static com.xiyuan.ontology.rulemodel.RuleJson.*;
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import com.xiyuan.ontology.modeling.TemporalValues;
 import java.util.*;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -59,7 +60,7 @@ public final class RuleValidator {
 				inputs.put(key, new Type("ObjectRef", "", many, ref.path("ownerKey").asText(""), ref.path("ownerRevision").asInt(0), 0));
 				if (definition != null && "deprecated".equals(definition.path("status").asText(""))) error("RULE_REFERENCE_MISSING", path, "所选对象定义已废弃");
 			} else if ("VALUE".equals(input.path("kind").asText("")) && !many) {
-				String type = input.path("dataType").asText(""); if (!Set.of("String", "Integer", "Decimal", "Boolean", "DateTime").contains(type)) error("RULE_INPUT_CONTRACT_INVALID", path, "上下文输入需要受支持的基础类型");
+				String type = input.path("dataType").asText(""); if (!Set.of("String", "Integer", "Decimal", "Boolean", "Date", "DateTime").contains(type)) error("RULE_INPUT_CONTRACT_INVALID", path, "上下文输入需要受支持的基础类型");
 				inputs.put(key, new Type(type, input.path("unit").asText(""), false, "", 0, 0));
 			} else error("RULE_INPUT_CONTRACT_INVALID", path, "输入类型或形态不受支持");
 		}
@@ -153,8 +154,8 @@ public final class RuleValidator {
 				JsonNode ref = node.path("attributeRef"), owner = resolve("objects", ref, path + "/attributeRef");
 				if (!left.owner.equals(ref.path("ownerKey").asText("")) || left.revision != ref.path("ownerRevision").asInt(0)) error("RULE_REFERENCE_MISSING", path, "属性所属对象固定版本与输入不一致");
 				if (owner != null) for (JsonNode field : owner.path("attributes")) if (field.path("id").asText("").equals(ref.path("memberId").asText(""))) {
-					if ("Reference".equals(field.path("dataType").asText("")) || "N".equals(field.path("cardinality").path("max").asText("")) || field.path("cardinality").path("max").asInt(1) > 1) error("RULE_EXPRESSION_UNSUPPORTED", path, "引用属性及多值属性需要后续固定路径/投影适配，本版不能作为标量比较");
-					return new Type(field.path("dataType").asText("String"), field.path("unit").asText(""), false, "", 0, left.hops);
+					if (Set.of("Reference", "FieldReference").contains(field.path("dataType").asText("")) || "N".equals(field.path("cardinality").path("max").asText("")) || field.path("cardinality").path("max").asInt(1) > 1) error("RULE_EXPRESSION_UNSUPPORTED", path, "引用属性及多值属性需要后续固定路径/投影适配，本版不能作为标量比较");
+					return new Type(AttributeTypes.valueType(field), field.path("unit").asText(""), false, "", 0, left.hops);
 				}
 				error("RULE_REFERENCE_MISSING", path, "固定版本中不存在该属性"); return null;
 			case "LOGICAL":
@@ -165,14 +166,14 @@ public final class RuleValidator {
 				left = expression(node.path("left"), path + "/left", scope, inQuantifier, depth + 1); right = expression(node.path("right"), path + "/right", scope, inQuantifier, depth + 1);
 				if (left != null && right != null && (!compatible(left, right) || left.many || right.many)) error("RULE_EXPRESSION_TYPE_MISMATCH", path, "两侧类型、单位或集合形态不相容");
 				if (left != null && right != null && left.name.equals("Enumeration") && !enumRef(node.path("left")).equals(enumRef(node.path("right")))) error("RULE_EXPRESSION_TYPE_MISMATCH", path, "枚举操作数必须来自同一属性固定版本");
-				if (kind.equals("COMPARE") && left != null && !Set.of("EQ", "NE").contains(node.path("op").asText("")) && !Set.of("Integer", "Decimal", "DateTime").contains(left.name)) error("RULE_EXPRESSION_TYPE_MISMATCH", path, "大小比较需要数值或时间类型");
+				if (kind.equals("COMPARE") && left != null && !Set.of("EQ", "NE").contains(node.path("op").asText("")) && !Set.of("Integer", "Decimal", "Date", "DateTime").contains(left.name)) error("RULE_EXPRESSION_TYPE_MISMATCH", path, "大小比较需要数值或时间类型");
 				if (kind.equals("COMPARE")) { if (!Set.of("EQ", "NE", "GT", "GE", "LT", "LE").contains(node.path("op").asText(""))) error("RULE_EXPRESSION_UNSUPPORTED", path, "比较操作符不受支持"); return simple("Bool3"); }
 				if (left != null && !Set.of("Integer", "Decimal", "DateTime").contains(left.name)) error("RULE_EXPRESSION_TYPE_MISMATCH", path, "相减仅支持数值或时间");
 				return left != null && left.name.equals("DateTime") ? new Type("Decimal", "s", false, "", 0, 0) : left;
 			case "AGGREGATE":
 				left = expression(node.path("source"), path + "/source", scope, inQuantifier, depth + 1);
 				if (left != null && !left.many) error("RULE_EXPRESSION_TYPE_MISMATCH", path, "聚合需使用集合");
-				return switch (node.path("op").asText("")) { case "COUNT" -> simple("Integer"); case "ALL_SAME" -> simple("Bool3"); case "MAX", "MIN" -> { if (left != null && !Set.of("Integer", "Decimal", "DateTime").contains(left.name)) error("RULE_EXPRESSION_TYPE_MISMATCH", path, "MAX/MIN需数值或时间集合"); yield left == null ? null : left.scalar(); } default -> { error("RULE_EXPRESSION_UNSUPPORTED", path, "聚合操作不受支持"); yield null; } };
+				return switch (node.path("op").asText("")) { case "COUNT" -> simple("Integer"); case "ALL_SAME" -> simple("Bool3"); case "MAX", "MIN" -> { if (left != null && !Set.of("Integer", "Decimal", "Date", "DateTime").contains(left.name)) error("RULE_EXPRESSION_TYPE_MISMATCH", path, "MAX/MIN需数值或时间集合"); yield left == null ? null : left.scalar(); } default -> { error("RULE_EXPRESSION_UNSUPPORTED", path, "聚合操作不受支持"); yield null; } };
 			case "QUANTIFIER":
 				if (inQuantifier) error("RULE_SCOPE_INVALID", path, "首期不支持嵌套量词");
 				left = expression(node.path("source"), path + "/source", scope, inQuantifier, depth + 1);
@@ -192,7 +193,11 @@ public final class RuleValidator {
 	private JsonNode enumRef(JsonNode expression) { return expression.path(expression.path("kind").asText("").equals("FIELD") ? "attributeRef" : "enumRef"); }
 	private void validateEnumLiteral(JsonNode literal, String path) {
 		JsonNode ref = literal.path("enumRef"), owner = resolve("objects", ref, path + "/enumRef");
-		if (owner != null) for (JsonNode field : owner.path("attributes")) if (field.path("id").equals(ref.path("memberId")) && "Enumeration".equals(field.path("dataType").asText(""))) for (JsonNode choice : field.path("allowedValues")) if (choice.path("code").asText("").equals(literal.path("value").asText("")) && !choice.path("deprecated").asBoolean(false)) return;
+		if (owner != null) for (JsonNode field : owner.path("attributes")) if (field.path("id").equals(ref.path("memberId")) && "Enumeration".equals(field.path("dataType").asText(""))) for (JsonNode choice : field.path("allowedValues")) {
+			String code = choice.isString() ? choice.asText("") : choice.path("code").asText("");
+			boolean deprecated = choice.isObject() && choice.path("deprecated").asBoolean(false);
+			if (code.equals(literal.path("value").asText("")) && !deprecated) return;
+		}
 		error("RULE_EXPRESSION_TYPE_MISMATCH", path, "枚举常量不属于所选属性固定版本的可用代码");
 	}
 	private void value(JsonNode value, Type type, String path) {
@@ -201,7 +206,7 @@ public final class RuleValidator {
 			case "Boolean" -> value.isBoolean();
 			case "Integer" -> value.isString() && value.asText("").matches("[+-]?\\d+");
 			case "Decimal" -> { try { new BigDecimal(value.asText("")); yield value.isString(); } catch (Exception e) { yield false; } }
-			case "DateTime" -> { try { OffsetDateTime.parse(value.asText("")); yield value.isString(); } catch (Exception e) { yield false; } }
+			case "Date", "DateTime" -> value.isString() && TemporalValues.valid(type.name, value.asText(""), true);
 			default -> false;
 		};
 		if (!valid) error("RULE_EXPRESSION_TYPE_MISMATCH", path, "值与声明类型不相容（数值使用十进制字符串，时间需带偏移）");
@@ -211,7 +216,7 @@ public final class RuleValidator {
 			ObjectNode fixedContent = (ObjectNode) entry.deepCopy(); fixedContent.remove("historical");
 			ObjectNode dependency = object().put("provider", "MODEL").put("ownerKey", ref.path("ownerKey").asText("")).put("ownerRevision", ref.path("ownerRevision").asInt(0)).put("contentHash", hash(fixedContent)); dependency.set("snapshot", fixedContent);
 			if (!dependencies.toString().contains(dependency.path("contentHash").asText(""))) dependencies.add(dependency);
-			if (!entry.path("domainId").asText("").equals(payload.path("meta").path("domainId").asText("")) && !payload.path("common").path("crossDomainReason").asText("").isBlank()) return entry;
+			if ("relations".equals(collection) || !payload.path("common").path("crossDomainReason").asText("").isBlank()) return entry;
 			if (!entry.path("domainId").asText("").equals(payload.path("meta").path("domainId").asText(""))) error("RULE_CROSS_DOMAIN_UNDECLARED", path, "跨领域引用需填写使用理由");
 			return entry;
 		}
@@ -304,8 +309,16 @@ public final class RuleValidator {
 			JsonNode attribute = null; for (JsonNode item : definition.path("attributes")) if (item.path("id").asText("").equals(key)) attribute = item;
 			if (attribute == null) { error("RULE_INPUT_CONTRACT_INVALID", path, "案例含固定模型中不存在的属性：" + key); continue; }
 			JsonNode observation = binding.path("properties").path(key); if (observation.isObject() && Set.of("UNKNOWN", "NOT_PROVIDED", "NOT_APPLICABLE").contains(observation.path("knowledge").asText(""))) continue;
-			value(observation, new Type(attribute.path("dataType").asText(""), attribute.path("unit").asText(""), false, "", 0, 0), path + "/properties/" + key);
-			if (attribute.path("dataType").asText("").equals("Enumeration")) { boolean allowed = false; for (JsonNode option : attribute.path("allowedValues")) if (option.path("code").equals(observation) && !option.path("deprecated").asBoolean(false)) allowed = true; if (!allowed) error("RULE_INPUT_ENUM_INVALID", path, "案例枚举值不属于固定模型定义"); }
+			value(observation, new Type(AttributeTypes.valueType(attribute), attribute.path("unit").asText(""), false, "", 0, 0), path + "/properties/" + key);
+			if (attribute.path("dataType").asText("").equals("Enumeration")) {
+				boolean allowed = false;
+				for (JsonNode option : attribute.path("allowedValues")) {
+					String code = option.isString() ? option.asText("") : option.path("code").asText("");
+					boolean deprecated = option.isObject() && option.path("deprecated").asBoolean(false);
+					if (code.equals(observation.asText("")) && !deprecated) { allowed = true; break; }
+				}
+				if (!allowed) error("RULE_INPUT_ENUM_INVALID", path, "案例枚举值不属于固定模型定义");
+			}
 		}
 	}
 	private JsonNode latestReview(JsonNode reviews, String subject, String token) { JsonNode result = null; for (JsonNode review : reviews) if (subject.equals(review.path("subject").asText("")) && token.equals(review.path("targetVersion").asText("")) && !"NOTE".equals(review.path("verdict").asText(""))) result = review; return result; }

@@ -1,41 +1,91 @@
 /* CTFF business modules and page-level shared patterns. */
 
 .ctff-content-page {
+	--page-gutter: 18px;
+	--page-line: 1px solid var(--ctff-border-color-grid);
+
 	display: flex;
 	flex-direction: column;
-	gap: var(--ctff-space-16);
 	width: 100%;
 	min-width: 0;
 	min-height: 100%;
 	color: var(--ctff-text-color-primary);
+	background: var(--ctff-bg-color-container);
 }
 
 .ctff-content-page .ctff-page-heading {
 	display: flex;
-	gap: var(--ctff-space-16);
+	flex: none;
+	gap: 12px;
 	align-items: center;
 	justify-content: space-between;
 	min-width: 0;
+	min-height: 56px;
+	padding: 10px var(--page-gutter);
+	background: var(--ctff-bg-color-container);
+	border-bottom: var(--page-line);
+}
+
+.ctff-content-page .ctff-page-heading > div:first-child:has(> h1) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	align-items: center;
+	min-width: 0;
+}
+
+.ctff-content-page .ctff-page-heading > div:first-child > .el-button {
+	flex-basis: 100%;
+	justify-content: flex-start;
 }
 
 .ctff-content-page .ctff-page-heading h1 {
-	margin: var(--ctff-space-4) 0;
-	font-size: var(--ctff-font-size-title);
-	font-weight: var(--ctff-font-weight-medium);
-	line-height: var(--ctff-line-height-26);
+	margin: 0;
+	font-size: 17px;
+	font-weight: 650;
+	line-height: 26px;
+	color: var(--ctff-text-color-primary);
+	overflow-wrap: anywhere;
 }
 
 .ctff-content-page .ctff-page-heading p {
 	margin: 0;
-	font-size: var(--ctff-font-size-12);
-	line-height: var(--ctff-line-height-22);
+	font-size: 13px;
+	line-height: 20px;
 	color: var(--ctff-text-color-tertiary);
+}
+
+.ctff-content-page .ctff-page-heading > .el-button {
+	flex: none;
+}
+
+.ctff-content-page .el-button:not(.is-circle, .is-round, .is-link, .is-text) {
+	border-radius: 6px;
+}
+
+.ctff-content-page > .el-tabs > .el-tabs__header .el-tabs__item.is-active {
+	font-weight: 600;
+}
+
+.ctff-content-page > .el-tabs > .el-tabs__header .el-tabs__nav-wrap::after {
+	height: 1px;
+	background: var(--ctff-border-color-grid);
+}
+
+@media (width <= 960px) {
+	.ctff-content-page {
+		--page-gutter: 14px;
+	}
 }
 
 @media (width <= 720px) {
 	.ctff-content-page .ctff-page-heading {
-		flex-direction: column;
-		align-items: flex-start;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.ctff-content-page .ctff-page-heading p {
+		flex-basis: 100%;
 	}
 }
 

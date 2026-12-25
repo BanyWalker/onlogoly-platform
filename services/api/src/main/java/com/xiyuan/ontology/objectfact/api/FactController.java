@@ -24,11 +24,24 @@ public class FactController {
 		@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) { return FactResponses.ok(relationRecords.update(id, body, actor, revision)); }
 	@DeleteMapping("/relation-records/{id}") public Map<String, Object> deleteRelationRecord(@PathVariable String id,
 		@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) { return FactResponses.ok(relationRecords.delete(id, actor, revision)); }
+	@PutMapping("/constraint-mode") public Map<String, Object> constraintMode(@RequestBody ObjectNode body,
+			@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) {
+		return FactResponses.ok(commands.constraintMode(body, actor, revision));
+	}
+	@PostMapping("/relation-records/{id}/promote") public Map<String, Object> promote(@PathVariable String id, @RequestBody ObjectNode body,
+			@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor, @RequestHeader(value = "If-Match", required = false) Long revision) {
+		return FactResponses.ok(relationRecords.promote(id, body, actor, revision));
+	}
 	@GetMapping("/object-types") public Map<String, Object> catalog() { return FactResponses.ok(queries.catalog()); }
+	@GetMapping("/graph/index") public Map<String, Object> graphIndex() { return FactResponses.ok(queries.graphIndex()); }
+	@PostMapping("/classifications") public Map<String, Object> classify(@RequestBody ObjectNode body,
+		@RequestHeader(value = "X-Xiyuan-Actor", defaultValue = "modeler-local") String actor,
+		@RequestHeader(value = "If-Match", required = false) Long revision) { return FactResponses.ok(commands.classify(body, actor, revision)); }
 	@GetMapping("/export") public Map<String, Object> exportTopology() { return FactResponses.ok(queries.exportTopology()); }
 	@GetMapping("/instances") public Map<String, Object> instances(@RequestParam(required = false) String type, @RequestParam(required = false) String domain,
-			@RequestParam(required = false) String q, @RequestParam(required = false) String mark, @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "50") int pageSize, @RequestParam(defaultValue = "false") boolean includeSubtypes) {
-		return FactResponses.ok(queries.instances(type, domain, q, mark, page, pageSize, includeSubtypes));
+			@RequestParam(required = false) String q, @RequestParam(required = false) String mark, @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "50") int pageSize, @RequestParam(defaultValue = "false") boolean includeSubtypes,
+			@RequestParam(defaultValue = "") String dimensionId, @RequestParam(defaultValue = "") String termId) {
+		return FactResponses.ok(queries.instances(type, domain, q, mark, page, pageSize, includeSubtypes, dimensionId, termId));
 	}
 	@GetMapping("/instances/{id}") public Map<String, Object> detail(@PathVariable String id) { return FactResponses.ok(queries.detail(id)); }
 	@GetMapping("/instances/{id}/references") public Map<String, Object> references(@PathVariable String id) { return FactResponses.ok(queries.references(id)); }
@@ -37,7 +50,8 @@ public class FactController {
 			@RequestParam(required = false) String focus, @RequestParam(defaultValue = "1") int hops, @RequestParam(defaultValue = "300") int limit, @RequestParam(defaultValue = "false") boolean includeSubtypes) {
 		return FactResponses.ok(queries.graph(types, domains, q, mark, focus, hops, limit, includeSubtypes));
 	}
-	@GetMapping("/batches") public Map<String, Object> batches(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "30") int pageSize) { return FactResponses.ok(queries.batches(page, pageSize)); }
+	@GetMapping("/batches") public Map<String, Object> batches(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "30") int pageSize,
+		@RequestParam(defaultValue = "") String dimensionId) { return FactResponses.ok(queries.batches(page, pageSize, dimensionId)); }
 	@PostMapping("/graph/query") public Map<String, Object> queryGraph(@RequestBody ObjectNode body) {
 		return FactResponses.ok(queries.queryGraph(GraphQueryPayload.parse(body)));
 	}

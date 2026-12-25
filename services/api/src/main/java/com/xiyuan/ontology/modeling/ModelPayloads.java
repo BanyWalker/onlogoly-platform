@@ -13,10 +13,10 @@ public final class ModelPayloads {
 		ObjectNode result = value.deepCopy(); result.remove("relationRoles"); return result;
 	}
 	public static ObjectNode relation(ObjectNode value) {
-		ObjectNode result = value.deepCopy(); result.remove(List.of("rolePolicy", "properties")); return result;
+		ObjectNode result = value.deepCopy(); result.remove(List.of("rolePolicy", "properties", "domainId", "crossDomainDeclared")); return result;
 	}
 	public static ObjectNode factRelation(ObjectNode value) {
-		ObjectNode result = value.deepCopy(); result.remove(List.of("roleId", "roleName", "propertyValues")); return result;
+		ObjectNode result = value.deepCopy(); result.remove(List.of("roleId", "roleName", "propertyValues", "domainId", "crossDomainDeclared")); return result;
 	}
 	public static void rejectRetiredFields(JsonNode value) {
 		String field = retiredField(value);

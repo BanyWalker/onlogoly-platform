@@ -21,6 +21,10 @@ function domainUiColor(domain: DomainDef, index: number) {
 export type DrawerMode = "object" | "create-object" | "relation" | "create-relation";
 
 interface ObjectModelState {
+	workspacePresentation: NonNullable<GraphData["workspacePresentation"]>;
+	newPackageId: string;
+	packages: NonNullable<GraphData["packages"]>;
+	modelVersion: number;
 	layoutRevision: number;
 	layoutPendingSaves: number;
 	layoutUndoStack: LayoutCommand[];
@@ -77,6 +81,10 @@ function showApiError(error: unknown, fallback: string) {
 
 export const useObjectModelStore = defineStore("objectModel", {
 	state: (): ObjectModelState => ({
+		workspacePresentation: {},
+		newPackageId: "",
+		packages: [],
+		modelVersion: 0,
 		layoutRevision: 1,
 		layoutPendingSaves: 0,
 		layoutUndoStack: [],
@@ -167,6 +175,9 @@ export const useObjectModelStore = defineStore("objectModel", {
 					this.layoutRedoStack = [];
 				}
 				this.layoutRevision = data.layoutRevision;
+				this.modelVersion = data.modelVersion ?? 0;
+				this.workspacePresentation = data.workspacePresentation ?? {};
+				if (JSON.stringify(this.packages) !== JSON.stringify(data.packages ?? [])) this.packages = data.packages ?? [];
 				// The graph carries reference IDs and object counts, never authoritative domain text.
 				const domains = directory.items.flatMap(domain => {
 					const bindings = data.domains.filter(item => (item.terminologyDomainId ?? item.domainId) === domain.id);
@@ -209,7 +220,8 @@ export const useObjectModelStore = defineStore("objectModel", {
 			}
 		},
 
-		startCreateObject() {
+		startCreateObject(packageId = "") {
+			this.newPackageId = packageId;
 			detailRequests.delete(this);
 			this.selectedObjectId = "";
 			this.currentObject = null;
@@ -235,7 +247,8 @@ export const useObjectModelStore = defineStore("objectModel", {
 			}
 		},
 
-		startCreateRelation(sourceType: string, targetType: string) {
+		startCreateRelation(sourceType: string, targetType: string, packageId = "") {
+			this.newPackageId = packageId;
 			detailRequests.delete(this);
 			this.pendingRelationSource = sourceType;
 			this.pendingRelationTarget = targetType;
@@ -260,7 +273,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 			this.saveError = null;
 			try {
 				if (this.drawerMode === "create-object") {
-					const created = await objectModelApi.createObjectType(draft);
+					const created = await objectModelApi.createObjectType({ ...draft, packageId: this.newPackageId || undefined });
 					ElMessage.success(`对象 ${created.name} 已创建`);
 					this.currentObject = await objectModelApi.fetchObjectType(created.id);
 					this.drawerMode = "object";
@@ -302,7 +315,7 @@ export const useObjectModelStore = defineStore("objectModel", {
 			this.saveError = null;
 			try {
 				if (this.drawerMode === "create-relation") {
-					const created = await objectModelApi.createRelation(draft);
+					const created = await objectModelApi.createRelation({ ...draft, packageId: this.newPackageId || undefined });
 					ElMessage.success(`关系 ${created.name} 已创建`);
 					this.currentRelation = created;
 					this.drawerMode = "relation";
@@ -344,15 +357,17 @@ export const useObjectModelStore = defineStore("objectModel", {
 			}
 		},
 
-		saveNodePositions(positions: Positions): Promise<boolean> {
+		saveNodePositions(positions: Positions, options: { recordHistory?: boolean } = {}): Promise<boolean> {
 			return queueLayout(this, async () => {
 				const before = Object.fromEntries(this.objects.map(object => [object.id, { ...object.layout }]));
 				const command = changedPositions(before, positions);
 				if (!Object.keys(command.after).length) return true;
 				if (!(await this.persistNodePositions(command.after))) return false;
-				this.layoutUndoStack.push(command);
-				if (this.layoutUndoStack.length > 50) this.layoutUndoStack.shift();
-				this.layoutRedoStack = [];
+				if (options.recordHistory !== false) {
+					this.layoutUndoStack.push(command);
+					if (this.layoutUndoStack.length > 50) this.layoutUndoStack.shift();
+					this.layoutRedoStack = [];
+				}
 				return true;
 			});
 		},

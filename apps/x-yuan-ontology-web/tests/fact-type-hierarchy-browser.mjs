@@ -44,7 +44,7 @@ try {
 	const total = family.reduce((sum, type) => sum + type.instanceCount, 0);
 	const child = family.find(type => type.parentTypeId === root.id && !type.isAbstract && type.instanceCount > 0);
 	assert(child);
-	await page.goto(`${base}/object-instance-modeling`, { waitUntil: "networkidle" });
+	await page.goto(`${base}/object-instance-modeling?view=canvas`, { waitUntil: "networkidle" });
 	await graphCount(catalog.instanceCount);
 	assert.equal((await item(root.id).locator(".fact-type-count").innerText()).trim(), String(total));
 	assert.equal((await item(root.id).locator(".fact-type-abstract").innerText()).trim(), "抽象");

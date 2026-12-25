@@ -1,6 +1,39 @@
 # 本体平台 Java 后端基础工程
 
-对象建模的领域统一来自术语管理。画布、领域查询、模型导出和对象事实目录均实时读取术语目录名称、编码及说明；模型仅保存领域稳定ID引用。启动时幂等迁移旧模型领域和对象/关系引用，保留历史、内部键及布局。领域维护使用 `/api/v1/workspaces/{workspaceId}/terminology/domains`；旧 `/api/v1/domains` 仅保留查询，写方法返回 `409 DOMAIN_MANAGED_BY_TERMINOLOGY`。删除仍被对象或关系引用的目录领域会返回 `409 TM_DOMAIN_IN_USE`。详情见[公司模型录入说明](../../tools/company-modeling/README.md)。
+## 模型包与图谱
+
+创建独立的空白 JSON 工作空间时，将 `XIYUAN_WORKSPACE_DIR` 指向新的目录，并设 `XIYUAN_WORKSPACE_EMPTY=true`。该选项只在目录尚未初始化时生效。已有提交链照常加载。未开启时保留原有的示例初始化行为。
+
+| 接口 | 用途 |
+| --- | --- |
+| `GET /api/v1/object-model/graph` | 获取对象、关系、模型包显示信息、工作空间视图及版本 |
+| `POST /api/v1/object-model/package/preview` | 只读检查，返回领域绑定、增改清单、移除项 `removals`、警告和 `previewToken` |
+| `PUT /api/v1/object-model/package` | 原样提交预览的模型包，使用 `If-Match` 传入预览令牌。有移除项且已核准时传入 `X-Confirm-Removals: true`。版本冲突时重新预览 |
+| `GET /api/v1/object-model/package?id=…` | 导出单个包。省略 id 时仅导出工作空间直属定义 |
+| `PUT /api/v1/object-model/presentation` | 传入 `packageId`、`views` 和 `objectOverrides`，使用 `If-Match` 传入图谱的 `modelVersion`。图谱刷新后读取新版本 |
+
+模型包只包含类型及其显示信息。发布时按包标识隔离更新，定义在工作空间内共享标识空间，属性标识按所属元素检查。领域绑定到术语目录。模型由工作空间提交链持久化，术语目录另行存储。运行期发布失败会回滚本次目录新增，两个文件存储之间没有跨进程崩溃事务。
+
+同包发布必须保留已有对象和关系。对属性、分类、关系目标和显示配置等成员的移除，预览按 `kind`、`ownerId`、`id` 和 `name` 列出。未确认时返回 `409 PACKAGE_REMOVAL_CONFIRMATION_REQUIRED`。仅省略整个顶层 `appearance` 或 `views` 会沿用相应旧配置。移除清单不覆盖同标识内所有字段的修改。
+
+新增关系缺省出向 `0..N`、入向 `0..1`，分别限制不同对端的数量。普通关系每对有向端点最多一条。启用 `recordSchema` 后 `recordPolicy.maxRecordsPerPair` 缺省为 `N`。
+
+参见[模型包示例](../../ontology/model-packages/graph-examples/README.md)和 `GraphPackageIntegrationTests`。
+
+对象和关系记录的日期时间（DateTime）、引用（Reference）配置和旧类型兼容说明见[属性类型说明](ATTRIBUTE_TYPES.md)。
+
+对象类型的主领域来自术语管理。领域维护使用 `/api/v1/workspaces/{workspaceId}/terminology/domains`。旧 `/api/v1/domains` 仅保留查询，写方法返回 `409 DOMAIN_MANAGED_BY_TERMINOLOGY`。术语、对象和模型包的显式领域绑定仍受删除保护。
+
+关系定义、关系记录不设所属领域。旧版模型包中的关系 `domainId` 会在预览中提示并忽略，旧的 `crossDomainDeclared` 也不再参与保存和校验。图谱的每个关系分支通过 `branches[].targetType` 与 `branches[].crossDomain` 表示目标及跨域情况，按当前两端主领域计算。修改对象主领域不会生成关系修订。读取旧工作空间时仅归一化当前定义和记录，下一次相应模块提交时写入新格式。旧提交、修订快照和操作流水保持原样。升级前按[工作空间备份说明](../workspace-data/README.md)保留完整目录。
+
+## 实例分类维度
+
+分类目录、适用类型和实例归属使用事实集合的版本。写入 `POST /api/v1/facts/classifications` 时携带建模角色和当前事实 `If-Match`。建模包中的 `categoryIds` 独立管理。
+
+- `link` 将维度关联到原始定义类型，允许抽象类型。子类型使用 `{"op":"inherit","objectTypeRef":"child","ids":["dimension"],"linked":true}` 逐级启用直接父类型已生效的维度，传入 `false` 可取消。一次提交中的多个维度全部成功才生效。
+- `GET /api/v1/facts/object-types` 和拓扑导出的 `classificationDimensions` 每个维度仅一份。字段 `objectTypeRef` 表示来源，`inheritedTypeRefs` 为显式继承的类型标识，缺省为空。`terms` 记录分类项及上级，`links` 记录实例键与分类项标识数组。新建或修改实例的 `classifications` 按维度提交，省略保留，空数组清空。
+- `GET /api/v1/facts/instances` 可组合 `type`、`includeSubtypes`、`dimensionId` 和 `termId`。对可筛选维度使用 `termId=:missing` 仅返回适用且尚未填写的实例。选择上级项包含下级，分页前按实例标识去重。
+- 先迁移或清空本级归属，再从最下层逐级取消继承。来源维度有下游继承时不能撤下。原有本级移除操作可保留归属并恢复。切换为单选或仅末级时，冲突会拒绝整次修改。
 
 ## 类型继承与普通关系
 
@@ -8,11 +41,20 @@
 
 专用关系角色能力已删除：不再提供角色定义、策略、角色基数、互斥组、实例角色录入或角色名称解析。对象/关系写请求携带 `relationRoles`、`rolePolicy`、`roleId`、`roleName` 时返回 `400 FIELD_REMOVED`；事实写请求返回 `400 OF_FIELD_REMOVED`，失败不写数据。
 
+## 工作空间实例约束模式
+
+[实例关系弱约束说明](../../../本体平台需求及设计资料/本体平台SDD开发/01_需求规格/对象事实/02_实例关系弱约束增量说明.md) 包含各项校验及操作示例。
+
+- GET `/api/v1/facts/object-types` 返回 `constraintMode`。PUT `/api/v1/facts/constraint-mode` 提交 `{"mode":"RELAXED"}`。可选 `STRICT`、`RELAXED`（默认）和 `EXPLORE`。模式存于事实元数据，写入时需 MODELER 和事实 If-Match。
+- 实例编辑、记录写入与追加导入返回 `warnings`。允许偏离时仍写入待复核标记。原子追加批次遇到硬错误仍整体拒绝。覆盖恢复沿用独立通道，完成后请运行一致性检查。
+- 模型外关系在 `relationOps` 的 add 操作、关系记录创建或拓扑关系中提供 `customName`，首次创建省略 `relationTypeRef`，可填 `sourceRef` 和 `note`。同名类型共享稳定标识，导入导出同时保留名称及生成标识。普通关联以有向端点和类型去重。关系组返回 `modelStatus`，可为 STANDARD、DEVIATION 或 CUSTOM。
+- POST `/api/v1/facts/relation-records/{id}/promote` 提供目标 `relationTypeRef`，按需附带记录属性和引用。目标必须存在并匹配两端类型，原记录 ID 保留。需要 MODELER 和事实 If-Match。新建正式定义仍走对象建模的关系创建接口。
+
 ## 关系属性与关系记录
 
 关系类型可通过 `recordSchema.attributes` 定义关系属性，并通过 `recordPolicy.maxRecordsPerPair` 配置同一对实例允许的记录数。记录不作为普通业务对象类型或画布节点；每条记录具有 `RELI-*` 稳定标识，属性值按属性稳定 ID 保存。相同关系类型、相同有向源实例和目标实例的记录聚合为一条画布线；任一条件不同均分别显示。双端基数与对象 Reference 按不同对端对象计数。普通关系保持原单条连线行为，启用记录结构后支持多记录。
 
-在对象建模画布点击关系，进入“关系属性”定义字段，并设置同一关系下相同两个对象之间允许的记录数；实例画布点击关系线管理关系记录。支持标量、枚举、多值、空值、只读以及指向普通对象实例的 Reference，引用写入 `referenceLinks`。记录创建、更新、删除写入事实事务及操作流水；创建支持 `Idempotency-Key`，写入须提供事实集合 `If-Match`。模型变更导致现有记录失效时会阻止保存。
+在对象建模画布点击关系，进入“关系属性”定义字段，并设置同一关系下相同两个对象之间允许的记录数；实例画布点击关系线管理关系记录。支持标量、枚举、多值、空值、只读以及指向普通对象实例的 Reference，引用写入 `referenceLinks`。记录创建、更新、删除写入事实事务及操作流水；创建支持 `Idempotency-Key`，写入须提供事实集合 `If-Match`。模型变更触及硬约束时阻止保存。宽松和探索模式允许关系端点、数量和完整性偏差，变更后运行一致性检查。
 
 接口包括 `POST /api/v1/facts/relation-records`、`GET/PATCH/DELETE /api/v1/facts/relation-records/{id}`、`GET /api/v1/facts/relation-records/{id}/history`、`GET /api/v1/facts/relation-groups/{id}/records`。`GET /api/v1/facts/export` 导出 2.0 拓扑，保留记录、属性、引用及实例和记录标识；`POST /api/v1/facts/import` 追加导入并校验，`PUT /api/v1/facts/import` 原子覆盖全部实例和关系、保留有效稳定 ID、跳过模型及业务规则校验并仍要求 `If-Match`。图查询 `relationFilters` 对同一条记录匹配全部条件，路径按关系组去重。时间条件由调用方明确提供，平台不自动推断当前有效性。
 
@@ -62,7 +104,9 @@ String属性支持`textFormat=singleline/multiline`和`displayAsName`。文本�
 
 对象实例建模端点统一位于 `/api/v1/facts`，包含 `/object-types`、`/instances`、`/instances/{id}/references`、`/graph`、`/export`、`/import`、`/check`、`/data`、`/batches`。写操作携带 `X-Xiyuan-Role: MODELER`；缺省为查看者。PATCH/DELETE 实例以及清除、覆盖数据必须携带从查询取得的 `If-Match` 修订号。失败为统一错误信封，追加导入校验拒绝为 HTTP 200 + `data.result=REJECTED`，结构非法为 400，单实例校验失败为 422，引用保护/并发冲突为 409。
 
-对象模型通过 `GET /api/v1/object-model/export` 导出完整 JSON，`PUT /api/v1/object-model/import` 按文件中的 `objects[]`、`relations[]` 原子替换全部对象、属性和关系定义。覆盖入口需用导出 `meta.modelVersion` 作为 `If-Match`，不执行类型引用、字段组合、继承或基数规则校验；平台仍维护存储所需的元素 ID 与布局索引一致性。领域目录由术语模块管理，模型包中的领域 ID 作为引用保留，不会在该接口中创建或替换领域。元素历史和审计流水追加保留，布局坐标从包中的对象 `graph` 恢复。
+对象模型通过 `GET /api/v1/object-model/export` 导出完整 JSON，`PUT /api/v1/object-model/import` 按文件中的 `objects[]`、`relations[]` 原子替换全部对象、属性和关系定义。覆盖入口需用导出 `meta.modelVersion` 作为 `If-Match`，检查受支持的属性类型、日期时间策略、字段引用配置及在用引用保护，不执行完整的类型引用、字段组合、继承或基数规则校验；平台仍维护存储所需的元素 ID 与布局索引一致性。领域目录由术语模块管理，模型包中的领域 ID 作为引用保留，不会在该接口中创建或替换领域。元素历史和审计流水追加保留，布局坐标从包中的对象 `graph` 恢复。
+
+实例工作台通过 `GET /api/v1/facts/graph/index` 获取同一版本下全部节点摘要与有向关系组。该接口返回组标识、端点、关系类型、记录标识和条数，省略记录属性预览。每组的原始记录仍按需分页读取。工作台用修订号校验目录与拓扑的一致性。
 
 `GET /api/v1/facts/graph` 支持 `types`、`domains`、`q`、`mark`、`focus`、`hops`、`limit`；`q`（业务标识 / 名称）与 `mark`（一致性标记）和实例查询共用筛选逻辑。筛选发生在节点数量截断之前，返回 `total` 为匹配节点数，边仅保留两端都在返回节点内的关系。
 

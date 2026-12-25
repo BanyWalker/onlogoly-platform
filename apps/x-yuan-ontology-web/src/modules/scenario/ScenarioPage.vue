@@ -64,8 +64,8 @@
 						</div>
 					</template>
 				</ElTableColumn>
+				<template #empty><ElEmpty v-if="!loading" :image-size="90" :description="summaries.length ? '没有符合条件的场景' : '暂无场景'" /></template>
 			</ElTable>
-			<ElEmpty v-if="!loading && !filteredSummaries.length" description="没有符合条件的场景" />
 		</section>
 
 		<ElDialog v-model="createVisible" title="新建场景" width="540px" destroy-on-close>

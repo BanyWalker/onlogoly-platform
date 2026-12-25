@@ -61,6 +61,12 @@
 
 .ev-tabs {
 	flex-shrink: 0;
+	padding-inline: var(--page-gutter);
+	border-bottom: var(--page-line);
+}
+
+.ev-tabs > .el-tabs__header .el-tabs__nav-wrap::after {
+	display: none;
 }
 
 .ev-tabs > .el-tabs__header,
@@ -92,31 +98,45 @@
 	flex-shrink: 0;
 }
 
-.ev-card,
-.ev-workbench {
-	background: var(--el-bg-color);
-	border: 1px solid var(--ev-line);
-	border-radius: var(--ctff-radius-large);
-}
-
 .ev-card {
 	min-width: 0;
-	padding: 20px;
+	padding: var(--page-gutter);
+}
+
+.ev-runtime-grid .ev-card {
+	border: var(--page-line);
+	border-radius: 8px;
 }
 
 .ev-flow {
 	display: grid;
 	gap: 16px;
+	padding: 0 var(--page-gutter) 20px;
 }
 
 .ev-concepts {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 16px;
+	padding-block: 18px;
+	border-bottom: var(--page-line);
+}
+
+.ev-concepts .ev-card {
+	padding: 0 12px 0 0;
+}
+
+.ev-concepts .ev-card + .ev-card {
+	padding-left: 18px;
+	border-left: var(--page-line);
+}
+
+.ev-flow .ev-chain {
+	padding: 0;
 }
 
 .ev-concepts h2 {
-	font-size: 20px;
+	font-size: 17px;
 }
 
 .ev-concepts .ev-overline {
@@ -148,7 +168,7 @@
 	padding: 16px;
 	color: var(--el-text-color-regular);
 	text-align: left;
-	background: var(--el-fill-color-light);
+	background: var(--ctff-bg-color-container);
 	border: 1px solid var(--ev-line);
 	border-radius: var(--ctff-radius-default);
 }
@@ -226,6 +246,7 @@
 
 .ev-workbench {
 	display: grid;
+	flex: 1;
 	grid-template-columns: 250px minmax(0, 1fr);
 	min-height: 600px;
 	overflow: hidden;
@@ -234,8 +255,8 @@
 .ev-catalog {
 	min-width: 0;
 	padding: 16px;
-	background: var(--el-fill-color-extra-light);
-	border-right: 1px solid var(--ev-line);
+	background: var(--ctff-bg-color-container);
+	border-right: var(--page-line);
 }
 
 .ev-catalog .ev-section-head {
@@ -317,6 +338,19 @@
 
 .ev-editor {
 	min-width: 0;
+}
+
+.ev-page > .ev-empty,
+.ev-editor.ev-empty {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.ev-page > .ev-empty h2 {
+	color: var(--ctff-text-color-primary);
 }
 
 .ev-editor-heading {
@@ -591,6 +625,7 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) 340px;
 	gap: 16px;
+	margin: var(--page-gutter);
 }
 
 .ev-state-cards {
@@ -675,10 +710,8 @@
 	flex-wrap: wrap;
 	gap: 8px;
 	align-items: center;
-	padding: 16px;
-	background: var(--el-bg-color);
-	border: 1px solid var(--ev-line);
-	border-radius: var(--ctff-radius-large);
+	padding: 12px var(--page-gutter);
+	border-bottom: var(--page-line);
 }
 
 .ev-runtime-toolbar .ev-input {
@@ -738,6 +771,11 @@
 @media (width <= 900px) {
 	.ev-concepts {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.ev-concepts .ev-card:nth-child(odd) {
+		padding-left: 0;
+		border-left: 0;
 	}
 
 	.ev-runtime-grid,

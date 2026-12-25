@@ -66,7 +66,7 @@ class RuleModelIntegrationTests {
 			ObjectNode p = (ObjectNode) c.path("payload").deepCopy(); boolean negative = p.path("type").asText().equals("NEGATIVE");
 			((ObjectNode) p.path("observations").path("inputKnowledge")).put("app", "KNOWN");
 			ObjectNode observation = object().set("objectTypeRef", ref); ObjectNode properties = observation.putObject("properties");
-			for (JsonNode field : object.path("attributes")) if (field.path("required").asBoolean()) properties.put(field.path("id").asText(), field.path("dataType").asText().equals("Enumeration") ? field.path("allowedValues").get(0).path("code").asText() : "example");
+			for (JsonNode field : object.path("attributes")) if (field.path("required").asBoolean()) { JsonNode choice = field.path("allowedValues").get(0); properties.put(field.path("id").asText(), field.path("dataType").asText().equals("Enumeration") ? (choice.isString() ? choice.asText() : choice.path("code").asText()) : "example"); }
 			properties.put("ATTR-APP-CRITICALITY", negative ? "P1" : "P0"); ((ObjectNode) p.path("observations").path("inputBindings")).set("app", observation);
 			((ObjectNode) p.path("expected")).put("outcome", negative ? "VIOLATED" : "SATISFIED"); p.putArray("coverageTargets").addObject().put("kind", "ASSERTION").put("targetKey", "assertion");
 			data(put(path(key) + "/cases/" + c.path("caseKey").asText()).header("If-Match", c.path("revision").asInt()), object().set("payload", p), 200); confirmCase(key, c.path("caseKey").asText());

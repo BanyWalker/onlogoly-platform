@@ -54,7 +54,7 @@ class RelationRecordsIntegrationTests {
 			fixture.path("relations").forEach(value -> session.relations().save(codec.definition(UUID.randomUUID(), Kind.RELATION, (ObjectNode) value)));
 			return null;
 		});
-		facts.write(null, state -> { state.putArray("instances"); state.putArray("relationInstances"); state.putArray("records"); return null; });
+		facts.write(null, state -> { state.putArray("instances"); state.putArray("relationInstances"); state.putArray("records"); state.withObject("meta").remove("constraintMode"); return null; });
 		instances.clear();
 		for (JsonNode input : fixture.path("instances")) instances.add(data(post("/api/v1/facts/instances"), input, 200).path("instanceId").asString());
 	}
@@ -66,6 +66,18 @@ class RelationRecordsIntegrationTests {
 		data(post("/api/v1/facts/relation-records"), other, 200);
 		JsonNode graph = data(get("/api/v1/facts/graph"), null, 200);
 		assertEquals(5, graph.path("edges").size()); assertEquals(6, graph.path("relationCount").asInt());
+		JsonNode index = data(get("/api/v1/facts/graph/index"), null, 200);
+		assertEquals(graph.path("nodes"), index.path("nodes"));
+		assertEquals(graph.path("revision"), index.path("revision"));
+		assertFalse(index.path("truncated").asBoolean());
+		assertEquals(graph.path("edges").size(), index.path("edges").size());
+		for (JsonNode group : index.path("edges")) {
+			JsonNode original = graph.path("edges").valueStream().filter(e -> e.path("groupId").equals(group.path("groupId"))).findFirst().orElseThrow();
+			for (String key : java.util.List.of("sourceInstanceId", "targetInstanceId", "recordIds", "recordCount", "relationTypeRef", "relationName"))
+				assertEquals(original.path(key), group.path(key));
+			assertTrue(group.path("recordPreview").isEmpty());
+			assertFalse(group.has("propertyValues"));
+		}
 		assertEquals(1, graph.path("edges").valueStream().filter(edge -> edge.path("recordCount").asInt() == 2).count());
 		JsonNode detail = data(get("/api/v1/facts/instances/" + instances.get(0)), null, 200);
 		assertEquals(2, detail.path("referenceValues").path("关联主体").size());
@@ -94,6 +106,32 @@ class RelationRecordsIntegrationTests {
 		ObjectNode patch = json.createObjectNode(); patch.putObject("propertyValues").put("RP-RR-KEY", "CHANGED");
 		data(patch("/api/v1/facts/relation-records/" + first.path("recordId").asString()), patch, 422); assertEquals(before, revision());
 		assertEquals(instances.get(3), data(get("/api/v1/facts/relation-records/" + first.path("recordId").asString()), null, 200).path("referenceValues").path("RP-RR-EVIDENCE").get(0).path("instanceId").asString());
+	}
+	@Test void modelCanTightenCardinalityWithoutRemovingExistingFactsInRelaxedMode() throws Exception {
+		create(0, 0, 1);
+		create(1, 0, 2);
+		String url = "/api/v1/relationships/" + fixture.path("relations").get(0).path("id").asString();
+		int version = data(get(url), null, 200).path("revision").asInt();
+		ObjectNode patch = json.createObjectNode();
+		patch.putObject("sourceCardinality").put("min", 0).put("max", 1);
+		data(put("/api/v1/facts/constraint-mode"), json.createObjectNode().put("mode", "STRICT"), 200);
+		data(patch(url).header("If-Match", version), patch, 409);
+		data(put("/api/v1/facts/constraint-mode"), json.createObjectNode().put("mode", "RELAXED"), 200);
+		data(patch(url).header("If-Match", version), patch, 200);
+		JsonNode report = data(post("/api/v1/facts/check"), null, 200);
+		assertTrue(report.path("warnings").toString().contains("CARDINALITY_OUT_OF_RANGE"));
+		assertEquals(2, data(get("/api/v1/facts/export"), null, 200).path("relations").size());
+	}
+	@Test void missingRecordPropertiesCanBeReviewedAndRepaired() throws Exception {
+		ObjectNode input = body(0, 0, 1);
+		input.withObject("propertyValues").remove("RP-RR-ROLE");
+		JsonNode created = data(post("/api/v1/facts/relation-records"), input, 200);
+		assertTrue(created.path("warnings").toString().contains("PROPERTY_REQUIRED_MISSING"));
+		assertTrue(data(get("/api/v1/facts/graph/index"), null, 200).toString().contains("DEVIATION"));
+		ObjectNode patch = json.createObjectNode();
+		patch.putObject("propertyValues").put("RP-RR-ROLE", "DIRECTOR");
+		data(patch("/api/v1/facts/relation-records/" + created.path("recordId").asString()), patch, 200);
+		assertFalse(data(get("/api/v1/facts/graph/index"), null, 200).toString().contains("DEVIATION"));
 	}
 	@Test void recordConditionsMustMatchOneRecordAndPathsDoNotMultiply() throws Exception {
 		create(0, 0, 1); create(1, 0, 1);
@@ -125,6 +163,7 @@ class RelationRecordsIntegrationTests {
 		definition.withObject("sourceCardinality").put("max", 1);
 		data(patch("/api/v1/relationships/" + type).header("If-Match", definition.path("revision").asInt()), definition, 200);
 		JsonNode first = create(0, 0, 1); create(1, 0, 1);
+		data(put("/api/v1/facts/constraint-mode"), json.createObjectNode().put("mode", "STRICT"), 200);
 		data(post("/api/v1/facts/relation-records"), body(0, 0, 2), 422);
 		ObjectNode schema = (ObjectNode) definition.path("recordSchema").deepCopy(); ((ObjectNode) schema.path("attributes").get(3)).put("name", "改名后的数值");
 		ObjectNode patch = json.createObjectNode(); patch.set("recordSchema", schema);
@@ -137,10 +176,76 @@ class RelationRecordsIntegrationTests {
 		JsonNode first = data(post("/api/v1/facts/relation-records"), input, 200); create(1, 0, 1);
 		JsonNode exported = data(get("/api/v1/facts/export"), null, 200);
 		facts.write(null, state -> { state.putArray("instances"); state.putArray("relationInstances"); return null; });
+		assertFalse(exported.at("/relations/0").has("domainId"));
+		assertFalse(data(get("/api/v1/relationships/" + first.path("relationTypeRef").asString()),null,200).has("domainId"));
+		((ObjectNode)exported.at("/relations/0")).put("domainId", "retired");
 		JsonNode restored = data(post("/api/v1/facts/import"), exported, 200); assertEquals("ACCEPTED", restored.path("result").asString(), restored.toString());
 		JsonNode record = data(get("/api/v1/facts/relation-records/" + first.path("recordId").asString()), null, 200);
+		assertFalse(record.has("domainId"));
+		assertEquals(first.path("recordRevision"),record.path("recordRevision"));
+		assertFalse(data(get("/api/v1/facts/relation-records/" + first.path("recordId").asString() + "/history"),null,200).path("items").isEmpty());
 		assertEquals(first.path("propertyValues"), record.path("propertyValues")); assertEquals(first.path("referenceLinks"), record.path("referenceLinks"));
 		JsonNode graph = data(get("/api/v1/facts/graph"), null, 200); assertEquals(1, graph.path("edges").size()); assertEquals(2, graph.path("edges").get(0).path("recordCount").asInt());
+	}
+	@Test void typedDatesAndFieldReferencesRoundTripAndRejectInvalidValues() throws Exception {
+		String relationId = fixture.path("relations").get(0).path("id").asString();
+		ObjectNode definition = (ObjectNode) data(get("/api/v1/relationships/" + relationId), null, 200);
+		ObjectNode schema = (ObjectNode) definition.path("recordSchema").deepCopy();
+		ObjectNode field = schema.withArray("attributes").addObject().put("id", "RP-RR-FIELD").put("name", "所选字段").put("dataType", "FieldReference").put("required", true).put("nullable", false);
+		field.putObject("cardinality").put("min", 1).put("max", 1);
+		field.putObject("fieldReference").put("scope", "TARGET").putArray("dataTypes").add("String");
+		ObjectNode date = schema.withArray("attributes").addObject().put("id", "RP-RR-LOCAL-DATE").put("name", "日期").put("dataType", "Date").put("required", true).put("nullable", false);
+		date.putObject("cardinality").put("min", 1).put("max", 1);
+		ObjectNode patch = json.createObjectNode(); patch.set("recordSchema", schema);
+		JsonNode saved = data(patch("/api/v1/relationships/" + relationId).header("If-Match", definition.path("revision").asInt()), patch, 200);
+		JsonNode attributes = saved.at("/recordSchema/attributes");
+		assertEquals("Reference", attributes.get(attributes.size()-2).path("dataType").asString());
+		assertEquals("DateTime", attributes.get(attributes.size()-1).path("dataType").asString());
+		assertEquals("DATE_ONLY", attributes.get(attributes.size()-1).path("timeZonePolicy").asString());
+		JsonNode catalog = data(get("/api/v1/object-model/field-catalog"), null, 200);
+		JsonNode owner = catalog.path("objects").valueStream().filter(type -> "OBJ-RR-ENTITY".equals(type.path("id").asString()) && !type.path("historical").asBoolean()).findFirst().orElseThrow();
+		ObjectNode input = body(0, 0, 1), values = input.withObject("propertyValues");
+		values.put("RP-RR-LOCAL-DATE", "2024-02-29");
+		values.putObject("RP-RR-FIELD").put("ownerKey", owner.path("elementKey").asString()).put("ownerRevision", owner.path("revision").asInt()).put("memberId", "ATTR-RR-CODE");
+		JsonNode record = data(post("/api/v1/facts/relation-records"), input, 200);
+		assertEquals(values.path("RP-RR-FIELD"), record.path("propertyValues").path("RP-RR-FIELD"));
+		ObjectNode description = json.createObjectNode().put("valueSemantics", "固定版本仍可解析");
+		data(patch("/api/v1/object-types/OBJ-RR-ENTITY/attributes/ATTR-RR-CODE"), description, 200);
+		ObjectNode historic = body(1, 0, 1);
+		historic.withObject("propertyValues").put("RP-RR-LOCAL-DATE", "2024-03-01");
+		historic.withObject("propertyValues").set("RP-RR-FIELD", values.path("RP-RR-FIELD"));
+		data(post("/api/v1/facts/relation-records"), historic, 200);
+		ObjectNode refreshedRelation = (ObjectNode) data(get("/api/v1/relationships/" + relationId), null, 200);
+		ObjectNode unchangedSchema = json.createObjectNode(); unchangedSchema.set("recordSchema", refreshedRelation.path("recordSchema").deepCopy());
+		data(patch("/api/v1/relationships/" + relationId).header("If-Match", refreshedRelation.path("revision").asInt()), unchangedSchema, 200);
+		JsonNode exportedModel = data(get("/api/v1/object-model/export"), null, 200);
+		long modelVersion = data(get("/api/v1/object-model/field-catalog"), null, 200).path("version").asLong();
+			JsonNode importedModel = data(put("/api/v1/object-model/import").header("If-Match", modelVersion), exportedModel, 200);
+			assertTrue(importedModel.path("relationCount").asInt() >= 1);
+		ObjectNode invalid = body(1, 0, 1); invalid.withObject("propertyValues").put("RP-RR-LOCAL-DATE", "2025-02-29");
+		invalid.withObject("propertyValues").set("RP-RR-FIELD", values.path("RP-RR-FIELD"));
+		data(post("/api/v1/facts/relation-records"), invalid, 422);
+		invalid.withObject("propertyValues").put("RP-RR-LOCAL-DATE", "2025-02-28");
+		invalid.withObject("propertyValues").withObject("RP-RR-FIELD").put("memberId", "ATTR-RR-TARGETS");
+		data(post("/api/v1/facts/relation-records"), invalid, 422);
+	}
+	@Test void objectFieldsEnforceNewDatetimePolicyAndCanReferToRelationAttributes() throws Exception {
+		ObjectNode time = json.createObjectNode().put("id", "ATTR-RR-WHEN").put("name", "when").put("dataType", "DateTime").put("required", false).put("nullable", true);
+		time.putObject("cardinality").put("min", 0).put("max", 1);
+		assertEquals("OFFSET_REQUIRED", data(post("/api/v1/object-types/OBJ-RR-ENTITY/attributes"), time, 200).path("timeZonePolicy").asString());
+		ObjectNode field = json.createObjectNode().put("id", "ATTR-RR-SELECTED").put("name", "selected").put("dataType", "Reference").put("required", false).put("nullable", true);
+		field.putObject("cardinality").put("min", 0).put("max", 1);
+		field.putObject("fieldReference").put("scope", "ANY").putArray("dataTypes").add("Decimal");
+		data(post("/api/v1/object-types/OBJ-RR-ENTITY/attributes"), field, 200);
+		JsonNode catalog = data(get("/api/v1/object-model/field-catalog"), null, 200);
+		JsonNode relation = catalog.path("relations").valueStream().filter(item -> "REL-RR-LINK".equals(item.path("id").asString()) && !item.path("historical").asBoolean()).findFirst().orElseThrow();
+		ObjectNode input = json.createObjectNode().put("objectTypeRef", "OBJ-RR-ENTITY").put("displayName", "样例主体");
+		ObjectNode values = input.putObject("propertyValues").put("code", "NEW").put("when", "2026-12-16T09:30:00+08:00");
+		values.putObject("selected").put("ownerKey", relation.path("elementKey").asString()).put("ownerRevision", relation.path("revision").asInt()).put("memberId", "RP-RR-VALUE");
+		JsonNode created = data(post("/api/v1/facts/instances"), input, 200);
+		assertEquals(values.path("selected"), created.path("propertyValues").path("selected"));
+		values.put("code", "INVALID").put("when", "2026-12-16T09:30:00");
+		data(post("/api/v1/facts/instances"), input, 422);
 	}
 	private ObjectNode body(int record, int source, int target) { ObjectNode input = (ObjectNode) fixture.path("records").get(record).deepCopy(); input.put("sourceInstanceId", instances.get(source)); input.put("targetInstanceId", instances.get(target)); return input; }
 	private JsonNode create(int record, int source, int target) throws Exception { return data(post("/api/v1/facts/relation-records"), body(record, source, target), 200); }

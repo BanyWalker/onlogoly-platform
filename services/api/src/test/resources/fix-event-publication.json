@@ -1,0 +1,33 @@
+{
+  "type": {
+    "id": "Example-Subject", "name": "合成流程主体", "definition": "用于验证状态发布边界的合成主体",
+    "attributes": [{
+      "id": "Example-Stage", "name": "阶段", "dataType": "Enumeration",
+      "allowedValues": ["SUBMITTED", "PARTIAL", "COMPLETE"], "cardinality": {"min": 0, "max": 1}
+    }]
+  },
+  "event": {
+    "name": "分次完成", "code": "EXAMPLE_PROGRESS", "objectTypeRef": "Example-Subject",
+    "description": "单次进度上报", "owner": "验证人员", "source": "合成案例",
+    "fields": [
+      {"name": "activityId", "type": "String", "required": true},
+      {"name": "eventId", "type": "String", "required": true},
+      {"name": "occurredAt", "type": "DateTime", "required": true},
+      {"name": "quantity", "type": "Number", "required": true}
+    ]
+  },
+  "machine": {
+    "name": "合成流程阶段", "code": "EXAMPLE_MACHINE", "objectTypeRef": "Example-Subject",
+    "description": "验证分次完成的转换声明", "owner": "验证人员",
+    "attributeId": "Example-Stage", "dimensionCode": "PHASE", "mode": "MANAGED",
+    "states": [{"code":"SUBMITTED","initial":true},{"code":"PARTIAL"},{"code":"COMPLETE","final":true}],
+    "transitions": [
+      {"id":"step1","from":"SUBMITTED","to":"PARTIAL","triggerKind":"EVENT","triggerCode":"EXAMPLE_PROGRESS","guard":"NONE"},
+      {"id":"step2","from":"PARTIAL","to":"COMPLETE","triggerKind":"EVENT","triggerCode":"EXAMPLE_PROGRESS","guard":"NONE"}
+    ]
+  },
+  "cases": [
+    {"kind":"NORMAL","input":"目标 100，依次上报 40 和 60","expected":"两次上报后进度为 100"},
+    {"kind":"REJECTED","input":"重复上报同一笔 40","expected":"进度不重复累计"}
+  ]
+}

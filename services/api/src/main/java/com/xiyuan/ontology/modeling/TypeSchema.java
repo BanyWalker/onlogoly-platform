@@ -101,7 +101,11 @@ public final class TypeSchema {
 		if (inheritsIdentity && !ownIdentity.path("attributes").isEmpty() && !ownIdentity.equals(parentIdentity)) fail("TYPE_IDENTITY_OVERRIDE", "继承族共享父类型业务标识，子类型不能另设标识");
 		result.set("identitySpec", inheritsIdentity ? parentIdentity.deepCopy() : ownIdentity.deepCopy());
 		result.put("identityFamilyRef", inheritsIdentity ? inherited.path("identityFamilyRef").asString() : type.path("elementKey").asString(id));
-		for (JsonNode ref : result.path("identitySpec").path("attributes")) if (!attributeIds.contains(ref.asString())) fail("OBJ_IDENTITY_REF_MISSING", "业务标识引用的属性不存在：" + ref.asString());
+		for (JsonNode ref : result.path("identitySpec").path("attributes")) {
+			if (!attributeIds.contains(ref.asString())) fail("OBJ_IDENTITY_REF_MISSING", "业务标识引用的属性不存在：" + ref.asString());
+			for (JsonNode field : attributes) if (ref.asString().equals(field.path("id").asString()) && AttributeTypes.fieldReference(field))
+				fail("OBJ_ATTR_COMBO_INVALID", "字段引用不能作为业务标识");
+		}
 		int displayNames = 0;
 		for (JsonNode attribute : attributes) {
 			boolean text = "String".equals(attribute.path("dataType").asString());

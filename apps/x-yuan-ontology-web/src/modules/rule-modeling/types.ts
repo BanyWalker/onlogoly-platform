@@ -196,10 +196,15 @@ export interface ModelEntry {
 	name: string;
 	domainId: string;
 	historical?: boolean;
-	attributes: { id: string; name: string; dataType: string; unit?: string }[];
+	parentTypeRef?: string;
+	parentTypeId?: string;
+	status?: string;
+	lifecycle?: string;
+	attributes: { id: string; name: string; dataType: string; unit?: string; fieldReference?: unknown }[];
 }
 export interface Catalog {
 	objects: ModelEntry[];
+	relations?: (Omit<ModelEntry, "attributes" | "domainId"> & { recordSchema?: { attributes: ModelEntry["attributes"] } })[];
 	domains: { domainId: string; name: string; code?: string; terminologyDomainId?: string; historical?: boolean }[];
 	publications: { resourceKey: string; resourceKind: string; releaseRevision: number; meta: RulePayload["meta"] }[];
 	terminologyAvailable: boolean;

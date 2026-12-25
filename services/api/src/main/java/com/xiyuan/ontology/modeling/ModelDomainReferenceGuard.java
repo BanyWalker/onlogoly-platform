@@ -20,8 +20,11 @@ public class ModelDomainReferenceGuard implements DomainReferenceGuard {
 			for (var binding : session.domains().findAll()) {
 				if (domainId.equals(binding.properties().get("terminologyDomainId"))) ids.add(binding.id());
 			}
-			return session.objects().findAll().stream().anyMatch(o -> ids.contains(o.domainId()))
-				|| session.relations().findAll().stream().anyMatch(r -> ids.contains(r.domainId()));
+			Object packages = session.metadata().properties().get("graphPackages");
+			if (packages instanceof java.util.List<?> entries) for (Object p : entries)
+				if (p instanceof java.util.Map<?, ?> pack && pack.get("domains") instanceof java.util.List<?> links)
+					for (Object link : links) if (link instanceof java.util.Map<?, ?> binding && ids.contains(binding.get("domainId"))) return true;
+			return session.objects().findAll().stream().anyMatch(o -> ids.contains(o.domainId()));
 		});
 	}
 }

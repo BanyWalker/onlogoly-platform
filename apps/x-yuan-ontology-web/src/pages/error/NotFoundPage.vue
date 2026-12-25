@@ -1,5 +1,5 @@
 <template>
-	<section class="ctff-not-found" aria-labelledby="not-found-title">
+	<section class="ctff-not-found ctff-content-page" aria-labelledby="not-found-title">
 		<p class="ctff-not-found__code">404</p>
 		<h1 id="not-found-title">页面未找到</h1>
 		<p>当前地址不存在或已被移除。</p>

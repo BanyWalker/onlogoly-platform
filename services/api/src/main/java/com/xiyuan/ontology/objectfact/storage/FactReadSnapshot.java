@@ -51,6 +51,7 @@ public final class FactReadSnapshot {
 		}
 		graph = new GraphSnapshot(revision(), nodes, edges);
 	}
+	public String constraintMode() { return com.xiyuan.ontology.objectfact.service.FactPolicy.of(state).name(); }
 	public long revision() { return state.path("revision").asLong(); }
 	public int instanceCount() { return instances.size(); }
 	public int relationCount() { return relations.size(); }
@@ -61,11 +62,27 @@ public final class FactReadSnapshot {
 	public List<JsonNode> edgeRecords(String id) { return edgeRecords.getOrDefault(id, List.of()).stream().map(JsonNode::deepCopy).map(value -> (JsonNode) value).toList(); }
 	public List<JsonNode> relationRecords() { return relations.values().stream().map(JsonNode::deepCopy).map(value -> (JsonNode) value).toList(); }
 	public int relationGroupCount() { return edgeRecords.size(); }
+	public boolean hasRelationMark(String id, String ref, String path) {
+		for (JsonNode mark : instances.get(id).path("marks")) {
+			String key = mark.path("modelElementRef").asString();
+			if (key.equals(ref) || key.equals("relations." + ref) || key.equals(path) || key.startsWith(path + ".")) return true;
+		}
+		return false;
+	}
 	public boolean hasMark(String id, String mark) {
 		for (JsonNode flag : instances.get(id).path("marks")) if (mark.equals(flag.path("markKind").asString())) return true;
 		return false;
 	}
+	public JsonNode classifications() {
+		return state.has("classificationDimensions") ? state.path("classificationDimensions").deepCopy() : tools.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
+	}
 	public JsonNode lastCheck() { return state.path("lastCheck").deepCopy(); }
 	public int recordCount() { return state.path("records").size(); }
+	public boolean affectsDimension(int index, String id) {
+		JsonNode event = state.path("records").get(index);
+		if (event.path("classifications").has(id) || id.equals(event.path("dimensionId").asString(""))) return true;
+		for (JsonNode key : event.path("ids")) if (id.equals(key.asString(""))) return true;
+		return false;
+	}
 	public JsonNode record(int index) { return state.path("records").get(index).deepCopy(); }
 }

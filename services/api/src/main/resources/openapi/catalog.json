@@ -251,10 +251,24 @@
               "Integer",
               "Decimal",
               "Boolean",
-              "Date",
               "DateTime",
+              "Reference",
               "Enumeration"
             ]
+          },
+          "timeZonePolicy": {
+            "type": "string",
+            "enum": ["DATE_ONLY", "OFFSET_REQUIRED", "LEGACY"],
+            "description": "DateTime 的 DATE_ONLY 只接受日历日期，OFFSET_REQUIRED 要求日期时间带偏移，LEGACY 允许无偏移。"
+          },
+          "fieldReference": {
+            "type": "object",
+            "description": "Reference 配置此项时指向字段定义，与 referenceTarget、relationRef 互斥。省略时指向对象实例。",
+            "required": ["scope", "dataTypes"],
+            "properties": {
+              "scope": {"type": "string", "enum": ["ANY", "SOURCE", "TARGET"]},
+              "dataTypes": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+            }
           },
           "required": {
             "type": "boolean",
@@ -286,24 +300,40 @@
           "allowedValues": {
             "type": "array",
             "items": {
-              "type": "object",
-              "description": "枚举值",
-              "properties": {
-                "code": {
+              "oneOf": [
+                {
                   "type": "string",
-                  "description": "枚举编码"
+                  "description": "枚举编码（简写形式）"
                 },
-                "meaning": {
-                  "type": "string",
-                  "description": "业务含义"
-                },
-                "deprecated": {
-                  "type": "boolean",
-                  "description": "是否停用",
-                  "example": false
+                {
+                  "type": "object",
+                  "description": "枚举值",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "枚举编码"
+                    },
+                    "label": {
+                      "type": "string",
+                      "description": "展示标签"
+                    },
+                    "meaning": {
+                      "type": "string",
+                      "description": "业务含义"
+                    },
+                    "deprecated": {
+                      "type": "boolean",
+                      "description": "是否停用",
+                      "example": false
+                    },
+                    "replacedBy": {
+                      "type": "string",
+                      "description": "替代枚举编码"
+                    }
+                  },
+                  "additionalProperties": true
                 }
-              },
-              "additionalProperties": true
+              ]
             },
             "description": "Enumeration 类型的取值目录"
           },
@@ -818,7 +848,7 @@
       },
       "Relation": {
         "type": "object",
-        "description": "对象间的业务关系定义；两端对象与领域必须先存在。",
+        "description": "对象间的业务关系定义。两端对象必须先存在，跨域情况按各目标分支的端点实时判断。",
         "properties": {
           "id": {
             "type": "string",
@@ -879,11 +909,6 @@
             },
             "additionalProperties": true
           },
-          "domainId": {
-            "type": "string",
-            "description": "所属领域",
-            "example": "DOMAIN-DEMO"
-          },
           "changeReason": {
             "type": "string",
             "description": "变更原因"
@@ -922,7 +947,6 @@
           "definition": "业务对象间的关联",
           "sourceType": "OBJ-DEMO",
           "targetType": "OBJ-OTHER",
-          "domainId": "DOMAIN-DEMO",
           "sourceCardinality": {
             "min": 0,
             "max": 1
@@ -1222,6 +1246,14 @@
             "type": "integer",
             "description": "实例数据集合版本，来自事实查询；不是对象模型 revision",
             "example": 1
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "写入时的非阻断提示，含 instanceKey、fieldPath、rule、message。"
           }
         },
         "additionalProperties": true
@@ -1230,6 +1262,17 @@
         "type": "object",
         "description": "创建单个实例，业务值必须符合对象模型。",
         "properties": {
+          "classifications": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "维度标识到分类项标识数组的映射。省略维度保留原归属，空数组清空该维度。"
+          },
           "objectTypeRef": {
             "type": "string",
             "description": "实例所属对象类型",
@@ -1271,6 +1314,17 @@
         "type": "object",
         "description": "部分更新属性及关联；unsetProperties 显式删除属性，传 null 表示显式空值。",
         "properties": {
+          "classifications": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "维度标识到分类项标识数组的映射。省略维度保留原归属，空数组清空该维度。"
+          },
           "propertyValues": {
             "type": "object",
             "description": "属性名到业务值；类型、必填和业务标识规则来自模型",
@@ -1334,11 +1388,25 @@
                     "uniqueItems": true
                   },
                   "description": "以Reference属性ID为键的内部引用链接"
+                },
+                "customName": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "description": "模型外关系名称，首次写入省略 relationTypeRef。回传导出数据须保留生成的匹配标识。"
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "description": "关系说明或证据"
+                },
+                "sourceRef": {
+                  "type": "string",
+                  "description": "数据来源"
                 }
               },
               "additionalProperties": true
             },
-            "description": "add至少填写relationTypeRef和targetInstanceId；remove填写relationId"
+            "description": "add 填写 targetInstanceId 及 relationTypeRef 或 customName。remove 填写 relationId。"
           },
           "deleteInstance": {
             "type": "boolean",
@@ -1445,19 +1513,69 @@
           "recordId": {
             "type": "string",
             "description": "2.0恢复时保留的稳定记录标识"
+          },
+          "customName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "模型外关系名称，首次写入省略 relationTypeRef。回传导出数据须保留生成的匹配标识。"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "关系说明或证据"
+          },
+          "sourceRef": {
+            "type": "string",
+            "description": "数据来源"
           }
         },
         "additionalProperties": true,
         "required": [
-          "relationTypeRef",
           "sourceKey",
           "targetKey"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "relationTypeRef"
+            ]
+          },
+          {
+            "required": [
+              "customName"
+            ]
+          }
         ]
       },
       "TopologyImport": {
         "type": "object",
         "description": "原子导入实例与关系；模型必须已存在。最多5000个实例、10000条关系。",
         "properties": {
+          "classificationDimensions": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ClassificationDefinition"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
           "schemaVersion": {
             "type": "string",
             "enum": [
@@ -1613,10 +1731,235 @@
         },
         "additionalProperties": true
       },
+      "ConstraintModeRequest": {
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "STRICT",
+              "RELAXED",
+              "EXPLORE"
+            ],
+            "description": "工作空间约束模式，默认 RELAXED。STRICT 严格校验，EXPLORE 还可暂缺非标识必填属性。"
+          }
+        }
+      },
+      "ConstraintModeResult": {
+        "type": "object",
+        "properties": {
+          "constraintMode": {
+            "type": "string",
+            "enum": [
+              "STRICT",
+              "RELAXED",
+              "EXPLORE"
+            ],
+            "description": "工作空间约束模式，默认 RELAXED。STRICT 严格校验，EXPLORE 还可暂缺非标识必填属性。"
+          },
+          "revision": {
+            "type": "integer"
+          }
+        }
+      },
+      "RelationPromotion": {
+        "type": "object",
+        "required": [
+          "relationTypeRef"
+        ],
+        "properties": {
+          "relationTypeRef": {
+            "type": "string",
+            "description": "与两端类型匹配的正式关系标识"
+          }
+        }
+      },
+      "ClassificationDefinition": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "multi",
+          "leaf",
+          "filter",
+          "summary",
+          "terms"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "objectTypeRef": {
+            "type": "string",
+            "description": "独立维度可省略或留空。关联后记录原始定义类型。"
+          },
+          "inheritedTypeRefs": {
+            "type": "array",
+            "items": { "type": "string" },
+            "uniqueItems": true,
+            "description": "显式继承的子类型标识，缺省为空。通过 inherit 操作修改。"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "multi": {
+            "type": "boolean"
+          },
+          "leaf": {
+            "type": "boolean"
+          },
+          "filter": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "boolean"
+          },
+          "linked": {
+            "type": "boolean"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "parentId": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClassificationRequest": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "create",
+              "configure",
+              "assign",
+              "link",
+              "inherit",
+              "delete"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "除 link、inherit 外必填，须与维度定义的 id 相同。"
+          },
+          "objectTypeRef": {
+            "type": "string",
+            "description": "link 首次关联时必填，inherit 必须指定直接子类型。"
+          },
+          "dimension": {
+            "$ref": "#/components/schemas/ClassificationDefinition"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "linked": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "实例标识到最终分类项标识数组的映射。空数组表示清空。"
+          }
+        }
+      },
+      "ClassificationResult": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "classificationDimensions": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ClassificationDefinition"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
       "FactCatalog": {
         "type": "object",
         "description": "对象事实可用类型、领域与独立事实集合 revision。",
         "properties": {
+          "classificationDimensions": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ClassificationDefinition"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "links": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
           "revision": {
             "type": "integer",
             "description": "事实集合版本",
@@ -1653,7 +1996,16 @@
             "description": "当前关系数量",
             "example": 0
           },
-          "lastCheck": {}
+          "lastCheck": {},
+          "constraintMode": {
+            "type": "string",
+            "enum": [
+              "STRICT",
+              "RELAXED",
+              "EXPLORE"
+            ],
+            "description": "工作空间约束模式，默认 RELAXED。STRICT 严格校验，EXPLORE 还可暂缺非标识必填属性。"
+          }
         },
         "additionalProperties": true
       },
@@ -1690,6 +2042,14 @@
             "type": "integer",
             "description": "错误数量",
             "example": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "写入时的非阻断提示，含 instanceKey、fieldPath、rule、message。"
           }
         },
         "additionalProperties": true
@@ -3685,10 +4045,24 @@
               "Integer",
               "Decimal",
               "Boolean",
-              "Date",
               "DateTime",
+              "Reference",
               "Enumeration"
             ]
+          },
+          "timeZonePolicy": {
+            "type": "string",
+            "enum": ["DATE_ONLY", "OFFSET_REQUIRED", "LEGACY"],
+            "description": "DateTime 的 DATE_ONLY 只接受日历日期，OFFSET_REQUIRED 要求日期时间带偏移，LEGACY 允许无偏移。"
+          },
+          "fieldReference": {
+            "type": "object",
+            "description": "Reference 配置此项时指向字段定义，与 referenceTarget、relationRef 互斥。省略时指向对象实例。",
+            "required": ["scope", "dataTypes"],
+            "properties": {
+              "scope": {"type": "string", "enum": ["ANY", "SOURCE", "TARGET"]},
+              "dataTypes": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+            }
           },
           "required": {
             "type": "boolean",
@@ -3720,24 +4094,40 @@
           "allowedValues": {
             "type": "array",
             "items": {
-              "type": "object",
-              "description": "枚举值",
-              "properties": {
-                "code": {
+              "oneOf": [
+                {
                   "type": "string",
-                  "description": "枚举编码"
+                  "description": "枚举编码（简写形式）"
                 },
-                "meaning": {
-                  "type": "string",
-                  "description": "业务含义"
-                },
-                "deprecated": {
-                  "type": "boolean",
-                  "description": "是否停用",
-                  "example": false
+                {
+                  "type": "object",
+                  "description": "枚举值",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "枚举编码"
+                    },
+                    "label": {
+                      "type": "string",
+                      "description": "展示标签"
+                    },
+                    "meaning": {
+                      "type": "string",
+                      "description": "业务含义"
+                    },
+                    "deprecated": {
+                      "type": "boolean",
+                      "description": "是否停用",
+                      "example": false
+                    },
+                    "replacedBy": {
+                      "type": "string",
+                      "description": "替代枚举编码"
+                    }
+                  },
+                  "additionalProperties": true
                 }
-              },
-              "additionalProperties": true
+              ]
             },
             "description": "Enumeration 类型的取值目录"
           },
@@ -3807,7 +4197,7 @@
       },
       "RelationPatch": {
         "type": "object",
-        "description": "对象间的业务关系定义；两端对象与领域必须先存在。",
+        "description": "对象间的业务关系定义。两端对象必须先存在，跨域情况按各目标分支的端点实时判断。",
         "properties": {
           "id": {
             "type": "string",
@@ -3867,11 +4257,6 @@
               }
             },
             "additionalProperties": true
-          },
-          "domainId": {
-            "type": "string",
-            "description": "所属领域",
-            "example": "DOMAIN-DEMO"
           },
           "changeReason": {
             "type": "string",
@@ -4021,6 +4406,15 @@
           "other": {
             "$ref": "#/components/schemas/FactInstance",
             "description": "对端实例摘要"
+          },
+          "modelStatus": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "DEVIATION",
+              "CUSTOM"
+            ],
+            "description": "模型符合性，与证据可信度独立"
           }
         },
         "additionalProperties": true
@@ -4347,7 +4741,6 @@
       "RelationRecordCreate": {
         "type": "object",
         "required": [
-          "relationTypeRef",
           "sourceInstanceId",
           "targetInstanceId"
         ],
@@ -4378,12 +4771,35 @@
             "description": "以Reference属性ID为键的内部引用链接"
           },
           "sourceRef": {
-            "type": "string"
+            "type": "string",
+            "description": "数据来源"
           },
           "externalRecordId": {
             "type": "string"
+          },
+          "customName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "模型外关系名称，首次写入省略 relationTypeRef。回传导出数据须保留生成的匹配标识。"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "关系说明或证据"
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "relationTypeRef"
+            ]
+          },
+          {
+            "required": [
+              "customName"
+            ]
+          }
+        ]
       },
       "RelationRecordPatch": {
         "type": "object",
@@ -4441,7 +4857,8 @@
             "description": "以Reference属性ID为键的内部引用链接"
           },
           "sourceRef": {
-            "type": "string"
+            "type": "string",
+            "description": "数据来源"
           },
           "externalRecordId": {
             "type": "string"
@@ -4470,6 +4887,24 @@
                 "$ref": "#/components/schemas/FactInstance"
               }
             }
+          },
+          "customName": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "模型外关系名称，首次写入省略 relationTypeRef。回传导出数据须保留生成的匹配标识。"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "关系说明或证据"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "写入时的非阻断提示，含 instanceKey、fieldPath、rule、message。"
           }
         }
       },
@@ -4536,6 +4971,15 @@
             "items": {
               "$ref": "#/components/schemas/RelationRecord"
             }
+          },
+          "modelStatus": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "DEVIATION",
+              "CUSTOM"
+            ],
+            "description": "模型符合性，与证据可信度独立"
           }
         }
       },
@@ -4636,7 +5080,7 @@
     "DomainController.delete.DELETE": {
       "tag": "01 对象建模 · 领域",
       "summary": "删除模型领域",
-      "description": "旧接口停止独立写入，返回409 DOMAIN_MANAGED_BY_TERMINOLOGY。请通过术语管理删除领域；仍被术语、对象或关系引用时拒绝删除。",
+      "description": "旧接口停止独立写入，返回409 DOMAIN_MANAGED_BY_TERMINOLOGY。请通过术语管理删除领域；仍被术语、对象或模型包引用时拒绝删除。",
       "deprecated": true,
       "successStatus": "409",
       "responseSchema": "Deleted",
@@ -4651,7 +5095,7 @@
     "ObjectModelController.graph.GET": {
       "tag": "01 对象建模 · 模型与画布",
       "summary": "查询模型画布",
-      "description": "加载对象、关系、领域及独立layoutRevision。可按domainId筛选。",
+      "description": "加载对象、关系、领域及独立layoutRevision。可按 domainId 筛选端点，branches 按目标分支返回 targetType 和 crossDomain。",
       "responseSchema": "ModelGraph",
       "errors": [
         "400",
@@ -4669,6 +5113,44 @@
         "404",
         "503"
       ]
+    },
+    "ObjectModelController.presentation.PUT": {
+      "tag": "01 对象建模 · 模型与画布",
+      "summary": "更新模型显示配置",
+      "description": "按 If-Match 指定的版本保存图谱显示配置。每个视图的 emphasis.objectIds 保存已标记为主线的节点。主线关系由两端的节点标记决定。",
+      "errors": ["400", "409", "503"]
+    },
+    "ObjectModelController.exportPackage.GET": {
+      "tag": "01 对象建模 · 模型与画布",
+      "summary": "导出模型包",
+      "description": "根据 id 读取指定模型包，省略时导出工作空间直属模型。",
+      "errors": ["400", "404", "503"]
+    },
+    "ObjectModelController.previewPackage.POST": {
+      "tag": "01 对象建模 · 模型与画布",
+      "summary": "预览模型包变更",
+      "description": "只读检查 ontology-graph-package 2.0-draft，返回定义增改、领域绑定、移除项 removals、警告和 previewToken。",
+      "errors": ["400", "409", "503"]
+    },
+    "ObjectModelController.publishPackage.PUT": {
+      "tag": "01 对象建模 · 模型与画布",
+      "summary": "发布模型包",
+      "description": "原样提交预览的模型包，If-Match 使用 previewToken。存在移除项时还须发送 X-Confirm-Removals: true。版本冲突时请重新预览。",
+      "errors": ["400", "409", "503"]
+    },
+    "ObjectModelController.fieldCatalog.GET": {
+      "tag": "01 对象建模 · 模型与画布",
+      "summary": "查询字段定义目录及固定版本",
+      "description": "返回对象和关系定义的稳定标识、版本及直接声明属性，供字段引用选择和解析。",
+      "errors": ["503"]
+    },
+    "ObjectModelController.replaceModel.PUT": {
+      "tag": "01 对象建模 · 模型与画布",
+      "summary": "整体覆盖导入对象模型",
+      "description": "按模型提交版本整体覆盖；兼容旧 Date 和 FieldReference，统一导出 DateTime 和 Reference，并在提交前校验范围、目标类型、默认值及业务标识约束。已有事实引用的字段定义发生删除或改变时拒绝提交。",
+      "requestSchema": "ObjectModel",
+      "errors": ["400", "409", "503"],
+      "ifMatch": "必填；使用当前模型提交版本。"
     },
     "ObjectModelController.saveLayout.PUT": {
       "tag": "01 对象建模 · 模型与画布",
@@ -4688,7 +5170,7 @@
     "ObjectTypeController.create.POST": {
       "tag": "01 对象建模 · 对象与属性",
       "summary": "创建对象类型",
-      "description": "先创建领域。名称、业务定义和domainId必填；对象ID可由服务端生成。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系可使用普通 properties 属性。",
+      "description": "先创建领域。名称、业务定义和domainId必填；对象ID可由服务端生成。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系属性通过 recordSchema.attributes 声明。",
       "responseSchema": "ObjectDefinition",
       "requestSchema": "ObjectCreate",
       "errors": [
@@ -4713,7 +5195,7 @@
     "ObjectTypeController.update.PATCH": {
       "tag": "01 对象建模 · 对象与属性",
       "summary": "更新对象定义",
-      "description": "只修改提交的字段；业务标识变化会同步引用与布局。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系可使用普通 properties 属性。",
+      "description": "只修改提交的字段；业务标识变化会同步引用与布局。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系属性通过 recordSchema.attributes 声明。",
       "responseSchema": "ObjectDefinition",
       "requestSchema": "ObjectPatch",
       "errors": [
@@ -4795,7 +5277,7 @@
     "RelationshipController.create.POST": {
       "tag": "01 对象建模 · 关系",
       "summary": "创建关系模型",
-      "description": "源对象、目标对象及所属领域必须存在；填写两端基数。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系可使用普通 properties 属性。",
+      "description": "源对象与各目标对象必须存在。关系不设置所属领域。新建时出向默认 0..N，入向默认 0..1。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系属性通过 recordSchema.attributes 声明。",
       "responseSchema": "Relation",
       "requestSchema": "Relation",
       "errors": [
@@ -4820,7 +5302,7 @@
     "RelationshipController.update.PATCH": {
       "tag": "01 对象建模 · 关系",
       "summary": "更新关系模型",
-      "description": "使用当前关系revision作并发检查。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系可使用普通 properties 属性。",
+      "description": "使用当前关系revision作并发检查。 已移除的 relationRoles、rolePolicy、roleId、roleName 字段会返回 400 FIELD_REMOVED，不写入数据。关系属性通过 recordSchema.attributes 声明。",
       "responseSchema": "Relation",
       "requestSchema": "RelationPatch",
       "errors": [
@@ -4845,10 +5327,106 @@
         "503"
       ]
     },
+    "FactController.constraintMode.PUT": {
+      "tag": "07 对象实例与事实",
+      "summary": "更改工作空间实例约束模式",
+      "description": "保留已有事实。设置写入事实修订和操作记录。",
+      "responseSchema": "ConstraintModeResult",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "requestSchema": "ConstraintModeRequest",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ],
+      "ifMatch": "必填，使用当前事实集合 revision"
+    },
+    "FactController.promote.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "提升一条模型外关系",
+      "description": "绑定已有的正式关系，保留稳定记录标识、来源、说明和历史。",
+      "responseSchema": "RelationRecord",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "requestSchema": "RelationPromotion",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ],
+      "ifMatch": "必填，使用当前事实集合 revision"
+    },
+    "FactController.classify.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "维护分类维度、目录与实例归属",
+      "description": "create 和 configure 提交 id 和 dimension。独立创建可省略 objectTypeRef，默认未关联。link 提交 ids 和 linked，首次关联须指定 objectTypeRef。移除关联保留已有归属。inherit 提交子类型 objectTypeRef、维度 ids 与 linked，逐级选择直接父类型生效的维度。取消时须先清理下游继承和本类型归属。assign 提交 id 和 changes，按实例批量替换归属。delete 只能删除已无归属的维度。",
+      "responseSchema": "ClassificationResult",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "requestSchema": "ClassificationRequest",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前对象事实写入契约要求MODELER；oidc模式还需要有效JWT。",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ],
+            "default": "MODELER"
+          },
+          "example": "MODELER"
+        }
+      ],
+      "ifMatch": "必填，使用当前事实集合 revision"
+    },
     "FactController.catalog.GET": {
       "tag": "07 对象实例与事实",
       "summary": "查询实例可用类型",
-      "description": "从当前模型提供对象类型、属性、领域和关系目录，同时返回事实集合revision。",
+      "description": "返回对象类型、属性、领域、关系、分类目录、实例归属和当前事实集合 revision。",
       "responseSchema": "FactCatalog",
       "errors": [
         "400",
@@ -4859,7 +5437,7 @@
     "FactController.instances.GET": {
       "tag": "07 对象实例与事实",
       "summary": "分页查询实例",
-      "description": "按对象类型、领域、业务标识/名称和一致性标记筛选。",
+      "description": "按对象类型、领域、业务标识/名称和一致性标记筛选。指定 dimensionId 限定适用类型，termId 匹配分类项及下级，:missing 仅匹配适用且未归类的实例。includeSubtypes 默认关闭。",
       "responseSchema": "FactPage",
       "errors": [
         "400",
@@ -4900,10 +5478,17 @@
         "503"
       ]
     },
+    "FactController.graphIndex.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "读取实例总拓扑索引",
+      "description": "返回同一工作空间版本的全部实例摘要和有向关系组。关系组包含记录数与记录标识，记录属性由关系组明细接口分页读取。",
+      "responseSchema": "FactGraph",
+      "errors": ["503"]
+    },
     "FactController.batches.GET": {
       "tag": "07 对象实例与事实",
       "summary": "查询事实操作流水",
-      "description": "导入、创建、编辑、删除、检查和清除的操作留痕。",
+      "description": "查询事实操作记录。指定 dimensionId 时仅返回该维度的维护和实例归属变更。",
       "responseSchema": "FactBatches",
       "errors": [
         "400",
@@ -4914,7 +5499,7 @@
     "FactController.importTopology.POST": {
       "tag": "07 对象实例与事实",
       "summary": "导入实例拓扑",
-      "description": "拓扑引用当前已存在的模型。HTTP200时仍需检查data.result；REJECTED不会部分写入实例与关系。 实例关系只使用 relationTypeRef、两端实例和 propertyValues；已移除的专用字段会返回 400 OF_FIELD_REMOVED。",
+      "description": "按工作空间模式原子追加。硬错误返回 REJECTED 且不写入实例和关系。非阻断项返回 warnings，并标记相关实例待复核。",
       "responseSchema": "FactBatch",
       "requestSchema": "TopologyImport",
       "errors": [
@@ -4941,6 +5526,15 @@
           "example": "MODELER"
         }
       ]
+    },
+    "FactController.replaceTopology.PUT": {
+      "tag": "07 对象实例与事实",
+      "summary": "整体替换实例拓扑",
+      "description": "按实例修订版本校验后整体替换；拓扑必须符合当前模型，失败不写入。",
+      "requestSchema": "TopologyImport",
+      "responseSchema": "FactBatch",
+      "errors": ["400", "403", "409", "422", "503"],
+      "ifMatch": "必填；使用当前实例数据修订版本。"
     },
     "FactController.create.POST": {
       "tag": "07 对象实例与事实",

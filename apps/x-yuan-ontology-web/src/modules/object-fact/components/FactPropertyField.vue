@@ -14,7 +14,7 @@
 			</div>
 		</template>
 		<template v-else>
-			<div v-if="attribute.nullable" class="null-choice">
+			<div v-if="attribute.nullable && !hideNullChoice" class="null-choice">
 				<ElSelect
 					:append-to="overlayTarget"
 					:model-value="nullValue(modelValue) ? 'null' : 'value'"
@@ -26,13 +26,14 @@
 					<ElOption :label="nullMeaningLabels[attribute.nullMeaning ?? ''] ?? '空值'" value="null" />
 				</ElSelect>
 			</div>
-			<div v-if="nullValue(modelValue)" class="null-explanation">
+			<div v-if="nullValue(inputValue)" class="null-explanation">
 				{{ displayValue(modelValue) }}{{ attribute.valueSemantics ? ` · ${attribute.valueSemantics}` : "" }}
 			</div>
+			<FieldReferenceInput v-else-if="attribute.dataType === 'Reference' && attribute.fieldReference" :attribute="attribute" :model-value="inputValue" :disabled="locked" :endpoint-type="endpointType" @update:model-value="update" />
 			<ElSelect
 				v-else-if="multiple(attribute)"
 				:append-to="overlayTarget"
-				:model-value="Array.isArray(modelValue) ? modelValue.map(String) : []"
+				:model-value="Array.isArray(inputValue) ? inputValue.map(String) : []"
 				multiple
 				filterable
 				:allow-create="attribute.dataType !== 'Enumeration' && attribute.dataType !== 'Boolean'"
@@ -43,8 +44,8 @@
 			>
 				<ElOption
 					v-for="choice in attribute.allowedValues ?? []"
-					:key="choice.code"
-					:value="choice.code"
+					:key="enumValueCode(choice)"
+					:value="enumValueCode(choice)"
 					:label="enumValueText(choice)"
 				/>
 				<template v-if="attribute.dataType === 'Boolean'"
@@ -54,7 +55,7 @@
 			<ElSelect
 				v-else-if="attribute.dataType === 'Enumeration'"
 				:append-to="overlayTarget"
-				:model-value="modelValue"
+				:model-value="inputValue"
 				:disabled="locked"
 				clearable
 				filterable
@@ -63,15 +64,15 @@
 			>
 				<ElOption
 					v-for="choice in attribute.allowedValues ?? []"
-					:key="choice.code"
-					:value="choice.code"
+					:key="enumValueCode(choice)"
+					:value="enumValueCode(choice)"
 					:label="enumValueText(choice)"
 				/>
 			</ElSelect>
 			<ElSelect
 				v-else-if="attribute.dataType === 'Boolean'"
 				:append-to="overlayTarget"
-				:model-value="modelValue"
+				:model-value="inputValue"
 				:disabled="locked"
 				clearable
 				placeholder="请选择"
@@ -81,7 +82,7 @@
 			</ElSelect>
 			<ElInputNumber
 				v-else-if="attribute.dataType === 'Integer' || attribute.dataType === 'Decimal'"
-				:model-value="typeof modelValue === 'number' ? modelValue : undefined"
+				:model-value="typeof inputValue === 'number' ? inputValue : undefined"
 				:precision="attribute.dataType === 'Integer' ? 0 : undefined"
 				:controls="false"
 				:disabled="locked"
@@ -89,17 +90,26 @@
 			>
 				<template v-if="numericUnit" #suffix>{{ numericUnit }}</template>
 			</ElInputNumber>
+			<ElDatePicker
+				v-else-if="attribute.dataType === 'DateTime' && attribute.timeZonePolicy === 'DATE_ONLY'"
+				:model-value="inputValue"
+				:disabled="locked"
+				type="date"
+				value-format="YYYY-MM-DD"
+				placeholder="选择日期"
+				@update:model-value="update"
+			/>
 			<ElInput
 				v-else
 				:type="attribute.textFormat === 'multiline' ? 'textarea' : 'text'"
 				:autosize="attribute.textFormat === 'multiline' ? { minRows: 6, maxRows: 18 } : undefined"
-				:model-value="String(modelValue ?? '')"
+				:model-value="String(inputValue ?? '')"
 				:disabled="locked"
 				:placeholder="attribute.dataType === 'DateTime' ? '2026-10-15T10:00:00+08:00' : '请输入属性值'"
 				@update:model-value="update"
 			/>
 		</template>
-		<div v-if="editing && multiple(attribute) && numericUnit && !nullValue(modelValue)" class="field-help">
+		<div v-if="editing && multiple(attribute) && numericUnit && !nullValue(inputValue)" class="field-help">
 			单位：{{ numericUnit }}
 		</div>
 		<div v-if="error" class="field-error" role="alert">{{ error }}</div>
@@ -112,9 +122,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { AttributeDef } from "@/modules/object-model/types";
-import { enumValueText } from "@/modules/object-model/enum-values";
+import { enumValueCode, enumValueText } from "@/modules/object-model/enum-values";
 import { displayValue, multiple, nullMeaningLabels, nullValue } from "../form";
 import { useFactOverlay } from "../fullscreen";
+import FieldReferenceInput from "./FieldReferenceInput.vue";
 
 const overlayTarget = useFactOverlay();
 
@@ -123,16 +134,20 @@ const props = defineProps<{
 	modelValue?: unknown;
 	editing: boolean;
 	creating: boolean;
+	hideNullChoice?: boolean;
 	identity?: boolean;
 	error?: string;
+	endpointType?: string;
 }>();
 const emit = defineEmits<{ (event: "update:modelValue", value: unknown): void }>();
 const locked = computed(() => !props.creating && !!props.attribute.readOnlyNature);
+const inputValue = computed(() => (props.hideNullChoice && nullValue(props.modelValue) ? undefined : props.modelValue));
 const numericUnit = computed(() =>
 	props.attribute.dataType === "Integer" || props.attribute.dataType === "Decimal" ? props.attribute.unit?.trim() : ""
 );
 function update(value: unknown) {
-	emit("update:modelValue", value === "" && props.attribute.dataType !== "String" ? undefined : value);
+	const clearedTime = value === null && props.attribute.dataType === "DateTime";
+	emit("update:modelValue", clearedTime || (value === "" && props.attribute.dataType !== "String") ? undefined : value);
 }
 function chooseNull(value: string) {
 	if (value === "null")

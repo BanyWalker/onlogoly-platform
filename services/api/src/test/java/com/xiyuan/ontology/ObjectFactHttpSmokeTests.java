@@ -34,9 +34,10 @@ class ObjectFactHttpSmokeTests {
 			String name = attribute.path("name").asString(); String dataType = attribute.path("dataType").asString();
 			if ("Reference".equals(dataType)) continue;
 			switch (dataType) {
-				case "Enumeration" -> values.put(name, attribute.path("allowedValues").get(0).path("code").asString());
+				case "Enumeration" -> { JsonNode choice = attribute.path("allowedValues").get(0); values.put(name, choice.isString() ? choice.asString() : choice.path("code").asString()); }
 				case "Integer", "Decimal" -> values.put(name, 1);
 				case "Boolean" -> values.put(name, false);
+				case "Date" -> values.put(name, "2026-10-15");
 				case "DateTime" -> values.put(name, "2026-10-15T10:00:00Z");
 				default -> { values.put(name, "HTTP-" + name); if (attribute.path("readOnlyNature").asString("").isBlank()) editable = name; }
 			}

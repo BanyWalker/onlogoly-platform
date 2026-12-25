@@ -1,3 +1,5 @@
+import type { AllowedValue } from "../object-model/types";
+
 export interface EventField {
 	name: string;
 	type: string;
@@ -72,7 +74,7 @@ export interface ModelAttribute {
 	id: string;
 	name: string;
 	dataType: string;
-	allowedValues?: { code: string; label?: string; name?: string; meaning?: string }[];
+	allowedValues?: AllowedValue[];
 	cardinality?: { max: number };
 }
 export interface ModelObject {

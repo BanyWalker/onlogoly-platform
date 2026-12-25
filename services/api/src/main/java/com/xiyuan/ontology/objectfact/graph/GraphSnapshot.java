@@ -8,7 +8,8 @@ import java.util.Map;
 
 /** Immutable graph values and adjacency indexes; independent of JSON and persistence. */
 public final class GraphSnapshot {
-	public record Node(String id, String type, Map<String, Object> properties) {
+	public record Node(String id, String type, Map<String, Object> properties, Map<String, String> propertyTypes) {
+		public Node(String id, String type, Map<String, Object> properties) { this(id, type, properties, Map.of()); }
 		public Node {
 			if (id == null || id.isBlank() || type == null || type.isBlank()) throw new IllegalArgumentException("Node identity/type are required");
 			Map<String, Object> values = new LinkedHashMap<>();
@@ -18,6 +19,7 @@ public final class GraphSnapshot {
 				else throw new IllegalArgumentException("Graph properties must be immutable scalar values");
 			});
 			properties = Map.copyOf(values);
+			propertyTypes = Map.copyOf(propertyTypes);
 		}
 	}
 	public record Edge(String id, String type, String source, String target) { }

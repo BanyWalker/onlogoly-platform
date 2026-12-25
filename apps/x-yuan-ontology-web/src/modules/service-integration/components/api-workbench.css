@@ -20,9 +20,7 @@
 	padding: 0;
 	overflow: hidden;
 	color: var(--el-text-color-primary);
-	background: #fff;
-	border: 1px solid #e9eaf0;
-	border-radius: 12px;
+	background: var(--el-bg-color);
 }
 
 .api-workbench-header {

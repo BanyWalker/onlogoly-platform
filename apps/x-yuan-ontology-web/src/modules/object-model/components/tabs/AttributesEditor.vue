@@ -51,9 +51,13 @@
 						<div class="field-hint">勾选后填写单位，实例中会随数值显示。</div>
 					</div>
 				</ElFormItem>
-				<ElFormItem v-else-if="editingAttribute.dataType === 'DateTime'" label="时间语义（时区 / 精度）">
-					<ElInput v-model="editingAttribute.unit" placeholder="如 UTC / 秒精度" />
-					<div class="field-hint">日期时间须声明时区与精度，样例按 UTC、秒精度。</div>
+				<ElFormItem v-else-if="editingAttribute.dataType === 'DateTime'" label="日期时间策略">
+					<ElSelect v-model="editingAttribute.timeZonePolicy" class="full-width" placeholder="旧版兼容（允许无偏移）">
+						<ElOption label="仅日期" value="DATE_ONLY" />
+						<ElOption label="日期和时间（须带时区偏移）" value="OFFSET_REQUIRED" />
+						<ElOption label="日期和时间（允许无偏移）" value="LEGACY" />
+					</ElSelect>
+					<div class="field-hint">{{ timeExample }}</div>
 				</ElFormItem>
 				<ElFormItem v-if="editingAttribute.dataType === 'String'" label="文本展示">
 					<ElCheckbox :model-value="editingAttribute.textFormat === 'multiline'" @change="editingAttribute.textFormat = $event ? 'multiline' : 'singleline'">多行文本</ElCheckbox>
@@ -65,14 +69,20 @@
 					<p class="hint">枚举类型必须提供取值集合，默认值须落在集合内。</p>
 					<ElEmpty v-if="enumValues.length === 0" description="枚举类型至少需要一个取值" :image-size="54" />
 					<div v-for="(value, index) in enumValues" :key="index" class="enum-row">
-						<ElInput v-model="value.code" placeholder="代码" />
-						<ElInput :model-value="enumValueMeaning(value)" placeholder="业务含义" @update:model-value="setEnumValueMeaning(value, $event)" />
-						<ElCheckbox v-model="value.deprecated">废弃</ElCheckbox>
-						<ElInput v-if="value.deprecated" v-model="value.replacedBy" placeholder="替代代码（可选）" />
+						<ElInput :model-value="enumValueCode(value)" placeholder="代码" @update:model-value="setEnumCode(index, $event)" />
+						<ElInput :model-value="enumValueMeaning(value)" placeholder="业务含义" @update:model-value="setEnumMeaning(index, $event)" />
+						<ElCheckbox :model-value="enumValueDeprecated(value)" @update:model-value="setEnumDeprecated(index, $event)">废弃</ElCheckbox>
+						<ElInput v-if="enumValueDeprecated(value)" :model-value="enumValueReplacedBy(value)" placeholder="替代代码（可选）" @update:model-value="setEnumReplacedBy(index, $event)" />
 						<ElButton text type="danger" @click="removeEnumValue(index)">移除</ElButton>
 					</div>
 				</div>
-				<div v-if="isReference" class="config-block">
+				<ElFormItem v-if="isReference" label="引用方式" required>
+					<ElRadioGroup :model-value="editingAttribute.fieldReference ? 'field' : 'instance'" @update:model-value="changeReferenceMode">
+						<ElRadioButton value="instance">对象实例</ElRadioButton>
+						<ElRadioButton value="field">字段定义</ElRadioButton>
+					</ElRadioGroup>
+				</ElFormItem>
+				<div v-if="isInstanceReference(editingAttribute)" class="config-block">
 					<ElFormItem label="引用目标类型" required>
 						<ElSelect v-model="editingAttribute.referenceTarget" class="full-width" multiple>
 							<ElOption v-for="row in referenceCandidates" :key="row.id" :label="optionLabel(row)" :value="row.id" />
@@ -84,6 +94,20 @@
 							<ElOption v-for="relation in outboundRelations" :key="relation.id" :label="relationOptionLabel(relation)" :value="relation.id" />
 						</ElSelect>
 						<div class="field-hint">表达已有业务关系时引用同一关系定义，目标对象需与本属性的目标类型一致。</div>
+					</ElFormItem>
+				</div>
+				<div v-if="isReference && editingAttribute.fieldReference" class="config-block">
+					<ElFormItem label="字段所属范围" required>
+						<ElSelect v-model="editingAttribute.fieldReference.scope" class="full-width">
+							<ElOption label="任意对象或关系字段" value="ANY" />
+							<ElOption v-if="ownerKind === 'relation'" label="关系源对象字段" value="SOURCE" />
+							<ElOption v-if="ownerKind === 'relation'" label="关系目标对象字段" value="TARGET" />
+						</ElSelect>
+					</ElFormItem>
+					<ElFormItem label="允许的字段类型" required>
+						<ElSelect v-model="editingAttribute.fieldReference.dataTypes" multiple class="full-width">
+							<ElOption v-for="type in fieldTargetTypes" :key="type" :label="typeLabel(type) + ' · ' + type" :value="type" />
+						</ElSelect>
 					</ElFormItem>
 				</div>
 				<ElFormItem label="实例取值">
@@ -105,14 +129,14 @@
 					</ElSelect>
 					<ElSelect v-else-if="defaultKind === 'enum'" v-model="enumDefault" class="full-width">
 						<ElOption label="不声明默认值" value="" />
-						<ElOption v-for="value in enumValues" :key="value.code" :label="enumOptionLabel(value)" :value="value.code" />
+						<ElOption v-for="value in enumValues" :key="enumValueCode(value)" :label="enumOptionLabel(value)" :value="enumValueCode(value)" />
 					</ElSelect>
 					<ElInput v-else :model-value="defaultText" :placeholder="defaultPlaceholder" @update:model-value="setDefault" />
 					<div v-if="defaultError" class="error-text">{{ defaultError }}</div>
 					<div v-else class="field-hint">{{ defaultHint }}</div>
 				</ElFormItem>
 				<ElFormItem label="属性值含义"><ElInput v-model="editingAttribute.valueSemantics" type="textarea" :rows="2" placeholder="按类型解释取值口径，可后补" /></ElFormItem>
-				<ElCheckbox :model-value="object.identitySpec.attributes.includes(editingAttribute.id)" :disabled="inheritsIdentity" @change="setIdentity">作为业务标识属性</ElCheckbox>
+				<ElCheckbox :model-value="object.identitySpec.attributes.includes(editingAttribute.id)" :disabled="inheritsIdentity || (isReference && (!!editingAttribute.fieldReference || ownerKind === 'relation'))" @change="setIdentity">作为业务标识属性</ElCheckbox>
 				<p v-if="inheritsIdentity" class="hint">业务标识继承自父类型，子类型不可另设。</p>
 			</ElForm>
 			<div class="editor-footer">
@@ -128,11 +152,11 @@
 /* eslint-disable vue/no-mutating-props */
 import { ArrowLeft } from "@element-plus/icons-vue";
 import { computed, ref, watch } from "vue";
-import { enumValueMeaning, enumValueText, setEnumValueMeaning } from "../../enum-values";
+import { enumValueCode, enumValueDeprecated, enumValueMeaning, enumValueReplacedBy, enumValueText, setEnumValueMeaning } from "../../enum-values";
 
-import { DATA_TYPES, NULL_MEANINGS, type AllowedValue, type AttributeDef, type DataType, type GraphObject, type GraphRelation, type NullMeaning, type ObjectTypeDetail } from "../../types";
+import { DATA_TYPES, NULL_MEANINGS, isInstanceReference, type AllowedValue, type AttributeDef, type DataType, type GraphObject, type GraphRelation, type NullMeaning, type ObjectTypeDetail } from "../../types";
 
-const props = defineProps<{ object: ObjectTypeDetail; objects: GraphObject[]; relations: GraphRelation[]; ownerKind?: "object" | "relation" }>();
+const props = defineProps<{ object: Pick<ObjectTypeDetail, "id" | "attributes" | "identitySpec" | "effective">; objects: GraphObject[]; relations: GraphRelation[]; ownerKind?: "object" | "relation" }>();
 
 const editingId = ref<string | null>(null);
 const isCreating = ref(false);
@@ -145,8 +169,8 @@ const TYPE_META: Record<DataType, { label: string; description: string }> = {
 	Integer: { label: "数值", description: "支持整数和小数，可配置计量单位。" },
 	Decimal: { label: "数值", description: "支持整数和小数，可配置计量单位。" },
 	Boolean: { label: "布尔", description: "仅取真或假，不参与枚举与引用配置。" },
-	DateTime: { label: "日期时间", description: "时间点，需声明时区与精度，默认值按 ISO 8601 文本记录。" },
-	Reference: { label: "引用", description: "取值指向其他对象类型的实例，必须声明目标类型；可复用已有业务关系。" },
+	DateTime: { label: "日期时间", description: "按需要记录日历日期或精确到时间的值。" },
+	Reference: { label: "引用", description: "引用对象实例，或指向对象或关系的固定版本字段定义。" },
 	Enumeration: { label: "枚举", description: "取值限定在受控枚举集合内，必须提供枚举取值，默认值须落在集合内。" }
 };
 const NULL_LABELS: Record<NullMeaning, string> = { UNKNOWN: "未知", NOT_PROVIDED: "未提供", NOT_APPLICABLE: "不适用" };
@@ -160,6 +184,7 @@ const enumValues = computed<AllowedValue[]>(() => editingAttribute.value?.allowe
 const isEnumeration = computed(() => editingAttribute.value?.dataType === "Enumeration");
 const isReference = computed(() => editingAttribute.value?.dataType === "Reference");
 const isNumeric = computed(() => editingAttribute.value?.dataType === "Integer" || editingAttribute.value?.dataType === "Decimal");
+const fieldTargetTypes: DataType[] = ["String", "Integer", "Decimal", "Boolean", "DateTime", "Reference", "Enumeration"];
 const unitEnabled = computed({
 	get: () => isNumeric.value && typeof editingAttribute.value?.unit === "string",
 	set: (enabled: boolean) => {
@@ -188,13 +213,23 @@ const defaultText = computed(() => {
 	if (value === undefined) return "";
 	return typeof value === "string" ? value : JSON.stringify(value);
 });
+const timeExample = computed(() => {
+	switch (editingAttribute.value?.timeZonePolicy) {
+		case "DATE_ONLY":
+			return "例如 2026-10-11";
+		case "OFFSET_REQUIRED":
+			return "例如 2026-10-11T09:30:00+08:00";
+		default:
+			return "例如 2026-10-11T09:30:00";
+	}
+});
 const defaultPlaceholder = computed(() => {
 	switch (editingAttribute.value?.dataType) {
 		case "Integer":
 		case "Decimal":
 			return "数字，如 1 / 1.5；留空不声明默认值";
 		case "DateTime":
-			return "如 2026-10-11T00:00:00Z；留空不声明默认值";
+			return timeExample.value;
 		default:
 			return "文本；留空不声明默认值";
 	}
@@ -206,7 +241,7 @@ const defaultHint = computed(() => {
 		case "Enumeration":
 			return "默认值须落在上方枚举取值集合内。";
 		case "DateTime":
-			return "默认值须与时间语义一致，样例按 UTC 记录。";
+			return "默认值须符合上方选择的日期时间策略。";
 		case "Integer":
 		case "Decimal":
 			return "数值默认值须与类型、单位相容。";
@@ -276,6 +311,7 @@ function relationOptionLabel(relation: GraphRelation) {
 	return relation.name + "（" + relation.id + "）";
 }
 function referenceSummary(row: AttributeDef) {
+	if (row.fieldReference) return "字段定义（" + row.fieldReference.dataTypes.map(typeLabel).join("、") + "）";
 	const targets = row.referenceTarget ?? [];
 	if (!targets.length) return "未声明目标";
 	return targets.map(id => props.objects.find(item => item.id === id)?.name ?? id).join("、");
@@ -283,6 +319,7 @@ function referenceSummary(row: AttributeDef) {
 function attributeSummary(row: AttributeDef) {
 	const details = [row.name || "未命名属性", "标识：" + (row.id || "未设置"), typeLabel(row.dataType), row.required ? "必填" : "可选"];
 	if (row.dataType === "Enumeration") details.push("枚举 " + (row.allowedValues ?? []).length + " 项");
+	else if (row.dataType === "DateTime" && row.timeZonePolicy === "DATE_ONLY") details.push("仅日期");
 	else if (row.dataType === "Reference") details.push("引用：" + referenceSummary(row));
 	else if (row.unit) details.push("单位：" + row.unit);
 	if (row.nullable) details.push("空值：" + nullMeaningLabel(row.nullMeaning));
@@ -338,6 +375,8 @@ function setAttributeId(value: string) {
 function changeType(next: DataType) {
 	const row = editingAttribute.value;
 	if (!row || selectedDataType.value === next) return;
+	row.timeZonePolicy = next === "DateTime" ? "OFFSET_REQUIRED" : null;
+	delete row.fieldReference;
 	const previous = row.dataType;
 	row.dataType = next;
 	if (next !== "String") {
@@ -347,7 +386,10 @@ function changeType(next: DataType) {
 	delete row.defaultValue;
 	if (next === "Enumeration") row.allowedValues ??= [];
 	else delete row.allowedValues;
-	if (next === "Reference") row.referenceTarget ??= [];
+	if (next === "Reference") {
+		row.referenceTarget ??= [];
+		if (props.ownerKind === "relation") setIdentity(false);
+	}
 	else {
 		delete row.referenceTarget;
 		delete row.relationRef;
@@ -356,6 +398,20 @@ function changeType(next: DataType) {
 	defaultError.value = "";
 	validationError.value = "";
 	feedback.value = "类型已由" + typeLabel(previous) + "调整为" + typeLabel(next) + "，不相关配置已清空";
+}
+function changeReferenceMode(mode: unknown) {
+	const row = editingAttribute.value;
+	if (row?.dataType !== "Reference") return;
+	if (mode === "field") {
+		delete row.referenceTarget;
+		delete row.relationRef;
+		row.fieldReference = { scope: "ANY", dataTypes: ["Integer", "Decimal"] };
+		setIdentity(false);
+	} else {
+		delete row.fieldReference;
+		row.referenceTarget = [];
+	}
+	validationError.value = "";
 }
 function requiredChanged() {
 	const row = editingAttribute.value;
@@ -373,6 +429,33 @@ function addEnumValue() {
 	if (!row) return;
 	row.allowedValues = row.allowedValues ?? [];
 	row.allowedValues.push({ code: "", meaning: "", deprecated: false, replacedBy: null });
+}
+function editableEnumValue(index: number): Exclude<AllowedValue, string> | undefined {
+	const row = editingAttribute.value;
+	if (!row?.allowedValues || !row.allowedValues[index]) return undefined;
+	const value = row.allowedValues[index];
+	if (typeof value === "string") {
+		const converted = { code: value };
+		row.allowedValues[index] = converted;
+		return converted;
+	}
+	return value;
+}
+function setEnumCode(index: number, code: string) {
+	const value = editableEnumValue(index);
+	if (value) value.code = code;
+}
+function setEnumMeaning(index: number, meaning: string) {
+	const value = editableEnumValue(index);
+	if (value) setEnumValueMeaning(value, meaning);
+}
+function setEnumDeprecated(index: number, deprecated: boolean) {
+	const value = editableEnumValue(index);
+	if (value) value.deprecated = deprecated;
+}
+function setEnumReplacedBy(index: number, replacedBy: string) {
+	const value = editableEnumValue(index);
+	if (value) value.replacedBy = replacedBy || null;
 }
 function removeEnumValue(index: number) {
 	const row = editingAttribute.value;
@@ -437,15 +520,16 @@ function validate(): string | null {
 			return fail(row, "属性 " + row.name + " 勾选单位后须填写单位内容");
 		if (row.displayAsName && (row.dataType !== "String" || row.cardinality.max !== 1)) return fail(row, "完整名称须使用单值文本属性");
 		if (row.displayAsName && ++displayNames > 1) return fail(row, "含继承属性在内只能指定一个完整名称属性");
+		if (row.fieldReference && !row.fieldReference.dataTypes.length) return fail(row, "字段引用须选择允许的字段类型");
 		const valueError = defaultValueError(row);
 		if (valueError) return fail(row, "属性 " + row.name + "：" + valueError);
 		if (row.dataType === "Enumeration") {
-			const values = (row.allowedValues ?? []).filter(value => value.code.trim());
+			const values = (row.allowedValues ?? []).filter(value => enumValueCode(value).trim());
 			if (!values.length) return fail(row, "枚举属性 " + row.name + " 至少需要一个枚举取值");
-			if (values.length !== new Set(values.map(value => value.code.trim())).size) return fail(row, "属性 " + row.name + " 的枚举代码重复");
-			if (row.defaultValue !== undefined && !values.some(value => value.code.trim() === row.defaultValue)) return fail(row, "属性 " + row.name + " 的默认值不在枚举集合内");
+			if (values.length !== new Set(values.map(value => enumValueCode(value).trim())).size) return fail(row, "属性 " + row.name + " 的枚举代码重复");
+			if (row.defaultValue !== undefined && !values.some(value => enumValueCode(value).trim() === row.defaultValue)) return fail(row, "属性 " + row.name + " 的默认值不在枚举集合内");
 		}
-		if (row.dataType === "Reference") {
+		if (isInstanceReference(row)) {
 			const targets = row.referenceTarget ?? [];
 			if (!targets.length) return fail(row, "引用属性 " + row.name + " 必须声明目标对象类型");
 			const missing = targets.find(target => !props.objects.some(object => object.id === target));
@@ -455,7 +539,7 @@ function validate(): string | null {
 	}
 	return null;
 }
-defineExpose({ validate });
+defineExpose({ validate, addAttribute });
 </script>
 <style scoped>
 .attributes-editor { padding: 4px 0; }

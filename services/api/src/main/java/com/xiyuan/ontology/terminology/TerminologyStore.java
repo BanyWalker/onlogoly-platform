@@ -66,7 +66,7 @@ public class TerminologyStore implements AutoCloseable {
 			long usage = count(next, kind, id);
 			if (usage > 0) throw new TerminologyFailure(409, "TM_DOMAIN_IN_USE", "该领域被" + usage + "个术语使用，请先调整术语所属领域");
 			if (domainGuards != null && domainGuards.orderedStream().anyMatch(guard -> guard.usesDomain(id)))
-				throw new TerminologyFailure(409, "TM_DOMAIN_IN_USE", "该领域仍被对象或关系引用，请先调整模型所属领域");
+				throw new TerminologyFailure(409, "TM_DOMAIN_IN_USE", "该领域仍被对象或模型包引用，请先处理领域引用");
 		}
 		ArrayNode entries = (ArrayNode)next.path(kind);
 		ObjectNode value = delete ? null : entry(kind, body, next, id == null ? "TM-" + UUID.randomUUID() : id);
@@ -77,6 +77,54 @@ public class TerminologyStore implements AutoCloseable {
 			for (int i = memberships.size() - 1; i >= 0; i--) if (memberships.get(i).asText().equals(id)) memberships.remove(i);
 		}
 		next.put("revision", current.path("revision").asLong() + 1);
+		persist(next);
+		return response(current);
+	}
+
+	/** Resolve all domain declarations under the directory lock. Preview never persists the candidate. */
+	public synchronized <T> T withModelDomains(String modelId, JsonNode declarations, boolean publish,
+			java.util.function.BiFunction<ArrayNode, ArrayNode, T> action) {
+		ready();
+		ObjectNode previous = current, next = current.deepCopy();
+		ArrayNode domains = (ArrayNode)next.path("domains"), bindings = JSON.createArrayNode();
+		Set<String> selected = new HashSet<>();
+		for (JsonNode declaration : declarations) {
+			String key = declaration.path("id").asString(), name = declaration.path("name").asString();
+			String code = declaration.path("code").asString("");
+			String uid = UUID.nameUUIDFromBytes((modelId + "/" + key).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+			JsonNode bound = null;
+			for (JsonNode domain : domains) {
+				String id = domain.path("id").asString();
+				if (id.equals(key) || id.equals("TM-" + uid) || domain.path("code").asString().equals(code)
+						|| normalize(domain.path("name").asString()).equals(normalize(name))) {
+					if (bound != null) throw new TerminologyFailure(400, "TM_DOMAIN_CONFLICT", "领域名称和标识匹配到不同条目：" + name);
+					bound = domain;
+				}
+			}
+			boolean create = bound == null;
+			if (create) {
+				if (code.isBlank()) code = "D_" + uid.substring(0, 12).replace("-", "").toUpperCase(Locale.ROOT);
+				ObjectNode body = object().put("name", name).put("code", code).put("description", declaration.path("description").asString(""));
+				bound = entry("domains", body, next, "TM-" + uid);
+				domains.add(bound);
+			}
+			String target = bound.path("id").asString();
+			if (!selected.add(target)) throw new TerminologyFailure(400, "TM_DOMAIN_CONFLICT", "多个领域重复绑定：" + name);
+			bindings.addObject().put("id", key).put("domainId", target).put("name", bound.path("name").asString())
+				.put("code", bound.path("code").asString()).put("create", create);
+		}
+		if (!publish || domains.size() == previous.path("domains").size()) return action.apply(domains.deepCopy(), bindings);
+		next.put("revision", previous.path("revision").asLong() + 1);
+		persist(next);
+		try {
+			return action.apply(domains.deepCopy(), bindings);
+		} catch (RuntimeException failure) {
+			persist(previous);
+			throw failure;
+		}
+	}
+
+	private void persist(ObjectNode next) {
 		Path temp = directory.resolve("pending-" + UUID.randomUUID() + ".json");
 		try {
 			byte[] bytes = JSON.writerWithDefaultPrettyPrinter().writeValueAsBytes(next);
@@ -89,7 +137,6 @@ public class TerminologyStore implements AutoCloseable {
 			throw new TerminologyFailure(503, "TM_STORAGE_WRITE_FAILED", "保存失败，原数据与输入已保留，请检查存储空间和写入权限后重试");
 		}
 		current = next;
-		return response(current);
 	}
 	@PreDestroy public synchronized void close() {
 		try { if (lease != null && lease.isValid()) lease.release(); } catch (IOException ignored) { }

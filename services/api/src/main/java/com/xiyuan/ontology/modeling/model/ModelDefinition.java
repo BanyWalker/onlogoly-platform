@@ -13,6 +13,12 @@ public record ModelDefinition(UUID elementKey, Kind kind, String id, int revisio
 		if (elementKey == null || kind == null || id == null || id.isBlank() || revision < 1) {
 			throw new IllegalArgumentException("Invalid model definition identity");
 		}
+		// Normalize live definitions on read. Archived revisions and their keys stay intact.
+		if (kind == Kind.RELATION && (properties.containsKey("domainId") || properties.containsKey("crossDomainDeclared"))) {
+			properties = new java.util.LinkedHashMap<>(properties);
+			properties.remove("domainId");
+			properties.remove("crossDomainDeclared");
+		}
 		properties = ModelValues.freezeMap(properties);
 	}
 

@@ -1,7 +1,7 @@
 <template>
-	<section class="rule-page" aria-label="规则建模工作台">
-		<div class="rule-toolbar">
-			<strong>规则建模</strong><span class="spacer" /><ElButton size="small" :loading="loading" @click="refresh">刷新</ElButton>
+	<section class="rule-page ctff-content-page" aria-label="规则建模工作台">
+		<div class="rule-toolbar ctff-page-heading">
+			<h1>规则建模</h1><ElButton :loading="loading" @click="refresh">刷新</ElButton>
 		</div>
 		<ElAlert v-if="fatalError" :title="fatalError" type="error" :closable="false" />
 		<ElAlert

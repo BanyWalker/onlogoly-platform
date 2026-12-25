@@ -238,6 +238,46 @@ test("unit toggles follow the selected attribute and preserve date-time metadata
 	assert.equal(state.unitEnabled.value, false);
 });
 
+test("date precision and reference target are settings within the two unified types", t => {
+	const { props, state } = mountAttributes(t, [{ id: "VALUE", name: "value", dataType: "String", cardinality: { min: 0, max: 1 } }]);
+	state.openEditor("VALUE");
+	state.changeType("DateTime");
+	assert.equal(props.object.attributes[0].timeZonePolicy, "OFFSET_REQUIRED");
+	const row = props.object.attributes[0];
+	row.timeZonePolicy = "DATE_ONLY";
+	assert.equal(row.dataType, "DateTime");
+	assert.match(state.defaultPlaceholder.value, /2026-10-11$/);
+	state.changeType("Reference");
+	assert.equal(row.timeZonePolicy, null);
+	assert.match(state.validate(), /必须声明目标对象类型/);
+	row.referenceTarget = ["OBJ"];
+	row.relationRef = "REL";
+	state.changeReferenceMode("field");
+	assert.equal(row.dataType, "Reference");
+	assert.equal(row.referenceTarget, undefined);
+	assert.equal(row.relationRef, undefined);
+	assert.deepEqual(JSON.parse(JSON.stringify(props.object.attributes[0].fieldReference)), { scope: "ANY", dataTypes: ["Integer", "Decimal"] });
+	assert.equal(state.validate(), null);
+	props.object.attributes[0].fieldReference.dataTypes = [];
+	assert.match(state.validate(), /字段引用须选择允许的字段类型/);
+	state.changeReferenceMode("instance");
+	assert.equal(row.fieldReference, undefined);
+	assert.deepEqual([...row.referenceTarget], []);
+	state.changeReferenceMode("field");
+	state.changeType("DateTime");
+	assert.equal(row.fieldReference, undefined);
+});
+
+test("field references stay structured when serializing single and multi-value properties", () => {
+	const ref = { ownerKey: "model-key", ownerRevision: 2, memberId: "field" };
+	const attribute = { id: "FIELD", name: "field", dataType: "Reference", fieldReference: { scope: "ANY", dataTypes: ["String"] }, cardinality: { min: 0, max: 1 } };
+	const instanceLink = { ...attribute, name: "link", fieldReference: undefined, referenceTarget: ["TARGET"] };
+	const input = { attributes: [attribute, instanceLink] };
+	assert.deepEqual(form.propertyValues(input, { field: ref, link: "instance-id" }), { field: ref });
+	assert.deepEqual(form.initialFields(input, { field: ref }), { field: ref });
+	assert.deepEqual(form.propertyValues({ attributes: [{ ...attribute, cardinality: { min: 0, max: "N" } }] }, { field: [ref] }), { field: [ref] });
+});
+
 test("numeric units appear on values including zero and arrays without entering saved facts", () => {
 	const attribute = { id: "VALUE", name: "value", dataType: "Decimal", unit: " ms ", cardinality: { min: 0, max: "N" } };
 	assert.equal(form.displayValue(0, attribute), "0 ms");
@@ -471,17 +511,18 @@ test("enum displays use model labels and legacy meanings while preserving stored
 			{ code: "READY", label: "就绪" },
 			{ code: "PAUSED", meaning: "暂停", deprecated: true },
 			{ code: "UNLABELED" },
-			{ code: "SAME", label: "SAME" }
+			{ code: "SAME", label: "SAME" },
+			"RAW"
 		]
 	};
-	const codes = ["READY", "PAUSED", "UNKNOWN_CODE", "UNLABELED", "SAME"];
-	assert.equal(form.displayValue(codes, attribute), "就绪（READY）、暂停（PAUSED）（已废弃）、UNKNOWN_CODE、UNLABELED、SAME");
+	const codes = ["READY", "PAUSED", "UNKNOWN_CODE", "UNLABELED", "SAME", "RAW"];
+	assert.equal(form.displayValue(codes, attribute), "就绪（READY）、暂停（PAUSED）（已废弃）、UNKNOWN_CODE、UNLABELED、SAME、RAW");
 	assert.equal(form.displayValue(undefined, attribute), "未填写");
 	assert.equal(form.displayValue({ value: null, nullReason: "UNKNOWN" }, attribute), "未知");
 	assert.equal(form.displayValue("READY", { ...attribute, dataType: "String" }), "READY");
 	assert.equal(form.displayValue([0, false]), "0、否");
 	assert.deepEqual(form.propertyValues({ attributes: [attribute] }, { state: codes }), { state: codes });
-	assert.deepEqual(codes, ["READY", "PAUSED", "UNKNOWN_CODE", "UNLABELED", "SAME"]);
+	assert.deepEqual(codes, ["READY", "PAUSED", "UNKNOWN_CODE", "UNLABELED", "SAME", "RAW"]);
 });
 
 test("editing an enum meaning preserves the imported metadata field and clears it consistently", () => {
@@ -1174,4 +1215,10 @@ test("coordinate changes and rollbacks update the existing node while content ch
 	props.objects[0].name = "应用";
 	await nextTick();
 	assert.equal(graph.resets, resets + 1);
+});
+
+test("custom links keep evidence and cannot mix a formal ID with a custom predicate", () => {
+	const draft = { customName: "  关联  ", note: " 片段 ", sourceRef: "来源" };
+	assert.deepEqual(form.relationFields("__custom__", draft), { customName: "关联", note: "片段", sourceRef: "来源" });
+	assert.deepEqual(form.relationFields("REL-SUB", draft), { relationTypeRef: "REL-SUB" });
 });

@@ -1,0 +1,25 @@
+{
+  "types": [
+    {"id":"Dim-Root","name":"基础类型","isAbstract":true,"definition":"测试根类型",
+      "attributes":[{"id":"Dim-Code","name":"code","dataType":"String","required":true,"nullable":false,"cardinality":{"min":1,"max":1}}],
+      "identitySpec":{"mode":"SINGLE","attributes":["Dim-Code"]}},
+    {"id":"Dim-A","name":"甲类","parentTypeId":"Dim-Root","definition":"一级类型"},
+    {"id":"Dim-B","name":"乙类","parentTypeId":"Dim-A","definition":"二级类型"},
+    {"id":"Dim-C","name":"丙类","parentTypeId":"Dim-A","definition":"二级类型"},
+    {"id":"Dim-D","name":"丁类","parentTypeId":"Dim-B","definition":"三级类型"}
+  ],
+  "classificationDimensions": [
+    {"id":"shared","name":"共享目录","objectTypeRef":"Dim-Root","linked":true,"multi":true,"leaf":true,"filter":true,"summary":true,
+      "terms":[{"id":"top","name":"上级"},{"id":"left","name":"左","parentId":"top"},{"id":"right","name":"右","parentId":"top"}],"links":{}},
+    {"id":"second","name":"第二目录","objectTypeRef":"Dim-A","linked":true,"multi":false,"leaf":false,"filter":true,"summary":true,
+      "terms":[{"id":"first","name":"一"}],"links":{}},
+    {"id":"local","name":"共享目录","objectTypeRef":"Dim-B","linked":true,"multi":false,"leaf":false,"filter":true,"summary":true,
+      "terms":[{"id":"localOnly","name":"本级值"}],"links":{}}
+  ],
+  "instances":[
+    {"objectTypeRef":"Dim-A","displayName":"甲","propertyValues":{"code":"a"},"classifications":{"shared":["left"],"second":["first"]}},
+    {"objectTypeRef":"Dim-B","displayName":"乙","propertyValues":{"code":"b"},"classifications":{"shared":["left","right"],"local":["localOnly"]}},
+    {"objectTypeRef":"Dim-C","displayName":"丙","propertyValues":{"code":"c"},"classifications":{"shared":["right"]}},
+    {"objectTypeRef":"Dim-D","displayName":"丁","propertyValues":{"code":"d"}}
+  ]
+}

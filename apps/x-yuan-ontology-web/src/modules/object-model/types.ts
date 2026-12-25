@@ -30,15 +30,18 @@ export interface DomainDef {
 	objectCount?: number;
 }
 
-export interface AllowedValue {
+export type AllowedValue = string | {
 	code: string;
 	label?: string;
+	name?: string;
 	meaning?: string;
 	deprecated?: boolean;
 	replacedBy?: string | null;
-}
+};
 
 export interface AttributeDef {
+	timeZonePolicy?: "DATE_ONLY" | "OFFSET_REQUIRED" | "LEGACY" | null;
+	fieldReference?: { scope: "ANY" | "SOURCE" | "TARGET"; dataTypes: DataType[] };
 	textFormat?: "singleline" | "multiline";
 	displayAsName?: boolean;
 	originTypeId?: string;
@@ -59,6 +62,10 @@ export interface AttributeDef {
 	readOnlyNature?: string | null;
 	valueSemantics?: string | null;
 	termRefs?: string[];
+}
+
+export function isInstanceReference(attribute: AttributeDef) {
+	return attribute.dataType === "Reference" && !attribute.fieldReference;
 }
 
 export interface IdentitySpec {
@@ -99,6 +106,8 @@ export interface StaticConstraint {
 }
 
 export interface ObjectTypeDetail {
+	categoryIds?: string[];
+	packageId?: string;
 	isAbstract?: boolean;
 	parentTypeId?: string;
 	lifecycle?: "ACTIVE" | "RETIRED";
@@ -134,11 +143,13 @@ export interface WholePart {
 }
 
 export interface RelationAnnotation {
+	layerName?: string;
 	label?: string;
 	showLabel?: boolean;
 }
 
 export interface RelationDetail {
+	packageId?: string;
 	recordSchema?: { attributes: AttributeDef[]; identitySpec?: IdentitySpec };
 	recordPolicy?: { maxRecordsPerPair: number | "N" };
 	id: string;
@@ -154,8 +165,6 @@ export interface RelationDetail {
 	wholePart?: WholePart | null;
 	condition?: string | null;
 	temporalValidity?: string | null;
-	crossDomainDeclared?: boolean;
-	domainId: string;
 	termRefs?: string[];
 	annotation?: RelationAnnotation | null;
 	status: "active" | "deprecated";
@@ -164,6 +173,10 @@ export interface RelationDetail {
 }
 
 export interface GraphObject {
+	packageId?: string;
+	categoryIds?: string[];
+	attributeNames?: string[];
+	definition?: string;
 	isAbstract?: boolean;
 	parentTypeId?: string;
 	lifecycle?: "ACTIVE" | "RETIRED";
@@ -184,6 +197,11 @@ export interface GraphObject {
 }
 
 export interface GraphRelation {
+	branches?: { targetType: string; crossDomain?: boolean }[];
+	modelStatus?: "STANDARD" | "DEVIATION" | "CUSTOM";
+	attributeNames?: string[];
+	packageId?: string;
+	attributeCount?: number;
 	tooltip?: string;
 	id: string;
 	showCardinality?: boolean;
@@ -200,7 +218,56 @@ export interface GraphRelation {
 	revision: number;
 }
 
+export interface GraphStyle {
+	id: string;
+	iconKey?: string;
+	colorKey?: string;
+}
+
+export interface GraphView {
+	id: string;
+	name: string;
+	emphasis?: { objectIds?: string[]; relationIds?: string[] };
+	groups?: { id: string; name: string; objectIds: string[] }[];
+	paths?: { id: string; name: string; steps: { relationId: string; targetId: string }[] }[];
+}
+
+export interface GraphPackage {
+	id: string;
+	name: string;
+	version: string;
+	domains: { id: string; domainId: string }[];
+	categories: { id: string; name: string; parentId?: string }[];
+	appearance?: { domainDefaults?: GraphStyle[]; objectOverrides?: GraphStyle[] };
+	views?: GraphView[];
+}
+
+export interface PackagePreview {
+	removals: { kind: string; ownerId: string; id: string; name: string }[];
+	id: string;
+	name: string;
+	version: string;
+	previewToken: string;
+	bindings: { id: string; domainId: string; name: string; code: string; create: boolean }[];
+	added: string[];
+	changed: string[];
+	warnings: string[];
+	metadataChanged: boolean;
+	objectCount: number;
+	relationCount: number;
+	branchCount: number;
+	attributeCount: number;
+	categoryCount: number;
+	styleCount: number;
+	viewCount: number;
+}
+
+export type Presentation = Pick<GraphPackage, "appearance" | "views">;
+
 export interface GraphData {
+	workspacePresentation?: Presentation;
+	modelVersion?: number;
+	packages?: GraphPackage[];
 	layoutRevision: number;
 	domains: DomainDef[];
 	objects: GraphObject[];
@@ -231,6 +298,11 @@ export interface ApiError {
 	message: string;
 	details: { field: string; value: string | null; elementId: string | null }[];
 	retryable: boolean;
+}
+
+/** Same defaults as the create API and the model package importer. */
+export function newRelationBounds(): Pick<RelationDetail, "sourceCardinality" | "targetCardinality"> {
+	return { sourceCardinality: { min: 0, max: "N" }, targetCardinality: { min: 0, max: 1 } };
 }
 
 export function cardinalityText(cardinality: Cardinality | undefined): string {

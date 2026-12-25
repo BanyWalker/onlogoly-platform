@@ -1,5 +1,11 @@
 import type { AttributeDef, DomainDef, ObjectTypeDetail, RelationDetail } from "@/modules/object-model/types";
 
+export type ConstraintMode = "STRICT" | "RELAXED" | "EXPLORE";
+export interface CustomRelationDraft {
+	customName: string;
+	sourceRef: string;
+	note: string;
+}
 export type FactRole = "MODELER" | "VIEWER";
 export interface FactTypeItem {
 	id: string;
@@ -35,6 +41,9 @@ export interface FactSummary {
 	updatedAt?: string;
 }
 export interface FactRelation {
+	modelStatus?: "STANDARD" | "DEVIATION" | "CUSTOM";
+	customName?: string;
+	note?: string;
 	groupId?: string;
 	recordId?: string;
 	recordRevision?: number;
@@ -63,6 +72,7 @@ export interface RelationRecordContext {
 	targetInstanceId: string;
 }
 export interface RelationRecordDetail extends FactRelation {
+	warnings?: FactViolation[];
 	recordId: string;
 	revision: number;
 	referenceValues: Record<string, FactSummary[]>;
@@ -81,6 +91,7 @@ export interface FactReferenceGroup extends Omit<FactRelation, "relationId"> {
 	other: FactSummary;
 }
 export interface FactDetail extends FactSummary {
+	warnings?: FactViolation[];
 	propertyValues: Record<string, unknown>;
 	referenceValues: Record<string, FactSummary[]>;
 	outbound: FactReferenceGroup[];
@@ -105,6 +116,8 @@ export interface FactGraph extends Revisioned {
 	truncated: boolean;
 }
 export interface FactCatalog extends Revisioned {
+	classificationDimensions?: import("../classification/model").Dimension[];
+	constraintMode?: ConstraintMode;
 	types: (ObjectTypeDetail & { instanceCount: number })[];
 	relations: RelationDetail[];
 	domains: DomainDef[];
@@ -124,9 +137,10 @@ export interface FactError {
 	retryable: boolean;
 }
 export type RelationOp =
-	| { op: "add"; relationTypeRef: string; sourceInstanceId?: string; targetInstanceId: string }
+	| ({ op: "add"; relationTypeRef?: string; sourceInstanceId?: string; targetInstanceId: string } & Partial<CustomRelationDraft>)
 	| { op: "remove"; relationId: string };
 export interface FactEdit {
+	classifications?: Record<string, string[]>;
 	displayName?: string;
 	propertyValues?: Record<string, unknown>;
 	unsetProperties?: string[];
@@ -134,11 +148,13 @@ export interface FactEdit {
 	deleteInstance?: boolean;
 }
 export interface FactCreate {
+	classifications?: Record<string, string[]>;
 	objectTypeRef: string;
 	displayName: string;
 	propertyValues: Record<string, unknown>;
 }
 export interface FactImport {
+	warnings?: FactViolation[];
 	batchId: string;
 	result: "ACCEPTED" | "REJECTED";
 	instanceCount: number;
@@ -156,7 +172,7 @@ export interface FactCheck {
 }
 export interface FactRecord {
 	operationId: string;
-	recordKind: "IMPORT" | "IMPORT_REPLACE" | "PURGE" | "EDIT" | "INSTANCE_DELETE" | "INSTANCE_CREATE" | "RELATION_RECORD_CREATE" | "RELATION_RECORD_UPDATE" | "RELATION_RECORD_DELETE";
+	recordKind: "CLASSIFICATION" | "CONSTRAINT_MODE" | "RELATION_PROMOTE" | "IMPORT" | "IMPORT_REPLACE" | "PURGE" | "EDIT" | "INSTANCE_DELETE" | "INSTANCE_CREATE" | "RELATION_RECORD_CREATE" | "RELATION_RECORD_UPDATE" | "RELATION_RECORD_DELETE";
 	operatedAt: string;
 	operatedBy: string;
 	batchId?: string;

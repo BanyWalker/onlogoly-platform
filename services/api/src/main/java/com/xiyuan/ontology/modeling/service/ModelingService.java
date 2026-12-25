@@ -13,8 +13,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.xiyuan.ontology.modeling.AttributeTypes;
 import com.xiyuan.ontology.modeling.ModelDomainDirectory;
 import com.xiyuan.ontology.modeling.TypeSchema;
+import com.xiyuan.ontology.modeling.TemporalValues;
 import com.xiyuan.ontology.modeling.ModelReferenceCoordinator;
 import com.xiyuan.ontology.modeling.ModelReferenceGuard;
 import com.xiyuan.ontology.modeling.ModelPayloads;
@@ -80,6 +82,10 @@ public class ModelingService {
 			TypeSchema schema = new TypeSchema(doc.schemaSnapshot());
 			ObjectNode data = JsonNodeFactory.instance.objectNode();
 			data.put("layoutRevision", doc.layoutRevision());
+			data.put("modelVersion", doc.modelVersion());
+			ObjectNode properties = doc.properties();
+			data.set("packages", properties.withArray("graphPackages"));
+			data.set("workspacePresentation", properties.withObject("workspacePresentation"));
 			ArrayNode domains = data.putArray("domains");
 			List<JsonNode> domainArray = doc.domainViews();
 			for (int i = 0; i < domainArray.size(); i++) {
@@ -98,6 +104,11 @@ public class ModelingService {
 				ObjectNode effectiveObject = ((ObjectNode) object).deepCopy(), effective = schema.effective(object.path("id").asString());
 				effectiveObject.set("attributes", effective.path("attributes")); effectiveObject.set("identitySpec", effective.path("identitySpec"));
 				ObjectNode item = toGraphObject(effectiveObject);
+				item.put("packageId", object.path("packageId").asString(""));
+				item.put("definition", object.path("definition").asString(""));
+				item.set("categoryIds", object.has("categoryIds") ? object.path("categoryIds") : JsonNodeFactory.instance.arrayNode());
+				ArrayNode names = item.putArray("attributeNames");
+				for (JsonNode attr : effective.path("attributes")) names.add(attr.path("name").asString());
 				item.put("isAbstract", object.path("isAbstract").asBoolean(false));
 				item.put("lifecycle", object.path("lifecycle").asString("ACTIVE"));
 				item.put("parentTypeId", schema.parent(object));
@@ -105,17 +116,87 @@ public class ModelingService {
 			}
 			ArrayNode relations = data.putArray("relations");
 			for (JsonNode relation : doc.relations()) {
-				if (domainId != null && !domainId.isBlank()) {
-					String sourceDomain = domainOfObject(doc, relation.path("sourceType").asString());
-					String targetDomain = domainOfObject(doc, firstTarget(relation));
-					if (!domainId.equals(sourceDomain) && !domainId.equals(targetDomain)) {
-						continue;
-					}
+				ObjectNode item = toGraphRelation((ObjectNode) relation);
+				String source = domainOfObject(doc, relation.path("sourceType").asString());
+				JsonNode targets = relation.path("targetType");
+				ArrayNode branches = item.putArray("branches");
+				for (JsonNode target : targets.isArray() ? targets : List.of(targets)) {
+					String destination = domainOfObject(doc, target.asString());
+					if (domainId != null && !domainId.isBlank() && !domainId.equals(source) && !domainId.equals(destination)) continue;
+					ObjectNode branch = branches.addObject().put("targetType", target.asString());
+					if (source != null && destination != null) branch.put("crossDomain", !source.equals(destination));
 				}
-				relations.add(toGraphRelation((ObjectNode) relation));
+				if (!branches.isEmpty()) {
+					if (targets.isArray() && branches.size() != targets.size()) {
+						ArrayNode filtered = item.putArray("targetType");
+						branches.forEach(branch -> filtered.add(branch.path("targetType")));
+					}
+					relations.add(item);
+				}
 			}
 			return data;
 		});
+	}
+
+	public ObjectNode savePresentation(ObjectNode body, Long version) {
+		if (version == null) throw ApiException.badRequest("REVISION_REQUIRED", "请刷新模型版本");
+		return ModelReferenceCoordinator.write(workspaceId, () -> directory.withDomains(domains ->
+			storage.write(workspaceId, session -> {
+				if (session.metadata().commitVersion() != version)
+					throw ApiException.conflict("REVISION_CONFLICT", "模型或显示设置已更新，请刷新后重新编辑");
+				ModelDocument doc = new ModelDocument(session, codec, domains);
+				ObjectNode properties = doc.properties();
+				ObjectNode result = GraphPackage.updatePresentation(doc, properties, body);
+				session.saveModelProperties(codec.properties(properties));
+				session.audit().append(newEvent("GRAPH_PRESENTATION_UPDATED", workspaceId));
+				return result;
+			})));
+	}
+
+	public ObjectNode exportPackage(String id) {
+		return read(doc -> GraphPackage.export(doc, id));
+	}
+
+	public ObjectNode previewPackage(ObjectNode body) {
+		return processPackage(body, null, false);
+	}
+
+	public ObjectNode publishPackage(ObjectNode body, String expected, boolean confirmRemovals) {
+		if (expected == null || expected.isBlank()) throw ApiException.badRequest("REVISION_REQUIRED", "请先预览模型包");
+		return processPackage(body, expected, confirmRemovals);
+	}
+
+	private ObjectNode processPackage(ObjectNode input, String expected, boolean confirmRemovals) {
+		boolean publish = expected != null;
+		GraphPackage pack = new GraphPackage(input.deepCopy());
+		return ModelReferenceCoordinator.write(workspaceId, () -> directory.withModelDomains(pack.id,
+				input.path("model").path("domains"), publish, (domains, bindings) -> {
+			Function<com.xiyuan.ontology.modeling.storage.ModelReadSession, ObjectNode> prepare = session -> {
+				ModelDocument doc = new ModelDocument(session, codec, domains);
+				String token = previewToken(input, bindings, doc.modelVersion());
+				if (publish && !token.equals(expected))
+					throw ApiException.conflict("REVISION_CONFLICT", "模型、文件或领域绑定已变化，请重新预览");
+				ObjectNode properties = doc.properties();
+				ObjectNode report = pack.stage(doc, bindings, properties, this);
+				if (publish && !confirmRemovals && !report.path("removals").isEmpty())
+					throw ApiException.conflict("PACKAGE_REMOVAL_CONFIRMATION_REQUIRED", "模型包包含移除项，请核对预览并确认后再提交");
+				if (session instanceof com.xiyuan.ontology.modeling.storage.ModelWriteSession writer && publish) {
+					writer.saveModelProperties(codec.properties(properties));
+					doc.flush();
+					writer.audit().append(newEvent("GRAPH_PACKAGE_PUBLISHED", pack.id));
+				}
+				return report.put("previewToken", token);
+			};
+			return publish ? storage.write(workspaceId, prepare::apply) : storage.read(workspaceId, prepare);
+		}));
+	}
+
+	private static String previewToken(ObjectNode input, ArrayNode bindings, long version) {
+		try {
+			var digest = java.security.MessageDigest.getInstance("SHA-256");
+			String content = version + "\n" + bindings + "\n" + input;
+			return java.util.HexFormat.of().formatHex(digest.digest(content.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+		} catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
 	}
 
 	public ObjectNode exportModel() {
@@ -139,15 +220,17 @@ public class ModelingService {
 		});
 	}
 
-	/** Replace the complete object and relationship definition set without model-level validation. */
+	/** Replace the complete object and relationship definition set atomically. */
 	public ObjectNode replaceModel(JsonNode body, Long ifMatch) {
 		if (ifMatch == null) throw ApiException.badRequest("REVISION_REQUIRED", "批量覆盖导入必须携带 If-Match 模型版本号");
 		if (body == null || !body.isObject() || !body.path("objects").isArray() || !body.path("relations").isArray()) {
 			throw ApiException.badRequest("MODEL_IMPORT_INVALID", "导入文件须包含 objects[] 和 relations[]");
 		}
+		JsonNode normalized = body.deepCopy();
 		Set<String> elementIds = new LinkedHashSet<>();
 		for (String field : List.of("objects", "relations")) {
-			for (JsonNode item : body.path(field)) {
+			for (JsonNode item : normalized.path(field)) {
+				AttributeTypes.normalizeDefinition(item);
 				if (!item.isObject() || !item.path("id").isString() || item.path("id").asString().isBlank()
 						|| !elementIds.add(item.path("id").asString())) {
 					throw ApiException.badRequest("MODEL_IMPORT_INVALID", field + " 中每项须包含唯一非空 id");
@@ -155,8 +238,8 @@ public class ModelingService {
 			}
 		}
 		return ModelReferenceCoordinator.write(workspaceId, () -> {
-			if (directory != null) return directory.withDomains(domains -> replaceModel(body, domains, ifMatch));
-			return replaceModel(body, null, ifMatch);
+			if (directory != null) return directory.withDomains(domains -> replaceModel(normalized, domains, ifMatch));
+			return replaceModel(normalized, null, ifMatch);
 		});
 	}
 
@@ -165,12 +248,22 @@ public class ModelingService {
 			if (session.metadata().commitVersion() != ifMatch) {
 				throw ApiException.conflict("REVISION_CONFLICT", "对象模型已更新，请重新导出或刷新后重试");
 			}
-			session.allowUnvalidatedModelReplacement();
 			ModelDocument document = new ModelDocument(session, codec, domains);
+			validateDataTypeDefinitions(body.path("objects"), body.path("relations"));
+			protectChangedFieldReferences(document, body.path("objects"), body.path("relations"));
+			session.allowUnvalidatedModelReplacement();
+			ArrayNode warnings = JsonNodeFactory.instance.arrayNode();
+			for (JsonNode relation : body.path("relations")) {
+				if (relation.has("domainId")) warnings.add(relation.path("id").asString() + " 的旧关系字段 domainId 已忽略");
+				((ObjectNode) relation).remove(List.of("domainId", "crossDomainDeclared"));
+			}
 			document.replaceDefinitions(body.path("objects"), body.path("relations"), ACTOR);
+			ObjectNode proposed = document.schemaSnapshot();
+			for (ModelReferenceGuard guard : referenceGuards) guard.validateModelReplacement(proposed);
 			document.flush();
 			session.audit().append(newEvent("MODEL_REPLACED", workspaceId));
 			ObjectNode result = JsonNodeFactory.instance.objectNode();
+			result.set("warnings", warnings);
 			result.put("objectCount", body.path("objects").size());
 			result.put("relationCount", body.path("relations").size());
 			int attributes = 0;
@@ -179,6 +272,85 @@ public class ModelingService {
 			result.put("modelVersion", session.metadata().commitVersion() + 1);
 			return result;
 		});
+	}
+	private void validateDataTypeDefinitions(JsonNode objects, JsonNode relations) {
+		for (JsonNode object : objects) validateImportedAttributes(object, false, "objects." + object.path("id").asString());
+		for (JsonNode relation : relations) validateImportedAttributes(relation.path("recordSchema"), true, "relations." + relation.path("id").asString());
+	}
+
+	private void validateImportedAttributes(JsonNode schema, boolean relation, String ownerId) {
+		JsonNode attributes = schema.path("attributes");
+		if (!attributes.isArray()) return;
+		for (JsonNode attribute : attributes) {
+			String dataType = attribute.path("dataType").asString("");
+			String path = ownerId + "." + attribute.path("id").asString();
+			if (!DATA_TYPES.contains(dataType)) throw ApiException.badRequest("MODEL_IMPORT_ATTRIBUTE_TYPE_INVALID", "属性类型不受支持：" + path + " = " + dataType);
+			validateTime(attribute, "MODEL_IMPORT_ATTRIBUTE_TYPE_INVALID", path);
+			validateFieldReference(attribute, relation, "MODEL_IMPORT_FIELD_REFERENCE_INVALID", path);
+		}
+		validateFieldReferenceIdentity(schema.path("identitySpec"), attributes, ownerId);
+	}
+
+	private static void validateTime(JsonNode attribute, String code, String path) {
+		String policy = attribute.path("timeZonePolicy").asString("");
+		boolean temporal = "DateTime".equals(attribute.path("dataType").asString());
+		if (!policy.isBlank() && (!temporal || !Set.of("DATE_ONLY", "OFFSET_REQUIRED", "LEGACY").contains(policy)))
+			throw ApiException.badRequest(code, "日期时间策略无效：" + path);
+		if (temporal && attribute.hasNonNull("defaultValue")) {
+			JsonNode defaults = attribute.path("defaultValue");
+			Iterable<JsonNode> items = defaults.isArray() ? defaults : List.of(defaults);
+			for (JsonNode item : items) if (!item.isString() || !TemporalValues.valid(AttributeTypes.valueType(attribute), item.asString(), "OFFSET_REQUIRED".equals(policy)))
+				throw ApiException.badRequest(code, "默认值不符合日期时间策略：" + path);
+		}
+	}
+
+	private static void validateFieldReference(JsonNode attribute, boolean relation, String code, String path) {
+		if (!attribute.hasNonNull("fieldReference")) return;
+		if (!AttributeTypes.fieldReference(attribute) || !attribute.path("referenceTarget").isEmpty() || attribute.hasNonNull("relationRef"))
+			throw ApiException.badRequest(code, "字段引用仅适用于引用类型，不能同时配置实例引用：" + path);
+		JsonNode config = attribute.path("fieldReference");
+		String scope = config.path("scope").asString("");
+		if (!config.isObject() || !Set.of("ANY", "SOURCE", "TARGET").contains(scope) || (!relation && !"ANY".equals(scope)))
+			throw ApiException.badRequest(code, "字段引用范围无效：" + path);
+		JsonNode allowed = config.path("dataTypes");
+		if (!allowed.isArray() || allowed.isEmpty()) throw ApiException.badRequest(code, "字段引用必须声明允许的目标字段类型：" + path);
+		for (JsonNode type : allowed) if (!type.isString() || !DATA_TYPES.contains(type.asString()))
+			throw ApiException.badRequest(code, "字段引用目标类型无效：" + path);
+		if (attribute.hasNonNull("defaultValue")) throw ApiException.badRequest(code, "字段引用不支持默认值：" + path);
+	}
+
+	private void validateFieldReferenceIdentity(JsonNode identity, JsonNode attributes, String path) {
+		if (!identity.isObject() || !identity.path("attributes").isArray()) return;
+		for (JsonNode ref : identity.path("attributes")) for (JsonNode attribute : attributes) if (ref.asString().equals(attribute.path("id").asString()) && AttributeTypes.fieldReference(attribute))
+			throw ApiException.badRequest("MODEL_IMPORT_FIELD_REFERENCE_INVALID", "字段引用不能作为业务标识：" + path + "." + ref.asString());
+	}
+
+	private void protectChangedFieldReferences(ModelDocument document, JsonNode proposedObjects, JsonNode proposedRelations) {
+		ObjectNode current = document.schemaSnapshot();
+		for (String kind : List.of("objects", "relations")) {
+			JsonNode proposed = "objects".equals(kind) ? proposedObjects : proposedRelations;
+			for (JsonNode owner : current.path(kind)) {
+				JsonNode proposedOwner = findById(proposed, owner.path("id").asString());
+				JsonNode currentAttributes = "objects".equals(kind) ? owner.path("attributes") : owner.path("recordSchema").path("attributes");
+				JsonNode proposedAttributes = proposedOwner == null ? null : ("objects".equals(kind) ? proposedOwner.path("attributes") : proposedOwner.path("recordSchema").path("attributes"));
+				for (JsonNode currentAttribute : currentAttributes) {
+					if (!AttributeTypes.fieldReference(currentAttribute)) continue;
+					JsonNode next = proposedAttributes == null ? null : findById(proposedAttributes, currentAttribute.path("id").asString());
+					if (next != null && currentAttribute.path("dataType").equals(next.path("dataType")) && currentAttribute.path("fieldReference").equals(next.path("fieldReference"))) continue;
+					String ownerId = owner.path("id").asString(), ownerKey = owner.path("elementKey").asString();
+					for (ModelReferenceGuard guard : referenceGuards) {
+						if (!guard.fieldReferences(kind.equals("objects") ? "object" : "relation", ownerId, ownerKey).isEmpty())
+							throw ApiException.conflict("FIELD_REFERENCE_CHANGE_PROTECTED", "已有事实引用该字段定义，不能在整体导入中删除或改变字段引用配置：" + ownerId + "." + currentAttribute.path("id").asString());
+					}
+				}
+			}
+		}
+	}
+
+	private JsonNode findById(JsonNode values, String id) {
+		if (!values.isArray()) return null;
+		for (JsonNode value : values) if (id.equals(value.path("id").asString())) return value;
+		return null;
 	}
 
 	// ---------------------------------------------------------------- 对象类型
@@ -198,6 +370,7 @@ public class ModelingService {
 
 			ObjectNode object = JsonNodeFactory.instance.objectNode();
 			object.put("id", id);
+			GraphPackage.assign(doc, object, GraphPackage.owner(body));
 			object.put("name", name);
 			object.put("definition", definition);
 			putIfText(object, "scope", body);
@@ -233,7 +406,7 @@ public class ModelingService {
 
 			doc.addObject(object);
 			applyTypeFeatures(doc, object, body);
-			applyAttributes(doc, object, body);
+			applyAttributes(doc, object, body, false);
 			if (body.path("identitySpec").isObject()) {
 				validateIdentitySpec(object, body.path("identitySpec"), id);
 				object.set("identitySpec", body.path("identitySpec").deepCopy());
@@ -260,7 +433,7 @@ public class ModelingService {
 
 	public ObjectNode updateObjectType(String id, JsonNode body, Integer ifMatch) {
 		ModelPayloads.rejectRetiredFields(body);
-		ObjectNode updated = mutate("OBJECT_TYPE_UPDATED", null, doc -> {
+		ObjectNode updated = mutate("OBJECT_TYPE_UPDATED", id, doc -> {
 			ObjectNode object = findObject(doc, id);
 			if (object == null) {
 				throw ApiException.notFound("OBJECT_TYPE_NOT_FOUND", "对象类型不存在: " + id);
@@ -294,7 +467,7 @@ public class ModelingService {
 				boundary.put("includes", body.path("boundary").path("includes").asString(null));
 				boundary.put("excludes", body.path("boundary").path("excludes").asString(null));
 			}
-			applyAttributes(doc, object, body);
+			applyAttributes(doc, object, body, true);
 			if (body.has("identitySpec") && body.path("identitySpec").isObject()) {
 				validateIdentitySpec(object, body.path("identitySpec"), id);
 				object.set("identitySpec", body.path("identitySpec").deepCopy());
@@ -365,9 +538,11 @@ public class ModelingService {
 			if (attrId == null) {
 				attrId = generateId("ATTR");
 			}
-			assertAttributeIdUnique(doc, attrId);
-			ObjectNode attribute = buildAttribute(doc, object, attrId, body, null);
+			validateId(attrId);
+			if (findAttribute(object, attrId) != null) throw ApiException.badRequest("OBJ_ID_NOT_UNIQUE", "属性标识重复：" + attrId);
+			ObjectNode attribute = buildAttribute(doc, object, attrId, body, null, true);
 			((ArrayNode) object.path("attributes")).add(attribute);
+			GraphPackage.checkOwnership(doc, object);
 			bumpRevision(object, body);
 			appendRevision(doc, objectId, "ATTRIBUTE_CREATED", object.path("changeReason").asString(), object);
 			return attribute;
@@ -382,7 +557,8 @@ public class ModelingService {
 			if (attribute == null) {
 				throw ApiException.notFound("ATTRIBUTE_NOT_FOUND", "属性不存在: " + attrId);
 			}
-			buildAttribute(doc, object, attrId, body, attribute);
+			buildAttribute(doc, object, attrId, body, attribute, true);
+			GraphPackage.checkOwnership(doc, object);
 			bumpRevision(object, body);
 			appendRevision(doc, objectId, "ATTRIBUTE_UPDATED", object.path("changeReason").asString(), object);
 			return attribute;
@@ -428,6 +604,8 @@ public class ModelingService {
 			}
 			assertGloballyUnique(doc, id, null);
 			ObjectNode relation = buildRelation(doc, id, body, null);
+			String packageId = body.has("packageId") ? GraphPackage.owner(body) : GraphPackage.owner(doc.findObject(relation.path("sourceType").asString()));
+			GraphPackage.assign(doc, relation, packageId);
 			doc.addRelation(relation);
 			appendRevision(doc, id, "CREATE", relation.path("changeReason").asString(), relation);
 			return relation;
@@ -454,6 +632,7 @@ public class ModelingService {
 			buildRelation(doc, id, body, relation);
 			if (body.has("recordSchema") || body.has("recordPolicy") || body.has("sourceCardinality") || body.has("targetCardinality") || body.has("sourceType") || body.has("targetType")) {
 				ObjectNode snapshot = new TypeSchema(doc.schemaSnapshot()).factSnapshot();
+				snapshot.set("fieldReferenceHistory", doc.fieldReferenceHistory());
 				for (ModelReferenceGuard guard : referenceGuards) guard.validateRelationChange(previous, relation, snapshot);
 			}
 			bumpRevision(relation, body);
@@ -568,13 +747,8 @@ public class ModelingService {
 					usage.add(new ErrorDetail("objects", object.path("id").asString(), id));
 				}
 			}
-			for (JsonNode relation : doc.relations()) {
-				if (id.equals(relation.path("domainId").asString())) {
-					usage.add(new ErrorDetail("relations", relation.path("id").asString(), id));
-				}
-			}
 			if (!usage.isEmpty()) {
-				throw ApiException.conflict("DOMAIN_IN_USE", "领域仍被对象或关系使用，删除被拒绝", usage);
+				throw ApiException.conflict("DOMAIN_IN_USE", "领域仍被对象使用，删除被拒绝", usage);
 			}
 			doc.removeDomain(id);
 			bumpRevision(domain, null);
@@ -638,6 +812,16 @@ public class ModelingService {
 			ModelDocument document = new ModelDocument(session, this.codec, domains);
 			ObjectNode result = action.apply(document);
 			new TypeSchema(document.schemaSnapshot()).validate();
+			ObjectNode properties = document.properties();
+			if (properties.has("graphPackages") || properties.has("workspacePresentation")) {
+				boolean updateObject = "OBJECT_TYPE_UPDATED".equals(eventType);
+				if (updateObject || "OBJECT_TYPE_CREATED".equals(eventType) || "RELATION_CREATED".equals(eventType) || "RELATION_UPDATED".equals(eventType))
+					GraphPackage.checkOwnership(document, result);
+				if (updateObject || "RELATION_UPDATED".equals(eventType) || "RELATION_DELETED".equals(eventType) || "OBJECT_TYPE_DELETED".equals(eventType)) {
+					GraphPackage.reconcile(document, properties, updateObject ? eventElementId : null, result);
+					if (!properties.equals(document.properties())) session.saveModelProperties(codec.properties(properties));
+				}
+			}
 			session.markModelValidated();
 			document.flush();
 			String elementId = eventElementId == null ? result.path("id").asString(result.path("domainId").asString()) : eventElementId;
@@ -674,6 +858,7 @@ public class ModelingService {
 	}
 
 	private void applyTypeFeatures(ModelDocument doc, ObjectNode object, JsonNode body) {
+		GraphPackage.applyCategories(doc, object, body);
 		String id = object.path("id").asString();
 		ObjectNode before = object.deepCopy();
 		if (body.has("isAbstract")) {
@@ -689,7 +874,7 @@ public class ModelingService {
 		}
 		boolean structural = before.path("isAbstract").asBoolean() != object.path("isAbstract").asBoolean()
 			|| !before.path("parentTypeRef").asString("").equals(object.path("parentTypeRef").asString(""));
-		if (structural) {
+		if (structural && doc.persisted(object)) {
 			TypeSchema schema = new TypeSchema(doc.schemaSnapshot());
 			for (JsonNode type : doc.objects()) if (schema.assignable(type.path("id").asString(), id)) protectExternal(doc, "object", type.path("id").asString());
 		}
@@ -714,7 +899,7 @@ public class ModelingService {
 		for (ModelReferenceGuard guard : referenceGuards) guard.references(kind, id, doc.elementKey("object".equals(kind) ? requireObject(doc, id) : findRelation(doc, id))).forEach(result::add);
 		return result;
 	}
-	private void protectExternal(ModelDocument doc, String kind, String id) {
+	void protectExternal(ModelDocument doc, String kind, String id) {
 		for (ModelReferenceGuard guard : referenceGuards) if (!guard.references(kind, id, doc.elementKey("object".equals(kind) ? requireObject(doc, id) : findRelation(doc, id))).isEmpty()) throw ApiException.conflict("TYPE_CHANGE_PROTECTED", "存在实例或下游引用，请先处理数据再修改类型结构：" + id);
 	}
 	private void assertNoUsages(ModelDocument doc, String kind, String id) {
@@ -729,7 +914,7 @@ public class ModelingService {
 	// ---------------------------------------------------------------- 内部构造与校验
 
 	/** 概要与属性共享对象草稿，整体验证并一次落盘，错误不产生部分对象更新。 */
-	private void applyAttributes(ModelDocument doc, ObjectNode object, JsonNode body) {
+	void applyAttributes(ModelDocument doc, ObjectNode object, JsonNode body, boolean checkChanges) {
 		if (!body.has("attributes")) return;
 		if (!body.path("attributes").isArray()) throw requiredMissing("attributes", object.path("id").asString());
 		ArrayNode attributes = JsonNodeFactory.instance.arrayNode();
@@ -738,21 +923,17 @@ public class ModelingService {
 			String id = requireText(attribute, "id", "OBJ_REQUIRED_MISSING", object.path("id").asString());
 			validateId(id);
 			if (!localIds.add(id)) throw ApiException.badRequest("OBJ_ID_NOT_UNIQUE", "属性标识重复: " + id);
-			for (JsonNode other : doc.objects()) {
-				if (other != object && findAttribute((ObjectNode) other, id) != null) {
-					throw ApiException.badRequest("OBJ_ID_NOT_UNIQUE", "属性标识重复: " + id);
-				}
-			}
-			if (findObject(doc, id) != null || findRelation(doc, id) != null || findDomain(doc, id) != null) {
-				throw ApiException.badRequest("OBJ_ID_NOT_UNIQUE", "属性标识与模型元素重复: " + id);
-			}
-			attributes.add(buildAttribute(doc, object, id, attribute, findAttribute(object, id)));
+			attributes.add(buildAttribute(doc, object, id, attribute, findAttribute(object, id), checkChanges));
 		}
 		object.set("attributes", attributes);
 	}
 
 	private ObjectNode buildAttribute(ModelDocument doc, ObjectNode object, String attrId, JsonNode body,
-			ObjectNode existing) {
+			ObjectNode existing, boolean checkChanges) {
+		if (!(body instanceof ObjectNode input)) throw requiredMissing("dataType", attrId);
+		ObjectNode patch = input.deepCopy();
+		AttributeTypes.normalize(patch);
+		body = patch;
 		ObjectNode attribute = existing == null ? JsonNodeFactory.instance.objectNode() : existing;
 		attribute.put("id", attrId);
 
@@ -772,7 +953,37 @@ public class ModelingService {
 			throw ApiException.badRequest("OBJ_ATTR_COMBO_INVALID", "未知数据类型: " + dataType,
 					List.of(new ErrorDetail("dataType", dataType, attrId)));
 		}
+		String oldType = attribute.path("dataType").asString("");
+		String oldPolicy = attribute.path("timeZonePolicy").asString("");
+		boolean wasField = AttributeTypes.fieldReference(attribute);
+		JsonNode oldConfig = attribute.path("fieldReference");
+		if (!oldType.equals(dataType)) {
+			attribute.remove(List.of("timeZonePolicy", "fieldReference", "referenceTarget", "relationRef",
+					"defaultValue", "textFormat", "displayAsName", "allowedValues"));
+		}
 		attribute.put("dataType", dataType);
+		if (body.hasNonNull("fieldReference")) {
+			attribute.remove(List.of("referenceTarget", "relationRef"));
+			attribute.set("fieldReference", body.path("fieldReference"));
+		} else if (body.has("fieldReference") || body.hasNonNull("referenceTarget")) {
+			attribute.remove("fieldReference");
+		}
+		mergeScalar(attribute, body, "timeZonePolicy");
+		if ("DateTime".equals(dataType) && !oldType.equals(dataType) && !attribute.hasNonNull("timeZonePolicy"))
+			attribute.put("timeZonePolicy", "OFFSET_REQUIRED");
+		boolean isField = AttributeTypes.fieldReference(attribute);
+		String policy = attribute.path("timeZonePolicy").asString("");
+		boolean changedTime = "DateTime".equals(oldType) != "DateTime".equals(dataType)
+				|| ("DATE_ONLY".equals(oldPolicy) != "DATE_ONLY".equals(policy))
+				|| ("OFFSET_REQUIRED".equals(policy) && !policy.equals(oldPolicy));
+		boolean changedField = wasField != isField || (isField && !oldConfig.equals(attribute.path("fieldReference")));
+		boolean needsProtection = existing != null ? changedTime || changedField
+				: ("DateTime".equals(dataType) || isField) && body.path("required").asBoolean(false) && !body.hasNonNull("defaultValue");
+		if (checkChanges && needsProtection) {
+			String ownerId = object.path("id").asString();
+			TypeSchema schema = new TypeSchema(doc.schemaSnapshot());
+			for (JsonNode type : doc.objects()) if (schema.assignable(type.path("id").asString(), ownerId)) protectExternal(doc, "object", type.path("id").asString());
+		}
 
 		mergeScalar(attribute, body, "unit");
 		mergeScalar(attribute, body, "nullMeaning");
@@ -821,13 +1032,22 @@ public class ModelingService {
 			attribute.set("termRefs", JsonNodeFactory.instance.arrayNode());
 		}
 
+		validateTime(attribute, "OBJ_ATTR_COMBO_INVALID", attrId);
+		validateFieldReference(attribute, object.has("sourceType"), "OBJ_ATTR_COMBO_INVALID", attrId);
 		// 组合相容校验（CHK-OBJ-004/005/006，MVP 保存级）
 		if ("Enumeration".equals(dataType)
 				&& (!attribute.path("allowedValues").isArray() || attribute.path("allowedValues").isEmpty())) {
 			throw ApiException.badRequest("OBJ_ATTR_COMBO_INVALID", "枚举类型必须提供 allowedValues",
 					List.of(new ErrorDetail("allowedValues", null, attrId)));
 		}
-		if ("Reference".equals(dataType)) {
+		if ("Enumeration".equals(dataType)) {
+			Set<String> codes = new LinkedHashSet<>();
+			for (JsonNode choice : attribute.path("allowedValues")) {
+				String code = choice.isString() ? choice.asString() : choice.isObject() ? choice.path("code").asString("") : "";
+				if (code.isBlank() || !codes.add(code)) throw ApiException.badRequest("OBJ_ATTR_COMBO_INVALID", "枚举代码必须为非空且不能重复：" + attrId);
+			}
+		}
+		if (AttributeTypes.instanceReference(attribute)) {
 			JsonNode targets = attribute.path("referenceTarget");
 			if (!targets.isArray() || targets.isEmpty()) {
 				throw ApiException.badRequest("OBJ_REFERENCE_TARGET_INVALID", "Reference 类型必须声明目标对象类型",
@@ -862,7 +1082,7 @@ public class ModelingService {
 		return attribute;
 	}
 
-	private ObjectNode buildRelation(ModelDocument doc, String id, JsonNode body, ObjectNode existing) {
+	ObjectNode buildRelation(ModelDocument doc, String id, JsonNode body, ObjectNode existing) {
 		ModelPayloads.rejectRelationFields(body);
 		ObjectNode relation = existing == null ? JsonNodeFactory.instance.objectNode() : existing;
 		relation.put("id", id);
@@ -952,29 +1172,6 @@ public class ModelingService {
 		else if (!relation.has("direction")) {
 			relation.put("direction", sourceType + "→" + targets.get(0));
 		}
-		String domainId = body.has("domainId") ? optionalText(body, "domainId")
-				: relation.path("domainId").asString(null);
-		if (domainId == null) {
-			ObjectNode sourceObject = findObject(doc, sourceType);
-			domainId = sourceObject.path("domainId").asString();
-		}
-		assertDomainExists(doc, domainId);
-		relation.put("domainId", domainId);
-
-		// 跨域显式声明（CHK-OBJ-016 简化：源/目标领域不同须声明）
-		String sourceDomain = domainOfObject(doc, sourceType);
-		boolean crossDomain = targets.stream().anyMatch(t -> {
-			String targetDomain = domainOfObject(doc, t);
-			return targetDomain != null && !targetDomain.equals(sourceDomain);
-		});
-		if (body.has("crossDomainDeclared")) {
-			relation.put("crossDomainDeclared", body.path("crossDomainDeclared").asBoolean(false));
-		}
-		if (crossDomain && !relation.path("crossDomainDeclared").asBoolean(false)) {
-			throw ApiException.badRequest("OBJ_CROSS_DOMAIN_DECL_REQUIRED", "跨领域关系须显式声明 crossDomainDeclared",
-					List.of(new ErrorDetail("crossDomainDeclared", null, id)));
-		}
-
 		if (body.has("annotation") && body.path("annotation").isObject()) {
 			relation.set("annotation", body.path("annotation").deepCopy());
 		}
@@ -1003,7 +1200,7 @@ public class ModelingService {
 				if (item.hasNonNull("relationRef")) throw ApiException.badRequest("RELATION_SCHEMA_INVALID", "关系记录的 Reference 由内部引用链接承载，无需绑定普通关系");
 				ObjectNode oldAttribute = null;
 				for (JsonNode old : relation.path("recordSchema").path("attributes")) if (attrId.equals(old.path("id").asString())) oldAttribute = (ObjectNode) old.deepCopy();
-				ObjectNode attribute = buildAttribute(doc, relation, attrId, item, oldAttribute);
+				ObjectNode attribute = buildAttribute(doc, relation, attrId, item, oldAttribute, false);
 				if (attribute.path("displayAsName").asBoolean() && (++titles > 1 || !"String".equals(attribute.path("dataType").asString()) || attribute.path("cardinality").path("max").asInt() != 1)) throw ApiException.badRequest("RELATION_SCHEMA_INVALID", "记录标题只能使用一个单值文本属性");
 				attributes.add(attribute);
 			}
@@ -1034,7 +1231,7 @@ public class ModelingService {
 		return relation;
 	}
 
-	private void validateIdentitySpec(ObjectNode object, JsonNode identitySpec, String elementId) {
+	void validateIdentitySpec(ObjectNode object, JsonNode identitySpec, String elementId) {
 		Set<String> attrIds = new LinkedHashSet<>();
 		for (JsonNode attr : object.path("attributes")) {
 			attrIds.add(attr.path("id").asString());
@@ -1075,7 +1272,7 @@ public class ModelingService {
 
 	// ---------------------------------------------------------------- 工具方法
 
-	private void assertGloballyUnique(ModelDocument doc, String id, String selfId) {
+	void assertGloballyUnique(ModelDocument doc, String id, String selfId) {
 		validateId(id);
 		if (doc.deletedId(id)) throw ApiException.conflict("TYPE_ID_RESERVED", "标识已被删除元素的历史占用，请使用新标识：" + id);
 		if (id.equals(selfId)) {
@@ -1085,24 +1282,12 @@ public class ModelingService {
 			throw ApiException.badRequest("OBJ_ID_NOT_UNIQUE", "稳定标识与现有元素重复: " + id,
 					List.of(new ErrorDetail("id", id, id)));
 		}
-		for (JsonNode object : doc.objects()) {
-			if (findAttribute((ObjectNode) object, id) != null) throw ApiException.badRequest("OBJ_ID_NOT_UNIQUE", "稳定标识与属性重复: " + id);
-		}
 	}
 
-	private static void validateId(String id) {
+	static void validateId(String id) {
 		if (!id.matches("[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}")) {
 			throw ApiException.badRequest("OBJ_ID_INVALID", "标识需使用字母、数字、下划线、点或短横线（最多128字符）",
 				List.of(new ErrorDetail("id", id, id)));
-		}
-	}
-
-	private void assertAttributeIdUnique(ModelDocument doc, String attrId) {
-		for (JsonNode object : doc.objects()) {
-			if (findAttribute((ObjectNode) object, attrId) != null) {
-				throw ApiException.badRequest("OBJ_ID_NOT_UNIQUE", "属性标识与现有属性重复: " + attrId,
-						List.of(new ErrorDetail("id", attrId, attrId)));
-			}
 		}
 	}
 
@@ -1173,7 +1358,7 @@ public class ModelingService {
 		element.put("changeReason", changeReason == null ? "定义更新" : changeReason);
 	}
 
-	private void stampCreated(ObjectNode element) {
+	void stampCreated(ObjectNode element) {
 		String now = Instant.now().toString();
 		element.put("createdBy", ACTOR);
 		element.put("createdAt", now);
@@ -1185,7 +1370,7 @@ public class ModelingService {
 		doc.appendRevision(elementId, changeType, changeReason, ACTOR, snapshot);
 	}
 
-	private void assertDomainExists(ModelDocument doc, String domainId) {
+	void assertDomainExists(ModelDocument doc, String domainId) {
 		if (directory != null) {
 			JsonNode selected = doc.domainViews().stream().filter(d -> domainId.equals(d.path("domainId").asString())).findFirst().orElse(null);
 			if (selected == null) throw ApiException.badRequest("DOMAIN_NOT_FOUND", "请从术语管理领域目录选择有效领域",
@@ -1266,14 +1451,6 @@ public class ModelingService {
 		return object == null ? null : object.path("domainId").asString(null);
 	}
 
-	private static String firstTarget(JsonNode relation) {
-		JsonNode targetType = relation.path("targetType");
-		if (targetType.isArray() && !targetType.isEmpty()) {
-			return targetType.get(0).asString();
-		}
-		return targetType.asString(null);
-	}
-
 	private static int countObjectsOfDomain(ModelDocument doc, String domainId) {
 		int count = 0;
 		for (JsonNode object : doc.objects()) {
@@ -1314,6 +1491,10 @@ public class ModelingService {
 		item.put("id", relation.path("id").asString());
 		item.put("name", relation.path("name").asString());
 		item.put("definition", relation.path("definition").asString(""));
+		item.put("packageId", relation.path("packageId").asString(""));
+		ArrayNode names = item.putArray("attributeNames");
+		for (JsonNode field : relation.path("recordSchema").path("attributes")) names.add(field.path("name").asString());
+		item.put("attributeCount", names.size());
 		item.put("sourceType", relation.path("sourceType").asString());
 		item.set("targetType", relation.path("targetType").deepCopy());
 		item.set("sourceCardinality", relation.path("sourceCardinality").deepCopy());

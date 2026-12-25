@@ -11,14 +11,47 @@ import tools.jackson.databind.node.JsonNodeFactory;
 public class FactModelReferenceGuard implements ModelReferenceGuard {
 	private final FactStorage storage;
 	public FactModelReferenceGuard(FactStorage storage) { this.storage = storage; }
+	@Override public ArrayNode references(String kind, String id, String elementKey) {
+		ArrayNode result = references(kind, id);
+		if (!elementKey.isBlank()) storage.read(state -> {
+			for (String collection : java.util.List.of("instances", "relationInstances", "records"))
+				ModelReferenceUsages.scan(state.path(collection), id, elementKey, "fact-field-reference").forEach(result::add);
+			return null;
+		});
+		return result;
+	}
+	@Override public ArrayNode fieldReferences(String kind, String id, String elementKey) {
+		return storage.read(state -> {
+			ArrayNode result = JsonNodeFactory.instance.arrayNode();
+			for (String collection : java.util.List.of("instances", "relationInstances", "records"))
+				ModelReferenceUsages.scan(state.path(collection), id, elementKey, "fact-field-reference").forEach(result::add);
+			return result;
+		});
+	}
 	@Override public ArrayNode references(String kind, String id) {
 		return storage.read(state -> {
 			ArrayNode result = JsonNodeFactory.instance.arrayNode();
+			if ("object".equals(kind)) for (var dim : state.path(FactClassifications.KEY))
+				if (id.equals(dim.path("objectTypeRef").asString()) || FactClassifications.applies(dim, id)) result.addObject().put("kind", "classification").put("id", dim.path("id").asString()).put("name", dim.path("name").asString());
 			String field = "object".equals(kind) ? "instances" : "relationInstances";
 			String ref = "object".equals(kind) ? "objectTypeRef" : "relationTypeRef";
 			for (var fact : state.path(field)) if (id.equals(fact.path(ref).asString())) result.addObject().put("kind", "facts").put("id", fact.path("instanceId").asString(fact.path("relationId").asString())).put("name", "现有实例引用");
 			ModelReferenceUsages.scan(state.path("records"), id, "", "fact-history").forEach(result::add);
 			return result;
+		});
+	}
+	@Override public void validateModelReplacement(tools.jackson.databind.node.ObjectNode snapshot) {
+		if (storage.snapshot().classifications().isEmpty()) return;
+		var schema = new com.xiyuan.ontology.modeling.TypeSchema(snapshot);
+		for (var type : snapshot.path("objects"))
+			((tools.jackson.databind.node.ObjectNode) type).put("parentTypeId", schema.parent(type));
+		storage.read(state -> {
+			try {
+				FactClassifications.validate(state, new FactCatalog(snapshot));
+			} catch (com.xiyuan.ontology.objectfact.api.FactException invalid) {
+				throw ModelReferenceGuard.typeChangeConflict(invalid.getMessage());
+			}
+			return null;
 		});
 	}
 	@Override public void validateRelationChange(tools.jackson.databind.JsonNode previous, tools.jackson.databind.JsonNode proposed, tools.jackson.databind.JsonNode modelSnapshot) {
@@ -30,7 +63,8 @@ public class FactModelReferenceGuard implements ModelReferenceGuard {
 			java.util.Set<String> paths = new java.util.HashSet<>(); paths.add("relations." + ref);
 			for (var record : state.path("relationInstances")) if (ref.equals(record.path("relationTypeRef").asString())) paths.add("relations." + record.path("relationId").asString());
 			errors.removeIf(error -> paths.stream().noneMatch(path -> error.fieldPath().equals(path) || error.fieldPath().startsWith(path + ".")));
-			if (!errors.isEmpty()) throw com.xiyuan.ontology.modeling.api.ApiException.conflict("RELATION_RECORD_MIGRATION_REQUIRED", "定义变更会使现有关系记录失效，请先迁移受影响记录", errors.stream().map(error -> new com.xiyuan.ontology.modeling.api.ErrorDetail(error.fieldPath(), error.message(), ref)).toList());
+			errors.removeIf(FactPolicy.of(state)::advisory);
+			if (!errors.isEmpty()) throw ModelReferenceGuard.relationChangeConflict(errors.stream().map(error -> new ModelReferenceGuard.ConflictDetail(error.fieldPath(), error.message(), ref)).toList());
 			return null;
 		});
 	}

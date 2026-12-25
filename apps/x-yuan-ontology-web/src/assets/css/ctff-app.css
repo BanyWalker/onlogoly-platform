@@ -488,13 +488,6 @@ html[data-ctff-theme="dark"] .ctff-element-plus-theme {
 	display: block;
 	width: 18px;
 	height: 18px;
-	background-color: currentcolor;
-	mask: center / 18px 18px no-repeat url("../icons/sidebar-toggle.svg");
-	transition: transform 160ms ease;
-}
-
-.ctff-sidebar-toggle__icon.is-collapsed {
-	transform: rotate(180deg);
 }
 
 .ctff-route-tabs {
@@ -736,12 +729,12 @@ html[data-ctff-theme="dark"] .ctff-element-plus-theme {
 	background: var(--ctff-workspace-bg);
 }
 
-/* List and form pages use the same neutral workspace as the modeling tools. */
+/* Full-width workspaces. The graph and instance views manage their own shell. */
 .ctff-app-shell:has(.ctff-content-page) {
-	--ctff-page-padding-block: var(--ctff-space-16);
-	--ctff-page-padding-inline: var(--ctff-space-16);
-	--ctff-shell-bg: var(--ctff-bg-color-page);
-	--ctff-workspace-bg: var(--ctff-bg-color-page);
+	--ctff-page-padding-block: 0px;
+	--ctff-page-padding-inline: 0px;
+	--ctff-shell-bg: var(--ctff-bg-color-container);
+	--ctff-workspace-bg: var(--ctff-bg-color-container);
 	--ctff-app-text-color: var(--ctff-text-color-primary);
 	--ctff-menu-active-bg: var(--ctff-brand-color-background);
 	--ctff-shell-muted-text-color: var(--ctff-text-color-tertiary);
@@ -762,19 +755,23 @@ html[data-ctff-theme="dark"] .ctff-element-plus-theme {
 }
 
 html[data-ctff-theme="light"] .ctff-app-shell:has(.ctff-content-page) {
-	--ctff-bg-color-page: #f5f7fa;
-	--ctff-page-background-image: #f5f7fa;
-	--ctff-brand-color: #2f7be8;
-	--ctff-brand-color-rgb: 47, 123, 232;
-	--ctff-brand-color-hover: #4a8cf0;
-	--ctff-brand-color-active: #2368c8;
-	--ctff-brand-color-background: #eaf3ff;
-	--ctff-text-color-primary: #1d2129;
-	--ctff-text-color-secondary: #4e5969;
-	--ctff-text-color-tertiary: #86909c;
-	--ctff-text-color-quaternary: #c9cdd4;
-	--ctff-border-color-component: #e5e6eb;
-	--ctff-border-color-grid: #e5e6eb;
+	--ctff-bg-color-page: #fff;
+	--ctff-page-background-image: none;
+	--ctff-brand-color: #2463e9;
+	--ctff-brand-color-rgb: 36, 99, 233;
+	--ctff-brand-color-hover: #407bf2;
+	--ctff-brand-color-active: #1c50c5;
+	--ctff-brand-color-background: #eaf2ff;
+	--ctff-text-color-primary: #193251;
+	--ctff-text-color-secondary: #415979;
+	--ctff-text-color-tertiary: #657b99;
+	--ctff-text-color-quaternary: #b8c5d9;
+	--ctff-border-color-component: #d3dff0;
+	--ctff-border-color-grid: #dce5f2;
+	--el-bg-color-page: #fff;
+	--el-fill-color-light: #f6f9fe;
+	--el-text-color-placeholder: #8395b0;
+	--el-border-color-lighter: #e8eef7;
 }
 
 .ctff-app-shell:has(.ctff-content-page) :is(.ctff-shell-topbar, .ctff-shell-sidebar) {
@@ -783,15 +780,8 @@ html[data-ctff-theme="light"] .ctff-app-shell:has(.ctff-content-page) {
 }
 
 .ctff-workspace:has(> .ctff-content-page) {
-	display: block;
+	padding: 0;
 	overflow: auto;
-}
-
-@media (width <= 720px) {
-	.ctff-app-shell:has(.ctff-content-page) {
-		--ctff-page-padding-block: var(--ctff-space-8);
-		--ctff-page-padding-inline: var(--ctff-space-8);
-	}
 }
 
 .ctff-not-found {
@@ -850,8 +840,7 @@ html[data-ctff-theme="light"] .ctff-app-shell:has(.ctff-content-page) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ctff-shell-sidebar,
-	.ctff-sidebar-toggle__icon {
+	.ctff-shell-sidebar {
 		transition: none;
 	}
 }

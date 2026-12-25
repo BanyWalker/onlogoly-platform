@@ -1,5 +1,6 @@
 package com.xiyuan.ontology.objectfact.service;
 
+import com.xiyuan.ontology.modeling.AttributeTypes;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -38,7 +39,9 @@ public class FactQueries {
 			Map<String, Integer> counts = state.typeCounts();
 			for (JsonNode value : catalog.objects.values()) { ObjectNode item = (ObjectNode) value.deepCopy(); item.put("instanceCount", counts.getOrDefault(value.path("id").asString(), 0)); types.add(item); }
 			catalog.relations.values().forEach(relations::add); catalog.domains.values().forEach(domains::add);
+			result.put("constraintMode", state.constraintMode());
 			result.set("lastCheck", state.lastCheck());
+			result.set(FactClassifications.KEY, state.classifications());
 			return result;
 		});
 	}
@@ -48,6 +51,7 @@ public class FactQueries {
 		return read(state -> {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
 			ObjectNode result = JsonNodeFactory.instance.objectNode().put("schemaVersion", "2.0").put("kind", "instance-topology").put("sourceRef", "WORKSPACE_EXPORT");
+			result.set(FactClassifications.KEY, state.classifications());
 			ArrayNode instances = result.putArray("instances"), relations = result.putArray("relations");
 			for (String id : state.graph().nodes().keySet()) {
 				JsonNode instance = state.instance(id);
@@ -61,7 +65,7 @@ public class FactQueries {
 				item.put("recordId", record.path("relationId").asString());
 				item.put("sourceKey", record.path("sourceInstanceId").asString());
 				item.put("targetKey", record.path("targetInstanceId").asString());
-				item.remove(List.of("relationId", "sourceInstanceId", "targetInstanceId"));
+				item.remove(List.of("relationId", "sourceInstanceId", "targetInstanceId", "domainId", "crossDomainDeclared"));
 				relations.add(item);
 			}
 			return result;
@@ -73,12 +77,22 @@ public class FactQueries {
 	}
 
 	public ObjectNode instances(String type, String domain, String query, String mark, int page, int pageSize, boolean includeSubtypes) {
+		return instances(type, domain, query, mark, page, pageSize, includeSubtypes, "", "");
+	}
+
+	public ObjectNode instances(String type, String domain, String query, String mark, int page, int pageSize,
+			boolean includeSubtypes, String dimensionId, String termId) {
+		if (!termId.isBlank() && dimensionId.isBlank()) throw new FactException(400, "OF_QUERY_INVALID", "筛选分类项时须提供维度标识");
 		if (page < 1 || pageSize < 1 || pageSize > 5000) throw new FactException(400, "OF_QUERY_INVALID", "page 必须大于 0，pageSize 范围为 1..5000");
 		return read(state -> {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
 			List<String> matched = new ArrayList<>();
 			Set<String> types = expandTypes(csv(type), catalog, includeSubtypes), domains = csv(domain);
-			for (String id : state.graph().nodes().keySet()) if (matches(state, id, catalog, types, domains, query, mark)) matched.add(id);
+			var filter = dimensionId.isBlank() ? null : FactClassifications.filter(state.classifications(), dimensionId, termId);
+			for (var entry : state.graph().nodes().entrySet()) {
+				String id = entry.getKey();
+				if ((filter == null || filter.test(id, entry.getValue().type())) && matches(state, id, catalog, types, domains, query, mark)) matched.add(id);
+			}
 			ObjectNode result = base(state); result.put("total", matched.size()); result.put("page", page); result.put("pageSize", pageSize);
 			ArrayNode items = result.putArray("items");
 			long start = (long) (page - 1) * pageSize;
@@ -92,11 +106,16 @@ public class FactQueries {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
 			JsonNode instance = find(state, id);
 			ObjectNode result = summary(instance, catalog); result.set("propertyValues", instance.path("propertyValues").deepCopy());
+			ObjectNode classifications = result.putObject("classifications");
+			for (JsonNode dim : state.classifications()) {
+				if (FactClassifications.applies(dim, instance.path("objectTypeRef").asString()) && dim.path("links").has(id))
+					classifications.set(dim.path("id").asString(), dim.path("links").path(id));
+			}
 			ObjectNode references = references(state, catalog, id);
 			result.set("outbound", references.path("outbound")); result.set("inbound", references.path("inbound"));
 			ObjectNode derived = result.putObject("referenceValues");
 			JsonNode type = catalog.objects.get(instance.path("objectTypeRef").asString());
-			if (type != null) for (JsonNode attribute : type.path("attributes")) if ("Reference".equals(attribute.path("dataType").asString())) {
+			if (type != null) for (JsonNode attribute : type.path("attributes")) if (AttributeTypes.instanceReference(attribute)) {
 				ArrayNode values = derived.putArray(attribute.path("name").asString());
 				Set<String> seen = new HashSet<>();
 				for (JsonNode edge : references.path("outbound")) if (attribute.path("relationRef").asString().equals(edge.path("relationTypeRef").asString()) && seen.add(edge.path("other").path("instanceId").asString())) values.add(edge.path("other"));
@@ -131,7 +150,7 @@ public class FactQueries {
 		group.put("recordCount", records.size());
 		ArrayNode ids = group.putArray("recordIds"); records.forEach(record -> ids.add(record.path("relationId").asString()));
 		ArrayNode preview = group.putArray("recordPreview"); records.stream().limit(3).forEach(record -> preview.add(RelationRecords.view(record, definition)));
-		group.put("relationName", definition == null ? first.path("relationTypeRef").asString() : definition.path("name").asString());
+		describe(group, state, definition, records);
 		if (other != null) group.set("other", summary(other, catalog));
 		return group;
 	}
@@ -176,6 +195,31 @@ public class FactQueries {
 		});
 	}
 
+	/** One consistent topology snapshot. Record properties are fetched through the paged group endpoint. */
+	public ObjectNode graphIndex() {
+		return read(state -> {
+			FactCatalog catalog = new FactCatalog(models.snapshot());
+			ObjectNode result = base(state);
+			result.put("total", state.graph().nodes().size()).put("truncated", false);
+			ArrayNode nodes = result.putArray("nodes"), edges = result.putArray("edges");
+			for (String id : state.graph().nodes().keySet()) nodes.add(summary(state.instance(id), catalog));
+			for (var edge : state.graph().edges().values()) {
+				List<JsonNode> records = state.edgeRecords(edge.id());
+				JsonNode first = records.getFirst(), model = catalog.relations.get(edge.type());
+				ObjectNode item = edges.addObject();
+				item.put("groupId", RelationRecords.groupId(first));
+				item.put("sourceInstanceId", edge.source()).put("targetInstanceId", edge.target());
+				item.put("relationTypeRef", edge.type());
+				describe(item, state, model, records);
+				item.put("sourceRef", first.path("sourceRef").asString("")).put("recordCount", records.size());
+				ArrayNode ids = item.putArray("recordIds");
+				for (JsonNode record : records) ids.add(record.path("relationId").asString());
+				item.putArray("recordPreview");
+			}
+			return result;
+		});
+	}
+
 	public ObjectNode queryGraph(GraphQuery.Request request) {
 		return read(state -> {
 			find(state, request.source()); if (request.target() != null) find(state, request.target());
@@ -185,7 +229,14 @@ public class FactQueries {
 				List<JsonNode> matching = state.edgeRecords(edge.id()).stream().filter(record -> matchesRecord(record, catalog, request.relationFilters())).toList();
 				if (!matching.isEmpty()) matchedRecords.put(edge.id(), matching);
 			}
-			var projected = new com.xiyuan.ontology.objectfact.graph.GraphSnapshot(state.revision(), new ArrayList<>(state.graph().nodes().values()), state.graph().edges().values().stream().filter(edge -> matchedRecords.containsKey(edge.id())).toList());
+			var typedNodes = new ArrayList<com.xiyuan.ontology.objectfact.graph.GraphSnapshot.Node>();
+			for (var node : state.graph().nodes().values()) {
+				Map<String, String> types = new java.util.LinkedHashMap<>();
+				JsonNode definition = catalog.objects.get(node.type());
+				if (definition != null) for (JsonNode field : definition.path("attributes")) types.put(field.path("name").asString(), AttributeTypes.valueType(field));
+				typedNodes.add(new com.xiyuan.ontology.objectfact.graph.GraphSnapshot.Node(node.id(), node.type(), node.properties(), types));
+			}
+			var projected = new com.xiyuan.ontology.objectfact.graph.GraphSnapshot(state.revision(), typedNodes, state.graph().edges().values().stream().filter(edge -> matchedRecords.containsKey(edge.id())).toList());
 			GraphQuery.Result found = graphQuery.execute(projected, request);
 			ObjectNode result = base(state); result.put("modelVersion", catalog.version);
 			result.put("mode", request.mode().name()); result.put("truncated", found.truncated());
@@ -215,28 +266,57 @@ public class FactQueries {
 		edge.put("visibleRecordCount", state.edgeRecords(id).size()); edge.put("matchedRecordCount", records.size());
 		ArrayNode ids = edge.putArray("recordIds"); records.forEach(record -> ids.add(record.path("relationId").asString()));
 		ArrayNode preview = edge.putArray("recordPreview"); records.stream().limit(3).forEach(record -> preview.add(RelationRecords.view(record, definition)));
-		edge.put("relationName", definition == null ? first.path("relationTypeRef").asString() : definition.path("name").asString());
+		describe(edge, state, definition, records);
 		return edge;
+	}
+	private void describe(ObjectNode item, FactReadSnapshot state, JsonNode definition, List<JsonNode> records) {
+		JsonNode first = records.getFirst();
+		String ref = first.path("relationTypeRef").asString();
+		if (FactPolicy.custom(first)) {
+			item.put("modelStatus", "CUSTOM").put("relationName", first.path("customName").asString());
+			return;
+		}
+		item.put("relationName", definition == null ? ref : definition.path("name").asString());
+		boolean review = !FactCatalog.active(definition);
+		for (JsonNode record : records) {
+			if (review) break;
+			String path = "relations." + record.path("relationId").asString();
+			review = state.hasRelationMark(first.path("sourceInstanceId").asString(), ref, path)
+					|| state.hasRelationMark(first.path("targetInstanceId").asString(), ref, path);
+		}
+		item.put("modelStatus", review ? "DEVIATION" : "STANDARD");
 	}
 	private boolean matchesRecord(JsonNode record, FactCatalog catalog, List<GraphQuery.PropertyFilter> filters) {
 		if (filters.isEmpty()) return true;
 		JsonNode definition = catalog.relations.get(record.path("relationTypeRef").asString());
 		Map<String, Object> properties = new java.util.LinkedHashMap<>();
+		Map<String, String> propertyTypes = new java.util.LinkedHashMap<>();
 		if (RelationRecords.enabled(definition)) for (JsonNode attribute : definition.path("recordSchema").path("attributes")) {
 			JsonNode value = record.path("propertyValues").path(attribute.path("id").asString());
 			Object scalar = value.isString() ? value.asString() : value.isNumber() ? new java.math.BigDecimal(value.asString()) : value.isBoolean() ? value.asBoolean() : null;
 			if (scalar != null) { properties.put(attribute.path("id").asString(), scalar); properties.put(attribute.path("name").asString(), scalar); }
+			propertyTypes.put(attribute.path("id").asString(), AttributeTypes.valueType(attribute));
+			propertyTypes.put(attribute.path("name").asString(), AttributeTypes.valueType(attribute));
 		}
-		var candidate = new com.xiyuan.ontology.objectfact.graph.GraphSnapshot.Node(record.path("relationId").asString(), record.path("relationTypeRef").asString(), properties);
+		var candidate = new com.xiyuan.ontology.objectfact.graph.GraphSnapshot.Node(record.path("relationId").asString(), record.path("relationTypeRef").asString(), properties, propertyTypes);
 		return filters.stream().allMatch(filter -> filter.matches(candidate));
 	}
 
-	public ObjectNode batches(int page, int size) {
+	public ObjectNode batches(int page, int size, String dimensionId) {
 		if (page < 1 || size < 1 || size > 200) throw new FactException(400, "OF_QUERY_INVALID", "操作记录分页范围不合法");
 		return read(state -> {
 			ObjectNode result = base(state); int count = state.recordCount(); result.put("total", count);
 			ArrayNode items = result.putArray("items"); long offset = (long) (page - 1) * size;
-			for (long index = count - 1L - offset; index >= Math.max(0, count - offset - size); index--) items.add(state.record((int) index));
+			if (dimensionId.isBlank()) {
+				for (long index = count - 1L - offset; index >= Math.max(0, count - offset - size); index--) items.add(state.record((int) index));
+			} else {
+				int matched = 0;
+				for (int index = count - 1; index >= 0; index--) {
+					if (!state.affectsDimension(index, dimensionId)) continue;
+					if (matched++ >= offset && items.size() < size) items.add(state.record(index));
+				}
+				result.put("total", matched);
+			}
 			return result;
 		});
 	}

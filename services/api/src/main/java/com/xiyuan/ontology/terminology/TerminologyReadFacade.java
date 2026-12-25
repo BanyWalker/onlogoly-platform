@@ -11,6 +11,10 @@ import java.util.function.Function;
 public class TerminologyReadFacade {
 	private final TerminologyStore store;
 	public TerminologyReadFacade(TerminologyStore store) { this.store = store; }
+	public <T> T withModelDomains(String id, JsonNode declarations, boolean publish,
+			java.util.function.BiFunction<ArrayNode, ArrayNode, T> action) {
+		return store.withModelDomains(id, declarations, publish, action);
+	}
 	public ArrayNode domains() { return (ArrayNode)store.read().path("domains").deepCopy(); }
 	public <T> T withDomains(Function<ArrayNode, T> action) {
 		return store.withCatalog(catalog -> action.apply((ArrayNode)catalog.path("domains").deepCopy()));

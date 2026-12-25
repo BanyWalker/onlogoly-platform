@@ -12,24 +12,8 @@
 	color: var(--ctff-text-color-primary);
 }
 
-.integration-page :is(.service-page-header, .page-header) {
-	display: flex;
-	gap: var(--ctff-space-16);
-	align-items: center;
-	justify-content: space-between;
-	margin-bottom: var(--ctff-space-16);
-}
-
-/* Keep the page title as the entry point on both service pages. */
 .integration-page :is(.service-page-header, .page-header) .eyebrow {
 	display: none;
-}
-
-.integration-page h1 {
-	margin: var(--ctff-space-4) 0;
-	font-size: var(--ctff-font-size-title);
-	font-weight: var(--ctff-font-weight-medium);
-	line-height: var(--ctff-line-height-26);
 }
 
 .integration-page :is(.eyebrow, .detail-id) {
@@ -37,7 +21,7 @@
 	color: var(--ctff-text-color-tertiary);
 }
 
-.integration-page :is(.service-page-header, .page-header, .detail-titlebar, .detail-heading, .config-card, .debug-summary) p {
+.integration-page :is(.detail-titlebar, .detail-heading, .config-card, .debug-summary) p {
 	margin: 0;
 	font-size: var(--ctff-font-size-12);
 	line-height: var(--ctff-line-height-22);
@@ -67,8 +51,7 @@
 	display: grid;
 	flex: 1 1 auto;
 	grid-template-rows: minmax(0, 1fr);
-	grid-template-columns: 256px minmax(0, 1fr);
-	gap: var(--ctff-space-16);
+	grid-template-columns: clamp(260px, 21vw, 306px) minmax(0, 1fr);
 	align-items: stretch;
 	min-height: 0;
 }
@@ -76,8 +59,6 @@
 .integration-page :is(.service-directory, .directory, .service-detail, .detail, .detail-empty) {
 	min-width: 0;
 	background: var(--ctff-bg-color-container);
-	border: var(--ctff-line-width) solid var(--ctff-border-color-grid);
-	border-radius: var(--ctff-radius-large);
 }
 
 .integration-page :is(.service-directory, .directory) {
@@ -86,8 +67,9 @@
 	flex-direction: column;
 	min-width: 0;
 	min-height: 0;
-	padding: var(--ctff-space-16);
+	padding: 16px;
 	overflow: hidden;
+	border-right: var(--page-line);
 }
 
 .integration-page :is(.directory-toolbar, .directory-title) {
@@ -95,29 +77,27 @@
 	gap: var(--ctff-space-8);
 	align-items: center;
 	justify-content: space-between;
-	padding-bottom: var(--ctff-space-12);
 	margin-bottom: var(--ctff-space-16);
-	border-bottom: var(--ctff-line-width) solid var(--ctff-border-color-grid);
 }
 
 .integration-page :is(.directory-toolbar, .directory-title) strong {
-	font-size: var(--ctff-font-size-14);
-	font-weight: var(--ctff-font-weight-medium);
+	font-size: 16px;
+	font-weight: 600;
 }
 
 .integration-page .directory-filters {
-	margin-top: var(--ctff-space-8);
+	margin-top: 12px;
 }
 
 .integration-page .directory-filter-pills {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--ctff-space-8);
-	margin-top: var(--ctff-space-8);
+	gap: 6px;
+	margin-top: 10px;
 }
 
 .integration-page .directory-filter-pills button {
-	padding: 4px 10px;
+	padding: 4px 8px;
 	font: inherit;
 	font-size: var(--ctff-font-size-12);
 	color: var(--ctff-text-color-secondary);
@@ -141,19 +121,20 @@
 .integration-page :is(.service-list, .server-list) {
 	display: grid;
 	flex: 1 1 auto;
-	gap: var(--ctff-space-8);
+	gap: 6px;
 	align-content: start;
 	min-height: 0;
 	padding-right: var(--ctff-space-2);
-	margin-top: var(--ctff-space-16);
+	margin-top: 14px;
 	overflow-y: auto;
 }
 
 .integration-page :is(.service-list-item, .server-item) {
 	display: flex;
-	gap: var(--ctff-space-12);
-	align-items: flex-start;
+	gap: 10px;
+	align-items: center;
 	width: 100%;
+	min-height: 76px;
 	padding: var(--ctff-space-12);
 	font: inherit;
 	color: var(--ctff-text-color-primary);
@@ -161,19 +142,20 @@
 	cursor: pointer;
 	background: var(--ctff-bg-color-container);
 	border: var(--ctff-line-width) solid transparent;
-	border-radius: var(--ctff-radius-default);
+	border-radius: 8px;
 	transition:
 		background var(--ctff-motion-duration-fast),
 		border-color var(--ctff-motion-duration-fast);
 }
 
 .integration-page :is(.service-list-item, .server-item):hover {
-	background: var(--ctff-bg-color-component);
+	background: var(--el-fill-color-light);
+	border-color: var(--ctff-border-color-grid);
 }
 
 .integration-page :is(.service-list-item, .server-item).active {
 	background: var(--ctff-brand-color-background);
-	border-color: var(--ctff-brand-color);
+	border-color: var(--el-color-primary-light-7);
 }
 
 .integration-page :is(.service-list-item, .server-item):focus-visible {
@@ -183,27 +165,29 @@
 
 .integration-page :is(.service-list-icon, .server-icon) {
 	display: grid;
-	flex: 0 0 var(--ctff-control-height-default);
+	flex: 0 0 36px;
 	place-items: center;
-	width: var(--ctff-control-height-default);
-	height: var(--ctff-control-height-default);
+	width: 36px;
+	height: 36px;
 	color: var(--ctff-brand-color);
 	background: var(--ctff-brand-color-background);
-	border-radius: var(--ctff-radius-default);
+	border-radius: 8px;
 }
 
 .integration-page :is(.service-list-main, .server-main) {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
-	gap: var(--ctff-space-4);
+	gap: 4px;
 	min-width: 0;
+	text-align: left;
 }
 
 .integration-page :is(.service-list-main, .server-main) strong {
 	overflow: hidden;
 	text-overflow: ellipsis;
-	font-weight: var(--ctff-font-weight-medium);
+	font-size: 15px;
+	font-weight: 600;
 	white-space: nowrap;
 }
 
@@ -233,7 +217,7 @@
 
 .integration-page :is(.service-detail, .detail) {
 	min-height: 0;
-	padding: var(--ctff-space-24);
+	padding: var(--page-gutter);
 	overflow-y: auto;
 }
 
@@ -602,91 +586,6 @@
 	border-radius: var(--ctff-radius-default);
 }
 
-/* ===== 清新活泼视觉基线（仅亮色主题；暗色主题沿用上方中性样式）===== */
-
-/* 区域边界：白卡 + 浅蓝描边 + 柔和远投影 */
-html[data-ctff-theme="light"] .integration-page :is(.service-directory, .directory, .service-detail, .detail, .detail-empty) {
-	background: #fff;
-	border: 1px solid #e3ecf7;
-	border-radius: 14px;
-	box-shadow: 0 8px 24px rgb(47 123 232 / 6%);
-}
-
-/* 详情卡顶部 4px 蓝→青渐变条，呼应画布 V3 选中态 */
-html[data-ctff-theme="light"] .integration-page :is(.service-detail, .detail) {
-	position: relative;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-detail, .detail)::before {
-	position: absolute;
-	top: 0;
-	right: 0;
-	left: 0;
-	height: 4px;
-	content: "";
-	background: linear-gradient(90deg, #2f7be8, #17c3a2);
-}
-
-/* 目录标题前加渐变引导条 */
-html[data-ctff-theme="light"] .integration-page :is(.directory-toolbar, .directory-title) strong::before {
-	display: inline-block;
-	width: 4px;
-	height: 14px;
-	margin-right: var(--ctff-space-8);
-	vertical-align: -2px;
-	content: "";
-	background: linear-gradient(180deg, #2f7be8, #17c3a2);
-	border-radius: 2px;
-}
-
-/* 服务图标：蓝→青渐变底 + 白图标 */
-html[data-ctff-theme="light"] .integration-page :is(.service-list-icon, .server-icon) {
-	color: #fff;
-	background: linear-gradient(135deg, #2f7be8, #17c3a2);
-	box-shadow: 0 4px 10px rgb(47 123 232 / 24%);
-}
-
-/* 列表项：悬停浅蓝、选中渐变底 + 描边 + 轻投影 */
-html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-item):hover {
-	background: #f5f9fe;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-item).active {
-	background: linear-gradient(90deg, rgb(47 123 232 / 10%), rgb(23 195 162 / 8%));
-	border-color: rgb(47 123 232 / 35%);
-	box-shadow: 0 4px 12px rgb(47 123 232 / 10%);
-}
-
-/* 标题区与元信息区之间加分隔线，强化区域划分 */
-html[data-ctff-theme="light"] .integration-page :is(.detail-titlebar, .detail-header) {
-	padding-bottom: var(--ctff-space-16);
-	border-bottom: 1px solid #e3ecf7;
-}
-
-/* 元信息区：浅蓝→浅青渐变底 + 描边，取代脏灰块 */
-html[data-ctff-theme="light"] .integration-page :is(.service-meta-grid, .meta-grid) {
-	background: linear-gradient(135deg, rgb(47 123 232 / 6%), rgb(23 195 162 / 5%));
-	border: 1px solid #e3ecf7;
-	border-radius: 12px;
-}
-
-/* 主按钮：蓝→青渐变 + 投影（页面与弹窗一致） */
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-button--primary:not(.is-link, .is-text, .is-disabled) {
-	background: linear-gradient(135deg, #2f7be8, #17c3a2);
-	border-color: transparent;
-	box-shadow: 0 4px 12px rgb(47 123 232 / 24%);
-}
-
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-button--primary:not(.is-link, .is-text, .is-disabled):hover {
-	background: linear-gradient(135deg, #4a8cf0, #2fd1b4);
-	border-color: transparent;
-}
-
-/* 状态标签改为圆角胶囊，更轻快 */
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-tag {
-	border-radius: 999px;
-}
-
 /* GET 等只读方法用薄荷青，写操作保留橙色 */
 html[data-ctff-theme="light"] .integration-page .method-pill:not(.post, .put, .patch, .delete) {
 	color: #0d9d84;
@@ -709,7 +608,7 @@ html[data-ctff-theme="light"] .integration-page .eyebrow {
 
 @media (width <= 1100px) {
 	.integration-page :is(.service-layout, .workspace) {
-		grid-template-columns: 224px minmax(0, 1fr);
+		grid-template-columns: 264px minmax(0, 1fr);
 	}
 
 	.integration-page :is(.service-page-header, .page-header) {
@@ -743,6 +642,8 @@ html[data-ctff-theme="light"] .integration-page .eyebrow {
 
 	.integration-page :is(.service-directory, .directory) {
 		height: auto;
+		border-right: 0;
+		border-bottom: var(--page-line);
 	}
 
 	.integration-page :is(.service-detail, .detail) {
@@ -776,331 +677,39 @@ html[data-ctff-theme="light"] .integration-page .eyebrow {
 	}
 }
 
-/* Compact service directory: two information rows, no decorative tile chrome. */
-.integration-page :is(.service-directory, .directory) {
-	padding: var(--ctff-space-12);
-}
-
-.integration-page :is(.directory-toolbar, .directory-title) {
-	padding-bottom: var(--ctff-space-8);
-	margin-bottom: var(--ctff-space-12);
-}
-
-.integration-page :is(.service-list, .server-list) {
-	gap: var(--ctff-space-4);
-	margin-top: var(--ctff-space-12);
-}
-
-.integration-page :is(.service-list-item, .server-item) {
-	position: relative;
-	box-sizing: border-box;
-	min-height: 56px;
-	padding: var(--ctff-space-8) var(--ctff-space-12);
-	border-radius: var(--ctff-radius-small);
-}
-
-.integration-page :is(.service-list-icon, .server-icon) {
-	display: none;
-}
-
-.integration-page :is(.service-list-main, .server-main) {
-	display: grid;
-	grid-template-rows: 20px 18px;
-	grid-template-columns: minmax(0, 1fr) auto;
-	gap: 2px var(--ctff-space-8);
-	align-items: center;
-	width: 100%;
-}
-
-.integration-page :is(.service-list-main, .server-main) > strong {
-	grid-row: 1;
-	grid-column: 1;
-}
-
-.integration-page :is(.service-list-main, .server-main) > small {
-	grid-row: 2;
-	grid-column: 1;
-}
-
-.integration-page .service-list-state {
-	display: contents;
-}
-
-.integration-page .service-list-state > .el-tag {
-	grid-row: 1;
-	grid-column: 2;
-	height: 20px;
-	padding-inline: var(--ctff-space-4);
-	line-height: 18px;
-}
-
-.integration-page .service-list-state > small {
-	grid-row: 2;
-	grid-column: 2;
-	justify-self: end;
-	line-height: 18px;
-	white-space: nowrap;
-}
-
-.integration-page :is(.service-list-item, .server-item).active {
-	border-color: transparent;
-	box-shadow: none;
-}
-
-.integration-page :is(.service-list-item, .server-item).active::before {
-	position: absolute;
-	top: var(--ctff-space-8);
-	bottom: var(--ctff-space-8);
-	left: 0;
-	width: 2px;
-	content: "";
-	background: var(--ctff-brand-color);
-	border-radius: var(--ctff-radius-small);
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-item).active {
-	background: rgb(47 123 232 / 8%);
-	box-shadow: none;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-item):hover {
-	background: #f5f7fa;
-}
-
-/* ===== API / MCP 服务页品牌规范 ===== */
-.ctff-app-shell:has(.integration-page) {
-	--ctff-brand-color: #2f7be8;
-	--ctff-brand-color-rgb: 47, 123, 232;
-	--ctff-brand-color-hover: #4a8cf0;
-	--ctff-brand-color-active: #2368c8;
-	--ctff-brand-color-background: #eaf3ff;
-	--ctff-bg-color-page: #f5f7fa;
-	--ctff-page-background-image: #f5f7fa;
-	--ctff-bg-color-component: #f7f8fa;
-	--ctff-text-color-primary: #1d2129;
-	--ctff-text-color-secondary: #4e5969;
-	--ctff-text-color-tertiary: #86909c;
-	--ctff-text-color-quaternary: #c9cdd4;
-	--ctff-border-color-basic: #c9cdd4;
-	--ctff-border-color-component: #e5e6eb;
-	--ctff-border-color-grid: #e5e6eb;
-	--ctff-shell-sidebar-shadow: none;
-	--ctff-shell-topbar-shadow: none;
-}
-
-.ctff-app-shell:has(.integration-page) .ctff-shell-topbar,
-.ctff-app-shell:has(.integration-page) .ctff-shell-sidebar {
-	border-color: #e5e6eb;
-	box-shadow: none;
-}
-
-.ctff-app-shell:has(.integration-page) .ctff-shell-topbar {
-	border-bottom: 1px solid #e5e6eb;
-}
-
-.ctff-app-shell:has(.integration-page) .ctff-shell-sidebar {
-	border-right: 1px solid #e5e6eb;
-}
-
-.ctff-app-shell:has(.integration-page) .ctff-workspace {
-	background: #f5f7fa;
-}
-
-.integration-page {
-	box-sizing: border-box;
-	width: calc(100% + var(--ctff-page-padding-inline) * 2);
-	height: calc(100% + var(--ctff-page-padding-block) * 2);
-	padding: var(--ctff-page-padding-block) var(--ctff-page-padding-inline);
-	margin: calc(var(--ctff-page-padding-block) * -1) calc(var(--ctff-page-padding-inline) * -1);
-	color: #1d2129;
-	background: #f5f7fa;
-
-	--el-color-primary: #2f7be8;
-	--el-color-primary-light-3: #6aa3f0;
-	--el-color-primary-light-5: #9bc2f5;
-	--el-color-primary-light-7: #c5dcfa;
-	--el-color-primary-light-9: #eaf3ff;
-	--el-color-primary-dark-2: #2368c8;
-	--el-text-color-primary: #1d2129;
-	--el-text-color-regular: #4e5969;
-	--el-text-color-secondary: #86909c;
-	--el-border-color: #c9cdd4;
-	--el-border-color-light: #e5e6eb;
-	--el-border-color-lighter: #f2f3f5;
-	--el-fill-color-light: #f7f8fa;
-	--el-fill-color-lighter: #fafbfc;
-	--el-bg-color-page: #f5f7fa;
-}
-
-.integration-page :is(.service-page-header, .page-header) {
-	margin-bottom: 24px;
-}
-
-.integration-page h1 {
-	margin: 0 0 4px;
-	font-size: 28px;
-	font-weight: 600;
-	line-height: 40px;
-	color: #1d2129;
-}
-
-.integration-page :is(.service-page-header, .page-header) p {
-	font-size: 14px;
-	line-height: 22px;
-	color: #86909c;
-}
-
-.integration-page :is(.service-layout, .workspace) {
-	grid-template-columns: 320px minmax(0, 1fr);
-	gap: 24px;
-}
-
-.integration-page :is(.service-directory, .directory, .service-detail, .detail, .detail-empty) {
-	background: #fff;
-	border: 1px solid #e5e6eb;
-	border-radius: 10px;
-	box-shadow: none;
-}
-
-.integration-page :is(.service-directory, .directory) {
-	padding: 20px;
-}
-
-.integration-page :is(.directory-toolbar, .directory-title) {
-	padding-bottom: 0;
-	margin-bottom: 16px;
-	border-bottom: 0;
-}
-
-.integration-page :is(.directory-toolbar, .directory-title) strong {
-	font-size: 18px;
-	font-weight: 600;
-}
-
-.integration-page :is(.directory-toolbar, .directory-title) strong::before {
-	display: none;
-}
+/* Directory search uses the same inset background as the modeling toolbar. */
 
 .integration-page :is(.service-directory, .directory) .el-input__wrapper,
 .integration-page :is(.service-directory, .directory) .el-select__wrapper {
-	min-height: 40px;
-	background: #f7f8fa;
-	border-radius: 8px;
-	box-shadow: inset 0 0 0 1px #e5e6eb;
-}
-
-.integration-page .directory-filters {
-	margin-top: 12px;
-}
-
-.integration-page :is(.service-list, .server-list) {
-	gap: 12px;
-	margin-top: 16px;
-}
-
-.integration-page :is(.service-list-item, .server-item) {
-		display: flex;
-		gap: 12px;
-		align-items: center;
-		min-height: 96px;
-		padding: 16px;
-		background: #fff;
-		border: 1px solid #e5e6eb;
-		border-radius: 10px;
-	}
-
-.integration-page :is(.service-list-item, .server-item):hover {
-	background: #f7faff;
-	border-color: #b8d3f7;
-}
-
-.integration-page :is(.service-list-item, .server-item).active {
-	background: #eaf3ff;
-	border-color: #2f7be8;
-	box-shadow: none;
-}
-
-.integration-page :is(.service-list-item, .server-item).active::before {
-	display: none;
-}
-
-.integration-page :is(.service-list-icon, .server-icon) {
-	display: grid;
-	flex: 0 0 40px;
-	place-items: center;
-	align-self: center;
-	width: 40px;
-	height: 40px;
-	color: #2f7be8;
-	background: #eaf3ff;
-	border-radius: 8px;
-	box-shadow: none;
-}
-
-.integration-page :is(.service-list-main, .server-main) {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	gap: 6px;
-	min-width: 0;
-}
-
-.integration-page :is(.service-list-main, .server-main) strong {
-	font-size: 15px;
-	font-weight: 600;
-	color: #1d2129;
-}
-
-.integration-page :is(.service-list-main, .server-main) > small,
-.integration-page .service-list-state small,
-.integration-page .muted {
-	font-size: 13px;
-	color: #86909c;
-}
-
-.integration-page .service-list-state {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	align-items: center;
-	justify-content: space-between;
-	margin-top: auto;
+	min-height: 34px;
+	background: var(--el-fill-color-light);
+	border-radius: 6px;
 }
 
 .integration-page :is(.service-list-state > .el-tag) {
 	order: 2;
 }
 
-.integration-page :is(.service-detail, .detail) {
-	padding: 32px;
-	background: #fff;
-}
-
 .integration-page :is(.detail-titlebar, .detail-header) {
-	padding-bottom: 20px;
-	border-bottom: 1px solid #e5e6eb;
-}
-
-.integration-page :is(.detail-titlebar, .detail-header)::before,
-.integration-page :is(.service-detail, .detail)::before {
-	display: none;
+	padding-bottom: 16px;
+	border-bottom: var(--page-line);
 }
 
 .integration-page :is(.detail-id, .eyebrow) {
 	font-size: 13px;
-	color: #86909c;
+	color: var(--ctff-text-color-tertiary);
 }
 
 .integration-page h2 {
-	margin: 8px 0;
-	font-size: 24px;
+	margin: 4px 0;
+	font-size: 20px;
 	font-weight: 600;
 	line-height: 32px;
 }
 
 .integration-page :is(.detail-titlebar, .detail-header) p {
 	font-size: 14px;
-	color: #86909c;
+	color: var(--ctff-text-color-tertiary);
 }
 
 .integration-page :is(.service-meta-grid, .meta-grid) {
@@ -1109,42 +718,43 @@ html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-
 	margin: 0 0 20px;
 	background: transparent;
 	border: 0;
-	border-bottom: 1px solid #e5e6eb;
+	border-bottom: 1px solid var(--ctff-border-color-grid);
 	border-radius: 0;
 }
 
 .integration-page :is(.service-meta-grid, .meta-grid) > div:first-child {
 	padding-bottom: 16px;
-	border-bottom: 1px solid #e5e6eb;
+	border-bottom: 1px solid var(--ctff-border-color-grid);
 }
 
 .integration-page :is(.service-meta-grid, .meta-grid) span,
 .integration-page :is(.overview-card, .config-card) dt {
 	font-size: 13px;
-	color: #86909c;
+	color: var(--ctff-text-color-tertiary);
 }
 
 .integration-page :is(.service-meta-grid, .meta-grid) strong,
 .integration-page :is(.overview-card, .config-card) dd {
 	font-size: 14px;
-	color: #1d2129;
+	color: var(--ctff-text-color-primary);
 }
 
 .integration-page .el-tabs__header {
-	margin-bottom: 24px;
-	border-bottom: 1px solid #e5e6eb;
+	margin-bottom: 16px;
+	border-bottom: var(--page-line);
 }
 
 .integration-page .el-tabs__item {
-	color: #4e5969;
+	color: var(--ctff-text-color-secondary);
 }
 
 .integration-page .el-tabs__item.is-active {
-	color: #2f7be8;
+	font-weight: 600;
+	color: var(--ctff-brand-color);
 }
 
 .integration-page .el-tabs__active-bar {
-	background-color: #2f7be8;
+	background-color: var(--ctff-brand-color);
 }
 
 .integration-page .tab-toolbar {
@@ -1153,20 +763,19 @@ html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-
 
 .integration-page .tab-toolbar strong,
 .integration-page h3 {
-	font-size: 18px;
+	font-size: 16px;
 	font-weight: 600;
-	color: #1d2129;
+	color: var(--ctff-text-color-primary);
 }
 
 .integration-page .el-table {
 	overflow: hidden;
-	border: 1px solid #e5e6eb;
+	border: 1px solid var(--ctff-border-color-grid);
 
-	--el-table-border-color: #e5e6eb;
-	--el-table-header-bg-color: #f7f8fa;
-	--el-table-header-text-color: #86909c;
-	--el-table-text-color: #1d2129;
-	--el-fill-color-lighter: #fafbfc;
+	--el-table-border-color: var(--ctff-border-color-grid);
+	--el-table-header-bg-color: var(--el-fill-color-light);
+	--el-table-header-text-color: var(--ctff-text-color-tertiary);
+	--el-table-text-color: var(--ctff-text-color-primary);
 
 	border-radius: 10px;
 }
@@ -1179,22 +788,18 @@ html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-
 	font-size: 13px;
 }
 
-.integration-page .el-button {
-	border-radius: 8px;
-}
-
 .integration-page .el-button--primary:not(.is-text, .is-link, .is-disabled),
 .integration-dialog .el-button--primary:not(.is-text, .is-link, .is-disabled) {
-	color: #fff;
-	background: #2f7be8;
-	border-color: #2f7be8;
+	color: var(--ctff-solid-text-color);
+	background: var(--ctff-brand-color);
+	border-color: var(--ctff-brand-color);
 	box-shadow: none;
 }
 
 .integration-page .el-button--primary:not(.is-text, .is-link, .is-disabled):hover,
 .integration-dialog .el-button--primary:not(.is-text, .is-link, .is-disabled):hover {
-	background: #4a8cf0;
-	border-color: #4a8cf0;
+	background: var(--ctff-brand-color-hover);
+	border-color: var(--ctff-brand-color-hover);
 }
 
 .integration-page .el-tag,
@@ -1205,9 +810,9 @@ html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-
 .integration-page .el-tag.el-tag--info,
 .integration-page .el-tag.el-tag--info:not(.is-dark),
 .integration-dialog .el-tag.el-tag--info {
-	color: #4e5969;
-	background: #f2f3f5;
-	border-color: #e5e6eb;
+	color: var(--ctff-text-color-secondary);
+	background: var(--el-fill-color-light);
+	border-color: var(--ctff-border-color-grid);
 }
 
 .integration-page .el-tag.el-tag--warning,
@@ -1232,14 +837,14 @@ html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-
 }
 
 .integration-page .method-pill {
-	color: #2f7be8;
-	background: #eaf3ff;
+	color: var(--ctff-brand-color);
+	background: var(--ctff-brand-color-background);
 	border-radius: 4px;
 }
 
 .integration-page .method-pill:is(.post, .put, .patch, .delete) {
-	color: #4e5969;
-	background: #f2f3f5;
+	color: var(--ctff-text-color-secondary);
+	background: var(--el-fill-color-light);
 }
 
 .integration-page .test-success {
@@ -1251,132 +856,20 @@ html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-
 }
 
 .integration-dialog.el-dialog {
-	border: 1px solid #e5e6eb;
+	border: 1px solid var(--ctff-border-color-grid);
 	border-radius: 10px;
 	box-shadow: none;
 }
 
-@media (width <= 1100px) {
-	.integration-page :is(.service-layout, .workspace) {
-		grid-template-columns: 280px minmax(0, 1fr);
-	}
-
-	.integration-page :is(.service-detail, .detail) {
-		padding: 24px;
-	}
+html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-item).active strong {
+	color: var(--ctff-brand-color);
 }
 
-/* Raise specificity above the legacy light-theme aliases retained by the shared stylesheet. */
-html[data-ctff-theme="light"] .integration-page :is(.service-directory, .directory, .service-detail, .detail, .detail-empty) {
-	background: #fff;
-	border: 1px solid #e5e6eb;
-	border-radius: 10px;
-	box-shadow: none;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-item) {
-	background: #fff;
-	border: 1px solid #e5e6eb;
-	border-radius: 10px;
-	box-shadow: none;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-item):hover {
-	background: #f7faff;
-	border-color: #b8d3f7;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-item).active {
-	background: #eaf3ff;
-	border-color: #2f7be8;
-	box-shadow: none;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-list-icon, .server-icon) {
-	color: #2f7be8;
-	background: #eaf3ff;
-	box-shadow: none;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-detail, .detail)::before {
-	display: none;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-meta-grid, .meta-grid) {
-	background: transparent;
-	border: 0;
-	border-bottom: 1px solid #e5e6eb;
-	border-radius: 0;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-meta-grid, .meta-grid) > div:first-child {
-	border-bottom-color: #e5e6eb;
-}
-
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-button--primary:not(.is-link, .is-text, .is-disabled) {
-	background: #2f7be8;
-	border-color: #2f7be8;
-	box-shadow: none;
-}
-
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-button--primary:not(.is-link, .is-text, .is-disabled):hover {
-	background: #4a8cf0;
-	border-color: #4a8cf0;
-}
-
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-tag {
-	border-radius: 4px;
-}
-
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-tag.el-tag--info:not(.el-tag--dark, .el-tag--plain) {
-	color: #4e5969;
-	background: #f2f3f5;
-	border-color: #e5e6eb;
-}
-
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-tag.el-tag--warning:not(.el-tag--dark, .el-tag--plain) {
-	color: #d46b08;
-	background: #fff7e8;
-	border-color: #ffd591;
-}
-
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-tag.el-tag--success:not(.el-tag--dark, .el-tag--plain) {
-	color: #00a870;
-	background: #e8ffea;
-	border-color: #b7ebc0;
-}
-
-html[data-ctff-theme="light"] :is(.integration-page, .integration-dialog) .el-tag.el-tag--danger:not(.el-tag--dark, .el-tag--plain) {
-	color: #f53f3f;
-	background: #ffece8;
-	border-color: #ffbcb5;
-}
-
-.ctff-app-shell:has(.integration-page) {
-	--ctff-app-text-color: #1d2129;
-	--ctff-shell-muted-text-color: #86909c;
-}
-
-html[data-ctff-theme="light"] .integration-page :is(.service-list-item, .server-item).active :is(.service-list-icon, .server-icon) {
+html[data-ctff-theme="light"]
+	.integration-page
+	:is(.service-list-item, .server-item).active
+	:is(.service-list-icon, .server-icon) {
 	background: #d8eaff;
-}
-
-/* Final alignment pass: neutralize legacy compact-directory declarations. */
-html[data-ctff-theme="light"] .integration-page :is(.directory-toolbar, .directory-title) strong::before {
-	display: none;
-	content: none;
-}
-
-.integration-page :is(.service-list-main, .server-main) {
-	align-items: stretch;
-	width: 100%;
-	min-width: 0;
-	text-align: left;
-}
-
-.integration-page :is(.service-list-main, .server-main) > :is(strong, small),
-.integration-page .service-list-state {
-	width: 100%;
 }
 
 .integration-page :is(.service-meta-grid, .meta-grid) {
@@ -1391,7 +884,7 @@ html[data-ctff-theme="light"] .integration-page :is(.directory-toolbar, .directo
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	background: #f7f8fa;
+	background: var(--el-fill-color-light);
 	border-radius: 4px;
 }
 
@@ -1434,7 +927,7 @@ html[data-ctff-theme="light"] .integration-page :is(.directory-toolbar, .directo
 	align-items: center;
 	justify-content: space-between;
 	padding: var(--ctff-space-12) var(--ctff-space-16);
-	background: var(--ctff-bg-color-component);
+	background: var(--ctff-bg-color-container);
 	border-bottom: var(--ctff-line-width) solid var(--ctff-border-color-grid);
 }
 

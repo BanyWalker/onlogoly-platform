@@ -51,6 +51,7 @@ public class ModelingReadFacade {
 					for (var revision : session.revisions().findByElementKey(value.elementKey())) {
 						if (revision.revision() == value.revision()) continue;
 						ObjectNode snapshot = codec.json(revision.snapshot());
+						AttributeTypes.normalizeDefinition(snapshot);
 						snapshot = value.kind() == com.xiyuan.ontology.modeling.model.ModelDefinition.Kind.OBJECT ? ModelPayloads.object(snapshot) : ModelPayloads.relation(snapshot);
 						result.withArray(field).add(snapshot.put("id", revision.elementId()).put("elementKey", value.elementKey().toString()).put("revision", revision.revision()).put("historical", true));
 					}

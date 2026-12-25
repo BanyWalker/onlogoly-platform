@@ -146,6 +146,7 @@ final class ModelDocument {
 		this.removed.add(this.entries.get(findObject(id)).key());
 	}
 
+	boolean persisted(ObjectNode node) { return this.entries.get(node).original() != null; }
 	String elementKey(ObjectNode node) { return this.entries.get(node).key().toString(); }
 	boolean deletedId(String id) { return session.identities().stream().anyMatch(identity -> identity.kind() == Kind.OBJECT && identity.deleted() && identity.id().equals(id)); }
 
@@ -157,10 +158,25 @@ final class ModelDocument {
 		}
 		return snapshot;
 	}
+	ObjectNode fieldReferenceHistory() {
+		ObjectNode result = this.codec.json(Map.of());
+		for (Kind kind : List.of(Kind.OBJECT, Kind.RELATION)) {
+			ArrayNode values = result.putArray(kind == Kind.OBJECT ? "objects" : "relations");
+			all(kind);
+			for (Entry entry : this.cache.get(kind).values()) {
+				for (RevisionRecord revision : this.session.revisions().findByElementKey(entry.key()))
+					values.add(this.codec.json(revision.snapshot()).put("id", revision.elementId()).put("revision", revision.revision()).put("elementKey", entry.key().toString()));
+				if (entry.original() != null) values.add(this.codec.json(entry.original()).put("elementKey", entry.key().toString()));
+			}
+		}
+		return result;
+	}
 
 	void removeDomain(String id) {
 		this.removed.add(this.entries.get(findDomain(id)).key());
 	}
+
+	ObjectNode properties() { return this.codec.json(this.session.metadata().properties()); }
 
 	ObjectNode export() {
 		ObjectNode result = this.codec.json(this.session.metadata().properties());
@@ -202,6 +218,12 @@ final class ModelDocument {
 				}
 				ModelDefinition updated = this.codec.definition(entry.key(), entry.kind(), entry.node());
 				if (!updated.equals(entry.original())) {
+					ModelDefinition previous = entry.original();
+					if (previous != null && previous.revision() != updated.revision()
+							&& writer.revisions().findByElementKey(entry.key()).stream().noneMatch(item -> item.revision() == previous.revision())) {
+						this.revisions.add(0, new RevisionRecord(entry.key(), previous.id(), previous.revision(), "SNAPSHOT_BEFORE_CHANGE",
+								"保存变更前的模型版本", "modeler-local", Instant.now(), this.codec.properties(this.codec.json(previous)), Map.of()));
+					}
 					writable(entry.kind()).save(updated);
 				}
 				if (entry.kind() == Kind.OBJECT) {

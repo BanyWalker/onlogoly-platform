@@ -1,0 +1,40 @@
+body,
+.swagger-ui .topbar {
+	background: #fff;
+}
+
+.swagger-ui .topbar {
+	border-bottom: 1px solid #dce5f2;
+}
+
+.swagger-ui .topbar .link svg {
+	height: 32px;
+}
+
+.swagger-ui .topbar .link svg [class$="__cls-2"] {
+	fill: #193251;
+}
+
+.swagger-ui .topbar .download-url-wrapper .select-label {
+	color: #193251;
+}
+
+.swagger-ui .topbar .download-url-wrapper .select-label select {
+	border: 1px solid #d3dff0;
+	border-radius: 6px;
+}
+
+.swagger-ui .info {
+	margin: 24px 0;
+}
+
+.swagger-ui .info .title {
+	font-size: 24px;
+	color: #193251;
+}
+
+.swagger-ui .scheme-container {
+	padding: 16px 0;
+	border-block: 1px solid #dce5f2;
+	box-shadow: none;
+}

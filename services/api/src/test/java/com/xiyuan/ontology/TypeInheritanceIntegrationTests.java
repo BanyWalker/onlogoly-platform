@@ -136,7 +136,9 @@ class TypeInheritanceIntegrationTests {
 		ObjectNode relation = node("{\"id\":\"R-Participates\",\"name\":\"参与方\",\"sourceType\":\"R-Matter\",\"targetType\":\"R-Party\",\"sourceCardinality\":{\"min\":0,\"max\":\"N\"},\"targetCardinality\":{\"min\":0,\"max\":\"N\"}}");
 		call(post("/api/v1/relationships"), relation, 200);
 		String source = createFact("R-Case", "case"), company = createFact("R-Company", "company");
+		call(put("/api/v1/facts/constraint-mode").header("If-Match", factRevision()), json.createObjectNode().put("mode", "STRICT"), 200);
 		assertRelationError(source, source, "RELATION_TYPE_MISMATCH");
+		call(put("/api/v1/facts/constraint-mode").header("If-Match", factRevision()), json.createObjectNode().put("mode", "RELAXED"), 200);
 		call(patch("/api/v1/facts/instances/" + source).header("If-Match", factRevision()), addEdge(company), 200);
 		assertRelationError(source, company, "RELATION_DUPLICATE");
 		assertFalse(call(get("/api/v1/relationships/R-Participates/deletion-preview"), null, 200).path("data").path("canDelete").asBoolean());

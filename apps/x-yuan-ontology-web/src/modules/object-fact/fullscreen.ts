@@ -6,12 +6,26 @@ export function useFactOverlay() {
 	return inject(overlayKey, ref<HTMLElement>());
 }
 
-export function useCanvasFullscreen(host: Ref<HTMLElement | undefined>) {
+export function useCanvasFullscreen(host: Ref<HTMLElement | undefined>, refit?: () => void) {
+	let pending: number | undefined;
+	function cancelRefit() {
+		if (pending !== undefined) cancelAnimationFrame(pending);
+		pending = undefined;
+	}
 	const isFullscreen = ref(false);
 	const overlayTarget = computed(() => (isFullscreen.value ? host.value : undefined));
 	provide(overlayKey, overlayTarget);
 	function sync() {
-		isFullscreen.value = document.fullscreenElement === host.value;
+		const active = !!host.value && document.fullscreenElement === host.value;
+		if (active === isFullscreen.value) return;
+		isFullscreen.value = active;
+		cancelRefit();
+		if (refit) {
+			pending = requestAnimationFrame(() => {
+				pending = undefined;
+				refit();
+			});
+		}
 	}
 
 	async function toggleFullscreen() {
@@ -25,6 +39,7 @@ export function useCanvasFullscreen(host: Ref<HTMLElement | undefined>) {
 	});
 	onBeforeUnmount(() => {
 		document.removeEventListener("fullscreenchange", sync);
+		cancelRefit();
 		if (document.fullscreenElement === host.value) void document.exitFullscreen().catch(() => {});
 	});
 

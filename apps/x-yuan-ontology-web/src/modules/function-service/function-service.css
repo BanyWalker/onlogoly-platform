@@ -1,7 +1,6 @@
 .function-page {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
 	min-width: 0;
 	color: var(--el-text-color-primary);
 }
@@ -55,10 +54,8 @@ p {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
-	padding: 16px;
-	background: var(--el-bg-color);
-	border: 1px solid var(--el-border-color-lighter);
-	border-radius: var(--ctff-radius-large);
+	padding: 14px var(--page-gutter);
+	border-bottom: var(--page-line);
 }
 
 .filter-bar .el-input {
@@ -72,10 +69,23 @@ p {
 .surface,
 .workbench {
 	min-width: 0;
-	padding: var(--ctff-space-16);
-	background: var(--el-bg-color);
-	border: 1px solid var(--el-border-color-lighter);
-	border-radius: var(--ctff-radius-large);
+	padding-inline: var(--page-gutter);
+}
+
+.surface {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+}
+
+.surface :deep(.el-table__empty-block) {
+	min-height: clamp(180px, 36vh, 400px);
+}
+
+.surface .el-pagination {
+	padding-block: 14px;
+	margin-top: auto;
+	border-top: var(--page-line);
 }
 
 .el-pagination {

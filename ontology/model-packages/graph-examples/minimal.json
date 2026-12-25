@@ -1,0 +1,171 @@
+{
+  "kind": "ontology-graph-package",
+  "schemaVersion": "2.0-draft",
+  "model": {
+    "id": "biblio.3",
+    "name": "图书馆馆藏与流通",
+    "version": "1.0",
+    "domains": [
+      {
+        "id": "a",
+        "name": "读者服务"
+      },
+      {
+        "id": "b",
+        "name": "流通管理"
+      },
+      {
+        "id": "c",
+        "name": "馆藏目录"
+      },
+      {
+        "id": "d",
+        "name": "场馆管理"
+      }
+    ],
+    "objectTypes": [
+      {
+        "id": "01",
+        "name": "读者",
+        "domainId": "a",
+        "attributes": [
+          {
+            "id": "code",
+            "name": "读者证号",
+            "dataType": "String"
+          }
+        ]
+      },
+      {
+        "id": "02",
+        "name": "读者证",
+        "domainId": "a"
+      },
+      {
+        "id": "03",
+        "name": "预约记录",
+        "domainId": "b"
+      },
+      {
+        "id": "04",
+        "name": "借阅记录",
+        "domainId": "b",
+        "attributes": [
+          {
+            "id": "time",
+            "name": "借出时间",
+            "dataType": "DateTime"
+          }
+        ]
+      },
+      {
+        "id": "05",
+        "name": "书目",
+        "domainId": "c"
+      },
+      {
+        "id": "06",
+        "name": "馆藏副本",
+        "domainId": "c"
+      },
+      {
+        "id": "07",
+        "name": "期刊",
+        "domainId": "c"
+      },
+      {
+        "id": "08",
+        "name": "分馆",
+        "domainId": "d"
+      },
+      {
+        "id": "09",
+        "name": "书架",
+        "domainId": "d"
+      }
+    ],
+    "relationTypes": [
+      {
+        "id": "A",
+        "name": "办理",
+        "sourceId": "01",
+        "targetIds": [
+          "02"
+        ]
+      },
+      {
+        "id": "B",
+        "name": "提交",
+        "sourceId": "01",
+        "targetIds": [
+          "03"
+        ]
+      },
+      {
+        "id": "C",
+        "name": "登记借阅",
+        "sourceId": "02",
+        "targetIds": [
+          "04"
+        ]
+      },
+      {
+        "id": "D",
+        "name": "预约书目",
+        "sourceId": "03",
+        "targetIds": [
+          "05"
+        ]
+      },
+      {
+        "id": "E",
+        "name": "借阅",
+        "sourceId": "04",
+        "targetIds": [
+          "06",
+          "07"
+        ]
+      },
+      {
+        "id": "F",
+        "name": "对应",
+        "sourceId": "06",
+        "targetIds": [
+          "05"
+        ]
+      },
+      {
+        "id": "G",
+        "name": "存放于",
+        "sourceId": "06",
+        "targetIds": [
+          "09"
+        ]
+      },
+      {
+        "id": "H",
+        "name": "位于",
+        "sourceId": "09",
+        "targetIds": [
+          "08"
+        ]
+      },
+      {
+        "id": "I",
+        "name": "收录",
+        "sourceId": "08",
+        "targetIds": [
+          "05"
+        ]
+      },
+      {
+        "id": "J",
+        "name": "可调拨至",
+        "sourceId": "08",
+        "targetIds": [
+          "08"
+        ]
+      }
+    ]
+  }
+}

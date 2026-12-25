@@ -30,6 +30,9 @@
 					<AppSidebarToggle :collapsed="effectiveSidebarCollapsed" controls="ctff-primary-sidebar" @toggle="toggleSidebar" />
 				</div>
 
+				<nav v-if="!hasTopNavigation && modelingPages.some(page => page.name === route.name)" class="modeling-nav" aria-label="建模视图">
+					<RouterLink v-for="page in modelingPages" :key="page.name" :to="{ name: page.name }">{{ page.label }}</RouterLink>
+				</nav>
 				<nav v-if="hasTopNavigation" class="ctff-top-navigation" aria-label="主导航">
 					<AppNavigation
 						:items="appNavigation"
@@ -118,6 +121,11 @@ const navigationMode = appConfig.navigationMode;
 const isNarrowViewport = useMediaQuery("(width <= 960px)");
 const sidebarCollapsed = ref(isNarrowViewport.value);
 const { isDarkTheme, toggleTheme } = useCtffTheme();
+const modelingPages = [
+	{ name: "object-model", label: "对象建模" },
+	{ name: "object-instance-modeling", label: "实例建模" },
+	{ name: "classifications", label: "多维分类" }
+];
 const tabsStore = useAppTabsStore();
 const { showTabs, tabs } = storeToRefs(tabsStore);
 
@@ -173,3 +181,33 @@ function handleTabRemove(tabPath: string | number) {
 	void router.push(nextTabPath);
 }
 </script>
+
+<style scoped>
+.modeling-nav {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 5px;
+	padding: 0 8px;
+	min-width: 0;
+	overflow-x: auto;
+}
+.modeling-nav a {
+	box-sizing: border-box;
+	flex: none;
+	width: 86px;
+	padding: 7px 0;
+	font-size: 14px;
+	color: var(--el-text-color-regular);
+	text-align: center;
+	border-radius: 6px;
+}
+.modeling-nav a:hover,
+.modeling-nav .router-link-active {
+	color: var(--el-color-primary);
+	background: var(--el-color-primary-light-9);
+}
+.modeling-nav .router-link-active {
+	font-weight: 600;
+}
+</style>

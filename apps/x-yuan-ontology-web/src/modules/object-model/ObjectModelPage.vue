@@ -1,7 +1,9 @@
 <template>
 	<div class="object-model-page">
-		<div class="model-body">
+		<GraphWorkbench v-show="!manualCanvas" :dimension-state="dimensionState" @manual="manualCanvas = true" @attribute="openNewAttribute" />
+		<div v-if="manualCanvas" class="model-body">
 			<aside class="type-browser" aria-label="类型树">
+				<ElButton type="primary" plain @click="manualCanvas = false">返回图谱</ElButton>
 				<strong>类型结构</strong>
 				<ElTree
 					:data="hierarchyTree"
@@ -117,7 +119,7 @@
 						split-button
 						trigger="click"
 						size="small"
-						:disabled="store.layoutBusy || manualLayoutBusy || modelView !== 'business'"
+						:disabled="store.layoutBusy || manualLayoutBusy || layoutCalculating || modelView !== 'business'"
 						title="按关系聚类排列"
 						@click="handleLayoutCommand(layoutDirection)"
 						@command="handleLayoutCommand"
@@ -179,7 +181,7 @@
 					<input ref="modelImportInput" type="file" accept=".json,application/json" hidden @change="importModelFile" />
 					<ElButton size="small" type="primary" :icon="Download" @click="exportModel">导出 JSON</ElButton>
 				</div>
-				<div ref="canvasHostRef" v-loading="store.loading" class="canvas-host">
+				<div ref="canvasHostRef" v-loading="store.loading || layoutCalculating" class="canvas-host">
 					<ObjectCanvas
 						v-if="modelView !== 'hierarchy'"
 						:key="modelView"
@@ -348,7 +350,8 @@
 							v-model="objectDraft"
 							:mode="store.drawerMode === 'create-object' ? 'create' : 'edit'"
 							:domains="store.domains"
-							:objects="store.objects"
+							:categories="objectCategories"
+							:objects="editorObjects"
 							:attributes="[...inheritedAttributes, ...(objectDetailDraft?.attributes ?? [])]"
 							:ancestor-ids="store.currentObject?.effective?.ancestorIds ?? []"
 							:relations="store.relations"
@@ -368,7 +371,7 @@
 							v-if="objectDetailDraft"
 							ref="attributesRef"
 							:object="objectDetailDraft"
-							:objects="store.objects"
+							:objects="editorObjects"
 							:relations="store.relations"
 						/>
 					</ElTabPane>
@@ -383,6 +386,15 @@
 							:object-id="store.currentObject.id"
 							:relations="store.relations"
 							@open="openRelationFromObject"
+						/>
+					</ElTabPane>
+					<ElTabPane label="分类" name="classifications" :disabled="store.drawerMode === 'create-object'">
+						<p v-if="drawerDirty">请先保存或撤销对象修改，再配置分类维度。</p>
+						<ObjectDimensions
+							v-else-if="store.currentObject"
+							:key="store.currentObject.id + ':' + dimensionState.reloadKey.value"
+							:object-type-ref="store.currentObject.id"
+							:state="dimensionState"
 						/>
 					</ElTabPane>
 					<ElTabPane label="动作" name="actions" :disabled="store.drawerMode === 'create-object'">
@@ -408,7 +420,7 @@
 				v-else
 				ref="relationEditorRef"
 				:relation="relationDraft"
-				:objects="store.objects"
+				:objects="editorObjects"
 				:creating="store.drawerMode === 'create-relation'"
 			/>
 			<template #footer>
@@ -485,11 +497,16 @@ import {
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 
 import { objectModelApi } from "./api";
-import { alignedPositions, type AlignAction, type LayoutDirection, type Positions } from "./canvas-layout";
+import { newRelationBounds } from "./types";
+import { alignedPositions, NODE_HEIGHT, NODE_WIDTH, type AlignAction, type LayoutDirection, type Positions } from "./canvas-layout";
 import { layoutEngine, layoutSignature } from "./layout-engine";
 import type { RelationDisplayMode } from "./canvas-relations";
 import AttributesEditor from "./components/tabs/AttributesEditor.vue";
 import ActionsEditor from "./components/tabs/ActionsEditor.vue";
+import ObjectDimensions from "@/modules/classification/ObjectDimensions.vue";
+import { useDimensions } from "@/modules/classification/useDimensions";
+import GraphWorkbench from "./components/GraphWorkbench.vue";
+import { serializeModel } from "./graph-export";
 import ObjectCanvas from "./components/ObjectCanvas.vue";
 import OverviewTab, { type OverviewDraft } from "./components/tabs/OverviewTab.vue";
 import RelationEditor from "./components/tabs/RelationEditor.vue";
@@ -521,17 +538,38 @@ const overviewRef = ref<InstanceType<typeof OverviewTab>>();
 const attributesRef = ref<InstanceType<typeof AttributesEditor>>();
 const relationEditorRef = ref<InstanceType<typeof RelationEditor>>();
 const activeTab = ref("overview");
+const manualCanvas = ref(false);
+const objectCategories = computed(() => {
+	const owner = store.drawerMode === "create-object" ? store.newPackageId : store.currentObject?.packageId;
+	return store.packages.find(p => p.id === owner)?.categories ?? [];
+});
+const editorObjects = computed(() => {
+	const creating = store.drawerMode.startsWith("create");
+	const id = creating ? store.newPackageId : (store.currentObject?.packageId ?? store.currentRelation?.packageId ?? "");
+	if (!id && store.drawerMode === "create-relation") return store.visibleObjects;
+	return store.visibleObjects.filter(o => (o.packageId ?? "") === id);
+});
+async function openNewAttribute(id: string) {
+	await store.openObject(id);
+	if (store.currentObject?.id !== id) return;
+	activeTab.value = "attributes";
+	await nextTick();
+	attributesRef.value?.addAttribute();
+}
 function overviewFor(object?: ObjectTypeDetail | null): OverviewDraft {
 	return {
 		id: object?.id ?? "",
 		name: object?.name ?? "",
 		definition: object?.definition ?? "",
 		domainId: object?.domainId ?? "",
+		categoryIds: [...(object?.categoryIds ?? [])],
 		isAbstract: object?.isAbstract ?? false,
 		parentTypeId: object?.parentTypeId ?? "",
 		lifecycle: object?.lifecycle ?? "ACTIVE"
 	};
 }
+const dimensionState = useDimensions();
+watch(() => store.modelVersion, (_, old) => { if (old) void dimensionState.load(); });
 const objectDraft = reactive<OverviewDraft>(overviewFor());
 const modelView = ref<"business" | "hierarchy" | "concrete">("business");
 const expandBusinessTypes = ref(false);
@@ -631,6 +669,7 @@ const manualLayoutBusy = ref(false);
 const layoutCalculating = ref(false);
 let layoutGeneration = 0;
 let disposed = false;
+let initialLayoutHandled = false;
 function cancelPendingLayout() {
 	layoutGeneration++;
 	manualLayoutBusy.value = false;
@@ -647,20 +686,44 @@ function positionSignature(objects: typeof store.objects) {
 
 let arrangedTopology = "";
 let concreteGeneration = 0;
+function needsInitialLayout(objects: typeof store.objects) {
+	for (const object of objects) {
+		if (!Number.isFinite(object.layout.x) || !Number.isFinite(object.layout.y)) return true;
+	}
+	for (let index = 0; index < objects.length; index++) {
+		for (let otherIndex = index + 1; otherIndex < objects.length; otherIndex++) {
+			const a = objects[index]!.layout;
+			const b = objects[otherIndex]!.layout;
+			if (Math.abs(a.x - b.x) < NODE_WIDTH && Math.abs(a.y - b.y) < NODE_HEIGHT) return true;
+		}
+	}
+	return false;
+}
 watch(
-	() => modelView.value === "business" && canvasObjects.value.length
+	() => manualCanvas.value && modelView.value === "business" && canvasObjects.value.length
 		? layoutSignature(canvasObjects.value, canvasRelations.value, "horizontal") : "",
 	async signature => {
 		cancelPendingLayout();
 		if (!signature || signature === arrangedTopology) return;
+		const isInitialLayout = !initialLayoutHandled;
+		initialLayoutHandled = true;
+		if (isInitialLayout && !needsInitialLayout(canvasObjects.value)) {
+			arrangedTopology = signature;
+			return;
+		}
 		const generation = layoutGeneration;
 		const before = positionSignature(canvasObjects.value);
 		layoutCalculating.value = true;
 		try {
 			const positions = await layoutEngine.layout(canvasObjects.value, canvasRelations.value, layoutDirection.value);
 			if (disposed || generation !== layoutGeneration || modelView.value !== "business" || before !== positionSignature(canvasObjects.value)) return;
+			// Automatic layout and manual dragging share one source of truth:
+			// persist the resulting coordinates through the store before showing
+			// the finished layout. A user drag can queue behind this write and
+			// become the final coordinate set.
+			if (!(await store.saveNodePositions(positions, { recordHistory: false }))) return;
+			if (disposed || generation !== layoutGeneration || modelView.value !== "business") return;
 			arrangedTopology = signature;
-			for (const object of store.objects) if (positions[object.id]) object.layout = positions[object.id];
 			store.layoutUndoStack = [];
 			store.layoutRedoStack = [];
 			await nextTick();
@@ -671,7 +734,7 @@ watch(
 	{ immediate: true }
 );
 watch(
-	() => modelView.value === "concrete" ? layoutSignature(store.visibleObjects.filter(object => !object.isAbstract), concreteRelations(store.visibleObjects, store.visibleRelations), "horizontal") : "",
+	() => manualCanvas.value && modelView.value === "concrete" ? layoutSignature(store.visibleObjects.filter(object => !object.isAbstract), concreteRelations(store.visibleObjects, store.visibleRelations), "horizontal") : "",
 	async signature => {
 		const request = ++concreteGeneration;
 		concretePositions.value = {};
@@ -790,9 +853,11 @@ watch(
 	}
 );
 watch(
-	() => store.drawerMode,
+	() => store.drawerVisible ? store.drawerMode : null,
 	mode => {
-		activeTab.value = mode.includes("relation") ? "overview" : "overview";
+		if (!mode) return;
+		activeTab.value = "overview";
+		if (mode === "create-object") Object.assign(objectDraft, overviewFor());
 		if (mode !== "relation") {
 			relationReturnObjectId.value = null;
 		}
@@ -804,11 +869,8 @@ watch(
 				definition: "",
 				sourceType: source,
 				targetType: store.pendingRelationTarget || "",
-				sourceCardinality: { min: 0, max: 1 },
-				targetCardinality: { min: 0, max: "N" },
+				...newRelationBounds(),
 				compositionKind: "Association",
-				domainId: store.objects.find(item => item.id === source)?.domainId || "",
-				crossDomainDeclared: false,
 				revision: 1
 			});
 		}
@@ -964,7 +1026,7 @@ function focusSearchResult(index: number) {
 }
 
 async function handleLayoutCommand(direction: LayoutDirection) {
-	if (store.layoutBusy || manualLayoutBusy.value || modelView.value !== "business") return;
+	if (store.layoutBusy || manualLayoutBusy.value || layoutCalculating.value || modelView.value !== "business") return;
 	preserveBusinessLayout();
 	const generation = layoutGeneration;
 	manualLayoutBusy.value = true;
@@ -1018,6 +1080,7 @@ function redoLayout() {
 }
 
 function handleKeydown(event: KeyboardEvent) {
+	if (!manualCanvas.value || store.drawerVisible) return;
 	const target = event.target as HTMLElement | null;
 	const editing = !!target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 	if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && !editing) {
@@ -1059,11 +1122,8 @@ function resetDrafts() {
 			definition: "",
 			sourceType: source,
 			targetType: store.pendingRelationTarget || "",
-			sourceCardinality: { min: 0, max: 1 },
-			targetCardinality: { min: 0, max: "N" },
+			...newRelationBounds(),
 			compositionKind: "Association",
-			domainId: store.objects.find(item => item.id === source)?.domainId || "",
-			crossDomainDeclared: false,
 			revision: 1
 		});
 	}
@@ -1097,6 +1157,9 @@ async function saveDrawer() {
 				ElMessage.warning(attributeError);
 				activeTab.value = "attributes";
 				return;
+			}
+			if (store.currentObject && store.drawerMode === "object" && (store.currentObject.parentTypeId ?? "") !== (objectDraft.parentTypeId ?? "")) {
+				if (!(await dimensionState.confirmParentChange(store.currentObject.id))) return;
 			}
 			await store.saveObject(
 				{
@@ -1181,7 +1244,7 @@ async function applyDeletion(remove: boolean) {
 async function exportModel() {
 	try {
 		const model = await objectModelApi.fetchExport();
-		const blob = new Blob([JSON.stringify(model, null, 2)], { type: "application/json;charset=utf-8" });
+		const blob = new Blob([serializeModel(model)], { type: "application/json;charset=utf-8" });
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;

@@ -1,5 +1,6 @@
 package com.xiyuan.ontology.objectfact.service;
 
+import com.xiyuan.ontology.modeling.AttributeTypes;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -30,7 +31,7 @@ public final class RelationRecords {
 		return groups;
 	}
 	public static ObjectNode view(JsonNode record, JsonNode type) {
-		ObjectNode result = ((ObjectNode) record).deepCopy(); result.remove(List.of("binding", "roleId", "roleName"));
+		ObjectNode result = ((ObjectNode) record).deepCopy(); result.remove(List.of("binding", "roleId", "roleName", "domainId", "crossDomainDeclared"));
 		result.put("recordId", record.path("relationId").asString()); result.put("groupId", groupId(record));
 		if (!enabled(type)) result.remove(List.of("propertyValues", "referenceLinks"));
 		else if (!record.has("recordSchemaVersion")) { result.putObject("propertyValues"); result.putObject("referenceLinks"); }
@@ -39,7 +40,7 @@ public final class RelationRecords {
 	public static void apply(ObjectNode record, JsonNode input, JsonNode type, boolean creating) {
 		if (!enabled(type)) {
 			if (input.has("propertyValues") || input.has("referenceLinks")) throw new FactException(400, "OF_FIELD_REMOVED", "请先在关系定义中启用关系记录属性");
-			record.put("binding", FactCatalog.relationSignature(type));
+			if (type != null) record.put("binding", FactCatalog.relationSignature(type));
 			if (creating) { record.put("recordRevision", 1); record.put("createdAt", Instant.now().toString()); }
 			record.put("updatedAt", Instant.now().toString());
 			return;
@@ -48,7 +49,7 @@ public final class RelationRecords {
 		record.put("recordSchemaVersion", "1.0");
 		ObjectNode values = record.has("propertyValues") ? record.withObject("propertyValues") : record.putObject("propertyValues");
 		if (creating) for (JsonNode attribute : type.path("recordSchema").path("attributes"))
-			if (!"Reference".equals(attribute.path("dataType").asString()) && attribute.hasNonNull("defaultValue")) values.set(attribute.path("id").asString(), attribute.path("defaultValue").deepCopy());
+			if (!AttributeTypes.instanceReference(attribute) && attribute.hasNonNull("defaultValue")) values.set(attribute.path("id").asString(), attribute.path("defaultValue").deepCopy());
 		for (String field : List.of("propertyValues", "referenceLinks")) {
 			if (input.has(field) && !input.path(field).isObject()) throw new FactException(400, "OF_FILE_INVALID", field + " 必须是对象");
 			ObjectNode target = record.has(field) ? record.withObject(field) : record.putObject(field);
@@ -77,20 +78,23 @@ public final class RelationRecords {
 		String key = record.path("relationId").asString(), path = "relations." + key;
 		JsonNode schema = type.path("recordSchema");
 		JsonNode values = record.has("recordSchemaVersion") ? record.path("propertyValues") : JsonNodeFactory.instance.objectNode();
-		for (Violation error : new FactValidator().values(values, schema, key, true))
+		JsonNode source = instances.get(record.path("sourceInstanceId").asString()), targetInstance = instances.get(record.path("targetInstanceId").asString());
+		String sourceType = source == null ? null : source.path("objectTypeRef").asString();
+		String targetType = targetInstance == null ? null : targetInstance.path("objectTypeRef").asString();
+		for (Violation error : new FactValidator().values(values, schema, key, true, catalog, sourceType, targetType))
 			errors.add(new Violation(record.path("sourceInstanceId").asString(), path + "." + error.fieldPath(), error.rule(), error.message()));
 		JsonNode links = record.has("recordSchemaVersion") ? record.path("referenceLinks") : JsonNodeFactory.instance.objectNode();
 		for (String id : links.propertyNames()) {
 			JsonNode attribute = FactCatalog.attribute(schema, id);
-			if (attribute == null || !id.equals(attribute.path("id").asString()) || !"Reference".equals(attribute.path("dataType").asString()))
+			if (attribute == null || !id.equals(attribute.path("id").asString()) || !AttributeTypes.instanceReference(attribute))
 				errors.add(new Violation(key, path + ".referenceLinks." + id, "PROPERTY_NOT_FOUND", "引用属性标识未定义"));
 		}
-		for (JsonNode attribute : schema.path("attributes")) if ("Reference".equals(attribute.path("dataType").asString())) {
+		for (JsonNode attribute : schema.path("attributes")) if (AttributeTypes.instanceReference(attribute)) {
 			String id = attribute.path("id").asString(); JsonNode targets = links.path(id);
 			int min = Math.max(attribute.path("required").asBoolean() ? 1 : 0, attribute.path("cardinality").path("min").asInt());
 			int max = "N".equals(attribute.path("cardinality").path("max").asString()) ? Integer.MAX_VALUE : attribute.path("cardinality").path("max").asInt(1);
 			if ((!targets.isMissingNode() && !targets.isArray()) || targets.size() < min || targets.size() > max)
-				errors.add(new Violation(key, path + ".referenceLinks." + id, "PROPERTY_CARDINALITY", "引用数量不符合属性声明"));
+				errors.add(new Violation(key, path + ".referenceLinks." + id, (targets.isMissingNode() || targets.isArray()) && targets.size() < min ? "PROPERTY_MINIMUM" : "PROPERTY_CARDINALITY", "引用数量不符合属性声明"));
 			java.util.Set<String> seen = new java.util.HashSet<>();
 			for (JsonNode target : targets) {
 				JsonNode instance = instances.get(target.asString());

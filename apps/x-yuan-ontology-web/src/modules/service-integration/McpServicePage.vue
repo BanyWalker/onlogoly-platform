@@ -1,6 +1,6 @@
 <template>
-	<div class="mcp-page integration-page">
-		<header class="page-header">
+	<div class="mcp-page integration-page ctff-content-page">
+		<header class="page-header ctff-page-heading">
 			<div>
 				<div class="eyebrow">服务接入 / MCP 服务</div>
 				<h1>MCP 服务</h1>

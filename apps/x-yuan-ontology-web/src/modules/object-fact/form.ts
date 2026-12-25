@@ -1,5 +1,6 @@
+import { isInstanceReference } from "@/modules/object-model/types";
 import type { AttributeDef, ObjectTypeDetail, RelationDetail } from "@/modules/object-model/types";
-import { enumValueText } from "@/modules/object-model/enum-values";
+import { enumValueCode, enumValueText } from "@/modules/object-model/enum-values";
 import type { FactSummary } from "./types";
 
 export const nullMeaningLabels: Record<string, string> = { UNKNOWN: "未知", NOT_PROVIDED: "未提供", NOT_APPLICABLE: "不适用" };
@@ -16,7 +17,7 @@ export function displayValue(value: unknown, attribute?: AttributeDef): string {
 	if (typeof value === "boolean") return value ? "是" : "否";
 	if (Array.isArray(value)) return value.map(item => displayValue(item, attribute)).join("、");
 	if (attribute?.dataType === "Enumeration") {
-		const choice = attribute.allowedValues?.find(item => item.code === value);
+		const choice = attribute.allowedValues?.find(item => enumValueCode(item) === value);
 		if (choice) return enumValueText(choice);
 	}
 	if (
@@ -33,7 +34,7 @@ export function multiple(attribute: AttributeDef): boolean {
 export function initialFields(type: ObjectTypeDetail | undefined, values?: Record<string, unknown>) {
 	const result: Record<string, unknown> = {};
 	for (const attribute of type?.attributes ?? []) {
-		if (attribute.dataType === "Reference") continue;
+		if (isInstanceReference(attribute)) continue;
 		const value = values ? values[attribute.name] : attribute.defaultValue;
 		if (value !== undefined) result[attribute.name] = JSON.parse(JSON.stringify(value));
 	}
@@ -45,7 +46,7 @@ export function initialFields(type: ObjectTypeDetail | undefined, values?: Recor
 export function propertyValues(type: Pick<ObjectTypeDetail, "attributes"> | undefined, fields: Record<string, unknown>) {
 	const result: Record<string, unknown> = {};
 	for (const attribute of type?.attributes ?? []) {
-		if (attribute.dataType === "Reference") continue;
+		if (isInstanceReference(attribute)) continue;
 		const value = fields[attribute.name];
 		if (value === undefined || value === "") {
 			if (value === "" && attribute.dataType === "String") result[attribute.name] = "";
@@ -92,6 +93,11 @@ export function changedValues(before: Record<string, unknown>, after: Record<str
 		else changed[name] = after[name] ?? null;
 	}
 	return changed;
+}
+export const emptyCustomRelation = () => ({ customName: "", sourceRef: "", note: "" });
+export function relationFields(id: string, draft: ReturnType<typeof emptyCustomRelation>) {
+	if (id !== "__custom__") return { relationTypeRef: id };
+	return { customName: draft.customName.trim(), sourceRef: draft.sourceRef.trim() || "MANUAL", note: draft.note.trim() };
 }
 export function matchingRelations(
 	relations: RelationDetail[],

@@ -1,0 +1,515 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { before, after, test } from "node:test";
+import { createServer } from "vite";
+
+let server, graph, explore, routing, density;
+before(async () => {
+	server = await createServer({
+		configFile: false,
+		server: { middlewareMode: true, hmr: false },
+		optimizeDeps: { noDiscovery: true }
+	});
+	[graph, explore, routing, density] = await Promise.all(
+		["topology", "exploration", "topology-routing", "graph-density"].map(name =>
+			server.ssrLoadModule("/src/modules/object-model/" + name + ".ts")
+		)
+	);
+});
+after(async () => server?.close());
+async function sample(name) {
+	const file = new URL("../../../ontology/model-packages/graph-examples/" + name + ".json", import.meta.url);
+	const { model, views } = JSON.parse(await readFile(file, "utf8"));
+	const objects = model.objectTypes.map(o => ({ ...o, parentTypeId: o.parentId }));
+	const relations = model.relationTypes.map(e => ({ ...e, sourceType: e.sourceId, targetType: e.targetIds }));
+	const edges = graph.branches(objects, relations);
+	const story =
+		views?.[0].paths?.[0].steps.map(step => edges.find(e => e.id === step.relationId && e.target === step.targetId)) ?? [];
+	return { objects, edges, story, model, views };
+}
+test("从旧服务下载时仅删除关系定义上的领域字段，标准包与工作空间导出均可回读", async () => {
+	const { serializeModel } = await server.ssrLoadModule("/src/modules/object-model/graph-export.ts");
+	const { model } = await sample("minimal");
+	const legacy = structuredClone(model);
+	for (const relation of legacy.relationTypes) {
+		relation.domainId = legacy.objectTypes[0].domainId;
+		relation.crossDomainDeclared = true;
+	}
+	assert.deepEqual(JSON.parse(serializeModel({ model: legacy })), { model });
+	const snapshot = { objects: legacy.objectTypes, relations: legacy.relationTypes, revisions: legacy.relationTypes };
+	assert.deepEqual(JSON.parse(serializeModel(snapshot)), { ...snapshot, relations: model.relationTypes });
+	assert.ok(legacy.relationTypes.every(r => r.domainId && r.crossDomainDeclared));
+	assert.deepEqual(JSON.parse(serializeModel({ model })), { model });
+});
+test("领域导航保留零类型的目录项，模型范围按绑定过滤，拓扑不补占位对象", async () => {
+	const { model, objects } = await sample("minimal");
+	const directory = model.domains.map(d => ({ ...d, domainId: d.id }));
+	const [first, empty] = directory;
+	const available = objects.filter(o => o.domainId === first.id);
+	const groups = explore.groupDomains(directory, available);
+	assert.deepEqual(
+		groups.map(g => g.id),
+		directory.map(d => d.id)
+	);
+	assert.deepEqual(
+		groups.flatMap(g => g.objects),
+		available
+	);
+	assert.deepEqual(groups[1].objects, []);
+	const scoped = explore.groupDomains(directory, available, [first, empty]);
+	assert.deepEqual(scoped, groups.slice(0, 2));
+	assert.deepEqual(explore.groupDomains(directory, [], [empty]), [groups[1]]);
+	assert.deepEqual(explore.groupDomains([], available), [groups[0]]);
+	const ring = explore.neighbors(
+		empty.id,
+		groups.map(g => g.id),
+		graph.branches(available, []),
+		id => id
+	);
+	assert.ok(ring.list.every(g => !g.edges.length));
+});
+test("动态模式保留稀疏图的所有连线，主线和手动标记不改变关系全集", async () => {
+	const { objects, edges, story } = await sample("with-views");
+	const snapshot = structuredClone(edges);
+	const home = id => objects.find(o => o.id === id).domainId;
+	const marks = new Set(story.flatMap(e => [e.source, e.target]));
+	const steps = story.map(e => ({ relationId: e.id, targetId: e.target }));
+	const path = density.readingSpine(edges, marks, steps);
+	assert.deepEqual(path, story);
+	const main = new Set(path);
+	const routes = routing.routeTopology(graph.layout(objects, edges, 1.6, "all"), graph.bundleBranches(edges));
+	assert.equal(density.displayBranches(edges, "dynamic", main, home, routes), edges);
+	assert.deepEqual(
+		density.displayBranches(edges, "story", main, home),
+		edges.filter(e => main.has(e))
+	);
+	assert.deepEqual(density.displayBranches(edges, "full", main, home), snapshot);
+	assert.deepEqual(edges, snapshot);
+	marks.delete(story[0].source);
+	assert.deepEqual(density.readingSpine(edges, marks, steps), graph.mainlineBranches(edges, marks));
+});
+test("动态模式以合并后的有向线判定密度，重复定义、自关联和跨域线均保留", async () => {
+	const { edges, objects } = await sample("minimal");
+	const home = id => objects.find(o => o.id === id).domainId;
+	const repeated = Array.from({ length: 8 }, () => structuredClone(edges)).flat();
+	assert.ok(repeated.length > 24);
+	assert.ok(repeated.some(e => e.source === e.target));
+	assert.ok(repeated.some(e => home(e.source) !== home(e.target)));
+	const routes = routing.routeTopology(graph.layout(objects, repeated, 1.6, "all"), graph.bundleBranches(repeated));
+	assert.equal(density.displayBranches(repeated, "dynamic", new Set(), home, routes), repeated);
+});
+test("连线数量多但分布稀疏时不收起", async () => {
+	const { edges } = await sample("minimal");
+	const sparse = Array.from({ length: 4 }, (_, i) =>
+		edges.map(e => ({ ...e, source: i + "/" + e.source, target: i + "/" + e.target }))
+	).flat();
+	assert.ok(graph.bundleBranches(sparse).length > 24);
+	assert.equal(
+		density.displayBranches(sparse, "dynamic", new Set(), id => id),
+		sparse
+	);
+});
+test("动态模式保留主线及同向明细、域内普通线、低连接对象和每个跨域方向", async () => {
+	const { edges, objects } = await sample("with-views");
+	const home = id => objects.find(o => o.id === id).domainId;
+	const sources = [...new Set(edges.map(e => e.source))].slice(0, 5);
+	const dense = sources.flatMap(source => sources.map(target => ({ ...edges.find(e => e.source === source), target })));
+	const primary = dense.find(e => home(e.source) !== home(e.target));
+	const parallel = { ...primary };
+	const leaf = edges.find(e => !sources.includes(e.source) && sources.includes(e.target) && home(e.source) !== home(e.target));
+	assert.ok(primary && leaf);
+	const all = [...dense, parallel, leaf];
+	const main = new Set([primary]);
+	const bundles = graph.bundleBranches(all);
+	const routes = bundles.map(edge => ({
+		edge,
+		points: [
+			{ x: 0, y: 0 },
+			{ x: 200, y: 0 }
+		]
+	}));
+	const visible = density.displayBranches(all, "dynamic", main, home, routes);
+	assert.ok(visible.length < all.length);
+	for (const e of all.filter(
+		e => e === primary || e === parallel || e === leaf || (e.source !== e.target && home(e.source) === home(e.target))
+	))
+		assert.ok(visible.includes(e));
+	const directions = lines =>
+		new Set(
+			lines
+				.filter(e => home(e.source) !== home(e.target))
+				.flatMap(e => ["in/" + e.target, "out/" + e.source, home(e.source) + "/" + home(e.target)])
+		);
+	assert.deepEqual(directions(visible), directions(all));
+	assert.deepEqual(density.displayBranches(all, "story", main, home, routes), [primary]);
+	assert.equal(density.displayBranches(all, "full", main, home, routes), all);
+	const scoped = all.filter(e => home(e.source) === home(e.target));
+	assert.equal(density.displayBranches(scoped, "dynamic", main, home, routes), scoped);
+	// Every route now has its own free track, even though the degrees have not changed.
+	const free = bundles.map((edge, i) => ({
+		edge,
+		points: [
+			{ x: 0, y: i * 8 },
+			{ x: 200, y: i * 8 }
+		]
+	}));
+	assert.equal(density.displayBranches(all, "dynamic", main, home, free), all);
+});
+
+test("局部交叉和贴线仅收起拥挤通道中的冗余线，跨网格边界也能判定", async () => {
+	const { objects, edges } = await sample("with-views");
+	const home = id => objects.find(o => o.id === id).domainId;
+	const [a, b] = objects.slice(0, 2),
+		[c, d] = objects.slice(3, 5);
+	const links = [a, b].flatMap(s => [c, d].map(t => ({ ...edges[0], source: s.id, target: t.id })));
+	const local = [a, b, c, d].map((s, i) => ({ ...edges[1], source: s.id, target: [b, a, d, c][i].id }));
+	const all = [...links, ...local];
+	const target = links[0];
+	function check(tracks) {
+		const routes = graph.bundleBranches(all).map((edge, i) => {
+			const y = i ? 300 + i * 20 : 79;
+			return {
+				edge,
+				points: tracks[i - 4] ?? [
+					{ x: 0, y },
+					{ x: 240, y }
+				]
+			};
+		});
+		return density.displayBranches(all, "dynamic", new Set(), home, routes);
+	}
+	const crossing = xs =>
+		xs.map(x => [
+			{ x, y: 0 },
+			{ x, y: 150 }
+		]);
+	const overlap = (y, x) => [
+		[
+			{ x: 0, y },
+			{ x, y }
+		]
+	];
+	const folded = all.filter(e => e !== target);
+	assert.deepEqual(check(crossing([61, 72, 83, 94])), folded);
+	assert.deepEqual(check(crossing([10, 70, 130, 190])), all);
+	assert.deepEqual(check(crossing([61, 72, 83])), all);
+	assert.deepEqual(check(overlap(81, 48)), folded);
+	assert.deepEqual(check(overlap(81, 47)), all);
+	assert.deepEqual(check(overlap(85, 180)), all);
+});
+test("全部主线逐视图求并集，重复分支只画一次且不引入不同主线间的额外连线", async () => {
+	const { edges, views, story } = await sample("with-views");
+	const all = density.collectMainlines(edges, views);
+	const other = graph.mainlineBranches(edges, new Set(views[1].emphasis.objectIds));
+	const expected = new Set([...story, ...other]);
+	assert.deepEqual(
+		edges.filter(all.has),
+		edges.filter(e => expected.has(e))
+	);
+	const union = graph.mainlineBranches(edges, new Set(all.byObject.keys()));
+	assert.ok(union.some(e => !all.has(e)));
+	const repeated = density.collectMainlines(edges, [...views, views[0]]);
+	assert.deepEqual(edges.filter(repeated.has), edges.filter(all.has));
+	const filtered = structuredClone(edges).filter(e => e.id !== story[0].id);
+	const main = new Set(filtered.filter(all.has));
+	assert.equal(main.size, expected.size - 1);
+	assert.deepEqual(
+		density.displayBranches(filtered, "story", main, () => ""),
+		[...main]
+	);
+	assert.equal(
+		density.displayBranches(filtered, "full", main, () => ""),
+		filtered
+	);
+});
+
+test("空视图、清空节点、仅路径和仅关系的主线按配置分别处理", async () => {
+	const { edges, views, story } = await sample("with-views");
+	const [first] = views;
+	const cleared = { ...first, emphasis: { ...first.emphasis, objectIds: [] } };
+	assert.equal(density.hasMainline(cleared), false);
+	assert.equal(density.collectMainlines(edges, [cleared]).byObject.size, 0);
+	assert.equal(edges.some(density.collectMainlines(edges, []).has), false);
+	const pathsOnly = { ...first, emphasis: undefined };
+	const path = density.collectMainlines(edges, [pathsOnly]);
+	assert.deepEqual(edges.filter(path.has), story);
+	const relationIds = [story.at(-1).id];
+	const byId = density.collectMainlines(edges, [{ ...first, paths: [], emphasis: { relationIds } }]);
+	assert.deepEqual(
+		edges.filter(byId.has),
+		edges.filter(e => relationIds.includes(e.id))
+	);
+	assert.ok(edges.filter(byId.has).length > story.filter(byId.has).length);
+});
+
+test("跨域按对端、定义与目标逐层展开，保留反向分支和自关联", async () => {
+	const { objects, edges } = await sample("with-views");
+	const home = id => objects.find(o => o.id === id).domainId;
+	const groups = density.byDefinition(edges);
+	assert.equal(groups.length, new Set(edges.map(e => e.id)).size);
+	assert.equal(groups.flatMap(g => g.items).length, edges.length);
+	assert.ok(groups.some(g => g.items.length > 1));
+	for (const id of new Set(objects.map(o => o.domainId))) {
+		const selection = { kind: "cross", id };
+		const all = edges.filter(e => (home(e.source) === id) !== (home(e.target) === id));
+		const pair = density.inspectBranches(edges, selection, home);
+		assert.deepEqual(pair.all, all);
+		assert.deepEqual(pair.visible, all);
+		assert.equal(pair.selected, "");
+		for (const peer of pair.peers) {
+			const selected = density.inspectBranches(edges, selection, home, peer.id);
+			assert.equal(selected.visible.length, peer.count);
+			for (const group of selected.groups)
+				assert.deepEqual(density.inspectBranches(edges, selection, home, peer.id, group.id).visible, group.items);
+		}
+	}
+	const sampleLoop = await sample("minimal");
+	const loops = density.inspectBranches(
+		sampleLoop.edges,
+		{ kind: "loops", id: "" },
+		id => sampleLoop.objects.find(o => o.id === id).domainId
+	);
+	assert.deepEqual(
+		loops.visible,
+		sampleLoop.edges.filter(e => e.source === e.target)
+	);
+});
+test("对象详情不受画布密度限制，跨领域、出入向和自关联分支全部保留", async () => {
+	const { objects, edges } = await sample("minimal");
+	const home = id => objects.find(o => o.id === id).domainId;
+	const id = edges.find(e => e.source === e.target).source,
+		selection = { kind: "object", id };
+	const direct = edges.filter(e => e.source === id || e.target === id);
+	const repeated = Array.from({ length: 15 }, () => edges).flat();
+	const initial = density.inspectBranches(repeated, selection, home);
+	assert.equal(initial.selected, "");
+	assert.ok(initial.peers.length > 1);
+	assert.deepEqual(
+		initial.visible,
+		repeated.filter(e => e.source === id || e.target === id)
+	);
+	assert.deepEqual(density.inspectBranches(edges, selection, home).visible, direct);
+});
+test("侧栏按定义计数，多个目标和自环不重复增加同一对象的关系数", async () => {
+	const { objects, edges } = await sample("minimal");
+	const degree = graph.relationDegrees(edges);
+	for (const o of objects)
+		assert.equal(degree.get(o.id) ?? 0, new Set(edges.filter(e => [e.source, e.target].includes(o.id)).map(e => e.id)).size);
+});
+test("全量拓扑为每个有向合并组保留路线，绕开对象并对齐主线", async () => {
+	for (const file of ["minimal", "with-views"]) {
+		const { objects, edges, story } = await sample(file);
+		const layout = graph.layout(objects, edges, 1.7, "all", story);
+		const bundles = graph.bundleBranches(edges);
+		const lines = routing.routeTopology(layout, bundles, story);
+		const primary = story.map(step => lines.find(l => l.edge.source === step.source && l.edge.target === step.target));
+		assert.ok(
+			routing
+				.placeLabels(
+					primary.map(l => ({ name: l.edge.name, points: l.points })),
+					layout
+				)
+				.every(Boolean)
+		);
+		assert.equal(lines.length, bundles.length);
+		assert.equal(lines.flatMap(l => l.edge.members).length, edges.length);
+		assert.ok(lines.some(l => l.d.includes("Q")));
+		for (const line of lines) {
+			const { points, edge } = line;
+			assert.ok(!line.d.includes("NaN"));
+			for (const [i, p] of points.entries()) {
+				if (!i) continue;
+				const prev = points[i - 1];
+				assert.ok(p.x === prev.x || p.y === prev.y);
+				for (const [id, node] of layout.positions) {
+					const dx = Math.max(0, Math.min(p.x, prev.x) - node.x, node.x - Math.max(p.x, prev.x));
+					const dy = Math.max(0, Math.min(p.y, prev.y) - node.y, node.y - Math.max(p.y, prev.y));
+					assert.ok(dx >= graph.nodeWidth / 2 || dy >= graph.nodeHeight / 2, edge.id + " crosses " + id);
+				}
+			}
+		}
+		for (const e of story) assert.equal(layout.positions.get(e.source).y, layout.positions.get(e.target).y);
+	}
+});
+test("斜向连线保留端点与自环，用带圆角的 45 度线段绕开对象", async () => {
+	const { objects, edges } = await sample("with-views");
+	const layout = graph.layout(objects, edges, 1.7, "all");
+	const bundles = graph.bundleBranches(edges);
+	const lines = routing.routeTopology(layout, bundles, [], "diagonal");
+	assert.deepEqual(
+		lines.map(line => line.edge),
+		bundles
+	);
+	let diagonals = 0;
+	for (const { points, d } of lines) {
+		for (let i = 1; i < points.length; i++) {
+			const a = points[i - 1],
+				b = points[i];
+			const dx = b.x - a.x,
+				dy = b.y - a.y;
+			if (dx && dy) {
+				diagonals++;
+				assert.equal(Math.abs(dx), Math.abs(dy));
+				assert.ok(i > 1 && i < points.length - 1);
+				assert.ok(d.includes("Q"));
+			}
+			const span = Math.max(Math.abs(dx), Math.abs(dy));
+			assert.ok(span > 0);
+			for (let step = 0; step <= span; step++) {
+				const x = a.x + (step * dx) / span,
+					y = a.y + (step * dy) / span;
+				for (const node of layout.positions.values()) {
+					assert.ok(Math.abs(node.x - x) >= graph.nodeWidth / 2 || Math.abs(node.y - y) >= graph.nodeHeight / 2);
+				}
+			}
+		}
+	}
+	assert.ok(diagonals > 0);
+});
+test("主线顺序不受目录、关系顺序和反向分支影响", async () => {
+	const { objects, story } = await sample("with-views");
+	const ids = [story[0].source, ...story.map(e => e.target)];
+	const last = story.at(-1);
+	const reverse = { ...last, id: last.id + "-reverse", source: last.target, target: last.source };
+	const edges = [reverse, ...story.toReversed()];
+	const layout = graph.layout(objects.toReversed(), edges, 1.7, "all", edges, new Set(ids.toReversed()));
+	const points = ids.map(id => layout.positions.get(id));
+	assert.ok(points.every((p, i) => p.y === points[0].y && (!i || points[i - 1].x < p.x)));
+	const routes = routing.routeTopology(layout, graph.bundleBranches(edges), edges, "diagonal");
+	assert.ok(routes.filter(r => r.edge.id !== reverse.id).every(r => r.points.length === 2));
+	const back = routes.find(r => r.edge.id === reverse.id);
+	assert.ok(back.points[0].x > back.points.at(-1).x);
+});
+test("线束共享同向的前缀或后缀，保留方向、同端点定义和自环，过滤后按剩余分支命中", () => {
+	const plan = {
+		positions: new Map([
+			["a", { x: 80, y: 180 }],
+			["b", { x: 520, y: 80 }],
+			["c", { x: 520, y: 280 }],
+			["d", { x: 520, y: 180 }]
+		]),
+		regions: []
+	};
+	for (const incoming of [false, true]) {
+		const edges = ["b", "c", "d", "d", "a"].map((id, i) => ({
+			id: String(i),
+			name: String(i),
+			source: incoming ? id : "a",
+			target: incoming ? "a" : id
+		}));
+		const bundles = graph.bundleBranches(edges);
+		const routes = routing.routeTopology(plan, bundles, [], new Set(edges));
+		assert.deepEqual(
+			routes.flatMap(r => r.edge.members),
+			edges
+		);
+		for (const r of routes) {
+			for (const [id, p] of [
+				[r.edge.source, r.points[0]],
+				[r.edge.target, r.points.at(-1)]
+			]) {
+				const center = plan.positions.get(id);
+				assert.ok(Math.abs(p.x - center.x) === graph.nodeWidth / 2 + 1 || Math.abs(p.y - center.y) === graph.nodeHeight / 2 + 1);
+			}
+		}
+		const { groups, trunks } = routing.groupWires(routes);
+		assert.equal(groups.length, 2);
+		assert.ok(trunks.some(t => t.edges.length === 3));
+		assert.ok(trunks.every(t => t.edges.every(e => e.source !== e.target)));
+		assert.deepEqual(routing.groupWires([routes[0]]).trunks, []);
+		assert.ok(routing.groupWires(routes.slice(1)).trunks.every(t => !t.edges.includes(routes[0].edge)));
+	}
+});
+test("交叉、逆向和独立线路不会误作共用线束", () => {
+	const plan = {
+		positions: new Map([
+			["a", { x: 80, y: 160 }],
+			["b", { x: 520, y: 160 }],
+			["c", { x: 300, y: 50 }],
+			["d", { x: 300, y: 270 }]
+		]),
+		regions: []
+	};
+	const edges = [
+		["a", "b"],
+		["b", "a"],
+		["c", "d"]
+	].map(([source, target], i) => ({ source, target, id: String(i), name: String(i) }));
+	const routes = routing.routeTopology(plan, graph.bundleBranches(edges), [], new Set(edges));
+	assert.equal(routes.length, 3);
+	assert.equal(routing.groupWires(routes).groups.length, 3);
+	assert.equal(routing.groupWires(routes).trunks.length, 0);
+});
+test("领域总览按中心统计跨域连线，保留双向箭头和无连线领域", async () => {
+	const { objects, edges, model } = await sample("with-views");
+	const home = id => objects.find(o => o.id === id).domainId;
+	for (const d of model.domains) {
+		const all = model.domains.map(o => o.id);
+		const groups = explore.neighbors(d.id, all, edges, home);
+		assert.equal(groups.list.length, all.length - 1);
+		assert.equal(
+			groups.list.flatMap(g => g.edges).length,
+			edges.filter(e => (home(e.source) === d.id) !== (home(e.target) === d.id)).length
+		);
+		for (const g of groups.list) {
+			assert.equal(
+				g.incoming,
+				g.edges.some(e => home(e.target) === d.id)
+			);
+			assert.equal(
+				g.outgoing,
+				g.edges.some(e => home(e.source) === d.id)
+			);
+		}
+		const plan = explore.exploreLayout("domains", d.id, groups.list, [], 1.7);
+		assert.equal(plan.cards.length, all.length);
+		assert.equal(plan.links.length, groups.list.filter(g => g.edges.length).length);
+	}
+});
+test("对象聚焦把正反向关系合并到同一邻居，自关联单独列出", async () => {
+	const { objects, edges } = await sample("minimal");
+	const loop = edges.find(e => e.source === e.target);
+	const e = edges.find(e => e.source !== e.target);
+	const mirror = { ...e, source: e.target, target: e.source };
+	const result = explore.neighbors(
+		e.source,
+		objects.map(o => o.id),
+		[e, mirror]
+	);
+	assert.equal(result.list.length, 1);
+	assert.ok(result.list[0].incoming && result.list[0].outgoing);
+	const self = explore.neighbors(
+		loop.source,
+		objects.map(o => o.id),
+		edges
+	);
+	assert.ok(self.loops.includes(loop));
+	assert.ok(self.list.every(g => g.id !== loop.source));
+});
+test("反向最短路径保持模型箭头，继承图父类型居左", async () => {
+	const { objects, story } = await sample("with-views");
+	const path = explore.exploreLayout("path", story.at(-1).target, [], [...story].reverse(), 1.6);
+	assert.ok(path.links.every(l => l.incoming && !l.outgoing));
+	const steps = explore.routeSteps(story.at(-1).target, [...story].reverse());
+	assert.ok(steps.every(s => s.reverse));
+	assert.equal(steps.at(-1).to, story[0].source);
+	assert.equal(path.cards.at(-1).id, story[0].source);
+	const edges = graph.branches(objects, [], true),
+		root = edges[0].target;
+	const child = objects.find(o => o.id === edges[0].source);
+	const all = new Map(objects.map(o => [o.id, o]));
+	assert.equal(explore.lineage(child, all)[1].id, root);
+	const inherited = all.get(root).attributes?.map(a => a.name) ?? [];
+	const declared = child.attributes?.map(a => a.name) ?? [];
+	all.set(root, { ...all.get(root), attributeNames: inherited });
+	const grouped = explore.lineage({ ...child, attributeNames: [...inherited, ...declared] }, all);
+	assert.deepEqual(grouped[0].declaredNames, declared);
+	assert.deepEqual(grouped[1].declaredNames, inherited);
+	all.set(root, { ...all.get(root), parentTypeId: child.id });
+	assert.equal(explore.lineage(child, all).length, 2);
+	const kids = edges.filter(e => e.target === root).map(e => ({ id: e.source, incoming: false, outgoing: true, edges: [e] }));
+	const tree = explore.exploreLayout("hierarchy", root, kids, [], 1.6);
+	assert.equal(tree.cards[0].id, root);
+	assert.ok(tree.cards.slice(1).every(c => c.x > tree.cards[0].x));
+	assert.equal(tree.links.length, kids.length);
+});

@@ -31,6 +31,13 @@
 				<DomainSelect v-model="draft.domainId" :bindings="domains" class="domain-select" aria-label="领域" />
 			</div>
 		</ElFormItem>
+		<ElFormItem v-if="categories?.length" label="分类（可多选）">
+			<ElSelect v-model="draft.categoryIds" multiple clearable filterable placeholder="选择分类" aria-label="分类">
+				<ElOption v-for="category in categories" :key="category.id" :value="category.id" :label="category.name">
+					{{ category.name }} <small>{{ category.id }}</small>
+				</ElOption>
+			</ElSelect>
+		</ElFormItem>
 		<div v-if="mode === 'edit'" class="meta-block">
 			<div class="meta-block-title">对象元信息</div>
 			<ElDescriptions :column="2" size="small" border>
@@ -86,6 +93,7 @@ import { objectModelApi } from "../../api";
 import DomainSelect from "@/components/domain/DomainSelect.vue";
 
 export interface OverviewDraft {
+	categoryIds?: string[];
 	isAbstract: boolean;
 	parentTypeId: string;
 	lifecycle: "ACTIVE" | "RETIRED";
@@ -95,7 +103,8 @@ export interface OverviewDraft {
 	domainId: string;
 }
 
-const { mode, domains, revision, completeness, attributes, relations, objects, ancestorIds } = defineProps<{
+const { mode, domains, categories = [], revision, completeness, attributes, relations, objects, ancestorIds } = defineProps<{
+	categories?: { id: string; name: string }[];
 	mode: "create" | "edit";
 	domains: DomainDef[];
 	revision: number;

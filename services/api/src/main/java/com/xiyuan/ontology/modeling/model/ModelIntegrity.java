@@ -35,16 +35,13 @@ public final class ModelIntegrity {
 		}
 		for (ModelDefinition definition : definitions) {
 			Map<String, Object> fields = definition.properties();
-			if (definition.kind() != Kind.DOMAIN) {
-				require(domains.contains(definition.domainId()), "Missing domain for " + definition.id());
-			}
 			if (definition.kind() == Kind.OBJECT) {
+				require(domains.contains(definition.domainId()), "Missing domain for " + definition.id());
 				Set<String> attributes = new HashSet<>();
 				for (Object value : list(fields.get("attributes"))) {
 					Map<?, ?> attribute = (Map<?, ?>) value;
 					String id = (String) attribute.get("id");
-					require(id != null && !id.isBlank() && ids.add(id), "Duplicate or missing attribute id: " + id);
-					attributes.add(id);
+					require(id != null && !id.isBlank() && attributes.add(id), "Duplicate or missing attribute id: " + id);
 					for (Object target : list(attribute.get("referenceTarget"))) {
 						require(objects.containsKey(target), "Missing attribute target: " + target);
 					}
@@ -79,10 +76,11 @@ public final class ModelIntegrity {
 			require(ids.add(definition.id()) && keys.add(definition.elementKey()), "Duplicate element identity: " + definition.id());
 			if (definition.kind() == Kind.OBJECT) objectKeys.add(definition.elementKey());
 			if (definition.kind() == Kind.OBJECT) {
+				Set<String> attributes = new HashSet<>();
 				for (Object value : list(definition.properties().get("attributes"))) {
 					Map<?, ?> attribute = (Map<?, ?>) value;
 					String id = (String) attribute.get("id");
-					require(id != null && !id.isBlank() && ids.add(id), "Duplicate or missing attribute id: " + id);
+					require(id != null && !id.isBlank() && attributes.add(id), "Duplicate or missing attribute id: " + id);
 				}
 			}
 		}

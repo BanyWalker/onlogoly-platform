@@ -10,7 +10,7 @@
 				@click="emit('toggle')"
 				@keydown="handleKeydown"
 			>
-				<span class="ctff-sidebar-toggle__icon" :class="{ 'is-collapsed': collapsed }" aria-hidden="true" />
+				<PanelIcon :collapsed="collapsed" class="ctff-sidebar-toggle__icon" />
 			</button>
 		</span>
 	</ElTooltip>
@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import PanelIcon from "../../components/PanelIcon.vue";
 
 const props = defineProps<{
 	collapsed: boolean;
