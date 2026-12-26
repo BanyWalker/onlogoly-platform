@@ -118,10 +118,19 @@ public class FactStorage {
 	}
 
 	public synchronized <T> T write(Long expectedRevision, Function<ObjectNode, T> action) {
+		return writeOnce(expectedRevision, null, action);
+	}
+
+	/** Look up a receipt under the same lock before checking the caller's (possibly stale) revision. */
+	public synchronized <T> T writeOnce(Long expectedRevision, Function<ObjectNode, T> replay, Function<ObjectNode, T> action) {
 		available();
+		ObjectNode candidate = state.deepCopy();
+		if (replay != null) {
+			T previous = replay.apply(candidate);
+			if (previous != null) return previous;
+		}
 		if (expectedRevision != null && expectedRevision != state.path("revision").asLong())
 			throw new FactException(409, "OF_REVISION_CONFLICT", "实例数据已更新，请刷新后重试");
-		ObjectNode candidate = state.deepCopy();
 		T result = action.apply(candidate);
 		candidate.put("revision", state.path("revision").asLong() + 1);
 		verify(candidate);
@@ -157,6 +166,8 @@ public class FactStorage {
 			Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
 		} finally { Files.deleteIfExists(temporary); }
 	}
+
+	public synchronized boolean isAvailable() { return disabledReason == null && state != null; }
 
 	private void available() {
 		if (disabledReason != null || state == null) throw new FactException(503, "OF_MODULE_DISABLED", "对象事实模块不可用：" + disabledReason);

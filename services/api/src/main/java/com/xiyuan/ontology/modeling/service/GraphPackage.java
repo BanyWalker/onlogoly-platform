@@ -164,8 +164,23 @@ final class GraphPackage {
 		for (JsonNode view : index(data, "views", false, true).values()) {
 			JsonNode emphasis = view.path("emphasis");
 			require(!view.has("emphasis") || emphasis.isObject(), "emphasis 必须为对象");
-			refs(emphasis, "objectIds", objects, false);
+			Set<String> marked = refs(emphasis, "objectIds", objects, false);
 			refs(emphasis, "relationIds", relations, false);
+			if (emphasis.has("branches")) {
+				JsonNode branches = emphasis.path("branches");
+				require(branches.isArray(), "主线关系 branches 必须为数组");
+				Set<String> seen = new HashSet<>();
+				for (JsonNode branch : branches) {
+					String source = ref(branch, "sourceId", objects), target = ref(branch, "targetId", objects);
+					JsonNode relation = relations.get(ref(branch, "relationId", relations));
+					String key = branchId(branch);
+					require(marked.contains(source) && marked.contains(target), "请先选择主线关系的两端节点：" + key);
+					require(source.equals(relation.path("sourceId").asString())
+							&& relation.path("targetIds").valueStream().anyMatch(t -> target.equals(t.asString())),
+							"主线关系与实际方向或目标不符：" + key);
+					require(seen.add(key), "主线关系重复：" + key);
+				}
+			}
 			for (JsonNode group : index(view, "groups", false, true).values()) refs(group, "objectIds", objects, true);
 			for (JsonNode path : index(view, "paths", false, true).values()) {
 				JsonNode steps = path.path("steps");
@@ -223,15 +238,20 @@ final class GraphPackage {
 		removals.addObject().put("kind", kind).put("ownerId", ownerId).put("id", key).put("name", name);
 	}
 
-	private static String memberId(JsonNode node) {
+	private static String branchId(JsonNode node) {
+		return text(node, "sourceId") + " → " + text(node, "relationId") + " → " + text(node, "targetId");
+	}
+
+	private static String memberId(String kind, JsonNode node) {
+		if ("branches".equals(kind)) return branchId(node);
 		return node.isString() ? node.asString() : node.path("id").asString();
 	}
 
 	private void compareMembers(String kind, String ownerId, JsonNode before, JsonNode after) {
 		Set<String> retained = new HashSet<>();
-		for (JsonNode entry : after) retained.add(memberId(entry));
+		for (JsonNode entry : after) retained.add(memberId(kind, entry));
 		for (JsonNode entry : before) {
-			String key = memberId(entry);
+			String key = memberId(kind, entry);
 			if (!retained.contains(key)) removed(kind, ownerId, key, entry.path("name").asString(key));
 		}
 	}
@@ -248,7 +268,7 @@ final class GraphPackage {
 			if (updated == null) continue;
 			for (String section : List.of("groups","paths"))
 				compareMembers(section, key, view.path(section), updated.path(section));
-			for (String section : List.of("objectIds","relationIds"))
+			for (String section : List.of("objectIds","relationIds","branches"))
 				compareMembers(section, key, view.path("emphasis").path(section), updated.path("emphasis").path(section));
 		}
 	}
@@ -424,6 +444,9 @@ final class GraphPackage {
 				if (oldId.equals(style.path("id").asString())) ((ObjectNode)style).put("id", newId);
 			for (JsonNode view : meta.path("views")) {
 				rename(view.path("emphasis").path("objectIds"), oldId, newId);
+				for (JsonNode branch : view.path("emphasis").path("branches"))
+					for (String endpoint : List.of("sourceId", "targetId"))
+						if (oldId.equals(branch.path(endpoint).asString())) ((ObjectNode)branch).put(endpoint, newId);
 				for (JsonNode group : view.path("groups")) rename(group.path("objectIds"), oldId, newId);
 				for (JsonNode path : view.path("paths")) for (JsonNode step : path.path("steps"))
 					if (oldId.equals(step.path("targetId").asString())) ((ObjectNode)step).put("targetId", newId);

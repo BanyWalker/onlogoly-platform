@@ -3,7 +3,7 @@
 		v-model="open"
 		class="classification-dialog"
 		align-center
-		:title="creating ? '新建分类维度' : '配置维度'"
+		:title="creating ? '新建分类维度' : '编辑维度'"
 		width="min(560px,94vw)"
 		:close-on-click-modal="false"
 		append-to-body
@@ -13,10 +13,22 @@
 			<ElFormItem label="维度名称" required
 				><ElInput v-model="draft.name" maxlength="80" placeholder="填写维度名称" autofocus
 			/></ElFormItem>
-			<ElFormItem v-if="creating && types.length" label="关联对象（选填）">
-				<ElSelect v-model="draft.objectTypeRef" clearable filterable placeholder="暂不关联，可稍后选择" aria-label="关联对象">
-					<ElOption v-for="t in types" :key="t.id" :label="t.name" :value="t.id" />
-				</ElSelect>
+			<ElFormItem label="适用范围（可留空，可多选）">
+				<TypePicker
+					v-model="targets"
+					:types="types"
+					:domains="domains"
+					:disabled="existing?.inheritedTypeRefs"
+					label="关联对象类型"
+				/>
+				<small>{{
+					!targets.length
+						? "留空时只维护分类目录，已有归属保留。"
+						: targets.length > 1
+							? "所选对象共用分类目录。每个分类项可单独选择一个对象类型，在图谱中展示。"
+							: "可将分类项关联到该类型或其子类型。子类型按平台设置逐级启用维度。"
+				}}</small>
+				<small v-if="paused" class="scope-warning">保存后将暂停 {{ paused }} 个分类项的类型关联，恢复兼容范围后重新生效。</small>
 			</ElFormItem>
 			<ElFormItem label="归属方式"
 				><ElRadioGroup v-model="draft.multi"
@@ -41,17 +53,34 @@
 	</ElDialog>
 </template>
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, computed } from "vue";
+import TypePicker from "./TypePicker.vue";
+import type { DomainDef } from "../object-model/types";
 import { ElMessage } from "element-plus";
-import { fromLines, newId, type Change, type Dimension } from "./model";
-const props = defineProps<{ types: { id: string; name: string }[]; saving: boolean; commit: (op: Change) => Promise<boolean> }>();
+import { directTypes, linkedCandidates, type TypeNode, fromLines, newId, type Change, type Dimension } from "./model";
+const props = defineProps<{
+	types: TypeNode[];
+	domains: DomainDef[];
+	saving: boolean;
+	commit: (op: Change) => Promise<boolean>;
+}>();
 const emit = defineEmits<{ select: [id: string] }>();
 const open = ref(false),
 	creating = ref(false),
 	lines = ref("");
 const draft = ref<Omit<Dimension, "links">>({} as Omit<Dimension, "links">);
+const targets = ref<string[]>([]);
+const existing = ref<Dimension>();
+const paused = computed(() => {
+	const dim = existing.value;
+	if (!dim) return 0;
+	const valid = new Set(linkedCandidates({ ...dim, linked: true, objectTypeRefs: targets.value }, props.types).map(t => t.id));
+	return dim.terms.filter(t => t.linkedTypeRef && !valid.has(t.linkedTypeRef)).length;
+});
 function show(type: string, dim?: Dimension) {
+	existing.value = dim;
 	creating.value = !dim;
+	targets.value = dim ? [...directTypes(dim)] : type ? [type] : [];
 	lines.value = "";
 	draft.value = dim
 		? {
@@ -81,15 +110,25 @@ function show(type: string, dim?: Dimension) {
 async function submit() {
 	const dimension = { ...draft.value, name: draft.value.name.trim() };
 	if (!dimension.name) return;
-	dimension.objectTypeRef ||= "";
-	if (creating.value) dimension.linked = !!dimension.objectTypeRef;
+	if (creating.value) {
+		dimension.objectTypeRefs = [...targets.value];
+		// Legacy servers reject a linked dimension without a scalar instead of silently keeping just the first type.
+		dimension.objectTypeRef = targets.value.length === 1 ? targets.value[0]! : "";
+		dimension.linked = !!targets.value.length;
+	}
 	try {
 		if (creating.value) dimension.terms = fromLines(lines.value);
 	} catch (e) {
 		ElMessage.error((e as Error).message);
 		return;
 	}
-	if (await props.commit({ op: creating.value ? "create" : "configure", id: dimension.id, dimension })) {
+	const previous = existing.value ? directTypes(existing.value) : [];
+	const changed =
+		existing.value && (targets.value.length !== previous.length || targets.value.some(id => !previous.includes(id)));
+	const change: Change = changed
+		? { op: "configure-and-bind", id: dimension.id, dimension, objectTypeRefs: targets.value }
+		: { op: creating.value ? "create" : "configure", id: dimension.id, dimension };
+	if (await props.commit(change)) {
 		open.value = false;
 		emit("select", dimension.id);
 	}
@@ -97,6 +136,15 @@ async function submit() {
 defineExpose({ show });
 </script>
 <style scoped>
+.scope-warning {
+	color: var(--el-color-warning-dark-2);
+}
+
+small {
+	margin-top: 5px;
+	line-height: 1.6;
+}
+
 :deep(.el-form-item__label) {
 	font-weight: 600;
 }

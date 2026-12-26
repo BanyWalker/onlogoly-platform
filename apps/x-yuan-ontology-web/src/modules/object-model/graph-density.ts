@@ -1,5 +1,5 @@
-import { bundleBranches, mainlineBranches, type Branch, type BranchBundle, type Point } from "./topology";
-import type { GraphView } from "./types";
+import { branchKey, branchRef, bundleBranches, type Branch, type BranchBundle, type Point } from "./topology";
+import type { GraphBranchRef, GraphView } from "./types";
 
 export type Density = "dynamic" | "story" | "full";
 export type Inspection = { kind: "cross" | "object" | "loops"; id: string };
@@ -17,46 +17,57 @@ export function byDefinition(edges: Branch[]) {
 
 export function hasMainline(view: GraphView) {
 	const ids = view.emphasis?.objectIds;
-	// Explicitly clearing a manual selection retires the previously saved route.
-	return ids !== undefined ? ids.length > 0 : !!(view.emphasis?.relationIds?.length || view.paths?.some(p => p.steps.length));
+	if (ids !== undefined || view.emphasis?.branches !== undefined) return !!ids?.length;
+	return !!(view.emphasis?.relationIds?.length || view.paths?.some(p => p.steps.length));
 }
 
-export function readingSpine(edges: Branch[], marked: ReadonlySet<string>, steps?: { relationId: string; targetId: string }[]) {
-	const path: Branch[] = [];
-	for (const step of steps ?? []) {
-		const edge = edges.find(e => e.id === step.relationId && e.target === step.targetId);
-		if (!edge) return mainlineBranches(edges, marked);
-		path.push(edge);
+export function mainlineNodes(objectIds: string[], branches: GraphBranchRef[]) {
+	const marked = new Set(objectIds);
+	return { objectIds, branches: branches.filter(b => marked.has(b.sourceId) && marked.has(b.targetId)) };
+}
+
+// Only older views need to resolve paths or relation IDs. An explicit empty
+// branch list must stay empty even if the view still has saved paths.
+export function mainlineSelection(edges: Branch[], view?: GraphView) {
+	const { objectIds, branches, relationIds } = view?.emphasis ?? {};
+	if (branches !== undefined || objectIds?.length === 0) return mainlineNodes(objectIds ?? [], branches ?? []);
+	const steps = view?.paths?.flatMap(p => p.steps) ?? [];
+	const path = steps.map(s => edges.find(e => e.id === s.relationId && e.target === s.targetId));
+	if (path.length && path.every((e): e is Branch => !!e)) {
+		const nodes = new Set(path.flatMap(e => [e.source, e.target]));
+		if (!objectIds || (objectIds.length === nodes.size && objectIds.every(id => nodes.has(id))))
+			return mainlineNodes(objectIds ?? [...nodes], [...new Set(path)].map(branchRef));
 	}
-	const pathNodes = new Set(path.flatMap(e => [e.source, e.target]));
-	if (path.length && (!marked.size || (marked.size === pathNodes.size && [...marked].every(id => pathNodes.has(id)))))
-		return path;
-	return mainlineBranches(edges, marked);
+	const ids = new Set(relationIds);
+	const selected = ids.size ? edges.filter(e => ids.has(e.id)) : [];
+	return mainlineNodes(objectIds ?? [...new Set(selected.flatMap(e => [e.source, e.target]))], selected.map(branchRef));
+}
+
+export function toggleBranch(selection: ReturnType<typeof mainlineSelection>, edge: Branch) {
+	const key = branchKey(edge);
+	const remaining = selection.branches.filter(b => branchKey(b) !== key);
+	if (remaining.length !== selection.branches.length) return { ...selection, branches: remaining };
+	return {
+		objectIds: [...new Set([...selection.objectIds, edge.source, edge.target])],
+		branches: [...selection.branches, branchRef(edge)]
+	};
 }
 
 // Resolve each view independently before filtering. Unioning the node sets first
 // would promote unrelated edges between two different mainlines.
 export function collectMainlines(edges: Branch[], views: GraphView[]) {
 	const byObject = new Map<string, string[]>();
-	const members = new Map<string, Set<string>>();
+	const members = new Set<string>();
 	for (const view of views) {
 		if (!hasMainline(view)) continue;
-		const marks = new Set(view.emphasis?.objectIds);
-		const steps = view.paths?.flatMap(path => path.steps);
-		const relations = new Set(view.emphasis?.relationIds);
-		const selected = !marks.size && !steps?.length ? edges.filter(e => relations.has(e.id)) : readingSpine(edges, marks, steps);
-		for (const e of selected) {
-			marks.add(e.source);
-			marks.add(e.target);
-			if (!members.has(e.id)) members.set(e.id, new Set());
-			members.get(e.id)!.add(e.target);
-		}
-		for (const id of marks) {
+		const selection = mainlineSelection(edges, view);
+		for (const branch of selection.branches) members.add(branchKey(branch));
+		for (const id of selection.objectIds) {
 			if (!byObject.has(id)) byObject.set(id, []);
 			byObject.get(id)!.push(view.name);
 		}
 	}
-	return { byObject, has: (edge: Branch) => !!members.get(edge.id)?.has(edge.target) };
+	return { byObject, has: (edge: Branch) => members.has(branchKey(edge)) };
 }
 
 // Test the routed geometry in layout units. Zoom and pan never change the selected lines.

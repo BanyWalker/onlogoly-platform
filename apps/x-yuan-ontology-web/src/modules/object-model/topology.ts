@@ -1,4 +1,4 @@
-import type { GraphObject, GraphRelation } from "./types";
+import type { GraphBranchRef, GraphObject, GraphRelation } from "./types";
 
 export interface Branch {
 	id: string;
@@ -54,12 +54,17 @@ export function branches(objects: GraphObject[], relations: GraphRelation[], hie
 	});
 }
 
-// Project only the hovered type, never its siblings. As in TypeSchema.effective,
+export interface InheritedBranch extends Branch {
+	// Several declared targets can resolve to the same child. Retain them all
+	// so the inspector can point back to the actual definition.
+	declarations: Branch[];
+}
+
+// Project only the current type, never its siblings. As in TypeSchema.effective,
 // a definition explicitly mentioning the child is already a direct relation.
 export function inheritedBranches(edges: Branch[], child: string, ancestors: ReadonlySet<string>) {
 	const direct = new Set(edges.filter(e => e.source === child || e.target === child).map(e => e.id));
-	const seen = new Set<string>();
-	const result: Branch[] = [];
+	const projected = new Map<string, InheritedBranch>();
 	for (const edge of edges) {
 		if (direct.has(edge.id)) continue;
 		const fromParent = ancestors.has(edge.source),
@@ -68,11 +73,20 @@ export function inheritedBranches(edges: Branch[], child: string, ancestors: Rea
 		const source = fromParent ? child : edge.source,
 			target = toParent ? child : edge.target;
 		const key = JSON.stringify([edge.id, source, target]);
-		if (seen.has(key)) continue;
-		seen.add(key);
-		result.push({ ...edge, source, target });
+		const existing = projected.get(key);
+		if (existing) existing.declarations.push(edge);
+		else projected.set(key, { ...edge, source, target, declarations: [edge] });
 	}
-	return result;
+	return [...projected.values()];
+}
+
+export function declaringTypes(branch: InheritedBranch) {
+	const types = new Set<string>();
+	for (const { source, target } of branch.declarations) {
+		if (source !== branch.source) types.add(source);
+		if (target !== branch.target) types.add(target);
+	}
+	return [...types];
 }
 
 export function shortestPath(edges: Branch[], start: string, end: string, directed: boolean) {
@@ -149,9 +163,13 @@ export function relationDegrees(edges: Branch[]) {
 	return new Map(Array.from(incident, ([id, set]) => [id, set.size]));
 }
 
-// A mainline is induced by its marked object types. Never infer a missing link or change its direction.
-export function mainlineBranches(edges: Branch[], marked: ReadonlySet<string>) {
-	return edges.filter(e => marked.has(e.source) && marked.has(e.target));
+export function branchRef(edge: Branch): GraphBranchRef {
+	return { sourceId: edge.source, relationId: edge.id, targetId: edge.target };
+}
+
+export function branchKey(edge: Branch | GraphBranchRef) {
+	const { sourceId, relationId, targetId } = "relationId" in edge ? edge : branchRef(edge);
+	return JSON.stringify([sourceId, relationId, targetId]);
 }
 
 // Only the short, single-row mainline can be reordered. Prefer a directed
@@ -181,7 +199,8 @@ export function layout(
 	ratio: number,
 	mode: string,
 	story: Branch[] = [],
-	marked?: ReadonlySet<string>
+	marked?: ReadonlySet<string>,
+	classificationHeights: ReadonlyMap<string, number> = new Map()
 ) {
 	const positions = new Map<string, Point>();
 	const groups = new Map<string, GraphObject[]>();
@@ -259,13 +278,32 @@ export function layout(
 		spine.length <= maxAlignedNodes &&
 		(!!marked || story.every((e, i) => e.source === spine[i]));
 	const pinned = aligned ? new Set(spine) : new Set<string>();
+	// Reserve a lane under each affected row. Shared mainline nodes stay aligned.
+	const footer = Math.max(0, ...spine.map(id => classificationHeights.get(id) ?? 0));
 	const specs = Array.from(groups, ([id, items]) => {
 		const main = items.filter(o => pinned.has(o.id)).sort((a, b) => spine.indexOf(a.id) - spine.indexOf(b.id));
 		const rest = items.filter(o => !pinned.has(o.id));
 		const cols = Math.max(1, Math.ceil(Math.sqrt(rest.length * (groups.size === 1 ? ratio * 0.55 : 0.65))));
 		const rows = Math.ceil(rest.length / cols);
 		const w = Math.max(cols * pitchX + 12, main.length * mainPitch);
-		return { id, items, cols, rows, main, rest, width: w, height: (rows + (main.length ? 1 : 0)) * pitchY + 46 };
+		const pads: number[] = Array(rows).fill(0);
+		rest.forEach((item, k) => {
+			const row = Math.floor(k / cols);
+			pads[row] = Math.max(pads[row], classificationHeights.get(item.id) ?? 0);
+		});
+		const extra = pads.reduce((a, b) => a + b, 0) + (main.length ? footer : 0);
+		return {
+			id,
+			items,
+			cols,
+			rows,
+			main,
+			rest,
+			pads,
+			extra,
+			width: w,
+			height: (rows + (main.length ? 1 : 0)) * pitchY + 46 + extra
+		};
 	});
 	const first = specs.filter(s => s.main.length).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 	const others = specs.filter(s => !s.main.length);
@@ -296,7 +334,8 @@ export function layout(
 			regions.splice(0, regions.length, ...candidate);
 		}
 	}
-	if (aligned && width > Math.max(1180, height * ratio * 2) && groups.size > 1) return layout(objects, edges, ratio, mode);
+	if (aligned && width > Math.max(1180, height * ratio * 2) && groups.size > 1)
+		return layout(objects, edges, ratio, mode, [], undefined, classificationHeights);
 	// Leave room for vertical routing between shelves on wider story layouts.
 	if (aligned && others.length && width > height * ratio) {
 		const stretch = Math.min(1.36, width / (height * ratio));
@@ -310,19 +349,19 @@ export function layout(
 	for (const region of regions) rowWidths.set(region.y, region.x + region.width);
 	for (const region of regions) {
 		region.x += (width - (rowWidths.get(region.y) ?? width)) / 2;
-		const { cols, rows, main, rest } = plans.get(region.id)!;
+		const { cols, rows, main, rest, pads, extra } = plans.get(region.id)!;
 		const mid = region.x + region.width / 2;
-		const band = (region.height - 44 - (main.length ? pitchY : 0)) / Math.max(1, rows);
+		const band = (region.height - extra - 44 - (main.length ? pitchY : 0)) / Math.max(1, rows);
 		rest.forEach((item, k) => {
 			const row = Math.floor(k / cols),
 				count = Math.min(cols, rest.length - row * cols);
 			positions.set(item.id, {
 				x: mid + ((k % cols) - (count - 1) / 2) * pitchX,
-				y: Math.round(region.y + 42 + (row + 0.5) * band)
+				y: Math.round(region.y + 42 + (row + 0.5) * band + pads.slice(0, row).reduce((a, b) => a + b, 0))
 			});
 		});
 		main.forEach((item, k) =>
-			positions.set(item.id, { x: mid + (k - (main.length - 1) / 2) * mainPitch, y: region.y + region.height - 40 })
+			positions.set(item.id, { x: mid + (k - (main.length - 1) / 2) * mainPitch, y: region.y + region.height - 40 - footer })
 		);
 	}
 	return { positions, regions, width, height };

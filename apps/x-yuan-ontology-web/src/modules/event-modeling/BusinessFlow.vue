@@ -85,8 +85,8 @@ const steps = [
 		</section>
 		<div class="ev-notice">条件满足后，仍需收到明确触发。登记事件与申请应用是两个步骤；异常恢复与协作确认分别维护。</div>
 		<div class="ev-next-actions">
-			<ElButton class="ev-button" type="primary" @click="router.push('/fact-events')">进入联调沙盘</ElButton
-			><span>试跑告警确认、恢复与关闭，查看每一步的结果。</span>
+			<ElButton class="ev-button" type="primary" @click="router.push('/fact-events')">进入状态与事件</ElButton
+			><span>使用已发布的定义发起正式活动，或切换到联调沙盘演练。</span>
 		</div>
 	</div>
 </template>

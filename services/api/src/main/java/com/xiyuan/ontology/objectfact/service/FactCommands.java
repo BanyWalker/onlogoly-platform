@@ -44,6 +44,7 @@ public class FactCommands {
 			ObjectNode candidate = state.deepCopy();
 			List<Violation> errors = new ArrayList<>(structure);
 			List<Violation> warnings = new ArrayList<>();
+			int linkCount = 0;
 			Map<String, String> keys = new HashMap<>();
 			List<JsonNode> added = new ArrayList<>(), relations = new ArrayList<>();
 			Set<String> affected = new HashSet<>();
@@ -93,7 +94,7 @@ public class FactCommands {
 						state.withArray("instances").add(value);
 					}
 					relations.forEach(value -> state.withArray("relationInstances").add(value));
-					FactClassifications.restore(state, body.path(FactClassifications.KEY), catalog, keys, false);
+					linkCount = FactClassifications.restore(state, body.path(FactClassifications.KEY), catalog, keys, false);
 					FactReview.refresh(state, catalog, affected);
 					state.withObject("meta").withObject("idSequence").put("instance", sequence(candidate, "instance"));
 					state.withObject("meta").withObject("idSequence").put("relation", sequence(candidate, "relation"));
@@ -112,6 +113,7 @@ public class FactCommands {
 			record.put("instanceCount", body.path("instances").size()); record.put("relationCount", body.path("relations").size());
 			record.put("result", errors.isEmpty() ? "ACCEPTED" : "REJECTED"); record.put("errorCount", errors.size());
 			record.set("errorDigest", violations(errors.stream().limit(100).toList()));
+			classificationReport(body, record, warnings, linkCount);
 			record.put("warningCount", warnings.size());
 			ObjectNode result = record.deepCopy(); result.set("errors", violations(errors));
 			result.set("warnings", violations(warnings.stream().map(error -> new Violation(
@@ -143,6 +145,7 @@ public class FactCommands {
 				throw new FactException(400, "OF_FILE_INVALID", "relations[] 须引用文件内存在的 sourceKey 和 targetKey");
 		}
 		return write(revision, state -> {
+			FactActivities.detach(state, null);
 			state.putArray("instances");
 			state.putArray("relationInstances");
 			state.remove("lastCheck");
@@ -161,6 +164,7 @@ public class FactCommands {
 				if (key.isBlank()) key = id;
 				ObjectNode instance = input.isObject() ? (ObjectNode) input.deepCopy() : JsonNodeFactory.instance.objectNode();
 				instance.put("instanceId", id);
+				instance.remove("classifications");
 				instance.put("objectTypeRef", input.path("objectTypeRef").asString("UNKNOWN"));
 				if (!input.has("displayName")) instance.put("displayName", "");
 				if (!input.path("propertyValues").isObject()) instance.set("propertyValues", JsonNodeFactory.instance.objectNode());
@@ -205,7 +209,7 @@ public class FactCommands {
 				if (input.has("binding")) relation.set("binding", input.path("binding").deepCopy());
 				state.withArray("relationInstances").add(relation);
 			}
-			FactClassifications.restore(state, body.path(FactClassifications.KEY), catalog, keys, true);
+			int linkCount = FactClassifications.restore(state, body.path(FactClassifications.KEY), catalog, keys, true);
 			ObjectNode record = record(state, "IMPORT_REPLACE", actor);
 			record.put("batchId", batchId);
 			record.put("sourceRef", sourceRef);
@@ -213,7 +217,11 @@ public class FactCommands {
 			record.put("instanceCount", imported.size());
 			record.put("relationCount", body.path("relations").size());
 			record.put("result", "REPLACED");
+			List<Violation> warnings = new ArrayList<>();
+			classificationReport(body, record, warnings, linkCount);
+			record.put("warningCount", warnings.size());
 			ObjectNode result = record.deepCopy();
+			result.set("warnings", violations(warnings));
 			result.put("revision", state.path("revision").asLong() + 1);
 			result.put("instanceCount", imported.size());
 			result.put("relationCount", body.path("relations").size());
@@ -221,6 +229,13 @@ public class FactCommands {
 			result.putArray("errors");
 			return result;
 		});
+	}
+
+	private static void classificationReport(JsonNode body, ObjectNode record, List<Violation> warnings, int count) {
+		long ignored = body.path("instances").valueStream().filter(row -> row.has("classifications")).count();
+		record.put("classificationLinkCount", count).put("ignoredClassificationCount", ignored);
+		if (ignored > 0) warnings.add(new Violation("", "instances[].classifications", "CLASSIFICATIONS_IGNORED",
+				ignored + " 个实例的 classifications 字段未采纳。请在 classificationDimensions[].links 中按 instanceKey 填写分类项标识数组。"));
 	}
 
 	private List<Violation> structure(JsonNode body) {
@@ -247,9 +262,15 @@ public class FactCommands {
 		requireRevision(revision);
 		return write(revision, state -> {
 			ObjectNode event = record(state, "CLASSIFICATION", actor);
-			FactClassifications.change(state, body, FactCatalog.load(models), event);
+			FactCatalog catalog = FactCatalog.load(models);
+			FactClassifications.change(state, body, catalog, event);
 			ObjectNode result = JsonNodeFactory.instance.objectNode();
 			result.set("classificationDimensions", state.path(FactClassifications.KEY).deepCopy());
+			var instances = new java.util.HashMap<String, JsonNode>();
+			for (JsonNode item : state.path("instances")) instances.put(item.path("instanceId").asString(), item);
+			result.set("classificationNodeStats", FactClassifications.nodeStats(state.path(FactClassifications.KEY), catalog,
+					id -> instances.containsKey(id) ? instances.get(id).path("objectTypeRef").asString() : null,
+					instances::get, () -> state.path("relationInstances")));
 			return done(state, result);
 		});
 	}
@@ -340,6 +361,7 @@ public class FactCommands {
 				removeInstance(state, id);
 				affected.remove(id);
 			} else {
+				FactActivities.protectState(state, current);
 				errors.addAll(validator.properties(current, catalog));
 				errors.addAll(validator.unique(list(state.path("instances")), catalog, Set.of(id)));
 			}
@@ -384,6 +406,7 @@ public class FactCommands {
 		requireRevision(revision);
 		return write(revision, state -> {
 			ObjectNode record = record(state, "PURGE", actor);
+			FactActivities.detach(state, null);
 			record.put("confirmedAt", Instant.now().toString());
 			record.putObject("purgedCounts").put("instances", state.path("instances").size()).put("relations", state.path("relationInstances").size());
 			state.putArray("instances"); state.putArray("relationInstances");
@@ -451,7 +474,7 @@ public class FactCommands {
 	private ObjectNode write(Long revision, java.util.function.Function<ObjectNode, ObjectNode> action) {
 		return models.withReferenceRead(() -> storage.write(revision, action));
 	}
-	private ObjectNode record(ObjectNode state, String kind, String actor) {
+	static ObjectNode record(ObjectNode state, String kind, String actor) {
 		ObjectNode record = JsonNodeFactory.instance.objectNode();
 		record.put("recordKind", kind); record.put("operationId", next(state, "operation", "OP-")); record.put("operatedBy", actor); record.put("operatedAt", Instant.now().toString());
 		state.withArray("records").add(record); return record;
@@ -481,6 +504,7 @@ public class FactCommands {
 		throw new FactException(404, "OF_INSTANCE_NOT_FOUND", "对象实例不存在：" + id);
 	}
 	private static void protect(ObjectNode state, String id) {
+		FactActivities.detach(state, id);
 		List<JsonNode> refs = list(state.path("relationInstances")).stream().filter(edge -> id.equals(edge.path("sourceInstanceId").asString()) || id.equals(edge.path("targetInstanceId").asString())).toList();
 		if (!refs.isEmpty()) throw new FactException(409, "OF_DELETE_PROTECTED", "实例仍有关联关系，请先明确解除引用", refs);
 		for (JsonNode record : state.path("relationInstances")) for (JsonNode targets : record.path("referenceLinks")) for (JsonNode target : targets)

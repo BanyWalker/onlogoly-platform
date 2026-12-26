@@ -55,6 +55,9 @@ const publishedEvents = computed(() =>
 	resources.value.filter(item => item.kind === "EVENT_TYPE" && item.publications.length > 0)
 );
 const latestReport = computed(() => current.value?.reports.at(-1));
+const quantityFields = computed(() => publishedEvents.value
+	.find(item => item.resourceKey === transition.value?.eventResourceKey)?.publications
+	.find(p => p.revision === transition.value?.eventRevision)?.payload.fields?.filter(f => f.type === "Number") ?? []);
 const canEdit = computed(() => caps.value?.canModel && !busy.value);
 const stateOptions = computed(() => attributes.value.find(item => item.id === payload.value.attributeId)?.allowedValues ?? []);
 function protectUnload(event: BeforeUnloadEvent) {
@@ -641,7 +644,7 @@ onMounted(() =>
 												:value="state.code"
 												:label="String(state.label)" /></ElSelect></label
 									><label
-										>触发类型<ElSelect v-model="transition.triggerKind" class="ev-input" :disabled="!canEdit"
+										>触发类型<ElSelect v-model="transition.triggerKind" class="ev-input" :disabled="!canEdit" @change="transition.guard = 'NONE'"
 											><ElOption value="REQUEST" :label="'操作请求'" /><ElOption
 												value="EVENT"
 												:label="'来源事件'" /></ElSelect></label
@@ -675,11 +678,21 @@ onMounted(() =>
 													:label="' r' + String(publication.revision)" /></ElSelect></label></template
 									><label class="wide"
 										>额外业务守卫<ElSelect v-model="transition.guard" class="ev-input" :disabled="!canEdit"
-											><ElOption value="NONE" :label="'NONE · 无额外业务规则'" /><ElOption
+											><ElOption value="NONE" label="无额外条件，不累计" />
+											<ElOption v-if="transition.triggerKind === 'EVENT'" value="BELOW_TARGET" label="累计后低于活动目标" />
+											<ElOption v-if="transition.triggerKind === 'EVENT'" value="TARGET_REACHED" label="累计后达到活动目标" />
+											<ElOption
 												value="RULE"
 												:label="'规则引用（本增量仅保存草稿）'" /></ElSelect
 									></label>
-									<div class="wide ev-notice">NONE 仅省略额外业务规则。正式运行仍需权限、合法路径、可信依据和提交检查。</div>
+									<template v-if="['BELOW_TARGET','TARGET_REACHED'].includes(transition.guard)">
+										<label class="wide">本次增量字段
+											<ElSelect v-model="transition.quantityField" :disabled="!canEdit" placeholder="选择事件中的数值字段">
+												<ElOption v-for="f in quantityFields" :key="f.name" :value="f.name" :label="f.name" />
+											</ElSelect>
+										</label>
+										<div class="wide ev-notice">同一触发可分别配置低于目标和达到目标的路径。允许连续分次上报时，请为中间状态配置回到自身的路径。超量会被拒绝。</div>
+									</template>
 									<ElButton
 										class="ev-button"
 										type="danger"

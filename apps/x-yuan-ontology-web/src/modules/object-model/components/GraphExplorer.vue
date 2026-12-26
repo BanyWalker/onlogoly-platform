@@ -1,5 +1,5 @@
 <template>
-	<svg class="rays" :width="plan.width" :height="plan.height">
+	<svg class="rays" :class="{ inheritance: mode === 'hierarchy' }" :width="plan.width" :height="plan.height">
 		<defs>
 			<marker
 				v-for="s in ['ordinary', 'strong']"
@@ -16,13 +16,33 @@
 				<path d="M0 0 10 5 0 10 2 5Z" :fill="s === 'strong' ? '#2463ee' : '#8aa3c5'" />
 			</marker>
 		</defs>
+		<rect
+			v-for="frame in plan.frames"
+			:key="'group-' + frame.parent"
+			class="family"
+			:data-family="frame.parent"
+			:x="frame.x"
+			:y="frame.y"
+			:width="frame.width"
+			:height="frame.height"
+			rx="15"
+			:style="{ '--tone': info(frame.parent).color }"
+		/>
 		<g
-			v-for="(line, i) in plan.links"
-			:key="i"
+			v-for="(line, i) in links"
+			:key="mode === 'hierarchy' ? line.id : i"
+			:data-child="mode === 'hierarchy' ? line.id : undefined"
+			:data-parent="mode === 'hierarchy' ? line.edges[0].target : undefined"
 			:class="{ strong: line.strong, selected: line.edges.some(edge => selectedEdges?.has(edge)) }"
 			@click="emit('edges', line.edges)"
 		>
-			<title>{{ line.edges.map(e => e.name).join("、") }}</title>
+			<title>
+				{{
+					mode === "hierarchy"
+						? info(line.edges[0].target).name + " → " + info(line.id).name
+						: line.edges.map(e => e.name).join("、")
+				}}
+			</title>
 			<path class="hit" :d="line.d" />
 			<path
 				class="link"
@@ -45,15 +65,22 @@
 	</svg>
 	<div
 		v-for="(item, i) in plan.cards"
-		:key="i"
+		:key="mode === 'hierarchy' ? item.id : i"
 		:style="{ left: item.x + 'px', top: item.y + 'px', '--tone': info(item.id).color }"
-		:class="{ hero: item.hero, weak: item.weak, selected: item.id === inspected }"
+		:class="{
+			hero: item.hero,
+			'branch-root': item.branchRoot,
+			weak: item.weak,
+			selected: item.id === inspected,
+			tree: mode === 'hierarchy'
+		}"
 		class="explore-node"
 	>
 		<button
 			class="paper"
+			:style="item.width ? { width: item.width + 'px', height: item.height + 'px' } : undefined"
 			:data-id="item.id"
-			:title="info(item.id).name"
+			:title="mode === 'hierarchy' ? info(item.id).name + ' · ' + info(item.id).subtitle : info(item.id).name"
 			@click="emit('inspect', item.id)"
 			@dblclick="emit('focus', item.id)"
 		>
@@ -62,16 +89,8 @@
 			></span>
 			<span class="node-text"
 				><strong>{{ info(item.id).name }}</strong
-				><small>{{ info(item.id).subtitle }}</small></span
+				><small v-if="mode !== 'hierarchy' || item.hero">{{ info(item.id).subtitle }}</small></span
 			>
-		</button>
-		<button
-			v-if="mode === 'hierarchy' && !item.hero && info(item.id).children"
-			class="more"
-			title="查看直接子类型"
-			@click="emit('children', item.id)"
-		>
-			+{{ info(item.id).children }}
 		</button>
 		<button v-if="mode === 'focus' && item.hero && loops.length" class="loops" @click="emit('edges', loops)">
 			↻ 自关联 {{ loops.length }} 条
@@ -79,18 +98,24 @@
 	</div>
 </template>
 <script setup lang="ts">
-import type { Component } from "vue";
+import { computed, type Component } from "vue";
 import type { exploreLayout } from "../exploration";
 import type { Branch } from "../topology";
-defineProps<{
+const props = defineProps<{
 	mode: string;
 	plan: ReturnType<typeof exploreLayout>;
 	inspected: string;
 	selectedEdges?: ReadonlySet<Branch>;
 	loops: Branch[];
-	info: (id: string) => { name: string; subtitle: string; color?: string; icon?: Component; children?: number };
+	info: (id: string) => { name: string; subtitle: string; color?: string; icon?: Component };
 }>();
-const emit = defineEmits<{ inspect: [id: string]; focus: [id: string]; children: [id: string]; edges: [edges: Branch[]] }>();
+// Paint selected branches last so neighboring rails never cover their shared stem.
+const links = computed(() => {
+	const { plan, selectedEdges, mode } = props;
+	if (mode !== "hierarchy" || !selectedEdges?.size) return plan.links;
+	return [...plan.links].sort((a, b) => Number(selectedEdges.has(a.edges[0])) - Number(selectedEdges.has(b.edges[0])));
+});
+const emit = defineEmits<{ inspect: [id: string]; focus: [id: string]; edges: [edges: Branch[]] }>();
 const shorten = (s: string) => (s.length > 9 ? s.slice(0, 8) + "…" : s);
 const tagWidth = (s: string) => Math.max(50, shorten(s).length * 13 + 16);
 </script>
@@ -99,6 +124,15 @@ const tagWidth = (s: string) => Math.max(50, shorten(s).length * 13 + 16);
 	position: absolute;
 	inset: 0;
 	overflow: visible;
+}
+
+.family {
+	fill: color-mix(in srgb, var(--tone) 4%, #f9fbff);
+	stroke: color-mix(in srgb, var(--tone) 24%, white);
+}
+
+.rays.inheritance .link {
+	stroke-width: 1.65;
 }
 
 .rays g {
@@ -113,7 +147,8 @@ const tagWidth = (s: string) => Math.max(50, shorten(s).length * 13 + 16);
 	--mark: url("#tip-strong");
 }
 
-.rays:has(> g.selected) > g:not(.selected, :hover) {
+.rays:has(> g.selected) > g:not(.selected, :hover),
+.rays.inheritance:has(> g.selected) > g:not(.selected) {
 	opacity: 0.3;
 }
 
@@ -130,7 +165,7 @@ const tagWidth = (s: string) => Math.max(50, shorten(s).length * 13 + 16);
 }
 
 .rays :is(.strong, .selected) .link,
-.rays g:hover > .link {
+.rays:not(.inheritance:has(> g.selected)) g:hover > .link {
 	stroke: #2463ee;
 	stroke-width: 2.6;
 }
@@ -214,7 +249,8 @@ small {
 	color: #7387a1;
 }
 
-.hero .paper {
+.hero .paper,
+.branch-root .paper {
 	width: 196px;
 	height: 84px;
 	color: white;
@@ -226,7 +262,8 @@ small {
 		0 8px 18px #2064e72e;
 }
 
-.hero .tile {
+.hero .tile,
+.branch-root .tile {
 	width: 44px;
 	height: 44px;
 	font-size: 25px;
@@ -256,29 +293,48 @@ small {
 	border-color: #2463ef;
 }
 
-.more,
+.tree:not(.hero) .paper {
+	gap: 8px;
+	padding: 0 9px;
+	border-radius: 9px;
+}
+
+.tree:not(.hero) .tile {
+	width: 26px;
+	height: 26px;
+	font-size: 17px;
+	border-radius: 7px;
+}
+
+.tree.selected .paper {
+	box-shadow: 0 0 0 4px #2463ef36;
+}
+
+.tree strong {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+	white-space: normal;
+	-webkit-box-orient: vertical;
+}
+
+.tree:not(.hero) strong {
+	font-size: 15px;
+}
+
 .loops {
 	position: absolute;
+	bottom: -17px;
+	left: 50%;
+	padding: 3px 10px;
 	font-size: 12px;
 	color: #2463ee;
+	white-space: nowrap;
 	cursor: pointer;
 	background: #edf5ff;
 	border: 1px solid #a4c8fc;
 	border-radius: 14px;
-}
-
-.more {
-	top: 20px;
-	right: -15px;
-	min-width: 28px;
-	height: 28px;
-}
-
-.loops {
-	bottom: -17px;
-	left: 50%;
-	padding: 3px 10px;
-	white-space: nowrap;
 	transform: translateX(-50%);
 }
 </style>

@@ -292,8 +292,17 @@
           "task",
           "unit"
         ],
-        "relationIds": [
-          "assigned"
+        "branches": [
+          {
+            "sourceId": "ticket",
+            "relationId": "assigned",
+            "targetId": "task"
+          },
+          {
+            "sourceId": "task",
+            "relationId": "works-on",
+            "targetId": "unit"
+          }
         ]
       },
       "groups": [
@@ -331,8 +340,12 @@
           "result",
           "spare"
         ],
-        "relationIds": [
-          "consumption"
+        "branches": [
+          {
+            "sourceId": "result",
+            "relationId": "consumption",
+            "targetId": "spare"
+          }
         ]
       },
       "paths": [

@@ -76,11 +76,11 @@
 						@update:model-value="chooseTerms(dir.dim.id, $event)">
 						<ElOption
 							v-for="t in dir.rows" :key="t.id" :value="t.id"
-							:disabled="dir.dim.leaf && t.branch" :label="t.path + (t.code ? ' · ' + t.code : '')" />
+							:label="t.path + (t.code ? ' · ' + t.code : '')" />
 					</ElSelect>
 				</ElFormItem>
 			</ElForm>
-			<ClassificationTags v-else-if="detail" :id="detail.instanceId" :dimensions="catalog.classificationDimensions" />
+			<ClassificationTags v-else-if="detail" :id="detail.instanceId" :type-id="detail.objectTypeRef" :dimensions="catalog.classificationDimensions" />
 			<ElTabs v-model="activeTab">
 				<ElTabPane label="概要" name="overview">
 					<template v-if="creating">
@@ -264,7 +264,7 @@ import { computed, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { isInstanceReference, relationTargetIds } from "@/modules/object-model/types";
 import { isSubtype } from "@/modules/object-model/type-hierarchy";
-import { applies, dimensionLabel, tree } from "../../classification/model";
+import { applies, choices, dimensionLabel, tree } from "../../classification/model";
 import ClassificationTags from "../../classification/ClassificationTags.vue";
 import { factApi } from "../api";
 import FactRelationPicker from "./FactRelationPicker.vue";
@@ -338,7 +338,7 @@ const overviewReferences = computed(() => referenceAttributes.value.filter(attri
 const overviewUnknownFields = computed(() => unknownFields.value.filter(name => !removedProperties.value.has(name) && hasOverviewValue(fields.value[name])));
 const directories = computed(() => {
 	const effective = (props.catalog.classificationDimensions ?? []).filter(d => applies(d, typeId.value));
-	return effective.map(dim => ({ ...tree(dim), label: dimensionLabel(dim, effective) }));
+	return effective.map(dim => ({ dim, rows: choices(tree(dim), props.catalog.types, typeId.value), label: dimensionLabel(dim, effective) }));
 });
 const selections = ref<Record<string, string[]>>({});
 function assigned(id: string) {

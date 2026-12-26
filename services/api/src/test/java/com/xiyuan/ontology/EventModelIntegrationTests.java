@@ -74,7 +74,7 @@ class EventModelIntegrationTests {
 		assertEquals("REJECTED", publish(saved, UUID.randomUUID().toString()).path("state").asText());
 	}
 
-	@Test void stagedProgressCanBePublishedButCasesDoNotExecuteOnFacts() throws Exception {
+	@Test void publicationIsIsolatedAndRuntimeCommitsProgressExactlyOnce() throws Exception {
 		var fixture = JSON.readTree(getClass().getResourceAsStream("/fix-event-publication.json"));
 		var type = (ObjectNode) fixture.path("type");
 		type.put("domainId", call(get("/api/v1/domains"), null, 200).get(0).path("domainId").asText());
@@ -85,6 +85,7 @@ class EventModelIntegrationTests {
 		assertEquals("PUBLISHED", published.path("state").asText(), published.toString());
 		var machine = fixture.path("machine");
 		for (var transition : machine.path("transitions")) {
+			if (!"EVENT".equals(transition.path("triggerKind").asText())) continue;
 			((ObjectNode)transition).put("eventResourceKey", event.path("resourceKey").asText())
 				.put("eventRevision", published.at("/publication/revision").asInt());
 		}
@@ -98,9 +99,82 @@ class EventModelIntegrationTests {
 		var report = publish(signed, UUID.randomUUID().toString());
 		assertEquals("PUBLISHED", report.path("state").asText(), report.toString());
 		assertEquals(fixture.path("cases"), report.at("/publication/cases"));
-		assertEquals(2, report.at("/publication/payload/transitions").size());
-		assertFalse(call(get(ROOT + "/capabilities"), null, 200).path("liveRuntimeAvailable").asBoolean());
+		assertEquals(machine.path("transitions"), report.at("/publication/payload/transitions"));
+		assertTrue(call(get(ROOT + "/capabilities"), null, 200).path("liveRuntimeAvailable").asBoolean());
 		assertEquals(revision, facts.snapshot().revision());
+		String api = "/api/v1/facts/", activities = api + "activities";
+		String subject = factWrite(api+"instances", fixture.path("subject"), 200).path("instanceId").asText();
+		var start = (ObjectNode)fixture.path("start");
+		start.put("instanceId",subject).put("machineKey",draft.path("resourceKey").asText()).put("machineRevision",1);
+		start.putArray("participantIds").add(subject);
+		call(post(activities).header("If-Match",facts.snapshot().revision()),start,403);
+		assertEquals("SUBMITTED",factWrite(activities,start,200).path("state").asText());
+		String path = activities+"/run-1/events";
+		var before = facts.snapshot().revision();
+		factWrite(path,fixture.path("cancel"),422);
+		var invalid = (ObjectNode)fixture.path("first").deepCopy();
+		factWrite(path,invalid.put("source","other"),422);
+		invalid = (ObjectNode)fixture.path("first").deepCopy();
+		invalid.withObject("payload").put("quantity","40");
+		factWrite(path,invalid,422);
+		call(delete(api+"instances/"+subject).header("X-Xiyuan-Role","MODELER").header("If-Match",before),null,409);
+		var progress = factWrite(path,fixture.path("first"),200);
+		assertEquals("PARTIAL",progress.path("state").asText());
+		assertEquals(40,progress.path("completed").asInt());
+		assertEquals("PARTIAL",call(get(api+"instances/"+subject),null,200).at("/propertyValues/阶段").asText());
+		var retry = call(post(path).header("X-Xiyuan-Role","MODELER").header("If-Match",before),fixture.path("first"),200);
+		assertTrue(retry.path("duplicate").asBoolean());
+		assertEquals(40,retry.path("completed").asInt());
+		factWrite(path,((ObjectNode)fixture.path("second").deepCopy()).put("occurredAt",start.path("occurredAt").asText()),422);
+		var conflict = (ObjectNode)fixture.path("first").deepCopy();
+		conflict.withObject("payload").put("quantity",61);
+		factWrite(path,conflict,409);
+		conflict.put("eventId","different");
+		factWrite(path,conflict,422);
+		conflict.withObject("payload").put("quantity",-1);
+		factWrite(path,conflict,422);
+		var manual = object();
+		manual.putObject("propertyValues").put("阶段","COMPLETE");
+		call(patch(api+"instances/"+subject).header("X-Xiyuan-Role","MODELER").header("If-Match",before+1),manual,409);
+		assertEquals(before+1,facts.snapshot().revision());
+		var complete = factWrite(path,fixture.path("second"),200);
+		assertEquals(100,complete.path("completed").asInt());
+		assertTrue(complete.path("terminal").asBoolean());
+		assertEquals("COMPLETE",call(get(api+"instances/"+subject),null,200).at("/propertyValues/阶段").asText());
+		assertTrue(factWrite(path,fixture.path("first"),200).path("duplicate").asBoolean());
+		factWrite(path,fixture.path("cancel"),409);
+		assertEquals(before+2,facts.snapshot().revision());
+		var trace = call(get(activities+"/run-1"),null,200);
+		assertEquals(2,trace.path("steps").size());
+		assertEquals("SUBMITTED",trace.at("/steps/0/from").asText());
+		assertEquals("PARTIAL",trace.at("/steps/1/from").asText());
+		assertEquals(fixture.at("/second/occurredAt"),trace.at("/steps/1/occurredAt"));
+		assertEquals(fixture.at("/first/eventId"),trace.at("/steps/0/eventId"));
+		assertEquals(1,call(get(activities).param("instanceId",subject),null,200).path("items").size());
+		var next = (ObjectNode)fixture.path("subject");
+		next.put("displayName","第二次");
+		next.withObject("propertyValues").put("code","two");
+		start.put("activityId","run-2").put("instanceId",factWrite(api+"instances",next,200).path("instanceId").asText());
+		factWrite(activities,start,200);
+		path = activities+"/run-2/events";
+		factWrite(path,fixture.path("first"),409);
+		factWrite(path,((ObjectNode)fixture.path("first")).put("eventId","e-3"),200);
+		assertEquals(80,factWrite(path,((ObjectNode)fixture.path("first")).put("eventId","e-4"),200).path("completed").asInt());
+		var stopped = factWrite(path,fixture.path("cancel"),200);
+		assertEquals("CANCELLED",stopped.path("state").asText());
+		assertEquals(80,stopped.path("completed").asInt());
+		next.withObject("propertyValues").put("code","three");
+		start.put("activityId","run-3").put("instanceId",factWrite(api+"instances",next,200).path("instanceId").asText());
+		factWrite(activities,start,200);
+		var single = (ObjectNode)fixture.path("second").deepCopy();
+		single.put("eventId","single").withObject("payload").put("quantity",100);
+		var done = factWrite(activities+"/run-3/events",single,200);
+		assertTrue(done.path("terminal").asBoolean());
+		assertEquals(1,done.path("steps").size());
+	}
+
+	private JsonNode factWrite(String path, JsonNode input, int status) throws Exception {
+		return call(post(path).header("X-Xiyuan-Role","MODELER").header("If-Match",facts.snapshot().revision()), input, status);
 	}
 
 	@Test void stateMachineReusesModelEnumAndPublishesOnlyLegalPaths() throws Exception {
@@ -180,7 +254,7 @@ class EventModelIntegrationTests {
 		draft = withCases(draft); body.put("token", draft.path("reviewToken").asText());
 		var result = call(post(path(draft) + "/reviews").header("If-Match", draft.path("revision").asLong()).header("X-Xiyuan-Actor", "forged"), body, 200);
 		assertEquals("modeler-local", result.path("review").path("subject").asText());
-		assertFalse(call(get(ROOT + "/capabilities"), null, 200).path("liveRuntimeAvailable").asBoolean());
+		assertTrue(call(get(ROOT + "/capabilities"), null, 200).path("liveRuntimeAvailable").asBoolean());
 	}
 
 	@Test void reopenedTicketRequiresNewAcceptance() throws Exception {

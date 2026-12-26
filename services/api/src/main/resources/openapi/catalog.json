@@ -1110,6 +1110,7 @@
         "type": "object",
         "description": "当前调用者权限、存储可用性与运行能力。",
         "properties": {
+          "liveRuntimeAvailable": { "type": "boolean", "description": "事件定义存储和正式活动运行均可用。" },
           "workspaceId": {
             "type": "string",
             "description": "活动工作空间",
@@ -1795,7 +1796,22 @@
           },
           "objectTypeRef": {
             "type": "string",
-            "description": "独立维度可省略或留空。关联后记录原始定义类型。"
+            "description": "兼容旧数据的单个类型标识。存在 objectTypeRefs 时以数组为准。"
+          },
+          "objectTypeRefs": {
+            "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true,
+            "description": "直接关联的对象类型，共享同一分类目录。空数组表示未关联。"
+          },
+          "detachedTypeRefs": {
+            "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true,
+            "description": "已解绑但保留历史归属的对象类型，不参与当前筛选和继承。"
+          },
+          "branchRootsByType": {
+            "type": "object",
+            "description": "类型标识到可选分支根标识的映射。包含下级，子类型缺省沿用父级，来源类型缺省为完整目录。",
+            "additionalProperties": {
+              "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 }
+            }
           },
           "inheritedTypeRefs": {
             "type": "array",
@@ -1842,6 +1858,29 @@
                 },
                 "code": {
                   "type": "string"
+                },
+                "linkedTypeRef": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "分类节点所属的一个对象类型。可选任一直接适用类型或其子类型，超出范围后暂停。"
+                },
+                "requirements": {
+                  "type": "array",
+                  "description": "关联分类项的补充提示。仅检查计入节点的实例，不改变建档类型。",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["kind", "ref"],
+                    "properties": {
+                      "kind": { "type": "string", "enum": ["attribute", "relation"] },
+                      "ref": { "type": "string", "minLength": 1 }
+                    }
+                  }
+                },
+                "description": {
+                  "type": "string",
+                  "description": "分类说明，可选。"
                 }
               }
             }
@@ -1859,7 +1898,11 @@
             "enum": [
               "create",
               "configure",
+              "configure-and-bind",
               "assign",
+              "restrict",
+              "bindings",
+              "bind-and-restrict",
               "link",
               "inherit",
               "delete"
@@ -1871,10 +1914,28 @@
           },
           "objectTypeRef": {
             "type": "string",
-            "description": "link 首次关联时必填，inherit 必须指定直接子类型。"
+            "description": "link 操作的单个目标类型，inherit 操作的直接子类型。"
+          },
+          "objectTypeRefs": {
+            "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true,
+            "description": "bindings、configure-and-bind 与 bind-and-restrict 必填。提交全部直接关联的类型，空数组解除所有直接关联。"
           },
           "dimension": {
             "$ref": "#/components/schemas/ClassificationDefinition"
+          },
+          "roots": {
+            "type": "array", "items": { "type": "string" }, "uniqueItems": true,
+            "description": "restrict 指定类型的分支根，空数组恢复默认范围。"
+          },
+          "ranges": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string" },
+              "uniqueItems": true
+            },
+            "description": "bind-and-restrict 必填。仅提交要调整的直接关联类型及其分支根，空数组恢复完整目录。关联与分支范围在同一版本中保存。"
           },
           "ids": {
             "type": "array",
@@ -1898,12 +1959,32 @@
           }
         }
       },
+      "ClassificationNodeStats": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dimensionId": { "type": "string" },
+            "termId": { "type": "string" },
+            "owner": { "type": "string" },
+            "count": { "type": "integer", "description": "匹配关联类型的实例数，含子类型，按实例去重" },
+            "total": { "type": "integer", "description": "当前生效范围内的分类实例数" },
+            "examples": { "type": "array", "items": { "type": "string" }, "maxItems": 4 },
+            "missingRules": {
+              "type": "object",
+              "description": "按实例标识列出待补充的专属规则下标，从 0 开始。仅包含计入节点且有缺项的实例。",
+              "additionalProperties": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+            }
+          }
+        }
+      },
       "ClassificationResult": {
         "type": "object",
         "properties": {
           "revision": {
             "type": "integer"
           },
+          "classificationNodeStats": { "$ref": "#/components/schemas/ClassificationNodeStats" },
           "classificationDimensions": {
             "type": "array",
             "items": {
@@ -1935,6 +2016,7 @@
         "type": "object",
         "description": "对象事实可用类型、领域与独立事实集合 revision。",
         "properties": {
+          "classificationNodeStats": { "$ref": "#/components/schemas/ClassificationNodeStats" },
           "classificationDimensions": {
             "type": "array",
             "items": {
@@ -2009,10 +2091,38 @@
         },
         "additionalProperties": true
       },
+      "ActivityStart": {
+        "type": "object",
+        "required": ["activityId", "instanceId", "machineKey", "machineRevision", "occurredAt", "goal"],
+        "properties": {
+          "activityId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$" },
+          "instanceId": { "type": "string" },
+          "participantIds": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "machineKey": { "type": "string" },
+          "machineRevision": { "type": "integer", "minimum": 1 },
+          "occurredAt": { "type": "string", "format": "date-time" },
+          "goal": { "type": "string" },
+          "target": { "type": "number", "description": "包含累计条件时必填正数。" }
+        }
+      },
+      "ActivityEvent": {
+        "type": "object",
+        "required": ["eventId", "source", "triggerCode", "occurredAt"],
+        "properties": {
+          "eventId": { "type": "string" },
+          "source": { "type": "string", "description": "所引用事件的来源。操作请求填 REQUEST。" },
+          "triggerKind": { "type": "string", "enum": ["EVENT", "REQUEST"], "default": "EVENT" },
+          "triggerCode": { "type": "string" },
+          "occurredAt": { "type": "string", "format": "date-time" },
+          "payload": { "type": "object", "description": "按固定事件发布修订的 fields 提供。" }
+        }
+      },
       "FactBatch": {
         "type": "object",
         "description": "实例操作流水或导入结果。业务拒绝也可能以 HTTP 200 返回。",
         "properties": {
+          "classificationLinkCount": { "type": "integer", "description": "本次实际保存的实例、维度、分类项关联总数。" },
+          "ignoredClassificationCount": { "type": "integer", "description": "携带未采纳的 classifications 字段的实例数量。" },
           "revision": {
             "type": "integer",
             "description": "事实集合版本",
@@ -2808,7 +2918,7 @@
       },
       "Sandbox": {
         "type": "object",
-        "description": "独立合成沙盘；当前版本不支持真实实例R1运行。",
+        "description": "独立合成沙盘。正式实例运行使用 /api/v1/facts/activities。",
         "properties": {
           "id": {
             "type": "string",
@@ -5117,7 +5227,7 @@
     "ObjectModelController.presentation.PUT": {
       "tag": "01 对象建模 · 模型与画布",
       "summary": "更新模型显示配置",
-      "description": "按 If-Match 指定的版本保存图谱显示配置。每个视图的 emphasis.objectIds 保存已标记为主线的节点。主线关系由两端的节点标记决定。",
+      "description": "按 If-Match 指定的版本保存图谱显示配置。每个视图用 emphasis.objectIds 保存主线节点，用 emphasis.branches 数组指定主线关系。每项的 sourceId、relationId、targetId 必须匹配实际有向分支，两端都须在 objectIds 中。空数组表示不选任何关系。",
       "errors": ["400", "409", "503"]
     },
     "ObjectModelController.exportPackage.GET": {
@@ -5391,10 +5501,34 @@
       ],
       "ifMatch": "必填，使用当前事实集合 revision"
     },
+    "ActivityController.list.GET": {
+      "tag": "07 对象实例与事实", "summary": "查询业务活动",
+      "description": "可按主体或参与方实例标识筛选。返回事实版本与活动摘要。",
+      "errors": ["503"]
+    },
+    "ActivityController.detail.GET": {
+      "tag": "07 对象实例与事实", "summary": "查看活动进度及状态历史",
+      "description": "按活动标识读取主体、目标、参与方、固定修订和逐次触发的状态变化。",
+      "errors": ["404", "503"]
+    },
+    "ActivityController.start.POST": {
+      "tag": "07 对象实例与事实", "summary": "发起正式活动",
+      "description": "选择已发布状态机修订和主体，写入初态。需要 MODELER 权限。",
+      "requestSchema": "ActivityStart", "ifMatch": "当前事实版本",
+      "additionalParameters": [{"name":"X-Xiyuan-Role","in":"header","required":true,"schema":{"type":"string","enum":["MODELER"]}}],
+      "errors": ["403", "404", "409", "422", "503"]
+    },
+    "ActivityController.register.POST": {
+      "tag": "07 对象实例与事实", "summary": "登记活动事件或操作请求",
+      "description": "按来源与事件标识去重。相同内容重试返回 duplicate=true，冲突拒绝。按发布路径和累计条件原子更新状态与活动。",
+      "requestSchema": "ActivityEvent", "ifMatch": "当前事实版本。相同事件重试可携带原版本。",
+      "additionalParameters": [{"name":"X-Xiyuan-Role","in":"header","required":true,"schema":{"type":"string","enum":["MODELER"]}}],
+      "errors": ["403", "404", "409", "422", "503"]
+    },
     "FactController.classify.POST": {
       "tag": "07 对象实例与事实",
       "summary": "维护分类维度、目录与实例归属",
-      "description": "create 和 configure 提交 id 和 dimension。独立创建可省略 objectTypeRef，默认未关联。link 提交 ids 和 linked，首次关联须指定 objectTypeRef。移除关联保留已有归属。inherit 提交子类型 objectTypeRef、维度 ids 与 linked，逐级选择直接父类型生效的维度。取消时须先清理下游继承和本类型归属。assign 提交 id 和 changes，按实例批量替换归属。delete 只能删除已无归属的维度。",
+      "description": "create 和 configure 提交 id 和 dimension，创建时可用 objectTypeRefs 关联多个类型或留空。bindings 提交 id 和完整的 objectTypeRefs，原子更新直接关联。link 提交 ids、linked 与 objectTypeRef，只改指定类型，解绑保留已有归属。inherit 提交子类型 objectTypeRef、维度 ids 与 linked，逐级选择直接父类型生效的维度。取消时须先清理下游继承和本类型归属。restrict 提交 id、objectTypeRef 和 roots，选择的分支必须在父级范围内，不能使已有归属越界。assign 提交 id 和 changes，按实例批量替换归属。delete 只能删除已无归属的维度。",
       "responseSchema": "ClassificationResult",
       "errors": [
         "400",
@@ -5499,7 +5633,7 @@
     "FactController.importTopology.POST": {
       "tag": "07 对象实例与事实",
       "summary": "导入实例拓扑",
-      "description": "按工作空间模式原子追加。硬错误返回 REJECTED 且不写入实例和关系。非阻断项返回 warnings，并标记相关实例待复核。",
+      "description": "按工作空间模式原子追加。分类使用 classificationDimensions[].links，实例上的 classifications 只产生警告。返回实际保存的 classificationLinkCount。分类错误拒绝整批并保留原归属。",
       "responseSchema": "FactBatch",
       "requestSchema": "TopologyImport",
       "errors": [
@@ -5530,7 +5664,7 @@
     "FactController.replaceTopology.PUT": {
       "tag": "07 对象实例与事实",
       "summary": "整体替换实例拓扑",
-      "description": "按实例修订版本校验后整体替换；拓扑必须符合当前模型，失败不写入。",
+      "description": "按事实版本整体替换，保留分类范围校验。活动运行中不可覆盖。实例上的 classifications 只产生警告，实际关联数见 classificationLinkCount。",
       "requestSchema": "TopologyImport",
       "responseSchema": "FactBatch",
       "errors": ["400", "403", "409", "422", "503"],
@@ -6166,7 +6300,7 @@
     "EventModelController.capabilities.GET": {
       "tag": "03 事件与状态",
       "summary": "查询事件建模与运行能力",
-      "description": "当前支持定义建模与合成沙盘；真实实例R1运行不可用。",
+      "description": "liveRuntimeAvailable 指示正式活动与实例状态更新是否可用。合成沙盘保持独立。",
       "responseSchema": "Capabilities",
       "errors": [
         "400",

@@ -22,7 +22,7 @@ async function sample(file) {
 	return { objects, relations, edges: graph.branches(objects, relations), views };
 }
 
-test("主线仅由节点决定，保留双向、多关系、自环和分支，不带出未标记的目标", async () => {
+test("主线分支按来源、关系和目标区分反向、平行、自环和多个目标", async () => {
 	const { edges } = await sample("minimal");
 	const a = edges.find(e => e.source !== e.target);
 	const b = edges.find(e => e.target !== a.source && e.target !== a.target);
@@ -31,13 +31,15 @@ test("主线仅由节点决定，保留双向、多关系、自环和分支，�
 	const loop = { ...a, target: a.source };
 	const outgoing = { ...a, target: b.target };
 	const all = [a, reverse, parallel, loop, outgoing];
-	const ids = new Set([a.target, a.source]);
-	assert.deepEqual(graph.mainlineBranches(all, ids), [a, reverse, parallel, loop]);
-	ids.add(b.target);
-	assert.deepEqual(graph.mainlineBranches(all, ids), all);
-	ids.delete(a.source);
-	assert.deepEqual(graph.mainlineBranches(all, ids), []);
-	assert.deepEqual(graph.mainlineBranches(all, new Set([a.source])), [loop]);
+	assert.equal(new Set(all.map(graph.branchKey)).size, all.length);
+	for (const edge of all) {
+		const ref = graph.branchRef(edge);
+		assert.deepEqual(ref, { sourceId: edge.source, relationId: edge.id, targetId: edge.target });
+		assert.deepEqual(
+			all.filter(e => graph.branchKey(e) === graph.branchKey(ref)),
+			[edge]
+		);
+	}
 });
 
 test("每个关系目标单独计数，保留自环及字符串标识", async () => {
@@ -74,11 +76,12 @@ test("继承关系按方向投影到当前子类，保留自环，合并重复�
 	const before = structuredClone(original);
 	const projected = graph.inheritedBranches(original, child, ancestors);
 	assert.deepEqual(projected, [
-		{ ...incoming, target: child },
-		{ ...outgoing, source: child },
-		{ ...loop, source: child, target: child },
-		{ ...other, target: child }
+		{ ...incoming, target: child, declarations: [incoming, secondTarget] },
+		{ ...outgoing, source: child, declarations: [outgoing] },
+		{ ...loop, source: child, target: child, declarations: [loop] },
+		{ ...other, target: child, declarations: [other] }
 	]);
+	assert.deepEqual(projected.map(graph.declaringTypes), [[parent, ancestor], [ancestor], [parent], [parent]]);
 	assert.deepEqual(graph.inheritedBranches([...original, { ...incoming, target: child }], child, ancestors), projected.slice(1));
 	assert.deepEqual(graph.inheritedBranches(original, child, new Set()), []);
 	assert.deepEqual(original, before);

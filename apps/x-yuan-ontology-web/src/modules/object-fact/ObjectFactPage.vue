@@ -226,14 +226,19 @@
 			<p class="fact-help">
 				文件须包含实例和关系，关系通过文件内 instanceKey 互相引用。{{ replaceImport ? "覆盖模式会替换实例和关系，并恢复文件中的分类维度与归属。旧文件不含分类时保留现有目录，清空原实例归属。" : "追加模式会校验数据并拒绝重复业务标识；已有数据不会覆盖。" }}
 			</p>
-			<ElCheckbox v-model="replaceImport" :disabled="!store.writable || initialLoading || busy">覆盖当前全部实例与关系（不执行规则校验）</ElCheckbox>
+			<ElCheckbox v-model="replaceImport" :disabled="!store.writable || initialLoading || busy">覆盖当前全部实例与关系（仍校验分类范围）</ElCheckbox>
+			<p v-if="previewCounts" class="fact-help">文件预览 · {{ previewCounts.instances }} 个实例 · {{ previewCounts.links }} 条待校验分类归属</p>
+			<ElAlert
+				v-if="previewCounts?.ignored" type="warning" :closable="false"
+				:title="`${previewCounts.ignored} 个实例的 classifications 字段不会导入`"
+				description='请将归属写到 classificationDimensions[].links，按 instanceKey 映射到分类项标识数组，例如 "links": {"key1": ["term1"]}。' />
 			<ElAlert v-if="importError" type="error" :title="importError" :closable="false" />
 			<ElAlert
 				v-if="importResult"
-				:type="importResult.result === 'ACCEPTED' ? 'success' : 'error'"
+				:type="importResult.result === 'ACCEPTED' ? (importResult.ignoredClassificationCount ? 'warning' : 'success') : 'error'"
 				:title="
 					importResult.result === 'ACCEPTED'
-						? `导入成功：${importResult.instanceCount} 实例 / ${importResult.relationCount} 关系 · ${importResult.batchId}`
+						? `已导入 ${importResult.instanceCount} 实例 / ${importResult.relationCount} 关系 / 分类归属 ${importResult.classificationLinkCount ?? '后端未返回数量'} · ${importResult.batchId}`
 						: `导入拒绝：${importResult.errors.length} 处错误，实例事实未修改 · ${importResult.batchId}`
 				"
 				:closable="false"
@@ -255,7 +260,7 @@
 				><ElButton :disabled="busy" @click="importVisible = false">关闭</ElButton
 				><ElButton
 					type="primary"
-					:disabled="!importFile || !store.writable || store.loading || importResult?.result === 'ACCEPTED'"
+					:disabled="!previewCounts || !!importError || !store.writable || store.loading || importResult?.result === 'ACCEPTED'"
 					:loading="busy"
 					@click="submitImport"
 					>{{ replaceImport ? "覆盖导入全部数据" : "校验并导入" }}</ElButton
@@ -397,6 +402,8 @@ const historyVisible = ref(false),
 	historyTotal = ref(0),
 	historyPage = ref(1);
 const recordNames: Record<FactRecord["recordKind"], string> = {
+	ACTIVITY_START: "发起活动",
+	ACTIVITY_STEP: "活动状态更新",
 	CONSTRAINT_MODE: "约束模式",
 	RELATION_PROMOTE: "关系提升",
 	IMPORT: "拓扑导入",
@@ -677,20 +684,39 @@ async function submitLink() {
 		busy.value = false;
 	}
 }
+const previewCounts = ref<{ instances: number; links: number; ignored: number }>();
 async function openImport() {
 	if (!(await allowedToLeave())) return;
 	drawerVisible.value = false;
 	importFile.value = null;
+	previewCounts.value = undefined;
 	importResult.value = null;
 	importError.value = "";
 	replaceImport.value = false;
 	importVisible.value = true;
 }
-function setFile(file?: File) {
+async function setFile(file?: File) {
 	if (!file || busy.value) return;
 	importFile.value = file;
 	importResult.value = null;
 	importError.value = file.size > 20 * 1024 * 1024 ? "文件超过 20 MB，请拆分拓扑" : "";
+	previewCounts.value = undefined;
+	if (importError.value) return;
+	try {
+		const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
+		if (importFile.value !== file) return;
+		if (!Array.isArray(data?.instances) || !Array.isArray(data?.relations)) {
+			importError.value = "文件须包含 instances 和 relations 数组";
+			return;
+		}
+		let links = 0;
+		for (const dim of data.classificationDimensions ?? [])
+			for (const ids of Object.values(dim?.links ?? {})) if (Array.isArray(ids)) links += ids.length;
+		previewCounts.value = { instances: data.instances.length, links,
+			ignored: data.instances.filter((row: object) => row && Object.hasOwn(row, "classifications")).length };
+	} catch {
+		if (importFile.value === file) importError.value = "无法读取拓扑，请检查 UTF-8 JSON 和分类维度数组";
+	}
 }
 function chooseFile(event: Event) {
 	setFile((event.target as HTMLInputElement).files?.[0]);
@@ -710,6 +736,10 @@ async function submitImport() {
 		} catch {
 			importError.value = "文件无法解析，请提供 UTF-8 编码的有效 JSON";
 			return;
+		}
+		if (previewCounts.value?.ignored) {
+			await ElMessageBox.confirm(`${previewCounts.value.ignored} 个实例的 classifications 字段不会保存。仅导入 classificationDimensions[].links 中的归属。`,
+				"确认忽略实例分类字段", { type: "warning", confirmButtonText: "忽略并继续", cancelButtonText: "返回修改" });
 		}
 		if (replaceImport.value) {
 			await ElMessageBox.confirm(

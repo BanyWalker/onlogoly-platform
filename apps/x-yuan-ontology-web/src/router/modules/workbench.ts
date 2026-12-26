@@ -39,7 +39,7 @@ export const workbenchRoutes: RouteRecordRaw[] = [
 				meta: { title: "实例建模", icon: "objectInstance", menu: true, order: 1 }
 			},
 			{ path: "/fact-provenance", name: "fact-provenance", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "事实溯源", icon: "detail", menu: true, order: 2, disabled: true, badge: "后续版本" } },
-			{ path: "/fact-events", name: "fact-events", component: () => import("@/modules/fact-events/FactEventsPage.vue"), meta: { title: "状态与事件", icon: "ticket", menu: true, order: 3, badge: "联调沙盘" } },
+			{ path: "/fact-events", name: "fact-events", component: () => import("@/modules/fact-events/FactEventsPage.vue"), meta: { title: "状态与事件", icon: "ticket", menu: true, order: 3 } },
 			{ path: "/fact-history", name: "fact-history", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "版本与回溯", icon: "audit", menu: true, order: 4, disabled: true, badge: "后续版本" } }
 		]
 	},

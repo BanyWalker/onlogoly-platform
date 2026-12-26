@@ -27,11 +27,11 @@
 <script setup lang="ts">
 import { computed, ref, watch, onBeforeUnmount, nextTick } from "vue";
 import { ArrowUp, ArrowDown } from "@element-plus/icons-vue";
-import { tree, dimensionLabel, type Dimension } from "./model";
-const props = defineProps<{ dimensions?: Dimension[]; id: string }>();
+import { applies, tree, dimensionLabel, type Dimension } from "./model";
+const props = defineProps<{ dimensions?: Dimension[]; id: string; typeId: string }>();
 const chips = computed(() =>
 	(props.dimensions ?? [])
-		.filter(d => d.linked && d.links[props.id]?.length)
+		.filter(d => applies(d, props.typeId) && d.links[props.id]?.length)
 		.sort((a, b) => Number(b.summary) - Number(a.summary))
 		.flatMap(d => {
 			const dir = tree(d);

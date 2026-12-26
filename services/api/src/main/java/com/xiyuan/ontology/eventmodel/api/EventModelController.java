@@ -13,10 +13,12 @@ public class EventModelController {
 	private final EventModelService service;
 	private final EventSandboxService sandbox;
 	private final EventIdentity identity;
-	public EventModelController(EventModelService service, EventSandboxService sandbox, EventIdentity identity) { this.service = service; this.sandbox = sandbox; this.identity = identity; }
+	private final ActivityRuntime facts;
+	public EventModelController(EventModelService service, EventSandboxService sandbox, EventIdentity identity,
+			ActivityRuntime facts) { this.service = service; this.sandbox = sandbox; this.identity = identity; this.facts = facts; }
 	private static Map<String, Object> envelope(Object value) { return Map.of("requestId", "req_" + UUID.randomUUID(), "data", value); }
 	private static ResponseEntity<?> entity(ObjectNode value, int status) { return ResponseEntity.status(status).eTag(Long.toString(value.path("revision").asLong())).body(envelope(value)); }
-	@GetMapping("/capabilities") Object capabilities() { var actor = identity.actor(); return envelope(Map.of("subject", actor.subject(), "canModel", actor.canModel(), "canReview", actor.canReview(), "localMode", actor.localMode(), "storageAvailable", service.problem() == null, "storageMessage", service.problem() == null ? "" : service.problem(), "liveRuntimeAvailable", false, "sandboxAvailable", true)); }
+	@GetMapping("/capabilities") Object capabilities() { var actor = identity.actor(); return envelope(Map.of("subject", actor.subject(), "canModel", actor.canModel(), "canReview", actor.canReview(), "localMode", actor.localMode(), "storageAvailable", service.problem() == null, "storageMessage", service.problem() == null ? "" : service.problem(), "liveRuntimeAvailable", service.problem() == null && facts.isAvailable(), "sandboxAvailable", true)); }
 	@GetMapping("/catalog") Object catalog() { return envelope(service.catalog()); }
 	@GetMapping("/resources") Object list(@RequestParam(defaultValue = "") String kind, @RequestParam(defaultValue = "") String q) { return envelope(service.list(kind, q)); }
 	@GetMapping("/resources/{key}") Object bundle(@PathVariable String key) { return entity(service.bundle(key), 200); }

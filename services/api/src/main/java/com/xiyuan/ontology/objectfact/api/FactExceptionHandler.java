@@ -12,6 +12,10 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice(basePackages = "com.xiyuan.ontology.objectfact")
 public class FactExceptionHandler {
 	private static final Logger log = LoggerFactory.getLogger(FactExceptionHandler.class);
+	@ExceptionHandler(com.xiyuan.ontology.eventmodel.EventFailure.class)
+	ResponseEntity<?> event(com.xiyuan.ontology.eventmodel.EventFailure error) {
+		return ResponseEntity.status(error.status()).body(FactResponses.error(error.code(), error.getMessage(), List.of(), error.status() >= 500));
+	}
 	@ExceptionHandler(FactException.class)
 	ResponseEntity<?> fact(FactException error) {
 		return ResponseEntity.status(error.status()).body(FactResponses.error(error.code(), error.getMessage(), error.details(), error.status() >= 500));

@@ -1,7 +1,7 @@
 {
   "types": [
     {"id":"Dim-Root","name":"基础类型","isAbstract":true,"definition":"测试根类型",
-      "attributes":[{"id":"Dim-Code","name":"code","dataType":"String","required":true,"nullable":false,"cardinality":{"min":1,"max":1}}],
+      "attributes":[{"id":"Dim-Extra","name":"extra","dataType":"String","required":false,"nullable":true,"cardinality":{"min":0,"max":1}},{"id":"Dim-Code","name":"code","dataType":"String","required":true,"nullable":false,"cardinality":{"min":1,"max":1}}],
       "identitySpec":{"mode":"SINGLE","attributes":["Dim-Code"]}},
     {"id":"Dim-A","name":"甲类","parentTypeId":"Dim-Root","definition":"一级类型"},
     {"id":"Dim-B","name":"乙类","parentTypeId":"Dim-A","definition":"二级类型"},

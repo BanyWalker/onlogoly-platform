@@ -88,6 +88,7 @@ const removalNames = new Map(
 		groups: "视图分组",
 		objectIds: "重点对象",
 		relationIds: "重点关系",
+		branches: "主线关系",
 		domainDefaults: "领域样式",
 		objectOverrides: "对象样式"
 	})

@@ -3,7 +3,7 @@
 		v-model="open"
 		class="classification-dialog"
 		align-center
-		:title="editing ? '编辑分类项' : '新增分类项'"
+		:title="editing ? '编辑分类' : term.parentId ? '新增子分类' : '新增分类'"
 		width="min(480px,94vw)"
 		append-to-body
 		:close-on-click-modal="false"
@@ -23,6 +23,9 @@
 			<ElFormItem label="分类编码（选填）"
 				><ElInput v-model="term.code" maxlength="80" placeholder="同一维度内唯一"
 			/></ElFormItem>
+			<ElFormItem label="分类说明（选填）">
+				<ElInput v-model="term.description" type="textarea" :rows="3" placeholder="填写分类说明" />
+			</ElFormItem>
 		</ElForm>
 		<template #footer
 			><ElButton @click="open = false">取消</ElButton
@@ -33,7 +36,11 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { newId, type Term, type Directory } from "./model";
-const props = defineProps<{ dir: Directory; saving: boolean; save: (terms: Term[], selected: string) => Promise<boolean> }>();
+const props = defineProps<{
+	dir: Directory;
+	saving: boolean;
+	save: (terms: Term[], selected: string) => Promise<boolean>;
+}>();
 const open = ref(false),
 	editing = ref(false),
 	term = ref<Term>({ id: "", parentId: "", name: "", code: "" });
@@ -41,12 +48,18 @@ const parents = computed(() => props.dir.rows.filter(t => t.id !== term.value.id
 function show(parentId = "", current?: Term) {
 	editing.value = !!current;
 	term.value = current
-		? { id: current.id, name: current.name, parentId: current.parentId, code: current.code }
-		: { id: newId(), parentId, name: "", code: "" };
+		? { ...props.dir.dim.terms.find(item => item.id === current.id)! }
+		: { id: newId(), parentId, name: "", code: "", description: "" };
 	open.value = true;
 }
 async function submit() {
-	const t = { ...term.value, name: term.value.name.trim(), code: term.value.code.trim() };
+	const { name, code, description } = term.value;
+	const t = {
+		...term.value,
+		name: name.trim(),
+		code: code?.trim() ?? "",
+		description: description?.trim() || undefined
+	};
 	if (!t.name) return;
 	const terms = props.dir.dim.terms;
 	if (await props.save(editing.value ? terms.map(row => (row.id === t.id ? t : row)) : [...terms, t], t.id)) open.value = false;

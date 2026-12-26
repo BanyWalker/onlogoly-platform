@@ -4,6 +4,9 @@ import { useRouter } from "vue-router";
 import { EventApiError, eventApi, newOperationKey } from "../event-modeling/api";
 import type { SandboxResult, SandboxSession } from "../event-modeling/types";
 import "../event-modeling/event-modeling.css";
+import ActivityWorkspace from "./ActivityWorkspace.vue";
+
+const mode = ref("live");
 
 const session = ref<SandboxSession>();
 const router = useRouter();
@@ -166,13 +169,19 @@ onMounted(() =>
 		<header class="ev-heading ctff-page-heading">
 			<div>
 				<h1>状态与事件</h1>
-				<p>在独立沙盘中验证触发、条件、状态及处理记录。</p>
+				<p>{{ mode === "live" ? "按已发布的状态机登记活动，追溯每次触发与实例状态。" : "在独立沙盘中验证触发、条件、状态及处理记录。" }}</p>
 			</div>
 			<ElButton class="ev-button" @click="router.push('/event-modeling')">事件与状态建模</ElButton>
 		</header>
+		<ElTabs v-model="mode" class="ev-tabs">
+			<ElTabPane label="正式活动" name="live" />
+			<ElTabPane label="联调沙盘" name="sandbox" />
+		</ElTabs>
+		<ActivityWorkspace v-if="mode === 'live'" />
+		<template v-else>
 		<ElAlert
 			title="联调沙盘"
-			description="使用内置告警和工单制度验证操作流程。合成数据独立保存，尚未接入真实实例运行。"
+			description="使用内置告警和工单制度验证操作流程。合成数据独立保存，不改变正式活动及实例。"
 			type="info"
 			:closable="false"
 			show-icon
@@ -393,6 +402,7 @@ onMounted(() =>
 				</div>
 				<p>{{ session.id }} · 修订 {{ session.revision }}</p>
 			</section>
+		</template>
 		</template>
 	</div>
 </template>

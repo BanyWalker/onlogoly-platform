@@ -32,7 +32,16 @@ public class FactModelReferenceGuard implements ModelReferenceGuard {
 		return storage.read(state -> {
 			ArrayNode result = JsonNodeFactory.instance.arrayNode();
 			if ("object".equals(kind)) for (var dim : state.path(FactClassifications.KEY))
-				if (id.equals(dim.path("objectTypeRef").asString()) || FactClassifications.applies(dim, id)) result.addObject().put("kind", "classification").put("id", dim.path("id").asString()).put("name", dim.path("name").asString());
+				if (FactClassifications.applies(dim, id) || id.equals(dim.path("objectTypeRef").asString())
+						|| dim.path("terms").valueStream().anyMatch(term -> id.equals(term.path("linkedTypeRef").asString("")))
+						|| dim.path("detachedTypeRefs").valueStream().anyMatch(ref -> id.equals(ref.asString())))
+					result.addObject().put("kind", "classification").put("id", dim.path("id").asString()).put("name", dim.path("name").asString());
+			if ("relation".equals(kind)) for (var dim : state.path(FactClassifications.KEY))
+				for (var term : dim.path("terms"))
+					if (term.path("requirements").valueStream().anyMatch(rule -> "relation".equals(rule.path("kind").asString())
+							&& id.equals(rule.path("ref").asString())))
+						result.addObject().put("kind", "classification").put("id", dim.path("id").asString())
+							.put("name", dim.path("name").asString() + " / " + term.path("name").asString());
 			String field = "object".equals(kind) ? "instances" : "relationInstances";
 			String ref = "object".equals(kind) ? "objectTypeRef" : "relationTypeRef";
 			for (var fact : state.path(field)) if (id.equals(fact.path(ref).asString())) result.addObject().put("kind", "facts").put("id", fact.path("instanceId").asString(fact.path("relationId").asString())).put("name", "现有实例引用");
@@ -43,11 +52,10 @@ public class FactModelReferenceGuard implements ModelReferenceGuard {
 	@Override public void validateModelReplacement(tools.jackson.databind.node.ObjectNode snapshot) {
 		if (storage.snapshot().classifications().isEmpty()) return;
 		var schema = new com.xiyuan.ontology.modeling.TypeSchema(snapshot);
-		for (var type : snapshot.path("objects"))
-			((tools.jackson.databind.node.ObjectNode) type).put("parentTypeId", schema.parent(type));
+		var effective = new FactCatalog(schema.factSnapshot());
 		storage.read(state -> {
 			try {
-				FactClassifications.validate(state, new FactCatalog(snapshot));
+				FactClassifications.validate(state, effective);
 			} catch (com.xiyuan.ontology.objectfact.api.FactException invalid) {
 				throw ModelReferenceGuard.typeChangeConflict(invalid.getMessage());
 			}

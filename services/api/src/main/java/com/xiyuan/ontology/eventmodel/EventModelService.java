@@ -3,6 +3,8 @@ package com.xiyuan.ontology.eventmodel;
 import static com.xiyuan.ontology.eventmodel.EventJson.*;
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -136,7 +138,9 @@ public class EventModelService {
 		for (var value : p.path("states")) { String code = value.path("code").asText(""); if (!states.add(code) || !allowed.contains(code)) issue(issues, "states", "STATE_INVALID", "状态须唯一且来自所选属性的枚举"); if (value.path("initial").asBoolean()) initial++; if (value.path("final").asBoolean()) finals.add(code); }
 		if (initial != 1) issue(issues, "states", "INITIAL_REQUIRED", "须且仅须选择一个初始状态");
 		if (p.path("dimensionCode").asText("").isBlank()) issue(issues, "dimensionCode", "DIMENSION_REQUIRED", "请填写状态维度代码");
-		Set<String> transitionKeys = new HashSet<>(), paths = new HashSet<>();
+		Set<String> transitionKeys = new HashSet<>();
+		Map<String, JsonNode> paths = new HashMap<>();
+		Set<String> guards = new HashSet<>();
 		if (!p.path("transitions").isArray() || p.path("transitions").size() > 200) issue(issues, "transitions", "TRANSITIONS_INVALID", "转换须为数组，最多200条");
 		for (var t : p.path("transitions")) {
 			if (t.path("id").asText("").isBlank() || !transitionKeys.add(t.path("id").asText())) issue(issues, "transitions", "TRANSITION_ID_INVALID", "转换标识须唯一且非空");
@@ -144,11 +148,32 @@ public class EventModelService {
 			String trigger = t.path("triggerKind").asText("");
 			if (!Set.of("REQUEST", "EVENT").contains(trigger) || t.path("triggerCode").asText("").isBlank()) issue(issues, "transitions", "TRIGGER_REQUIRED", "请配置显式触发类型与代码");
 			if (p.path("mode").asText().equals("OBSERVED") && !trigger.equals("EVENT")) issue(issues, "transitions", "OBSERVED_EVENT_REQUIRED", "观测状态仅接受事件触发");
-			if (!paths.add(t.path("from").asText() + ":" + trigger + ":" + t.path("triggerCode").asText())) issue(issues, "transitions", "AMBIGUOUS_PATH", "相同状态及触发存在歧义路径");
-			if (!t.path("guard").asText("").equals("NONE")) issue(issues, "transitions", "RULE_ADAPTER_PENDING", "当前增量仅可发布显式无额外业务守卫的路径；规则固定引用适配待接入");
+			String path = t.path("from").asText() + ":" + trigger + ":" + t.path("triggerCode").asText();
+			String guard = t.path("guard").asText("");
+			boolean progress = Set.of("BELOW_TARGET", "TARGET_REACHED").contains(guard);
+			JsonNode prior = paths.putIfAbsent(path, t);
+			if (!guards.add(path + ":" + guard) || (prior != null && (!progress || "NONE".equals(prior.path("guard").asText())
+					|| !prior.path("eventRevision").equals(t.path("eventRevision"))
+					|| !prior.path("eventResourceKey").equals(t.path("eventResourceKey"))
+					|| !prior.path("quantityField").equals(t.path("quantityField")))))
+				issue(issues, "transitions", "AMBIGUOUS_PATH", "同一触发仅可按同一事件修订和数量字段分为未达目标、达到目标两条路径");
+			if (!"NONE".equals(guard) && !(progress && trigger.equals("EVENT")))
+				issue(issues, "transitions", "RULE_ADAPTER_PENDING", "仅支持无额外条件或来源事件的累计量判断");
 			if (trigger.equals("EVENT")) {
-				boolean found = false; for (var event : state.path("resources")) if (event.path("kind").asText().equals("EVENT_TYPE") && event.path("resourceKey").asText().equals(t.path("eventResourceKey").asText())) for (var publication : event.path("publications")) if (publication.path("revision").asInt() == t.path("eventRevision").asInt() && publication.path("payload").path("code").equals(t.path("triggerCode")) && publication.path("payload").path("objectTypeRef").equals(p.path("objectTypeRef"))) found = true;
-				if (!found) issue(issues, "transitions", "EVENT_PUBLICATION_REQUIRED", "事件触发须固定引用相同主体类型的已发布事件修订");
+				JsonNode definition = null;
+				for (var event : state.path("resources")) {
+					if (!"EVENT_TYPE".equals(event.path("kind").asText()) || !event.path("resourceKey").equals(t.path("eventResourceKey"))) continue;
+					for (var publication : event.path("publications")) {
+						var payload = publication.path("payload");
+						if (t.path("eventRevision").isIntegralNumber() && publication.path("revision").asLong() == t.path("eventRevision").asLong()
+								&& payload.path("code").equals(t.path("triggerCode")) && payload.path("objectTypeRef").equals(p.path("objectTypeRef")))
+							definition = payload;
+					}
+				}
+				if (definition == null) issue(issues, "transitions", "EVENT_PUBLICATION_REQUIRED", "事件触发须固定引用相同主体类型的已发布事件修订");
+				else if (progress && definition.path("fields").valueStream().noneMatch(f -> "Number".equals(f.path("type").asText())
+						&& f.path("name").equals(t.path("quantityField"))))
+					issue(issues, "transitions", "QUANTITY_FIELD_REQUIRED", "累计量判断须选择该事件修订中的数值字段");
 			}
 		}
 		return issues;

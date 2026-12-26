@@ -19,6 +19,7 @@ export interface Transition {
 	triggerKind: string;
 	triggerCode: string;
 	guard: string;
+	quantityField?: string;
 	eventResourceKey?: string;
 	eventRevision?: number;
 }

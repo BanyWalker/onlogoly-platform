@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
   "kind": "instance-topology",
-  "sourceRef": "全球公司及行业分类/全球公司及行业分类词典.json",
+  "sourceRef": "全球公司及行业分类词典、证券品种划分评审 v1.7",
   "classificationDimensions": [
     {
       "id": "L029_Company",
@@ -7795,7 +7795,7 @@
     {
       "id": "L036_Company",
       "objectTypeRef": "Company",
-      "name": "国民经济行业分类 · 2017（含修改单）",
+      "name": "国民经济行业分类 · 2017",
       "multi": false,
       "leaf": true,
       "filter": true,
@@ -8755,6 +8755,165 @@
           "name": "细分领先者",
           "parentId": "",
           "code": "INV-10-3"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "SEC_KIND",
+      "objectTypeRef": "Asset",
+      "name": "证券品种",
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "EQ",
+          "linkedTypeRef": "Equity",
+          "name": "股票及其他股权",
+          "parentId": "",
+          "code": "EQ"
+        },
+        {
+          "id": "EQ01",
+          "name": "普通股",
+          "parentId": "EQ",
+          "code": "EQ01"
+        },
+        {
+          "id": "EQ02",
+          "name": "优先股",
+          "parentId": "EQ",
+          "code": "EQ02"
+        },
+        {
+          "id": "EQ03",
+          "name": "股权存托凭证",
+          "parentId": "EQ",
+          "code": "EQ03"
+        },
+        {
+          "id": "DB",
+          "linkedTypeRef": "DebtSecurity",
+          "name": "债务证券",
+          "parentId": "",
+          "code": "DB"
+        },
+        {
+          "id": "DB01",
+          "name": "债券",
+          "parentId": "DB",
+          "code": "DB01"
+        },
+        {
+          "id": "DB02",
+          "name": "票据",
+          "parentId": "DB",
+          "code": "DB02"
+        },
+        {
+          "id": "DB03",
+          "name": "资产支持证券（债务档）",
+          "parentId": "DB",
+          "code": "DB03"
+        },
+        {
+          "id": "UT",
+          "linkedTypeRef": "Unit",
+          "name": "投资产品份额",
+          "parentId": "",
+          "code": "UT"
+        },
+        {
+          "id": "UT01",
+          "name": "ETF 份额",
+          "parentId": "UT",
+          "code": "UT01"
+        },
+        {
+          "id": "UT02",
+          "name": "LOF 份额",
+          "parentId": "UT",
+          "code": "UT02"
+        },
+        {
+          "id": "UT03",
+          "name": "其他开放式基金份额",
+          "parentId": "UT",
+          "code": "UT03"
+        },
+        {
+          "id": "UT04",
+          "name": "封闭式基金份额",
+          "parentId": "UT",
+          "code": "UT04"
+        }
+      ],
+      "links": {},
+      "inheritedTypeRefs": [
+        "Equity",
+        "DebtSecurity",
+        "Unit"
+      ],
+      "branchRootsByType": {
+        "Equity": [
+          "EQ"
+        ],
+        "DebtSecurity": [
+          "DB"
+        ],
+        "Unit": [
+          "UT"
+        ]
+      }
+    },
+    {
+      "id": "DEBT_FEATURE",
+      "objectTypeRef": "DebtSecurity",
+      "name": "债务特征",
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": false,
+      "terms": [
+        {
+          "id": "DF01",
+          "name": "可转股",
+          "parentId": "",
+          "code": "DF01"
+        },
+        {
+          "id": "DF02",
+          "name": "可交换",
+          "parentId": "",
+          "code": "DF02"
+        },
+        {
+          "id": "DF03",
+          "name": "收益挂钩",
+          "parentId": "",
+          "code": "DF03"
+        },
+        {
+          "id": "DF04",
+          "name": "发行人可赎回",
+          "parentId": "",
+          "code": "DF04"
+        },
+        {
+          "id": "DF05",
+          "name": "持有人可回售",
+          "parentId": "",
+          "code": "DF05"
+        },
+        {
+          "id": "DF06",
+          "name": "永续",
+          "parentId": "",
+          "code": "DF06"
         }
       ],
       "links": {}

@@ -80,6 +80,31 @@ try {
 	assert.ok((await legend.innerText()).includes("继承关系"));
 	assert.doesNotMatch(await page.locator(".workbench footer").innerText(), /悬停|单击查看|双击聚焦/);
 	const pressed = page.locator('.workbench .vertex[aria-pressed="true"]');
+	const namesById = new Map(relations.map(r => [r.id, r.name]));
+	const checkLabels = async child => {
+		const inheritedPairs = child ? expectedInheritance(child) : new Map();
+		const details = await page.locator(".edges").evaluate(svg => {
+			const paths = Array.from(svg.querySelectorAll("g.lit[data-from], .inherited-wire"), el => [
+				el.classList.contains("inherited-wire"),
+				el.dataset.from,
+				el.dataset.to
+			]);
+			const labels = Array.from(svg.querySelectorAll(".edge-label"), el => ({
+				pair: [el.classList.contains("inherited-preview"), el.dataset.labelFrom, el.dataset.labelTo],
+				text: el.textContent
+			}));
+			return { paths, labels };
+		});
+		assert.deepEqual(details.labels.map(l => l.pair).sort(), details.paths.sort());
+		for (const {
+			pair: [inherited, a, b],
+			text
+		} of details.labels) {
+			const ids = inherited ? [...inheritedPairs.get(key(a, b))] : edges.filter(([, s, t]) => s === a && t === b).map(([r]) => r);
+			const expected = ids.map(id => namesById.get(id)).join("");
+			assert.equal(text.replaceAll("、", ""), expected.replaceAll("、", ""));
+		}
+	};
 	const litPairs = () =>
 		page.locator(".edges g.lit[data-from]").evaluateAll(items => items.map(g => [g.dataset.from, g.dataset.to]).sort());
 	const checkObjectSelection = async (objectId, visible) => {
@@ -98,6 +123,7 @@ try {
 		await panel.locator("h3").hover();
 		assert.equal(await pressed.count(), 0);
 		assert.deepEqual(await litPairs(), [[a, b]]);
+		await checkLabels();
 		const ends = await page.locator(".vertex.important:not(.muted)").evaluateAll(items => items.map(el => el.dataset.objectId));
 		assert.deepEqual(new Set(ends), new Set([a, b]));
 	};
@@ -114,25 +140,98 @@ try {
 		}
 		chain.delete(child);
 		const own = new Set(direct(child).map(([r]) => r));
-		const pairs = edges
-			.filter(([r, a, b]) => !own.has(r) && (chain.has(a) || chain.has(b)))
-			.map(([, a, b]) => key(chain.has(a) ? child : a, chain.has(b) ? child : b));
-		return new Set(pairs);
+		const pairs = new Map();
+		for (const [r, a, b] of edges) {
+			if (own.has(r) || !(chain.has(a) || chain.has(b))) continue;
+			const pair = key(chain.has(a) ? child : a, chain.has(b) ? child : b);
+			if (!pairs.has(pair)) pairs.set(pair, new Set());
+			pairs.get(pair).add(r);
+		}
+		return pairs;
 	};
 	const children = [...ids].filter(child => parents.get(child) && expectedInheritance(child).size);
+	const inheritedRows = panel.locator(".inherited-relation");
+	const checkInheritedDetails = async (child, allowOpen) => {
+		const expected = [...expectedInheritance(child)].flatMap(([pair, relations]) =>
+			[...relations].map(id => [id, ...JSON.parse(pair)])
+		);
+		assert.deepEqual(await rowKeys(), direct(child).sort());
+		const actual = await inheritedRows.evaluateAll(items =>
+			items.map(b => ({
+				key: [b.dataset.relationId, b.dataset.source, b.dataset.target],
+				origin: b.closest(".connection-group").querySelector(".inherited-source")?.textContent,
+				title: b.title
+			}))
+		);
+		assert.deepEqual(actual.map(row => row.key).sort(), expected.sort());
+		assert.equal(
+			(await panel.getByRole("tab").first().innerText()).trim(),
+			"业务关系 · " + (direct(child).length + expected.length)
+		);
+		const chain = new Set();
+		for (let owner = parents.get(child); ids.has(owner) && !chain.has(owner); owner = parents.get(owner)) chain.add(owner);
+		const originals = ([id, from, to]) =>
+			edges.filter(([r, a, b]) => r === id && (chain.has(a) ? child : a) === from && (chain.has(b) ? child : b) === to);
+		const displayed = await panel
+			.locator(".connection-group .relation-item")
+			.evaluateAll(items => items.map(b => [b.dataset.relationId, b.dataset.source, b.dataset.target]));
+		const order = displayed.map(([id, from, to]) => {
+			const direction = from === to ? 2 : from === child ? 0 : 1;
+			const declarations = originals([id, from, to]);
+			const depth = direct(child).some(([r]) => r === id)
+				? 0
+				: 1 + [...chain].findIndex(owner => declarations.some(([, a, b]) => a === owner || b === owner));
+			return [direction, depth];
+		});
+		assert.deepEqual(
+			order,
+			[...order].sort(([a, x], [b, y]) => a - b || x - y),
+			"业务关系应先按方向分组，再按继承层级排列"
+		);
+		for (const row of actual) {
+			const owners = [...chain].filter(owner => originals(row.key).some(([, a, b]) => a === owner || b === owner));
+			assert.equal(row.origin, "继承自 " + owners.map(id => objects.find(o => o.id === id).name).join("、"));
+			assert.ok(row.title.startsWith(row.origin));
+		}
+		if (!allowOpen) return;
+		const index = actual.findIndex(row => row.key[2] === child && originals(row.key).length === 1);
+		const row = actual[Math.max(0, index)];
+		const button = inheritedRows.nth(Math.max(0, index));
+		await button.hover();
+		const lit = () =>
+			page.locator(".inherited-wire:not(.faded)").evaluateAll(lines => lines.map(el => [el.dataset.from, el.dataset.to]));
+		assert.deepEqual(await lit(), [row.key.slice(1)]);
+		await button.click();
+		await panel.locator(".relation-endpoints").waitFor();
+		assert.equal(await panel.locator(".inherited-source").innerText(), row.origin);
+		assert.deepEqual(await lit(), [row.key.slice(1)]);
+		if (index >= 0) {
+			const [, a, b] = originals(row.key)[0];
+			const endpoints = await panel.locator(".relation-endpoints").innerText();
+			for (const id of [a, b]) assert.ok(endpoints.includes(objects.find(o => o.id === id).name));
+		}
+		await panel.getByText("← 返回详情").click();
+		await inheritedRows.first().waitFor();
+		await panel.locator("h3").hover();
+		assert.equal(await inheritedRows.count(), expected.length);
+	};
 	assert.equal(await inherited.count(), 0);
 	if (children.length) {
 		const example = children.find(child => !direct(child).length) ?? children[0];
-		const deep = children.find(child => parents.get(parents.get(child))) ?? example;
+		const deep =
+			children.find(child => parents.get(parents.get(child)) && direct(child).length) ??
+			children.find(child => parents.get(parents.get(child))) ??
+			example;
 		const checkHover = async (child, scope = "全部") => {
 			const before = await camera();
 			const vertex = page.locator(`.vertex[data-object-id="${child}"]`);
 			await vertex.hover();
-			const expected = [...expectedInheritance(child)].filter(pair => {
+			const expected = [...expectedInheritance(child).keys()].filter(pair => {
 				const [a, b] = JSON.parse(pair);
 				return scope === "全部" || (domainsById.get(a) === domainsById.get(b)) === (scope === "域内");
 			});
 			const preview = await inheritancePaths();
+			await checkLabels(child);
 			assert.deepEqual(preview.map(([a, b]) => key(a, b)).sort(), expected.sort());
 			assert.equal(await camera(), before);
 			await clearHover();
@@ -140,7 +239,17 @@ try {
 			assert.equal(await camera(), before);
 			await vertex.click();
 			await panel.locator("h3").hover();
+			await checkInheritedDetails(child, scope === "全部");
+			await checkLabels(child);
 			assert.deepEqual(await inheritancePaths(), preview);
+			if (preview.length) {
+				const tag = page.locator(".edge-label.inherited-preview").first();
+				await tag.hover();
+				const tip = page.locator(".wire-tip");
+				await tip.waitFor();
+				assert.ok((await tip.innerText()).includes(await tag.getAttribute("aria-label")));
+				await clearHover();
+			}
 			await panel.getByRole("tab").nth(1).click();
 			assert.deepEqual(await inheritancePaths(), preview);
 			await page.locator(`.vertex[data-object-id="${parents.get(child)}"]`).hover();
@@ -179,6 +288,7 @@ try {
 		};
 		await vertex.hover();
 		await checkExpanded(transform);
+		await checkLabels(most);
 		await clearHover();
 		assert.deepEqual(await wires(), initial);
 		await vertex.click();
@@ -319,6 +429,8 @@ try {
 		assert.ok(endpoints.length >= 2);
 		assert.ok([0, 1].some(index => endpoints.every(pair => pair[index] === endpoints[0][index])));
 		assert.ok((await tip.innerText()).includes(endpoints.length + " 条连线"));
+		assert.equal(await tip.locator("div").count(), endpoints.length);
+		await checkLabels();
 		await page.mouse.click(...point);
 		await clearHover();
 		assert.equal(await hot.count(), endpoints.length);
@@ -400,9 +512,22 @@ try {
 	const single = lines.find(([a, b]) => a !== b && between(a, b).length === 1);
 	if (single) {
 		const [a, b] = single;
-		await page.locator(`.edges g[data-from="${a}"][data-to="${b}"] .branch-hit`).dispatchEvent("click");
+		const hit = page.locator(`.edges g[data-from="${a}"][data-to="${b}"] .branch-hit`);
+		await hit.dispatchEvent("mouseenter");
+		await checkLabels();
+		await hit.dispatchEvent("click");
 		await panel.locator(".relation-endpoints").waitFor();
 		await checkEdgeSelection(a, b);
+		const other = page.locator(".edges g.dim[data-from] .branch-hit").first();
+		if (await other.count()) {
+			await other.dispatchEvent("mouseenter");
+			const preview = page.locator(".edge-label.hover-label");
+			assert.equal(await preview.count(), 1);
+			assert.equal(await preview.evaluate(el => getComputedStyle(el).pointerEvents), "none");
+			assert.deepEqual(await litPairs(), [[a, b]]);
+			await other.dispatchEvent("mouseleave");
+			await checkLabels();
+		}
 		for (const style of ["等宽线束", "独立连线", "斜向连线"]) {
 			await toggle(style);
 			await checkEdgeSelection(a, b);
@@ -463,6 +588,139 @@ try {
 		assert.equal(await page.locator(".rays > g.selected").count(), 0);
 		await page.getByRole("button", { name: "全量拓扑", exact: true }).click();
 		await vertices.first().waitFor();
+	}
+	const familyLinks = [...parents].filter(([child, parent]) => ids.has(child) && ids.has(parent));
+	if (familyLinks.length) {
+		const hierarchyTab = page.getByRole("button", { name: "类型继承", exact: true });
+		const allTab = page.getByRole("button", { name: "全量拓扑", exact: true });
+		const treeCards = page.locator(".workbench .explore-node .paper");
+		const checkTree = async expected => {
+			await treeCards.first().waitFor();
+			const drawn = await page
+				.locator(".rays > g[data-child]")
+				.evaluateAll(lines => lines.map(line => [line.dataset.child, line.dataset.parent]));
+			assert.deepEqual(drawn.sort(), [...expected].sort());
+			const types = await treeCards.evaluateAll(nodes => nodes.map(node => node.dataset.id));
+			assert.deepEqual(types.sort(), [...new Set(expected.flat())].sort());
+			const problems = await page.locator(".workbench .scene").evaluate(scene => {
+				const problems = [];
+				const boxes = new Map([...scene.querySelectorAll(".paper")].map(el => [el.dataset.id, el.getBoundingClientRect()]));
+				const rules = [...scene.parentElement.querySelectorAll(".tree-guide .level-rule")].map(
+					el => el.getBoundingClientRect().top
+				);
+				const level = box => rules.filter(y => y < box.top).length;
+				const frames = new Map([...scene.querySelectorAll(".family")].map(el => [el.dataset.family, el.getBoundingClientRect()]));
+				for (const group of scene.querySelectorAll(".rays > g[data-child]")) {
+					const { parent, child } = group.dataset;
+					const from = boxes.get(parent),
+						to = boxes.get(child);
+					const frame = frames.get(parent);
+					if (level(from) + 1 !== level(to) || from.bottom >= to.top) problems.push([child, "层级"]);
+					if (frame && (to.left < frame.left || to.right > frame.right || to.top < frame.top || to.bottom > frame.bottom))
+						problems.push([child, "分组"]);
+					const path = group.querySelector(".link"),
+						transform = path.getScreenCTM();
+					const pointAt = t => path.getPointAtLength(t).matrixTransform(transform);
+					const length = path.getTotalLength(),
+						end = pointAt(length);
+					if (
+						Math.abs(pointAt(0).y - from.bottom) > 2 ||
+						Math.hypot(Math.max(0, to.left - end.x, end.x - to.right), Math.max(0, to.top - end.y, end.y - to.bottom)) > 2
+					)
+						problems.push([child, "端点"]);
+					for (let i = 0; i < length; i += 6) {
+						const p = pointAt(i);
+						for (const [id, box] of boxes)
+							if (id !== parent && id !== child && p.x > box.left && p.x < box.right && p.y > box.top && p.y < box.bottom) {
+								problems.push([child, "穿过", id]);
+								break;
+							}
+					}
+				}
+				return problems;
+			});
+			assert.deepEqual(problems, []);
+			assert.equal(await page.locator(".workbench .subtools [title='下一页'], .explore-node .more").count(), 0);
+			assert.ok((await page.locator(".workbench footer").textContent()).includes(expected.length + " 条继承关系"));
+		};
+		const root = familyLinks.find(([, parent]) => !ids.has(parents.get(parent)))[1];
+		const treeView = async () => {
+			await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+			return page.locator(".workbench .stage").evaluate(stage => {
+				const frame = stage.getBoundingClientRect();
+				const cards = [...stage.querySelectorAll(".paper")].map(node => {
+					const rect = node.getBoundingClientRect();
+					return {
+						id: node.dataset.id,
+						x: rect.left - frame.left,
+						y: rect.top - frame.top,
+						size: [node, node.querySelector(".tile"), node.querySelector("strong")].map(el =>
+							Math.round(el.getBoundingClientRect().height * 10)
+						),
+						right: rect.right - frame.left
+					};
+				});
+				return {
+					cards,
+					width: frame.width,
+					levels: [...stage.querySelectorAll(".level-title")].map(el => {
+						const box = el.getBoundingClientRect();
+						return [el.textContent, Math.round(box.left - frame.left), Math.round(box.top - frame.top), box.height];
+					}),
+					zoom: stage.closest(".surface").querySelector(".zoom").textContent.trim()
+				};
+			});
+		};
+		const checkStable = (baseline, current) => {
+			assert.equal(current.zoom, baseline.zoom);
+			assert.deepEqual(current.levels, baseline.levels);
+			for (const { id, size } of current.cards) assert.deepEqual(size, baseline.cards.find(c => c.id === id).size);
+		};
+		await page.locator(`.vertex[data-object-id="${root}"]`).click();
+		await hierarchyTab.click();
+		await checkTree(familyLinks);
+		const overview = await treeView();
+		assert.ok(overview.levels.length >= 2 && overview.levels.every(([, x]) => x >= 0 && x < 24));
+		assert.ok(parseInt(overview.zoom) <= 100);
+		const sorted = [...overview.cards].sort((a, b) => a.right - b.right);
+		for (const card of [sorted[0], sorted.at(-1)]) {
+			await page.locator(`.paper[data-id="${card.id}"]`).click();
+			await panel.waitFor();
+			const inspected = await treeView();
+			checkStable(overview, inspected);
+			const selected = inspected.cards.find(c => c.id === card.id);
+			assert.ok(selected.right <= inspected.width && selected.x >= 0);
+			if (card.right < inspected.width - 15) assert.ok(Math.abs(selected.x - card.x) < 1);
+			await panel.locator('[title="关闭详情"]').click();
+			await panel.waitFor({ state: "hidden" });
+			assert.deepEqual(await treeView(), overview);
+		}
+		await page.locator(`.paper[data-id="${root}"]`).click();
+		await panel.getByText("查看分支 →").click();
+		const descendants = new Set([root]);
+		for (const parent of descendants) for (const [child, owner] of familyLinks) if (owner === parent) descendants.add(child);
+		await checkTree(familyLinks.filter(([, parent]) => descendants.has(parent)));
+		const branch = await treeView();
+		checkStable({ ...overview, levels: overview.levels.slice(0, branch.levels.length) }, branch);
+		await page.locator('.workbench .zoom [title="缩小"]').click();
+		const manual = await treeView();
+		assert.notEqual(manual.zoom, branch.zoom);
+		assert.deepEqual(
+			manual.levels.map(l => l[1]),
+			branch.levels.map(l => l[1])
+		);
+		await page.getByRole("button", { name: "查看全部继承" }).click();
+		await checkTree(familyLinks);
+		assert.equal((await treeView()).zoom, manual.zoom);
+		await page.locator(".subtools [title='后退']").click();
+		await checkTree(familyLinks.filter(([, parent]) => descendants.has(parent)));
+		checkStable(manual, await treeView());
+		await allTab.click();
+		await hierarchyTab.click();
+		await checkTree(familyLinks);
+		await allTab.click();
+		await vertices.first().waitFor();
+		console.log("类型继承默认全部展开、分支查看、返回与重新进入核对通过", familyLinks.length, "条");
 	}
 	await toggle("独立连线");
 	await page.reload();

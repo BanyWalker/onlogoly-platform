@@ -116,6 +116,7 @@ export interface FactGraph extends Revisioned {
 	truncated: boolean;
 }
 export interface FactCatalog extends Revisioned {
+	classificationNodeStats?: import("../classification/model").ClassificationStat[];
 	classificationDimensions?: import("../classification/model").Dimension[];
 	constraintMode?: ConstraintMode;
 	types: (ObjectTypeDetail & { instanceCount: number })[];
@@ -154,6 +155,8 @@ export interface FactCreate {
 	propertyValues: Record<string, unknown>;
 }
 export interface FactImport {
+	classificationLinkCount?: number;
+	ignoredClassificationCount?: number;
 	warnings?: FactViolation[];
 	batchId: string;
 	result: "ACCEPTED" | "REJECTED";
@@ -172,7 +175,7 @@ export interface FactCheck {
 }
 export interface FactRecord {
 	operationId: string;
-	recordKind: "CLASSIFICATION" | "CONSTRAINT_MODE" | "RELATION_PROMOTE" | "IMPORT" | "IMPORT_REPLACE" | "PURGE" | "EDIT" | "INSTANCE_DELETE" | "INSTANCE_CREATE" | "RELATION_RECORD_CREATE" | "RELATION_RECORD_UPDATE" | "RELATION_RECORD_DELETE";
+	recordKind: "ACTIVITY_START" | "ACTIVITY_STEP" | "CLASSIFICATION" | "CONSTRAINT_MODE" | "RELATION_PROMOTE" | "IMPORT" | "IMPORT_REPLACE" | "PURGE" | "EDIT" | "INSTANCE_DELETE" | "INSTANCE_CREATE" | "RELATION_RECORD_CREATE" | "RELATION_RECORD_UPDATE" | "RELATION_RECORD_DELETE";
 	operatedAt: string;
 	operatedBy: string;
 	batchId?: string;

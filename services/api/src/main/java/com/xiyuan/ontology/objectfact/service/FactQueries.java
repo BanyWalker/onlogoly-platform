@@ -42,6 +42,9 @@ public class FactQueries {
 			result.put("constraintMode", state.constraintMode());
 			result.set("lastCheck", state.lastCheck());
 			result.set(FactClassifications.KEY, state.classifications());
+			var nodes = state.graph().nodes();
+			result.set("classificationNodeStats", FactClassifications.nodeStats(state.classifications(), catalog,
+					id -> nodes.containsKey(id) ? nodes.get(id).type() : null, state::instance, state::relationRecords));
 			return result;
 		});
 	}

@@ -19,7 +19,7 @@
 		<ElFormItem label="名称" required>
 			<ElInput v-model="draft.name" placeholder="对象类型名称，如“服务”" />
 		</ElFormItem>
-		<ElFormItem label="标识（稳定标识，工作空间内唯一）" required>
+		<ElFormItem label="标识（不可重复）" required>
 			<ElInput v-model="draft.id" placeholder="如 OBJ-SERVICE（服务对象）" />
 			<div v-if="mode === 'edit'" class="field-hint">修改标识将同步更新全部引用方</div>
 		</ElFormItem>
@@ -123,7 +123,7 @@ const parentCandidates = computed(() => objects.filter(type => {
 	if (type.id === draft.value.id || type.status === "deprecated" || type.lifecycle === "RETIRED") return false;
 	const visited = new Set<string>();
 	for (let cursor: GraphObject | undefined = type; cursor && !visited.has(cursor.id); cursor = objects.find(item => item.id === cursor?.parentTypeId)) {
-		if (cursor.parentTypeId === draft.value.id) return false;
+		if (draft.value.id && cursor.parentTypeId === draft.value.id) return false;
 		visited.add(cursor.id);
 	}
 	return true;

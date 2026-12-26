@@ -69,12 +69,10 @@ test("领域导航保留零类型的目录项，模型范围按绑定过滤，�
 	assert.ok(ring.list.every(g => !g.edges.length));
 });
 test("动态模式保留稀疏图的所有连线，主线和手动标记不改变关系全集", async () => {
-	const { objects, edges, story } = await sample("with-views");
+	const { objects, edges, story, views } = await sample("with-views");
 	const snapshot = structuredClone(edges);
 	const home = id => objects.find(o => o.id === id).domainId;
-	const marks = new Set(story.flatMap(e => [e.source, e.target]));
-	const steps = story.map(e => ({ relationId: e.id, targetId: e.target }));
-	const path = density.readingSpine(edges, marks, steps);
+	const path = edges.filter(density.collectMainlines(edges, [views[0]]).has);
 	assert.deepEqual(path, story);
 	const main = new Set(path);
 	const routes = routing.routeTopology(graph.layout(objects, edges, 1.6, "all"), graph.bundleBranches(edges));
@@ -85,8 +83,6 @@ test("动态模式保留稀疏图的所有连线，主线和手动标记不改�
 	);
 	assert.deepEqual(density.displayBranches(edges, "full", main, home), snapshot);
 	assert.deepEqual(edges, snapshot);
-	marks.delete(story[0].source);
-	assert.deepEqual(density.readingSpine(edges, marks, steps), graph.mainlineBranches(edges, marks));
 });
 test("动态模式以合并后的有向线判定密度，重复定义、自关联和跨域线均保留", async () => {
 	const { edges, objects } = await sample("minimal");
@@ -200,13 +196,14 @@ test("局部交叉和贴线仅收起拥挤通道中的冗余线，跨网格边�
 test("全部主线逐视图求并集，重复分支只画一次且不引入不同主线间的额外连线", async () => {
 	const { edges, views, story } = await sample("with-views");
 	const all = density.collectMainlines(edges, views);
-	const other = graph.mainlineBranches(edges, new Set(views[1].emphasis.objectIds));
+	const other = edges.filter(density.collectMainlines(edges, [views[1]]).has);
+	assert.deepEqual(other.map(graph.branchRef), views[1].emphasis.branches);
 	const expected = new Set([...story, ...other]);
 	assert.deepEqual(
 		edges.filter(all.has),
 		edges.filter(e => expected.has(e))
 	);
-	const union = graph.mainlineBranches(edges, new Set(all.byObject.keys()));
+	const union = edges.filter(e => all.byObject.has(e.source) && all.byObject.has(e.target));
 	assert.ok(union.some(e => !all.has(e)));
 	const repeated = density.collectMainlines(edges, [...views, views[0]]);
 	assert.deepEqual(edges.filter(repeated.has), edges.filter(all.has));
@@ -223,7 +220,50 @@ test("全部主线逐视图求并集，重复分支只画一次且不引入不�
 	);
 });
 
-test("空视图、清空节点、仅路径和仅关系的主线按配置分别处理", async () => {
+test("增删节点不推断主线关系，逐条勾选、删除和重选节点只影响明确关联的分支", async () => {
+	const { edges, story, views } = await sample("with-views");
+	const [first, last] = story;
+	const sibling = edges.find(e => e.id === last.id && e.target !== last.target);
+	const parallel = { ...first, id: first.id + "-other" };
+	const reverse = { ...first, source: first.target, target: first.source, id: first.id + "-back" };
+	const loop = { ...first, target: first.source, id: first.id + "-loop" };
+	const all = [...edges, parallel, reverse, loop];
+	const objectIds = [...new Set(all.flatMap(e => [e.source, e.target]))];
+	const view = { ...views[0], paths: [] };
+	const selected = emphasis => all.filter(density.collectMainlines(all, [{ ...view, emphasis }]).has);
+	assert.deepEqual(selected({ objectIds }), []);
+	const one = density.toggleBranch(density.mainlineSelection(all), last);
+	assert.deepEqual(one.objectIds, [last.source, last.target]);
+	assert.deepEqual(selected(one), [last]);
+	const expanded = density.mainlineNodes(objectIds, one.branches);
+	assert.deepEqual(selected(expanded), [last]);
+	const two = density.toggleBranch(expanded, first);
+	assert.deepEqual(selected(two), story);
+	assert.ok(!selected(two).includes(sibling));
+	for (const edge of [sibling, parallel, reverse, loop]) {
+		const added = density.toggleBranch(two, edge);
+		assert.deepEqual(selected(added), [...story, edge]);
+		assert.deepEqual(density.toggleBranch(added, edge), two);
+	}
+	const removed = density.mainlineNodes(
+		objectIds.filter(id => id !== last.target),
+		two.branches
+	);
+	assert.deepEqual(selected(removed), [first]);
+	assert.deepEqual(selected(density.mainlineNodes(objectIds, removed.branches)), [first]);
+	assert.deepEqual(selected({ ...one, branches: [{ ...one.branches[0], sourceId: first.source }] }), []);
+	const focus = explore.neighbors(
+		last.source,
+		objectIds,
+		all,
+		undefined,
+		density.collectMainlines(all, [{ ...view, emphasis: two }]).has
+	);
+	assert.ok(focus.list.find(g => g.id === last.target).strong);
+	assert.ok(!focus.list.find(g => g.id === sibling.target).strong);
+});
+
+test("清空显式关系不回退到路径或关系定义，旧视图只读明确指定的路径或关系", async () => {
 	const { edges, views, story } = await sample("with-views");
 	const [first] = views;
 	const cleared = { ...first, emphasis: { ...first.emphasis, objectIds: [] } };
@@ -234,6 +274,14 @@ test("空视图、清空节点、仅路径和仅关系的主线按配置分别�
 	const path = density.collectMainlines(edges, [pathsOnly]);
 	assert.deepEqual(edges.filter(path.has), story);
 	const relationIds = [story.at(-1).id];
+	const objectIds = first.emphasis.objectIds;
+	const explicit = { ...first, emphasis: { objectIds, relationIds, branches: [] } };
+	assert.deepEqual(edges.filter(density.collectMainlines(edges, [explicit]).has), []);
+	assert.deepEqual(density.mainlineSelection(edges, { ...first, emphasis: { objectIds } }), first.emphasis);
+	const legacy = { ...first, paths: [], emphasis: { objectIds, relationIds } };
+	assert.deepEqual(edges.filter(density.collectMainlines(edges, [legacy]).has), [story.at(-1)]);
+	const partial = { ...first, emphasis: { objectIds: objectIds.slice(1) } };
+	assert.deepEqual(edges.filter(density.collectMainlines(edges, [partial]).has), []);
 	const byId = density.collectMainlines(edges, [{ ...first, paths: [], emphasis: { relationIds } }]);
 	assert.deepEqual(
 		edges.filter(byId.has),
@@ -329,6 +377,29 @@ test("全量拓扑为每个有向合并组保留路线，绕开对象并对齐�
 			}
 		}
 		for (const e of story) assert.equal(layout.positions.get(e.source).y, layout.positions.get(e.target).y);
+	}
+});
+test("聚焦时每条线保留全部关系名称，标签避开节点和其他标签", async () => {
+	const { objects, edges } = await sample("with-views");
+	const layout = graph.layout(objects, edges, 1.7, "all");
+	const parallel = { ...edges[0], id: edges[0].id + "-parallel", name: edges.at(-1).name };
+	const lines = routing.routeTopology(layout, graph.bundleBranches([...edges, parallel]), [], "diagonal");
+	const labels = routing.placeFocusLabels(lines, layout, parallel.source);
+	assert.deepEqual(new Set(labels.map(tag => tag.edge)), new Set(lines.map(line => line.edge)));
+	assert.equal(labels.length, lines.length);
+	const obstacles = [...layout.positions.values()].map(p => ({ ...p, width: graph.nodeWidth, height: graph.nodeHeight }));
+	for (const tag of labels) {
+		assert.equal(
+			tag.rows.join("").replaceAll("、", ""),
+			tag.edge.members
+				.map(m => m.name)
+				.join("")
+				.replaceAll("、", "")
+		);
+		for (const box of obstacles) {
+			assert.ok(Math.abs(tag.x - box.x) * 2 >= tag.width + box.width || Math.abs(tag.y - box.y) * 2 >= tag.height + box.height);
+		}
+		obstacles.push(tag);
 	}
 });
 test("斜向连线保留端点与自环，用带圆角的 45 度线段绕开对象", async () => {
@@ -486,7 +557,88 @@ test("对象聚焦把正反向关系合并到同一邻居，自关联单独列�
 	assert.ok(self.loops.includes(loop));
 	assert.ok(self.list.every(g => g.id !== loop.source));
 });
-test("反向最短路径保持模型箭头，继承图父类型居左", async () => {
+test("继承全图同时展开多棵树、各层不分页，按父类型查看时保留所有后代", async () => {
+	const { objects } = await sample("with-views");
+	const parents = objects.filter(o => !o.parentTypeId);
+	const children = objects.filter(o => o.parentTypeId);
+	const root = children[0].parentTypeId;
+	const other = parents.find(o => o.id !== root);
+	const extra = parents.filter(o => o !== other && o.id !== root);
+	// Reuse the fixture types to exercise both an additional root and a third level.
+	extra[0].parentTypeId = other.id;
+	for (const type of extra.slice(1)) type.parentTypeId = children[0].id;
+	const groups = graph.branches(objects, [], true).map(edge => ({
+		id: edge.source,
+		edges: [edge],
+		incoming: false,
+		outgoing: true,
+		strong: false
+	}));
+	for (const ratio of [0.7, 1.6, 2.4]) {
+		const plan = explore.exploreLayout("hierarchy", "", groups, [], ratio);
+		const cards = new Map(plan.cards.map(card => [card.id, card]));
+		assert.equal(cards.size, objects.length);
+		assert.equal(plan.cards.length, cards.size);
+		assert.equal(plan.links.length, groups.length);
+		assert.deepEqual(new Set(plan.cards.filter(c => c.hero).map(c => c.id)), new Set([root, other.id]));
+		assert.equal(plan.levels.length, 3);
+		const levelOf = node => plan.levels.findLastIndex(level => level.top <= node.y);
+		for (const {
+			edges: [edge]
+		} of plan.links) {
+			const child = cards.get(edge.source),
+				parent = cards.get(edge.target);
+			assert.equal(levelOf(child), levelOf(parent) + 1);
+			assert.ok(parent.y + parent.height / 2 < child.y - child.height / 2);
+		}
+		for (const a of plan.cards) {
+			assert.ok(
+				a.x >= a.width / 2 && a.x + a.width / 2 <= plan.width && a.y >= a.height / 2 && a.y + a.height / 2 <= plan.height
+			);
+			for (const b of plan.cards)
+				if (a !== b)
+					assert.ok(Math.abs(a.x - b.x) >= (a.width + b.width) / 2 || Math.abs(a.y - b.y) >= (a.height + b.height) / 2);
+		}
+		const subtree = explore.exploreLayout("hierarchy", root, groups, [], ratio);
+		assert.equal(subtree.links.length, groups.length - 1);
+		const nested = explore.exploreLayout("hierarchy", children[0].id, groups, [], ratio);
+		for (const branch of [subtree, nested]) {
+			assert.equal(branch.width, plan.width);
+			assert.equal(branch.height, plan.height);
+			for (const band of branch.levels) assert.deepEqual(band, plan.levels[band.number - 1]);
+			for (const { id, width, height, hero } of branch.cards) {
+				const original = cards.get(id);
+				assert.deepEqual([width, height, hero], [original.width, original.height, original.hero]);
+			}
+		}
+		assert.ok(nested.cards.find(card => card.id === children[0].id).branchRoot);
+		assert.deepEqual(
+			nested.levels.map(level => level.number),
+			[2, 3]
+		);
+		assert.ok(!subtree.cards.some(c => c.id === other.id || c.id === extra[0].id));
+	}
+});
+test("同一父类型的子类可分多行，始终位于同一层和同一分组内", async () => {
+	const { objects } = await sample("with-views");
+	const [root, ...kids] = objects;
+	const branches = graph.branches([root, ...kids.map(kid => ({ ...kid, parentTypeId: root.id }))], [], true);
+	const groups = branches.map(edge => ({ id: edge.source, edges: [edge], incoming: false, outgoing: true, strong: false }));
+	const plan = explore.exploreLayout("hierarchy", root.id, groups, [], 1.4, 960);
+	assert.equal(plan.levels.length, 2);
+	assert.equal(plan.frames.length, 1);
+	const [box] = plan.frames;
+	assert.equal(box.parent, root.id);
+	const members = plan.cards.filter(card => !card.hero);
+	assert.equal(members.length, kids.length);
+	assert.ok(new Set(members.map(c => c.y)).size > 1);
+	for (const card of members) {
+		assert.ok(card.width >= 150);
+		assert.ok(card.y - card.height / 2 >= box.y && card.y + card.height / 2 <= box.y + box.height);
+		assert.ok(card.x - card.width / 2 >= box.x && card.x + card.width / 2 <= box.x + box.width);
+	}
+});
+test("反向最短路径保持模型箭头，继承图父类型居上", async () => {
 	const { objects, story } = await sample("with-views");
 	const path = explore.exploreLayout("path", story.at(-1).target, [], [...story].reverse(), 1.6);
 	assert.ok(path.links.every(l => l.incoming && !l.outgoing));
@@ -510,6 +662,101 @@ test("反向最短路径保持模型箭头，继承图父类型居左", async ()
 	const kids = edges.filter(e => e.target === root).map(e => ({ id: e.source, incoming: false, outgoing: true, edges: [e] }));
 	const tree = explore.exploreLayout("hierarchy", root, kids, [], 1.6);
 	assert.equal(tree.cards[0].id, root);
-	assert.ok(tree.cards.slice(1).every(c => c.x > tree.cards[0].x));
+	assert.ok(tree.cards.slice(1).every(c => c.y > tree.cards[0].y));
 	assert.equal(tree.links.length, kids.length);
+});
+
+test("classification nodes reserve space without adding type or business edges", async () => {
+	const { objects, edges } = await sample("with-views");
+	const { classStacks, placeClassStacks, classBoxes } = await server.ssrLoadModule(
+		"/src/modules/object-model/classification-nodes.ts"
+	);
+	const fixture = JSON.parse(
+		await readFile(new URL("../../../services/api/src/test/resources/fix-classification.json", import.meta.url), "utf8")
+	);
+	const dim = fixture.classificationDimensions[0];
+	const child = objects.find(o => o.parentTypeId);
+	const stats = dim.terms.map(t => ({ dimensionId: dim.id, owner: child.id, termId: t.id, examples: [], count: 0, total: 0 }));
+	const stacks = classStacks([dim], objects, stats);
+	assert.equal(stacks.get(child.id).items.length, dim.terms.length);
+	assert.equal(classStacks([dim], objects, []).size, 0);
+	const heights = new Map([...stacks].map(([key, s]) => [key, s.height]));
+	const groups = graph
+		.branches(objects, [], true)
+		.map(edge => ({ id: edge.source, edges: [edge], incoming: false, outgoing: true, strong: false }));
+	for (const ratio of [0.8, 1.5, 2]) {
+		const plan = explore.exploreLayout("hierarchy", "", groups, [], ratio, 1250, heights);
+		assert.equal(plan.links.length, groups.length);
+		const layout = graph.layout(objects, edges, ratio, "all", [], undefined, heights);
+		assert.equal(layout.positions.size, objects.length);
+		for (const [shown, cards] of [
+			[plan, plan.cards],
+			[layout, Array.from(layout.positions, ([id, point]) => ({ id, ...point }))]
+		]) {
+			const [box] = classBoxes(placeClassStacks(stacks, cards));
+			assert.ok(box.bottom <= shown.height);
+			for (const card of cards) {
+				const width = card.width ?? graph.nodeWidth,
+					height = card.height ?? graph.nodeHeight;
+				assert.ok(
+					card.y + height / 2 <= box.top ||
+						card.y - height / 2 >= box.bottom ||
+						card.x + width / 2 <= box.left ||
+						card.x - width / 2 >= box.right
+				);
+			}
+		}
+	}
+});
+
+test("standalone owners and their selected classifications appear without synthetic inheritance", async () => {
+	const { classStacks, placeClassStacks } = await server.ssrLoadModule("/src/modules/object-model/classification-nodes.ts");
+	const { types, classificationDimensions } = JSON.parse(
+		await readFile(new URL("../../../services/api/src/test/resources/fix-classification.json", import.meta.url), "utf8")
+	);
+	const [first, second] = types;
+	const dim = structuredClone(classificationDimensions[0]);
+	dim.objectTypeRefs = [first.id, second.id];
+	dim.terms[0].linkedTypeRef = first.id;
+	dim.terms[2].linkedTypeRef = second.id;
+	const stats = dim.terms.map(t => ({
+		dimensionId: dim.id,
+		owner: t.linkedTypeRef ?? first.id,
+		termId: t.id,
+		count: 0,
+		total: 0,
+		examples: []
+	}));
+	const stacks = classStacks([dim], types, stats);
+	assert.deepEqual(
+		stacks.get(first.id).items.map(t => t.termId),
+		[dim.terms[0].id]
+	);
+	assert.deepEqual(
+		stacks.get(second.id).items.map(t => t.termId),
+		[dim.terms[2].id]
+	);
+	const heights = new Map([...stacks].map(([key, stack]) => [key, stack.height]));
+	const all = explore.exploreLayout("hierarchy", "", [], [], 1.5, 1280, heights);
+	assert.equal(all.links.length, 0);
+	assert.equal(all.cards.length, 2);
+	assert.equal(placeClassStacks(stacks, all.cards).length, 2);
+	const focus = explore.exploreLayout("hierarchy", second.id, [], [], 1.5, 1280, heights);
+	assert.deepEqual(
+		focus.cards.map(card => card.id),
+		[second.id]
+	);
+	assert.equal(focus.links.length, 0);
+	const mixed = explore.exploreLayout(
+		"hierarchy",
+		"",
+		[{ id: types[3].id, edges: [{ target: types[1].id }] }],
+		[],
+		1.5,
+		1280,
+		heights
+	);
+	assert.equal(mixed.cards.length, 3);
+	assert.equal(mixed.links.length, 1);
+	assert.equal(new Set(mixed.cards.map(card => card.id)).size, 3);
 });

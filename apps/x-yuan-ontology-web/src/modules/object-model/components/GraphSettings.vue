@@ -1,12 +1,6 @@
 <template>
 	<ElDialog v-model="visible" title="图谱显示设置" width="min(520px,94vw)" append-to-body :close-on-click-modal="false">
 		<ElForm label-position="top">
-			<ElFormItem v-if="store.packages.length" label="所属模型">
-				<ElSelect :model-value="owner" @change="load">
-					<ElOption label="工作空间直属对象" value="" />
-					<ElOption v-for="p in store.packages" :key="p.id" :label="p.name" :value="p.id" />
-				</ElSelect>
-			</ElFormItem>
 			<ElFormItem label="共享视图 / 主线">
 				<ElSelect :model-value="id" @change="choose">
 					<ElOption v-for="v in views" :key="v.id" :label="v.name" :value="v.id" />
@@ -17,13 +11,40 @@
 				<ElInput v-model="title" maxlength="64" placeholder="请输入主线或视图名称" />
 			</ElFormItem>
 			<ElFormItem label="主线节点">
-				<ElSelect v-model="selected" multiple filterable clearable collapse-tags collapse-tags-tooltip :max-collapse-tags="3">
+				<ElSelect
+					:model-value="selection.objectIds"
+					multiple
+					filterable
+					clearable
+					collapse-tags
+					collapse-tags-tooltip
+					:max-collapse-tags="3"
+					placeholder="选择主线节点"
+					@change="selection = mainlineNodes($event, selection.branches)"
+				>
 					<ElOption v-for="item in objects" :key="item.id" :label="item.name" :value="item.id"
 						>{{ item.name }} {{ item.id }}</ElOption
 					>
 				</ElSelect>
 			</ElFormItem>
-			<p class="hint">勾选的节点之间已有的关系自动加入主线，保留原方向。</p>
+			<ElFormItem :label="'主线关系 · ' + selection.branches.length">
+				<ElSelect
+					:model-value="selection.branches.map(branchKey)"
+					multiple
+					filterable
+					clearable
+					collapse-tags
+					collapse-tags-tooltip
+					:disabled="!branchOptions.length"
+					:placeholder="
+						!selection.objectIds.length ? '请先选择主线节点' : branchOptions.length ? '搜索并选择关系' : '所选节点之间暂无关系'
+					"
+					@change="chooseBranches"
+				>
+					<ElOption v-for="item in branchOptions" :key="item.key" :value="item.key" :label="item.label" :title="item.title" />
+				</ElSelect>
+			</ElFormItem>
+			<p class="hint">只突出选中的关系。取消节点会同时移除与它相连的主线关系。</p>
 			<ElFormItem label="对象外观 · 所有视图共用">
 				<ElSelect v-model="objectId" filterable placeholder="选择要设置外观的对象">
 					<ElOption v-for="item in objects" :key="item.id" :label="item.name" :value="item.id"
@@ -55,6 +76,8 @@
 import { computed, ref, type Component } from "vue";
 import { ElMessage } from "element-plus";
 import { objectModelApi } from "../api";
+import { mainlineNodes, mainlineSelection } from "../graph-density";
+import { branches, branchKey, branchRef } from "../topology";
 import type { GraphStyle, GraphView } from "../types";
 import { useObjectModelStore } from "../store";
 defineProps<{ icons: Map<string, Component>; palette: Map<string, string> }>();
@@ -67,7 +90,7 @@ const visible = ref(false),
 	id = ref(""),
 	objectId = ref(""),
 	title = ref("");
-const selected = ref<string[]>([]),
+const selection = ref(mainlineNodes([], [])),
 	overrides = ref<GraphStyle[]>([]),
 	views = ref<GraphView[]>([]);
 const iconNames = new Map(
@@ -99,23 +122,49 @@ const colorNames = new Map(
 	})
 );
 const objects = computed(() => store.visibleObjects.filter(o => (o.packageId ?? "") === owner.value));
+const edges = computed(() => branches(objects.value, store.visibleRelations));
+const branchOptions = computed(() => {
+	const names = new Map(objects.value.map(o => [o.id, o.name]));
+	const ids = new Set(selection.value.objectIds);
+	const candidates = edges.value.filter(e => ids.has(e.source) && ids.has(e.target));
+	const options = new Map(candidates.map(e => [branchKey(e), branchRef(e)]));
+	// Keep existing, no-longer-visible branches removable without dropping them during other edits.
+	for (const branch of selection.value.branches) options.set(branchKey(branch), branch);
+	const relations = new Map(store.visibleRelations.map(r => [r.id, r.name]));
+	return Array.from(options, ([key, branch]) => {
+		const { sourceId, relationId, targetId } = branch;
+		const title = [sourceId, relationId, targetId].join(" → ");
+		const label = [
+			names.get(sourceId) ?? sourceId,
+			relations.get(relationId) ?? relationId,
+			names.get(targetId) ?? targetId
+		].join(" → ");
+		return { key, branch, title, label: label + " · " + relationId };
+	});
+});
+function chooseBranches(keys: string[]) {
+	const chosen = new Set(keys);
+	selection.value.branches = branchOptions.value.filter(item => chosen.has(item.key)).map(item => item.branch);
+}
 const style = computed(() => overrides.value.find(o => o.id === objectId.value));
 let version = 0;
-function load(packageId: string, viewId?: string, object?: string) {
+function open(packageId: string, viewId: string, object?: string, create = false) {
+	const meta = packageId ? store.packages.find(p => p.id === packageId) : store.workspacePresentation;
+	if (!meta) return ElMessage.warning("当前模型已更新，请刷新后重试");
 	owner.value = packageId;
 	version = store.modelVersion;
-	const meta = store.packages.find(p => p.id === owner.value) ?? store.workspacePresentation;
 	views.value = JSON.parse(JSON.stringify(meta.views ?? []));
 	overrides.value = JSON.parse(JSON.stringify(meta.appearance?.objectOverrides ?? []));
-	objectId.value = object || objects.value[0]?.id || "";
-	choose(viewId || views.value[0]?.id || "");
+	objectId.value = objects.value.find(item => item.id === object)?.id ?? objects.value[0]?.id ?? "";
+	choose(create ? "" : viewId || views.value[0]?.id || "");
 	error.value = "";
+	visible.value = true;
 }
 function choose(key: string) {
 	const v = views.value.find(item => item.id === key);
 	id.value = v?.id ?? "";
 	title.value = v?.name ?? "";
-	selected.value = [...(v?.emphasis?.objectIds ?? [])];
+	selection.value = mainlineSelection(edges.value, v);
 }
 function setStyle(field: "iconKey" | "colorKey", value?: string) {
 	const next = { ...style.value, id: objectId.value };
@@ -123,14 +172,6 @@ function setStyle(field: "iconKey" | "colorKey", value?: string) {
 	else delete next[field];
 	overrides.value = overrides.value.filter(o => o.id !== objectId.value);
 	if (next.iconKey || next.colorKey) overrides.value.push(next);
-}
-function open(packageId: string, viewId: string, object?: string, create = false) {
-	load(packageId, viewId, object);
-	if (create) {
-		choose("");
-		title.value = "";
-	}
-	visible.value = true;
 }
 async function save() {
 	if (!title.value.trim()) {
@@ -146,7 +187,7 @@ async function save() {
 			...next[index],
 			id: key,
 			name: title.value.trim(),
-			emphasis: { ...next[index]?.emphasis, objectIds: selected.value }
+			emphasis: selection.value
 		};
 		await objectModelApi.savePresentation({ packageId: owner.value, views: next, objectOverrides: overrides.value }, version);
 		await store.loadGraph();

@@ -45,7 +45,22 @@
           },
           "objectTypeRef": {
             "type": "string",
-            "description": "独立维度可省略或留空。关联后记录原始定义类型。"
+            "description": "兼容旧数据的单个类型标识。存在 objectTypeRefs 时以数组为准。"
+          },
+          "objectTypeRefs": {
+            "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true,
+            "description": "直接关联的对象类型，共享同一分类目录。空数组表示未关联。"
+          },
+          "detachedTypeRefs": {
+            "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true,
+            "description": "已解绑但保留历史归属的对象类型，不参与当前筛选和继承。"
+          },
+          "branchRootsByType": {
+            "type": "object",
+            "description": "类型标识到可选分支根标识的映射。包含下级，子类型缺省沿用父级，来源类型缺省为完整目录。",
+            "additionalProperties": {
+              "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 }
+            }
           },
           "inheritedTypeRefs": {
             "type": "array",
@@ -92,6 +107,29 @@
                 },
                 "code": {
                   "type": "string"
+                },
+                "linkedTypeRef": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "分类节点所属的一个对象类型。可选任一直接适用类型或其子类型，超出范围后暂停。"
+                },
+                "requirements": {
+                  "type": "array",
+                  "description": "关联分类项的补充提示。仅检查计入节点的实例，不改变建档类型。",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["kind", "ref"],
+                    "properties": {
+                      "kind": { "type": "string", "enum": ["attribute", "relation"] },
+                      "ref": { "type": "string", "minLength": 1 }
+                    }
+                  }
+                },
+                "description": {
+                  "type": "string",
+                  "description": "分类说明，可选。"
                 }
               }
             }

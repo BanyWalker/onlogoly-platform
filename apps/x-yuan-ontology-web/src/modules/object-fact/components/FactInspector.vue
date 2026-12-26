@@ -34,7 +34,7 @@
 						<li v-for="(m, i) in detail.marks" :key="i">{{ m.reason }}</li>
 					</ul>
 				</div>
-				<ClassificationTags v-if="compact" :id="id" :dimensions="store.catalog.classificationDimensions" />
+				<ClassificationTags v-if="compact" :id="id" :type-id="detail.objectTypeRef" :dimensions="store.catalog.classificationDimensions" />
 				<h3 v-if="compact" class="field-heading">实例属性</h3>
 				<dl class="fw-props">
 					<div v-for="entry in visibleFields" :key="entry.key">
@@ -46,7 +46,8 @@
 					{{ allFields ? "收起属性" : "全部属性 · " + fields.length }}
 					<ElIcon><component :is="allFields ? ArrowUp : ArrowDown" /></ElIcon>
 				</button>
-				<ClassificationTags v-if="!compact" :id="id" :dimensions="store.catalog.classificationDimensions" />
+				<ClassificationTags v-if="!compact" :id="id" :type-id="detail.objectTypeRef" :dimensions="store.catalog.classificationDimensions" />
+				<RouterLink v-if="!compact" class="fw-text" :to="{ name: 'fact-events', query: { instanceId: id } }">查看关联活动与状态历史</RouterLink>
 			</div>
 			<div class="fw-record direct">
 				<div class="fw-row">

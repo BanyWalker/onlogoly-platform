@@ -27,7 +27,7 @@
 						@click="returnToMainGraph"
 						>返回主图</ElButton
 					>
-					<ElButton size="small" type="primary" plain :icon="Plus" @click="store.startCreateObject()">新建对象</ElButton>
+					<ElButton size="small" type="primary" plain :icon="Plus" @click="createCanvasObject">新建对象</ElButton>
 					<div class="search-cluster">
 						<ElInput
 							v-model="store.searchText"
@@ -539,6 +539,10 @@ const attributesRef = ref<InstanceType<typeof AttributesEditor>>();
 const relationEditorRef = ref<InstanceType<typeof RelationEditor>>();
 const activeTab = ref("overview");
 const manualCanvas = ref(false);
+function createCanvasObject() {
+	const selected = store.visibleObjects.find(object => object.id === store.selectedObjectId);
+	store.startCreateObject(selected ? (selected.packageId ?? "") : store.defaultPackageId);
+}
 const objectCategories = computed(() => {
 	const owner = store.drawerMode === "create-object" ? store.newPackageId : store.currentObject?.packageId;
 	return store.packages.find(p => p.id === owner)?.categories ?? [];
@@ -546,7 +550,6 @@ const objectCategories = computed(() => {
 const editorObjects = computed(() => {
 	const creating = store.drawerMode.startsWith("create");
 	const id = creating ? store.newPackageId : (store.currentObject?.packageId ?? store.currentRelation?.packageId ?? "");
-	if (!id && store.drawerMode === "create-relation") return store.visibleObjects;
 	return store.visibleObjects.filter(o => (o.packageId ?? "") === id);
 });
 async function openNewAttribute(id: string) {

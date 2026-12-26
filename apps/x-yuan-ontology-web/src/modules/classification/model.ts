@@ -1,13 +1,32 @@
+export interface Requirement {
+	kind: "attribute" | "relation";
+	ref: string;
+}
 export interface Term {
 	id: string;
 	name: string;
 	parentId: string;
 	code: string;
+	description?: string;
+	linkedTypeRef?: string;
+	requirements?: Requirement[];
+}
+export interface ClassificationStat {
+	dimensionId: string;
+	termId: string;
+	owner: string;
+	count: number;
+	total: number;
+	examples: string[];
+	missingRules?: Record<string, number[]>;
 }
 export interface Dimension {
 	id: string;
 	objectTypeRef: string;
+	objectTypeRefs?: string[];
+	detachedTypeRefs?: string[];
 	inheritedTypeRefs?: string[];
+	branchRootsByType?: Record<string, string[]>;
 	name: string;
 	multi: boolean;
 	leaf: boolean;
@@ -18,14 +37,53 @@ export interface Dimension {
 	links: Record<string, string[]>;
 }
 export type Change =
+	| { op: "restrict"; id: string; objectTypeRef: string; roots: string[] }
 	| { op: "inherit"; ids: string[]; linked: boolean; objectTypeRef: string }
-	| { op: "link"; ids: string[]; linked: boolean; objectTypeRef?: string }
+	| { op: "link"; ids: string[]; linked: boolean; objectTypeRef: string }
+	| { op: "configure-and-bind"; id: string; dimension: Omit<Dimension, "links">; objectTypeRefs: string[] }
+	| { op: "bindings"; id: string; objectTypeRefs: string[] }
+	| { op: "bind-and-restrict"; id: string; objectTypeRefs: string[]; ranges: Record<string, string[]> }
 	| { op: "configure" | "create"; id: string; dimension: Omit<Dimension, "links"> }
 	| { op: "assign"; id: string; changes: Record<string, string[]> }
 	| { op: "delete"; id: string };
-export type TypeNode = { id: string; name: string; parentTypeId?: string };
+export type TypeNode = { id: string; name: string; parentTypeId?: string; domainId?: string };
+export function linkedCandidates(dim: Dimension, types: TypeNode[]) {
+	const scope = new Set(directTypes(dim));
+	if (!scope.size) return [];
+	const children = new Map<string, string[]>();
+	for (const type of types) {
+		if (!type.parentTypeId) continue;
+		const siblings = children.get(type.parentTypeId) ?? [];
+		siblings.push(type.id);
+		children.set(type.parentTypeId, siblings);
+	}
+	for (const id of scope) for (const child of children.get(id) ?? []) scope.add(child);
+	return types.filter(t => scope.has(t.id));
+}
+export function directTypes(dim: Dimension) {
+	if (dim.linked === false) return [];
+	return dim.objectTypeRefs ?? (dim.objectTypeRef ? [dim.objectTypeRef] : []);
+}
+// Group by direct bindings only. Inheritance affects filtering, not the directory's owner.
+export function groupDimensionsByScope(dimensions: Dimension[]) {
+	const groups = new Map<string, { key: string; ids: string[]; items: Dimension[] }>();
+	for (const dim of dimensions) {
+		const ids = [...new Set(directTypes(dim))];
+		const key = JSON.stringify([...ids].sort());
+		let group = groups.get(key);
+		if (!group) {
+			group = { key, ids, items: [] };
+			groups.set(key, group);
+		}
+		group.items.push(dim);
+	}
+	return [...groups.values()];
+}
+export function detachedTypes(dim: Dimension) {
+	return dim.detachedTypeRefs ?? (dim.linked === false && dim.objectTypeRef ? [dim.objectTypeRef] : []);
+}
 export function applies(dim: Dimension, type: string) {
-	return !!type && dim.linked !== false && (dim.objectTypeRef === type || !!dim.inheritedTypeRefs?.includes(type));
+	return !!type && dim.linked !== false && (directTypes(dim).includes(type) || !!dim.inheritedTypeRefs?.includes(type));
 }
 export function typePath(types: TypeNode[], id: string) {
 	const path: string[] = [];
@@ -35,10 +93,21 @@ export function typePath(types: TypeNode[], id: string) {
 	}
 	return path;
 }
-export function applicableTypes(dim: Dimension, types: TypeNode[], root = dim.objectTypeRef) {
-	return [dim.objectTypeRef, ...(dim.inheritedTypeRefs ?? [])].filter(
-		id => applies(dim, id) && (id === root || typePath(types, id).includes(root))
+// A second direct binding starts a separate range, even below another bound type.
+export function bindingPath(dim: Dimension, types: TypeNode[], id: string) {
+	const path = typePath(types, id);
+	const direct = directTypes(dim);
+	const start = path.findLastIndex(type => direct.includes(type));
+	return start < 0 ? [] : path.slice(start);
+}
+export function applicableTypes(dim: Dimension, types: TypeNode[], root = "") {
+	return [...directTypes(dim), ...(dim.inheritedTypeRefs ?? [])].filter(
+		id => applies(dim, id) && (!root || typePath(types, id).includes(root))
 	);
+}
+// A directly bound descendant is included in statistics, but isn't affected by changes to its ancestor.
+export function dependentTypes(dim: Dimension, types: TypeNode[], root: string) {
+	return applicableTypes(dim, types).filter(id => bindingPath(dim, types, id).includes(root));
 }
 export function dimensionLabel(dim: Dimension, dimensions: Dimension[]) {
 	return dimensions.some(other => other.id !== dim.id && other.name === dim.name) ? dim.name + " · " + dim.id : dim.name;
@@ -81,9 +150,9 @@ export function fromLines(input: string) {
 export function tree(dim: Dimension) {
 	const children = new Map<string, Term[]>();
 	for (const term of dim.terms) {
-		const siblings = children.get(term.parentId) ?? [];
+		const siblings = children.get(term.parentId ?? "") ?? [];
 		siblings.push(term);
-		children.set(term.parentId, siblings);
+		children.set(term.parentId ?? "", siblings);
 	}
 	const rows: (Term & { path: string; ancestors: string[]; branch: boolean; search: string })[] = [];
 	function visit(parentId: string, names: string[], ids: string[]) {
@@ -126,8 +195,52 @@ export function tree(dim: Dimension) {
 	return { dim, rows, byId, matches, counts, visible };
 }
 export type Directory = ReturnType<typeof tree>;
+
+// Aggregates include every descendant. Only explicit links become nodes, except
+// where a same-name folder is replaced by the subdivisions of the object.
+export function projectsTerm(dir: Directory, termId: string, ownerName: string) {
+	const term = dir.byId.get(termId);
+	if (!term) return false;
+	if (term.linkedTypeRef) return true;
+	const linked = term.ancestors.findLast(id => dir.byId.get(id)?.linkedTypeRef);
+	return !linked || dir.byId.get(linked)?.name === ownerName;
+}
+export function effectiveRoots(dim: Dimension, types: TypeNode[], type: string) {
+	if (!dim.branchRootsByType) return;
+	for (const id of typePath(types, type).reverse()) {
+		const roots = dim.branchRootsByType[id];
+		if (Array.isArray(roots)) return roots;
+		if (directTypes(dim).includes(id)) break;
+	}
+}
+export function within(row: Directory["rows"][number], roots?: string[]) {
+	return !roots || roots.some(id => row.id === id || row.ancestors.includes(id));
+}
+export function choices(dir: Directory, types: TypeNode[], type: string) {
+	if (!applies(dir.dim, type)) return [];
+	const roots = effectiveRoots(dir.dim, types, type);
+	return dir.rows.filter(row => (!dir.dim.leaf || !row.branch) && within(row, roots));
+}
 export function predicate(dirs: Directory[], selection: Facets, omit = "") {
 	const active = dirs.filter(({ dim }) => dim.id !== omit && selection[dim.id]?.length);
 	return (node: { instanceId: string; objectTypeRef: string }) =>
 		active.every(d => applies(d.dim, node.objectTypeRef) && d.matches(node.instanceId, selection[d.dim.id]!));
+}
+
+// Only keep filters still valid in the current version of the catalog.
+export function restoreFacets(raw: unknown, dirs: Directory[]): Facets {
+	if (typeof raw !== "string") return {};
+	try {
+		const saved = JSON.parse(raw);
+		return Object.fromEntries(
+			dirs.flatMap(dir => {
+				const items = saved?.[dir.dim.id];
+				if (!Array.isArray(items)) return [];
+				const ids = [...new Set(items.filter(id => id === missing || dir.byId.has(id)))];
+				return ids.length ? [[dir.dim.id, ids]] : [];
+			})
+		);
+	} catch {
+		return {};
+	}
 }

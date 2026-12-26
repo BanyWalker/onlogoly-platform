@@ -1,3 +1,5 @@
+import type { TreeLevel } from "./exploration";
+
 // Older services add the source domain to relations. Only strip the two legacy
 // fields on definitions, leaving object domains, record schemas and history intact.
 export function serializeModel(document: Record<string, unknown>) {
@@ -17,7 +19,7 @@ export function serializeModel(document: Record<string, unknown>) {
 }
 
 /** Export the visible diagram in model coordinates, independent of viewport clipping or zoom. */
-export function exportView(scene: HTMLElement, title: string, zoom: number) {
+export function exportView(scene: HTMLElement, title: string, zoom: number, levels?: TreeLevel[]) {
 	const ns = "http://www.w3.org/2000/svg";
 	const svg = document.createElementNS(ns, "svg");
 	const origin = scene.getBoundingClientRect();
@@ -47,7 +49,7 @@ export function exportView(scene: HTMLElement, title: string, zoom: number) {
 		const rect = add("rect", {
 			...box(el),
 			rx: r,
-			fill: el.closest(".hero") ? "#2463ea" : css.backgroundColor,
+			fill: el.closest(".hero,.branch-root") ? "#2463ea" : css.backgroundColor,
 			stroke: css.borderTopColor,
 			opacity: css.opacity
 		});
@@ -65,13 +67,33 @@ export function exportView(scene: HTMLElement, title: string, zoom: number) {
 			"dominant-baseline": "central"
 		});
 		text.textContent = el.textContent;
-		if (el.scrollWidth > el.clientWidth) {
+		if (el.scrollWidth > el.clientWidth || (el.matches(".vertex.classified span") && p.height > 18)) {
 			text.setAttribute("textLength", String(p.width));
 			text.setAttribute("lengthAdjust", "spacingAndGlyphs");
 		}
 	}
 	add("rect", { width, height, fill: "#f8faff" });
 	add("text", { x: 24, y: 33, "font-size": 18, "font-weight": 600, fill: "#152f51" }).textContent = title;
+	// The level guide is pinned to the viewport, so export it in diagram coordinates.
+	levels?.forEach((level, index) => {
+		if (index)
+			add("line", {
+				x1: 24,
+				x2: width - 24,
+				y1: level.top + 64,
+				y2: level.top + 64,
+				stroke: "#ccdcef",
+				"stroke-dasharray": "4 5"
+			});
+		add("text", {
+			x: 58,
+			y: level.y + 69,
+			"text-anchor": "middle",
+			"font-size": 14,
+			"font-weight": 600,
+			fill: "#577196"
+		}).textContent = "第 " + level.number + " 层";
+	});
 	for (const el of scene.querySelectorAll(".region")) rectangle(el, 16);
 	const original = scene.querySelector<SVGSVGElement>("svg.edges,svg.rays");
 	if (original) {
@@ -102,10 +124,20 @@ export function exportView(scene: HTMLElement, title: string, zoom: number) {
 		copy.querySelectorAll(".branch-hit,.hit,.inherited-preview").forEach(el => el.remove());
 		svg.appendChild(copy);
 	}
-	for (const el of scene.querySelectorAll(".vertex,.paper,.region-header b,.cross-badge,.tile,.dot,.more,.loops"))
+	for (const connectors of scene.querySelectorAll(".class-stack>svg")) {
+		const copy = connectors.cloneNode(true) as SVGSVGElement;
+		for (const [k, v] of Object.entries(box(connectors))) copy.setAttribute(k, String(v));
+		const css = getComputedStyle(connectors);
+		for (const prop of ["stroke", "stroke-width", "stroke-dasharray", "fill"])
+			copy.setAttribute(prop, css.getPropertyValue(prop));
+		svg.appendChild(copy);
+	}
+	for (const el of scene.querySelectorAll(
+		".classification-node,.vertex,.paper,.region-header b,.cross-badge,.tile,.dot,.more,.loops"
+	))
 		rectangle(el, 9);
 	for (const el of scene.querySelectorAll(
-		".vertex span,.region-header span,.region-header b,.cross-badge,.node-text strong,.node-text small,.more,.loops"
+		".classification-node>span span,.classification-node small,.vertex span,.region-header span,.region-header b,.cross-badge,.node-text strong,.node-text small,.more,.loops"
 	))
 		label(el);
 	for (const icon of scene.querySelectorAll(".el-icon svg")) {

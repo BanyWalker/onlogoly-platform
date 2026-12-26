@@ -28,12 +28,35 @@
 
 ## 实例分类维度
 
+`terms[].linkedTypeRef` 可选，存放已有对象类型的标识。通过 `configure` 提交完整目录，清除字段可解除关联。每个分类项最多指定一个所属类型，新增或改选时可选任一直接适用类型或其子类型。共用目录保留多个适用对象。`configure-and-bind` 在同一次版本检查中提交 `dimension` 和顶层 `objectTypeRefs`，保留现有归属、分支和逐级继承的校验。范围不兼容时关联暂停。导入导出保留该标识，模型删除检查包含暂停中的引用。
+
+`GET /api/v1/facts/object-types` 与分类写入结果返回 `classificationNodeStats`。每项按 `dimensionId`、`termId` 定位，`owner` 取本项或最近上级的已有类型关联。`total` 汇总生效范围内的归属，`count` 只计入建档类型为目标或其下级的实例，`examples` 最多包含四个匹配的实例标识。多选分支按实例去重，不统计已解绑类型。该结果不写入模型或交换文件。
+
+关联项可通过 `terms[].requirements` 提交专属规则数组，每条为 `{"kind":"attribute","ref":"属性标识"}` 或 `{"kind":"relation","ref":"出向关系标识"}`。标识必须在所属类型上有效，重复项、无效引用和未关联分类项的规则会被拒绝。规则随目录导入导出，校验结果按当前事实重算。`classificationNodeStats[].missingRules` 将缺项实例标识映射到规则数组的零基下标。规则只提示缺项，不改变建档类型、分类归属或写入约束。
+
 分类目录、适用类型和实例归属使用事实集合的版本。写入 `POST /api/v1/facts/classifications` 时携带建模角色和当前事实 `If-Match`。建模包中的 `categoryIds` 独立管理。
 
-- `link` 将维度关联到原始定义类型，允许抽象类型。子类型使用 `{"op":"inherit","objectTypeRef":"child","ids":["dimension"],"linked":true}` 逐级启用直接父类型已生效的维度，传入 `false` 可取消。一次提交中的多个维度全部成功才生效。
-- `GET /api/v1/facts/object-types` 和拓扑导出的 `classificationDimensions` 每个维度仅一份。字段 `objectTypeRef` 表示来源，`inheritedTypeRefs` 为显式继承的类型标识，缺省为空。`terms` 记录分类项及上级，`links` 记录实例键与分类项标识数组。新建或修改实例的 `classifications` 按维度提交，省略保留，空数组清空。
+- `{"op":"bindings","id":"dimension","objectTypeRefs":["a","b"]}` 一次更新整个维度的直接关联。也可用 `{"op":"link","objectTypeRef":"a","ids":["dimension"],"linked":false}` 仅解绑指定类型，传入 `true` 追加关联。子类型使用 `{"op":"inherit","objectTypeRef":"child","ids":["dimension"],"linked":true}` 逐级启用直接父类型已生效的维度，传入 `false` 可取消。一次提交中的多个维度全部成功才生效。
+- `GET /api/v1/facts/object-types` 和拓扑导出的 `classificationDimensions` 每个维度仅一份。`objectTypeRefs` 为直接关联类型，缺省时兼容原有的 `objectTypeRef` 和 `linked`。显式继承使用 `inheritedTypeRefs`，已解绑但仍保留归属的类型使用 `detachedTypeRefs`。每条继承路径以最近的直接关联为起点，解绑只检查该路径的依赖。`terms` 记录分类项及上级，分类项可用 `description` 填写多行说明，留空时省略该字段。`links` 记录实例键与分类项标识数组。新建或修改实例的 `classifications` 按维度提交，省略保留，空数组清空。
 - `GET /api/v1/facts/instances` 可组合 `type`、`includeSubtypes`、`dimensionId` 和 `termId`。对可筛选维度使用 `termId=:missing` 仅返回适用且尚未填写的实例。选择上级项包含下级，分页前按实例标识去重。
 - 先迁移或清空本级归属，再从最下层逐级取消继承。来源维度有下游继承时不能撤下。原有本级移除操作可保留归属并恢复。切换为单选或仅末级时，冲突会拒绝整次修改。
+- 对已关联或继承的维度提交 `{"op":"restrict","id":"dimension","objectTypeRef":"child","roots":["branch"]}`。分支根按分类项标识引用，包含自身和所有后代。多个分支取并集。传入 `roots: []` 恢复默认范围，来源类型使用整棵目录，子类型沿用直接父类型的有效范围。越界的子级配置和已有归属必须先处理。分支与单选、仅末级规则在所有约束模式下都生效。
+- 拓扑交换用 `classificationDimensions[].branchRootsByType` 保存各类型显式选定的分支。导入旧文件时，同标识目录保留已有范围。与已有分支配置冲突时须先通过类型设置调整。导入文件的归属统一放在 `classificationDimensions[].links`，键为文件内 `instanceKey`，值为分类项标识数组。单条接口的 `instances[].classifications` 在批量文件中会被忽略，返回 `CLASSIFICATIONS_IGNORED` 和涉及实例数 `ignoredClassificationCount`。实际关联数 `classificationLinkCount` 按本次成功写入的实例、维度、分类项三元组计数。
+
+## 正式活动与事件
+
+先在事件建模中发布事件类型，再在状态机中为同一主体的单值枚举配置初态、终态和转换。事件转换绑定固定发布修订。需要累计的转换选择数值字段 `quantityField`，按本次累计后低于目标（`BELOW_TARGET`）或达到目标（`TARGET_REACHED`）分流。两条路径须引用同一事件修订和增量字段。连续分次上报需声明中间态自环。无累计的事件或操作请求使用 `NONE`。发布本身不会改变实例。
+
+以下写入使用 `X-Xiyuan-Role: MODELER` 和当前事实版本 `If-Match`。操作者由服务端身份确定。
+
+| 接口 | 用途 |
+| --- | --- |
+| `POST /api/v1/facts/activities` | 提交 `activityId, instanceId, goal, machineKey, machineRevision, occurredAt`，可选 `participantIds`。有累计条件时须填正数 `target`。主体状态须为空或等于初态。 |
+| `POST /api/v1/facts/activities/{activityId}/events` | 提交 `source, eventId, occurredAt, triggerCode, payload`。来源须与固定事件修订一致。操作请求使用 `triggerKind=REQUEST, source=REQUEST` 和空载荷。时间带时区，按发生时间非递减登记。 |
+| `GET /api/v1/facts/activities?instanceId=…` | 按主体或参与方查活动，省略筛选可查全量。 |
+| `GET /api/v1/facts/activities/{activityId}` | 返回进度、初态及 `steps`。每步记录发生与登记时间、触发来源、标识、载荷、路径、状态前后值和操作者。 |
+
+同一工作空间按来源和事件标识去重。原请求重试返回当前活动和 `duplicate=true`，不提升事实版本。同键不同内容或跨活动复用返回 409。超量、缺字段和非法路径拒绝整次提交。绑定后同一主体属性由该活动独占，含终态。未结束活动阻止删除主体、删除参与方、清空或覆盖事实。活动历史保存在事实权威文件，拓扑导出仅交换实例、关系及分类，迁移历史应备份整个工作空间。
 
 ## 类型继承与普通关系
 
@@ -96,7 +119,7 @@ String属性支持`textFormat=singleline/multiline`和`displayAsName`。文本�
 
 文档由当前服务提供，相对服务地址 `/` 同时支持后端直连和前端同源代理。部署前端时，除 `/api` 外须转发 `/swagger-ui*` 与 `/v3/api-docs*` 至后端。可通过 Spring 配置 `springdoc.swagger-ui.enabled=false`、`springdoc.api-docs.enabled=false` 关闭文档。
 
-2026-10-26 新增事件与状态首个实现增量：`eventmodel` 提供定义草稿、案例签认、发布快照、冲突与幂等保护及独立联调沙盘，接口前缀 `/api/v1/event-model`。功能、运行与验证方式见[事件与状态说明](../../tools/event-modeling/README.md)。真实实例 R1 运行尚未接入，沙盘不写入对象事实。
+`eventmodel` 提供定义草稿、案例签认、发布快照和独立联调沙盘，接口前缀 `/api/v1/event-model`。正式活动通过对象事实接口运行，沙盘不写入对象事实。详见[事件与状态说明](../../tools/event-modeling/README.md)。
 
 当前对象建模使用可替换的存储接口与 JSON 适配器，实际数据位于后端平级的 [workspace-data](../workspace-data/README.md)。存储契约、配置、事务恢复和迁移步骤见 [STORAGE.md](./STORAGE.md)。
 

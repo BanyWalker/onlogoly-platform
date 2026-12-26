@@ -48,6 +48,18 @@ class GraphPackageIntegrationTests {
 		ObjectNode invalid = pack.deepCopy();
 		((ObjectNode)invalid.at("/views/0/paths/0/steps/1")).put("targetId",UUID.randomUUID().toString());
 		preview(invalid,400);
+		for (String endpoint : new String[]{"sourceId", "targetId"}) {
+			invalid = pack.deepCopy();
+			ObjectNode branch = (ObjectNode) invalid.at("/views/0/emphasis/branches/0");
+			branch.put(endpoint, branch.path("sourceId".equals(endpoint) ? "targetId" : "sourceId").asString());
+			preview(invalid,400);
+		}
+		invalid = pack.deepCopy();
+		((ObjectNode)invalid.at("/views/0/emphasis")).withArray("branches").add(pack.at("/views/0/emphasis/branches/0"));
+		preview(invalid,400);
+		invalid = pack.deepCopy();
+		((ObjectNode)invalid.at("/views/0/emphasis")).withArray("objectIds").remove(0);
+		preview(invalid,400);
 		invalid = pack.deepCopy();
 		ObjectNode category = (ObjectNode) invalid.at("/model/categories/0");
 		category.put("parentId",category.path("id").asString());
@@ -137,8 +149,17 @@ class GraphPackageIntegrationTests {
 				assertEquals(graph.path("objects"),refreshed.path("objects"));
 				ObjectNode presentation = mapper.createObjectNode().put("packageId", model.path("id").asString());
 				presentation.set("objectOverrides",pack.at("/appearance/objectOverrides"));
-				presentation.putArray("views");
 				long version = refreshed.path("modelVersion").asLong();
+				presentation.set("views", pack.path("views").deepCopy());
+				ObjectNode emphasis = (ObjectNode)presentation.at("/views/0/emphasis");
+				emphasis.withArray("branches").add(emphasis.at("/branches/0"));
+				call(put(API+"presentation").header("If-Match",version).content(presentation.toString()),400);
+				emphasis.putArray("branches");
+				call(put(API+"presentation").header("If-Match",version).content(presentation.toString()),200);
+				JsonNode cleared = call(get(API+"package").param("id",model.path("id").asString()),200);
+				assertEquals(presentation.path("views"),cleared.path("views"));
+				presentation.putArray("views");
+				version = call(get(API+"graph"),200).path("modelVersion").asLong();
 				call(put(API+"presentation").header("If-Match",version).content(presentation.toString()),200);
 				call(put(API+"presentation").header("If-Match",version).content(presentation.toString()),409);
 				JsonNode reread = call(get(API+"package").param("id",model.path("id").asString()),200);
@@ -167,6 +188,13 @@ class GraphPackageIntegrationTests {
 		assertTrue(retained.path("removals").isEmpty());
 		assertEquals(original.path("views").size(),retained.path("viewCount").asInt());
 		assertTrue(retained.path("styleCount").asInt() > 0);
+
+		ObjectNode removedBranch = original.deepCopy();
+		((ObjectNode)removedBranch.at("/views/0/emphasis")).withArray("branches").remove(0);
+		JsonNode report = preview(removedBranch,200);
+		assertEquals(1, report.path("removals").size());
+		assertEquals("branches", report.at("/removals/0/kind").asString());
+		assertConfirmationRequired(removedBranch, report);
 
 		updated.putArray("views");
 		updated.putObject("appearance");

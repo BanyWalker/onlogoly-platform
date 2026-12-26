@@ -134,10 +134,11 @@
 									<ElIcon><Warning /></ElIcon>
 								</button>
 							</div>
-							<div v-if="chips.length || includeChildren" class="facet-chips">
+							<div v-if="chips.length || includeChildren || crossDimension" class="facet-chips">
+								<ElTag v-if="crossDimension" size="small" closable @close="crossId = ''">{{crossDimension.name}} · 适用范围</ElTag>
 								<ElTag v-if="includeChildren" size="small" closable @close="includeChildren = false">含已启用的子类型</ElTag>
 								<ElTag v-for="chip in chips" :key="chip.key" :title="chip.title" size="small" closable @close="dropChip(chip.dim, chip.id)">{{chip.name}}</ElTag>
-								<button class="fw-text" @click="applyFilters(type, {})">清除</button>
+								<button class="fw-text" @click="crossId = '';applyFilters(type, {})">清除</button>
 							</div>
 						</div>
 						<div ref="list" class="instance-list">
@@ -234,8 +235,8 @@
 		</div>
 		<FactPath v-if="current" ref="pathDialog" :index="index" :start="id" @open="open" @records="$emit('records', $event)"/>
 		<ClassificationFilter
-			ref="filterDrawer" :type="type" :selection="facets" :nodes="base" :types="types"
-			:dimensions="dimensions" :current-type="current?.objectTypeRef" :type-nodes="store.catalog.types" :children="includeChildren" :scope-dimension="scopeDimension" @apply="applyFilters"/>
+			ref="filterDrawer" :type="type" :selection="facets" :nodes="base" :types="filterTypes" :cross="!!crossDimension || (!type && chips.length>0)"
+			:dimensions="filterDimensions" :current-type="current?.objectTypeRef" :type-nodes="store.catalog.types" :children="includeChildren" :scope-dimension="scopeDimension" @apply="applyFilters"/>
 	</section>
 </template>
 
@@ -272,7 +273,7 @@ import { indexFacts, matchesNode } from "../network";
 import { factTypeColor } from "../presentation";
 import type { FactSummary, RelationRecordContext } from "../types";
 import { useRoute, useRouter } from "vue-router";
-import { applies, filterScope, tree, missing, predicate, type Facets } from "../../classification/model";
+import { applies, directTypes, detachedTypes, filterScope, tree, missing, predicate, restoreFacets, type Facets } from "../../classification/model";
 import ClassificationFilter from "../../classification/ClassificationFilter.vue";
 import FactPath from "./FactPath.vue";
 import FactNetwork from "./FactNetwork.vue";
@@ -368,6 +369,7 @@ function toggleMode(key: string) {
 	mode.value = mode.value === key ? "" : key;
 }
 function clearFilters() {
+	crossId.value = "";
 	mode.value = type.value = q.value = "";
 	facets.value = {};
 }
@@ -377,7 +379,20 @@ const facets = ref<Facets>({});
 const includeChildren = ref(false);
 const hasReview = computed(() => store.graph.nodes.some(n => n.marks?.length));
 const dimensions = computed(() => (store.catalog.classificationDimensions ?? []).filter(d => d.linked && d.filter));
-const directories = computed(() => dimensions.value.filter(d => applies(d, type.value)).map(tree));
+const crossId = ref("");
+const crossDimension = computed(() => store.catalog.classificationDimensions?.find(d => d.linked && d.id === crossId.value));
+const filterTypes = computed(() => !crossDimension.value ? types.value : types.value.filter(t => applies(crossDimension.value!, t.key)));
+const filterDimensions = computed(() => {
+	if (!crossDimension.value) return dimensions.value;
+	return dimensions.value
+		.filter(d => filterTypes.value.some(t => applies(d, t.key)))
+		.sort((a, b) => Number(b.id === crossId.value) - Number(a.id === crossId.value));
+});
+const hasFacets = computed(() => Object.keys(facets.value).length > 0);
+const directories = computed(() => {
+	if (!type.value && !crossDimension.value && !hasFacets.value) return [];
+	return filterDimensions.value.filter(d => !type.value || applies(d, type.value)).map(tree);
+});
 const chips = computed(() => directories.value.flatMap(dir => (facets.value[dir.dim.id] ?? []).map(id => ({
 	key:dir.dim.id + "/" + id, dim:dir.dim.id, id,
 	name: id === missing ? dir.dim.name + " · 未归类" : dir.byId.get(id)?.name,
@@ -385,16 +400,16 @@ const chips = computed(() => directories.value.flatMap(dir => (facets.value[dir.
 }))));
 const base = computed(() => {
 	const search = q.value.toLowerCase();
-	return store.graph.nodes.filter(n => (mode.value !== "review" || n.marks?.length) && matchesNode(n, search));
+	return store.graph.nodes.filter(n => (!crossDimension.value || applies(crossDimension.value, n.objectTypeRef)) && (mode.value !== "review" || n.marks?.length) && matchesNode(n, search));
 });
-const scopeDimension = computed(() => route.query.from === "classifications" && route.query.type === type.value && typeof route.query.dim === "string" ? route.query.dim : "");
+const scopeDimension = computed(() => crossId.value || (route.query.from === "classifications" && route.query.type === type.value && typeof route.query.dim === "string" ? route.query.dim : ""));
 const results = computed(() => {
 	const ids = filterScope(directories.value, store.catalog.types, type.value, includeChildren.value, scopeDimension.value);
 	const test = predicate(directories.value,facets.value);
 	return base.value.filter(n => (!type.value || ids.has(n.objectTypeRef)) && test(n))
 		.sort((a,b) => Number(stars.value.has(b.instanceId)) - Number(stars.value.has(a.instanceId)));
 });
-watch(type, () => { facets.value = {}; includeChildren.value = false; }, { flush:"sync" });
+watch(type, () => { if (type.value && crossDimension.value && !applies(crossDimension.value,type.value)) crossId.value = ""; facets.value = {}; includeChildren.value = false; }, { flush:"sync" });
 function applyFilters(key:string,selection:Facets, children = false) {
 	type.value = key;
 	includeChildren.value = children;
@@ -504,7 +519,7 @@ async function download() {
 		if (Array.isArray(data.classificationDimensions)) {
 			const typesInGraph = new Set(nodes.map(node => node.objectTypeRef));
 			data.classificationDimensions = data.classificationDimensions
-				.filter(d => typesInGraph.has(d.objectTypeRef) || d.inheritedTypeRefs?.some((id: string) => typesInGraph.has(id)))
+				.filter(d => [...directTypes(d), ...detachedTypes(d), ...(d.inheritedTypeRefs ?? [])].some(id => typesInGraph.has(id)))
 				.map(d => ({ ...d, links: Object.fromEntries(Object.entries(d.links).filter(([key]) => ids.has(key))) }));
 		}
 		const link = document.createElement("a");
@@ -582,7 +597,11 @@ function enterFromDimensions() {
 	if(route.query.filter && typeof target === "string") {
 		if (typeof route.query.search === "string") q.value = route.query.search;
 		const d = dimensions.value.find(row => row.id === dim && applies(row, target));
-		applyFilters(target, d && typeof term === "string" && (term === missing || d.terms.some(t => t.id === term)) ? {[d.id]:[term]} : {}, route.query.children === "1");
+		if (typeof route.query.facets === "string" && typeof dim === "string") {
+			crossId.value = dim;
+			type.value = target;
+			applyFilters(target, restoreFacets(route.query.facets, directories.value), route.query.children === "1");
+		} else applyFilters(target, d && typeof term === "string" && (term === missing || d.terms.some(t => t.id === term)) ? {[d.id]:[term]} : {}, route.query.children === "1");
 	}
 	if(props.focus && index.value.nodes.has(props.focus)) id.value=props.focus;
 	align();
@@ -883,11 +902,32 @@ defineExpose({ center, open, afterSave });
 		gap: 5px;
 	}
 
-	.facet-button { flex: none; padding-inline: 8px; }
-	.facet-button.marked { color: var(--blue); background: #edf4ff; }
-	.facet-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; max-height: 112px; overflow: auto; }
+	.facet-button {
+		flex: none;
+		padding-inline: 8px;
+	}
+
+	.facet-button.marked {
+		color: var(--blue);
+		background: #edf4ff;
+	}
+
+	.facet-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 5px;
+		max-height: 112px;
+		margin-top: 10px;
+		overflow: auto;
+	}
+
 	.facet-chips .el-tag { max-width: 100%; }
-	.facet-chips .el-tag__content { overflow: hidden; text-overflow: ellipsis; }
+
+	.facet-chips .el-tag__content {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
 	.inventory-head input {
 		width: 100%;
 		margin: 11px 0;

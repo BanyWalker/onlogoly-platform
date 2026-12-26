@@ -14,6 +14,7 @@ import type {
 	FactRole
 } from "./types";
 import type { RelationRecordContext, RelationRecordDetail } from "./types";
+import type { Activity, ActivitySummary } from "../fact-events/activity";
 
 const http = axios.create({ baseURL: "/api/v1/facts", timeout: 30000 });
 
@@ -38,8 +39,14 @@ const headers = (role: FactRole, revision?: number) => ({
 });
 
 export const factApi = {
+	activities: (instanceId = "") => request<{revision:number; items: ActivitySummary[]}>(() => http.get("/activities", {params:{instanceId}})),
+	activity: (id: string) => request<Activity>(() => http.get("/activities/" + encodeURIComponent(id))),
+	startActivity: (body: unknown, role: FactRole, revision: number) =>
+		request<Activity>(() => http.post("/activities", body, { headers: headers(role, revision) })),
+	registerEvent: (id: string, body: unknown, role: FactRole, revision: number) =>
+		request<Activity>(() => http.post("/activities/" + encodeURIComponent(id) + "/events", body, {headers: headers(role, revision)})),
 	classify: (body: import("../classification/model").Change, role: FactRole, revision: number) =>
-		request<{ revision: number; classificationDimensions: import("../classification/model").Dimension[] }>(() =>
+		request<{ revision: number; classificationNodeStats?: import("../classification/model").ClassificationStat[]; classificationDimensions: import("../classification/model").Dimension[] }>(() =>
 			http.post("/classifications", body, { headers: headers(role, revision) })
 		),
 	promote: (id: string, relationTypeRef: string, role: FactRole, revision: number) =>

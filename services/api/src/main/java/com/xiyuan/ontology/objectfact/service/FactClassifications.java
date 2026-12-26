@@ -1,7 +1,11 @@
 package com.xiyuan.ontology.objectfact.service;
 
+import com.xiyuan.ontology.modeling.AttributeTypes;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,6 +19,45 @@ import tools.jackson.databind.node.ObjectNode;
 final class FactClassifications {
 	private FactClassifications() {}
 	static final String KEY = "classificationDimensions";
+	private static final String ROOTS = "branchRootsByType";
+	private static final String DIRECT = "objectTypeRefs";
+	private static final String DETACHED = "detachedTypeRefs";
+
+	// Old revisions only have a scalar reference. Once a dimension has been
+	// edited the arrays are authoritative; the scalar remains a display fallback.
+	private static Set<String> references(JsonNode dim, String key) {
+		Set<String> result = new LinkedHashSet<>();
+		if (dim.has(key)) {
+			check(dim.path(key).isArray(), "对象类型须为数组");
+			for (JsonNode ref : dim.path(key)) {
+				String id = ref.asString("");
+				check(ref.isString() && !id.isBlank() && result.add(id), "对象类型为空或重复：" + id);
+			}
+		} else if (!dim.has(DIRECT) && !dim.has(DETACHED) && DIRECT.equals(key) == dim.path("linked").asBoolean(false)) {
+			String legacy = dim.path("objectTypeRef").asString("");
+			if (!legacy.isBlank()) result.add(legacy);
+		}
+		return result;
+	}
+
+	private static void storeBindings(ObjectNode dim, Set<String> direct, Set<String> detached) {
+		direct.forEach(dim.putArray(DIRECT)::add);
+		if (detached.isEmpty()) dim.remove(DETACHED);
+		else detached.forEach(dim.putArray(DETACHED)::add);
+		dim.put("linked", !direct.isEmpty());
+		dim.put("objectTypeRef", direct.stream().findFirst().orElseGet(() -> detached.stream().findFirst().orElse("")));
+	}
+
+	private static void bind(ObjectNode dim, Set<String> next, Map<String, String> instances) {
+		Set<String> detached = references(dim, DETACHED);
+		detached.removeAll(next);
+		for (String previous : references(dim, DIRECT)) {
+			if (next.contains(previous)) continue;
+			if (dim.path("links").propertyNames().stream().anyMatch(key -> previous.equals(instances.get(key)))) detached.add(previous);
+			else clearRoots(dim, previous);
+		}
+		storeBindings(dim, next, detached);
+	}
 
 	static void change(ObjectNode state, ObjectNode command, FactCatalog catalog, ObjectNode record) {
 		ArrayNode dimensions = state.withArray(KEY);
@@ -27,44 +70,44 @@ final class FactClassifications {
 			check(ids.isArray() && !ids.isEmpty() && command.path("linked").isBoolean(), "请选择要关联或移除的维度");
 			boolean linked = command.path("linked").asBoolean();
 			String requested = optionalType(command);
+			Map<String,String> instances = linked ? Map.of() : instanceTypes(state);
 			ArrayNode names = record.putArray("names");
 			for (JsonNode key : ids) {
 				ObjectNode existing = find(dimensions, key.asString(""));
 				check(existing != null, "维度已不存在");
-				String previous = existing.path("objectTypeRef").asString("");
+				Set<String> direct = references(existing, DIRECT);
 				names.add(existing.path("name").asString());
 				if ("inherit".equals(op)) {
 					requireLinked(existing);
 					JsonNode type = catalog.objects.get(requested);
-					check(type != null && !previous.equals(requested), "请选择有效的子类型");
+					check(type != null && !direct.contains(requested), "直接绑定的类型不能同时继承该维度");
 					String parent = type.path("parentTypeId").asString("");
 					check(!parent.isBlank() && applies(existing, parent), "仅可继承直接父类型已启用的维度");
 					ArrayNode selected = existing.withArray("inheritedTypeRefs");
 					if (linked) {
+						Set<String> detached = references(existing, DETACHED);
+						if (detached.remove(requested)) storeBindings(existing, direct, detached);
 						if (!applies(existing, requested)) selected.add(requested);
 					} else {
+						check(applies(existing, requested), "此类型未继承该维度");
 						for (int i = 0; i < selected.size(); i++) {
 							if (requested.equals(selected.get(i).asString())) { selected.remove(i); break; }
 						}
 						if (selected.isEmpty()) existing.remove("inheritedTypeRefs");
+						clearRoots(existing, requested);
 					}
 					continue;
 				}
-				if (!linked) {
-					check(requested.isBlank() || requested.equals(previous), "请从原始定义类型撤下维度");
-					requireNoChildren(existing);
+				String target = requested;
+				if (target.isBlank()) {
+					Set<String> candidates = linked && direct.isEmpty() ? references(existing, DETACHED) : direct;
+					check(candidates.size() == 1, "请指定要操作的对象类型");
+					target = candidates.iterator().next();
 				}
-				if (linked) {
-					String target = requested.isEmpty() ? previous : requested;
-					check(!target.isEmpty() && catalog.objects.containsKey(target), "请选择有效的关联对象");
-					check(previous.isEmpty() || previous.equals(target)
-						|| (!existing.path("linked").asBoolean() && existing.path("links").isEmpty()),
-						"维度已关联其他对象或仍有归属，请先移除原关联并清空归属");
-					existing.put("objectTypeRef", target);
-				} else if (existing.path("links").isEmpty()) {
-					existing.put("objectTypeRef", "");
-				}
-				existing.put("linked", linked);
+				check(catalog.objects.containsKey(target), "请选择有效的关联对象");
+				if (linked) direct.add(target);
+				else check(direct.remove(target), "该类型没有直接绑定此维度");
+				bind(existing, direct, instances);
 			}
 			validate(state, catalog);
 			record.put("linked", linked);
@@ -73,24 +116,62 @@ final class FactClassifications {
 			return;
 		}
 		check(current != null || op.equals("create"), "维度已不存在");
-		if (op.equals("create") || op.equals("configure")) {
+		if (op.equals("bindings") || op.equals("bind-and-restrict")) {
+			check(command.path(DIRECT).isArray(), "请提供要绑定的对象类型列表");
+			Set<String> next = references(command, DIRECT);
+			references(current, DIRECT).forEach(record.putArray("previousTypeRefs")::add);
+			bind(current, next, instanceTypes(state));
+			record.set(DIRECT, current.path(DIRECT).deepCopy());
+			if (op.equals("bind-and-restrict")) {
+				JsonNode updates = command.path("ranges");
+				check(updates.isObject() && !updates.isEmpty(), "请按对象类型提交可选分支");
+				for (String type : updates.propertyNames()) {
+					check(next.contains(type), "只能调整直接关联对象的可选分支：" + type);
+					setRoots(current, type, updates.path(type));
+				}
+				record.set("ranges", updates.deepCopy());
+			}
+		} else if (op.equals("create") || op.equals("configure") || op.equals("configure-and-bind")) {
 			ObjectNode next = definition(command.path("dimension"), catalog);
 			JsonNode inherited = command.path("dimension").path("inheritedTypeRefs");
 			check(inherited.isMissingNode() || (inherited.isArray() &&
 					(inherited.isEmpty() || (current != null && inherited.equals(current.path("inheritedTypeRefs"))))),
 					"请使用继承操作修改适用类型");
 			check(id.equals(next.path("id").asString()), "维度标识不一致");
+			if (!op.equals("configure-and-bind")) checkMappings(current, next, catalog, references(current == null ? next : current, DIRECT));
 			if (op.equals("create")) {
 				check(current == null, "维度标识重复");
+				check(references(next, DETACHED).isEmpty() || !next.has(DIRECT), "新维度不能含有历史绑定");
 				dimensions.add(next);
 			} else {
-				check(current.path("objectTypeRef").equals(next.path("objectTypeRef")), "不能变更适用对象");
+				check(!command.path("dimension").has("objectTypeRef") || current.path("objectTypeRef").equals(next.path("objectTypeRef")), "请使用绑定操作变更适用对象");
+				next.set("objectTypeRef",current.path("objectTypeRef"));
+				for (String field : List.of(DIRECT, DETACHED)) {
+					check(!next.has(field) || references(next,field).equals(references(current,field)), "请使用绑定操作变更适用对象");
+					if (current.has(field)) next.set(field,current.path(field));
+					else next.remove(field);
+				}
+				check(!next.has(ROOTS) || next.path(ROOTS).equals(current.path(ROOTS)), "请从对象类型的分类设置调整可选分支");
+				if (current.has(ROOTS)) next.set(ROOTS, current.path(ROOTS));
 				if (current.has("inheritedTypeRefs")) next.set("inheritedTypeRefs", current.path("inheritedTypeRefs"));
 				next.set("links", current.path("links"));
 				next.set("linked", current.path("linked"));
+				if (op.equals("configure-and-bind")) {
+					check(command.path(DIRECT).isArray(), "请提供要绑定的对象类型列表");
+					references(current, DIRECT).forEach(record.putArray("previousTypeRefs")::add);
+					bind(next, references(command, DIRECT), instanceTypes(state));
+					record.set(DIRECT, next.path(DIRECT).deepCopy());
+					checkMappings(current, next, catalog, references(next, DIRECT));
+				}
 				dimensions.set(indexOf(dimensions, id), next);
 			}
 			current = next;
+		} else if (op.equals("restrict")) {
+			String type = optionalType(command);
+			check(applies(current, type), "请先关联或继承此维度");
+			JsonNode roots = command.path("roots");
+			setRoots(current, type, roots);
+			record.put("targetType", type).set("roots", roots.deepCopy());
 		} else if (op.equals("assign")) {
 			requireLinked(current);
 			JsonNode changes = command.path("changes");
@@ -131,12 +212,14 @@ final class FactClassifications {
 		}
 	}
 
-	static void restore(ObjectNode state, JsonNode input, FactCatalog catalog, Map<String, String> keys, boolean replace) {
+	static int restore(ObjectNode state, JsonNode input, FactCatalog catalog, Map<String, String> keys, boolean replace) {
 		if (input.isMissingNode()) {
 			if (replace) clear(state, null);
-			return;
+			return 0;
 		}
+		int count = 0;
 		check(input.isArray(), "分类维度应为数组");
+		ArrayNode previous = state.withArray(KEY);
 		ArrayNode dimensions = replace ? state.putArray(KEY) : state.withArray(KEY);
 		Set<String> seen = new HashSet<>();
 		for (JsonNode value : input) {
@@ -148,13 +231,23 @@ final class FactClassifications {
 			}
 			String id = dim.path("id").asString();
 			check(seen.add(id), "重复的分类维度标识");
-			ObjectNode existing = find(dimensions, id);
-			if (existing != null) {
+			ObjectNode existing = find(previous, id);
+			// Older files do not contain ranges. They cannot clear a workspace's restrictions.
+			if (existing != null && existing.has(ROOTS)) {
+				check(!value.has(ROOTS) || existing.path(ROOTS).equals(value.path(ROOTS)),
+						"维度 " + id + " 的可选分支与当前工作空间冲突，请先在对象类型设置中调整");
+				dim.set(ROOTS, existing.path(ROOTS).deepCopy());
+			}
+			if (existing != null && !replace) {
 				ObjectNode expected = existing.deepCopy();
 				expected.putObject("links");
-				check(scope(expected, catalog).equals(scope(dim, catalog)), "分类适用范围与当前工作空间冲突");
-				expected.remove("inheritedTypeRefs");
-				dim.remove("inheritedTypeRefs");
+				check(scope(expected, catalog).equals(scope(dim, catalog))
+						&& references(expected,DIRECT).equals(references(dim,DIRECT))
+						&& references(expected,DETACHED).equals(references(dim,DETACHED)), "分类适用范围与当前工作空间冲突");
+				for (String field : List.of("inheritedTypeRefs", DIRECT, DETACHED, "objectTypeRef")) {
+					expected.remove(field);
+					dim.remove(field);
+				}
 				check(expected.equals(dim), "分类目录与当前工作空间冲突，请核对维度后重新导入");
 				dim = existing;
 			} else dimensions.add(dim);
@@ -163,9 +256,11 @@ final class FactClassifications {
 			for (String key : links.propertyNames()) {
 				check(keys.containsKey(key), "分类归属引用了文件外的实例");
 				put(dim, keys.get(key), links.path(key));
+				count += links.path(key).size();
 			}
 		}
 		validate(state, catalog);
+		return count;
 	}
 
 	private static String optionalType(JsonNode input) {
@@ -179,10 +274,21 @@ final class FactClassifications {
 		ObjectNode next = JsonNodeFactory.instance.objectNode();
 		String type = optionalType(input);
 		check(type.isEmpty() || catalog.objects.containsKey(type), "适用对象不存在");
-		check(!type.isEmpty() || !input.path("linked").asBoolean(false), "关联维度时请选择适用对象");
 		next.put("id", identifier(input)).put("objectTypeRef", type).put("name", text(input, "name"));
 		check(!input.has("linked") || input.path("linked").isBoolean(), "关联状态无效");
-		next.put("linked", input.path("linked").asBoolean(false));
+		if (input.has(DIRECT) || input.has(DETACHED)) {
+			Set<String> direct = references(input, DIRECT), detached = references(input, DETACHED);
+			check(!input.has("linked") || input.path("linked").asBoolean() == !direct.isEmpty(), "关联状态与所选对象类型不一致");
+			storeBindings(next, direct, detached);
+			check(type.isEmpty() || next.path("objectTypeRef").asString().equals(type), "兼容字段与首个绑定类型不一致");
+		} else {
+			check(!type.isEmpty() || !input.path("linked").asBoolean(false), "关联维度时请选择适用对象");
+			next.put("linked", input.path("linked").asBoolean(false));
+		}
+		if (input.has(ROOTS)) {
+			check(input.path(ROOTS).isObject(), "可选分支应按对象类型配置");
+			if (!input.path(ROOTS).isEmpty()) next.set(ROOTS, input.path(ROOTS).deepCopy());
+		}
 		for (String field : List.of("multi", "leaf", "filter", "summary")) {
 			check(input.path(field).isBoolean(), "维度配置不完整");
 			next.put(field, input.path(field).asBoolean());
@@ -190,14 +296,132 @@ final class FactClassifications {
 		check(input.path("terms").isArray(), "分类目录应为数组");
 		ArrayNode terms = next.putArray("terms");
 		for (JsonNode item : input.path("terms")) {
-			terms.addObject().put("id", identifier(item)).put("name", text(item, "name"))
+			ObjectNode term = terms.addObject().put("id", identifier(item)).put("name", text(item, "name"))
 				.put("parentId", item.path("parentId").asString("")).put("code", item.path("code").asString("").strip());
+			if (item.has("linkedTypeRef")) {
+				JsonNode ref = item.path("linkedTypeRef");
+				check(ref.isString() && catalog.objects.containsKey(ref.asString()), "分类关联的对象类型不存在");
+				term.put("linkedTypeRef", ref.asString());
+			}
+			if (item.has("requirements")) {
+				check(item.path("requirements").isArray(), "专属规则须为数组");
+				Set<String> seen = new HashSet<>();
+				for (JsonNode rule : item.path("requirements")) {
+					String kind = text(rule, "kind"), ref = text(rule, "ref");
+					check(term.has("linkedTypeRef"), "仅关联已有类型的分类项可设置专属规则");
+					check(seen.add(kind + ":" + ref), "专属规则重复");
+					check(rule.size() == 2 && ruleField(catalog, term.path("linkedTypeRef").asString(), kind, ref) != null,
+						"请选择该类型已有的属性或出向关系");
+					term.withArray("requirements").addObject().put("kind", kind).put("ref", ref);
+				}
+			}
+			if (item.has("description")) {
+				check(item.path("description").isString(), "分类说明应为字符串");
+				String description = item.path("description").asString().strip();
+				if (!description.isEmpty()) term.put("description", description);
+			}
 		}
 		next.putObject("links");
 		return next;
 	}
 
-	private static Map<String, String> instanceTypes(ObjectNode state) {
+	// Changing the dimension scope can temporarily suspend a mapping. Preserve it
+	// across unrelated edits, but validate new or changed targets against the live scope.
+	private static void checkMappings(ObjectNode current, ObjectNode next, FactCatalog catalog, Set<String> direct) {
+		Map<String,String> previous = new HashMap<>();
+		if (current != null) for (JsonNode term : current.path("terms"))
+			previous.put(term.path("id").asString(), term.path("linkedTypeRef").asString(""));
+		for (JsonNode term : next.path("terms")) {
+			if (!term.has("linkedTypeRef")) continue;
+			String target = term.path("linkedTypeRef").asString();
+			if (target.equals(previous.get(term.path("id").asString()))) continue;
+			check(inScope(catalog, direct, target), "关联类型须为维度适用对象之一或其子类型");
+		}
+	}
+
+	private static boolean inScope(FactCatalog catalog, Set<String> direct, String type) {
+		return direct.stream().anyMatch(root -> catalog.assignable(type, root));
+	}
+
+	private static JsonNode ruleField(FactCatalog catalog, String owner, String kind, String ref) {
+		if ("relation".equals(kind)) {
+			JsonNode relation = catalog.relations.get(ref);
+			return relation != null && catalog.assignable(owner, relation.path("sourceType").asString()) ? relation : null;
+		}
+		if ("attribute".equals(kind) && catalog.objects.containsKey(owner))
+			for (JsonNode field : catalog.objects.get(owner).path("attributes"))
+				if (ref.equals(field.path("id").asString())) return field;
+		return null;
+	}
+
+	// Advisory checks apply after membership. Never mutate instance data or promote a type.
+	private static boolean present(JsonNode rule, JsonNode field, JsonNode instance, Set<String> outgoing) {
+		if (field == null) return false;
+		if ("relation".equals(rule.path("kind").asString())) return outgoing.contains(rule.path("ref").asString());
+		if (AttributeTypes.instanceReference(field)) return outgoing.contains(field.path("relationRef").asString());
+		JsonNode value = instance.path("propertyValues").path(field.path("name").asString());
+		return !value.isMissingNode() && !value.isNull() && !(value.isString() && value.asString().isBlank())
+			&& !(value.isContainer() && value.isEmpty());
+	}
+
+	/** Read-only projection. No derived nodes or counts enter the persisted directory. */
+	static ArrayNode nodeStats(JsonNode dimensions, FactCatalog catalog, Function<String,String> typeOf,
+			Function<String,JsonNode> instanceOf, Supplier<Iterable<JsonNode>> relations) {
+		Map<String,Set<String>> outgoing = null;
+		ArrayNode result = JsonNodeFactory.instance.arrayNode();
+		for (JsonNode dim : dimensions) {
+			Set<String> direct = references(dim, DIRECT);
+			if (direct.isEmpty() || dim.path("terms").valueStream().noneMatch(t -> t.has("linkedTypeRef"))) continue;
+			Map<String,JsonNode> terms = new HashMap<>();
+			Map<String,ObjectNode> stats = new HashMap<>();
+			for (JsonNode term : dim.path("terms")) terms.put(term.path("id").asString(), term);
+			for (JsonNode term : dim.path("terms")) {
+				JsonNode owner = term;
+				while (owner != null && !owner.has("linkedTypeRef")) owner = terms.get(owner.path("parentId").asString(""));
+				if (owner == null) continue;
+				String type = owner.path("linkedTypeRef").asString();
+				if (!inScope(catalog, direct, type)) continue;
+				String id = term.path("id").asString();
+				ObjectNode row = result.addObject().put("dimensionId", dim.path("id").asString()).put("termId", id)
+					.put("owner", type).put("count", 0).put("total", 0);
+				row.putArray("examples");
+				stats.put(id, row);
+			}
+			for (String instance : dim.path("links").propertyNames()) {
+				String actual = typeOf.apply(instance);
+				if (actual == null || !applies(dim, actual)) continue;
+				Set<String> seen = new HashSet<>();
+				for (JsonNode value : dim.path("links").path(instance)) {
+					for (String id = value.asString(); terms.containsKey(id) && seen.add(id); id = terms.get(id).path("parentId").asString("")) {
+						ObjectNode row = stats.get(id);
+						if (row == null) continue;
+						row.put("total", row.path("total").asInt() + 1);
+						if (!catalog.assignable(actual, row.path("owner").asString())) continue;
+						row.put("count", row.path("count").asInt() + 1);
+						if (row.path("examples").size() < 4) row.withArray("examples").add(instance);
+						JsonNode rules = terms.get(id).path("requirements");
+						if (!rules.isArray() || rules.isEmpty()) continue;
+						if (outgoing == null) {
+							outgoing = new HashMap<>();
+							for (JsonNode edge : relations.get())
+								outgoing.computeIfAbsent(edge.path("sourceInstanceId").asString(), key -> new HashSet<>())
+									.add(edge.path("relationTypeRef").asString());
+						}
+						JsonNode record = instanceOf.apply(instance);
+						for (int i = 0; i < rules.size(); i++) {
+							JsonNode rule = rules.get(i);
+							JsonNode field = ruleField(catalog, row.path("owner").asString(), rule.path("kind").asString(), rule.path("ref").asString());
+							if (!present(rule, field, record, outgoing.getOrDefault(instance, Set.of())))
+								row.withObject("missingRules").withArray(instance).add(i);
+						}
+					}
+				}
+			}
+		}
+		return result;
+	}
+
+	static Map<String, String> instanceTypes(ObjectNode state) {
 		Map<String, String> instances = new HashMap<>();
 		for (JsonNode instance : state.path("instances"))
 			instances.put(instance.path("instanceId").asString(), instance.path("objectTypeRef").asString());
@@ -208,20 +432,75 @@ final class FactClassifications {
 		check(dim.path("inheritedTypeRefs").isEmpty(), "下游类型仍在继承，请先逐级取消继承：" + dim.path("inheritedTypeRefs"));
 	}
 
+	private static void setRoots(ObjectNode dim, String type, JsonNode roots) {
+		check(roots.isArray(), "可选分支须为数组，空数组表示恢复默认范围");
+		if (roots.isEmpty()) clearRoots(dim, type);
+		else dim.withObject(ROOTS).set(type, roots.deepCopy());
+	}
+
+	private static void clearRoots(ObjectNode dim, String type) {
+		if (dim.get(ROOTS) instanceof ObjectNode restrictions) {
+			restrictions.remove(type);
+			if (restrictions.isEmpty()) dim.remove(ROOTS);
+		}
+	}
+
+	// scope() has already checked every edge up to the source. A narrower override must
+	// itself be inside its nearest ancestor's selection, including after a directory move.
+	private static Set<String> effective(Map<String, Set<String>> roots, String type, Set<String> sources, FactCatalog catalog) {
+		while (!roots.containsKey(type) && !sources.contains(type))
+			type = catalog.objects.get(type).path("parentTypeId").asString();
+		return roots.get(type);
+	}
+
+	private static boolean allowed(Set<String> roots, String term, Map<String, String> parents) {
+		if (roots == null) return true;
+		for (String id = term; !id.isEmpty(); id = parents.get(id)) if (roots.contains(id)) return true;
+		return false;
+	}
+
+	private static Map<String, Set<String>> ranges(JsonNode dim, Set<String> types, Map<String, String> parents, FactCatalog catalog) {
+		Map<String, Set<String>> roots = new HashMap<>();
+		Set<String> sources = references(dim, DIRECT);
+		sources.addAll(references(dim, DETACHED));
+		for (String type : dim.path(ROOTS).propertyNames()) {
+			JsonNode selection = dim.path(ROOTS).path(type);
+			check(types.contains(type) && selection.isArray() && !selection.isEmpty(), "无效的分类分支配置：" + type);
+			Set<String> ids = new HashSet<>();
+			for (JsonNode root : selection) {
+				String id = root.asString("");
+				check(root.isString() && parents.containsKey(id) && ids.add(id),
+					"类型 " + type + " 在维度 " + dim.path("id").asString() + " 的分支不存在或重复：" + id);
+			}
+			roots.put(type, ids);
+		}
+		if (roots.isEmpty()) return roots;
+		Map<String, Set<String>> result = new HashMap<>();
+		for (String type : types) {
+			if (!sources.contains(type) && roots.containsKey(type)) {
+				String parent = catalog.objects.get(type).path("parentTypeId").asString();
+				Set<String> limit = effective(roots, parent, sources, catalog);
+				for (String id : roots.get(type)) check(allowed(limit, id, parents),
+					"类型 " + type + " 在维度 " + dim.path("id").asString() + " 的分支 " + id + " 超出父级范围，请先调整下游配置");
+			}
+			result.put(type, effective(roots, type, sources, catalog));
+		}
+		return result;
+	}
+
 	static boolean applies(JsonNode dim, String type) {
-		return type != null && dim.path("linked").asBoolean()
-				&& (type.equals(dim.path("objectTypeRef").asString())
-				|| dim.path("inheritedTypeRefs").valueStream().anyMatch(ref -> type.equals(ref.asString())));
+		if (type == null || !dim.path("linked").asBoolean()) return false;
+		boolean direct = dim.has(DIRECT) ? dim.path(DIRECT).valueStream().anyMatch(ref -> type.equals(ref.asString()))
+				: type.equals(dim.path("objectTypeRef").asString());
+		return direct || dim.path("inheritedTypeRefs").valueStream().anyMatch(ref -> type.equals(ref.asString()));
 	}
 
 	/** A choice is local to one parent edge. Never infer eligibility from mere ancestry. */
 	private static Set<String> scope(JsonNode dim, FactCatalog catalog) {
-		Set<String> types = new HashSet<>();
-		String source = dim.path("objectTypeRef").asString("");
-		if (!source.isBlank()) {
-			check(catalog.objects.containsKey(source), "分类来源对象不存在：" + source);
-			types.add(source);
-		}
+		Set<String> direct = references(dim, DIRECT);
+		check(!direct.isEmpty() == dim.path("linked").asBoolean(), "分类关联状态与绑定类型不一致");
+		for (String id : direct) check(catalog.objects.containsKey(id), "分类来源对象不存在：" + id);
+		Set<String> types = new HashSet<>(direct);
 		for (JsonNode ref : dim.path("inheritedTypeRefs")) {
 			String id = ref.asString("");
 			check(dim.path("linked").asBoolean() && ref.isString() && catalog.objects.containsKey(id) && types.add(id),
@@ -229,12 +508,15 @@ final class FactClassifications {
 		}
 		for (String id : types) {
 			Set<String> path = new HashSet<>();
-			for (String node = id; !source.equals(node); ) {
+			for (String node = id; !direct.contains(node); ) {
 				String parent = catalog.objects.get(node).path("parentTypeId").asString("");
 				check(path.add(node) && types.contains(parent), "下游类型 " + node + " 依赖父类型 " + parent + " 的分类，请先逐级处理继承");
 				node = parent;
 			}
 		}
+		// Detached types retain their assignments, but cannot supply inheritance.
+		for (String id : references(dim, DETACHED))
+			check(catalog.objects.containsKey(id) && types.add(id), "历史绑定类型不存在或重复：" + id);
 		return types;
 	}
 
@@ -265,6 +547,13 @@ final class FactClassifications {
 			check(!type.isBlank() || (!dim.path("linked").asBoolean() && dim.path("links").isEmpty()), "独立维度不能包含实例归属");
 			check(ids.add(dim.path("id").asString()), "维度标识重复");
 			Set<String> types = scope(dim, catalog);
+			for (JsonNode item : dim.path("terms")) if (item.has("linkedTypeRef")) {
+				String owner = item.path("linkedTypeRef").asString();
+				check(catalog.objects.containsKey(owner), "分类关联的对象类型已不存在：" + owner);
+				for (JsonNode rule : item.path("requirements"))
+					check(ruleField(catalog, owner, rule.path("kind").asString(), rule.path("ref").asString()) != null,
+						"请先调整分类项「" + item.path("name").asString() + "」的专属规则：" + rule.path("ref").asString());
+			}
 			Map<String, String> parents = new HashMap<>();
 			Set<String> siblings = new HashSet<>(), codes = new HashSet<>(), branches = new HashSet<>();
 			for (JsonNode item : dim.path("terms")) {
@@ -282,16 +571,20 @@ final class FactClassifications {
 					check(seen.size() <= 64, "分类层级不能超过 64 层");
 				}
 			}
+			Map<String, Set<String>> ranges = ranges(dim, types, parents, catalog);
 			JsonNode links = dim.path("links");
 			for (String key : links.propertyNames()) {
 				check(types.contains(instances.get(key)), "实例 " + key + " 不在维度适用范围，请先迁移或清空归属");
 				JsonNode values = links.path(key);
-				check(dim.path("multi").asBoolean() || values.size() <= 1, "单选维度只能保留一个分类，请先调整已有归属");
+				String context = "类型 " + instances.get(key) + "，维度 " + dim.path("name").asString()
+					+ " (" + dim.path("id").asString() + ")，实例 " + key + "：";
+				check(dim.path("multi").asBoolean() || values.size() <= 1, context + "单选维度只能保留一个分类：" + values);
 				Set<String> assigned = new HashSet<>();
 				for (JsonNode value : values) {
 					String term = value.asString("");
-					check(value.isString() && parents.containsKey(term) && assigned.add(term), "分类项不存在、重复或仍有实例使用");
-					check(!dim.path("leaf").asBoolean() || !branches.contains(term), "只允许归入末级分类，请先调整非末级的实例归属");
+					check(value.isString() && parents.containsKey(term) && assigned.add(term), context + "分类项不存在、重复或仍有实例使用：" + term);
+					check(allowed(ranges.get(instances.get(key)), term, parents), context + "分类项 " + term + " 超出可选分支，请先调整归属");
+					check(!dim.path("leaf").asBoolean() || !branches.contains(term), context + "只允许归入末级分类：" + term);
 				}
 			}
 		}

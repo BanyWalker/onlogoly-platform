@@ -67,17 +67,26 @@ class ObjectFactIntegrationTests {
 		String api = "/api/v1/facts/classifications";
 		ObjectNode command = json("""
 			{"op":"create","id":"independent","dimension":{"id":"independent","name":"分类测试",
-			"multi":false,"leaf":true,"summary":true,"filter":true,"terms":[{"id":"a","name":"A"}]}}
+			"multi":false,"leaf":true,"summary":true,"filter":true,"terms":[{"id":"a","name":"A","description":" 初始说明 "}]}}
 			""");
 		ObjectNode definition = command.withObject("dimension");
 		JsonNode created = data(write(post(api), command), 200).path("classificationDimensions").get(0);
 		assertFalse(created.path("linked").asBoolean());
 		assertEquals("", created.path("objectTypeRef").asString());
+		assertEquals("初始说明", created.at("/terms/0/description").asString());
+		ObjectNode parent = (ObjectNode) definition.at("/terms/0");
+		parent.put("description", "修改后的说明\n第二行");
 		definition.withArray("terms").addObject().put("id","b").put("parentId","a").put("name","B");
 		data(write(post(api), command.put("op","configure")), 200);
 		JsonNode file = data(get("/api/v1/facts/export"), 200);
+		assertEquals("修改后的说明\n第二行", file.at("/classificationDimensions/0/terms/0/description").asString());
+		assertFalse(file.at("/classificationDimensions/0/terms/1").has("description"));
 		data(write(put("/api/v1/facts/import"), (ObjectNode) file), 200);
 		assertEquals(file.path("classificationDimensions"), data(get("/api/v1/facts/object-types"), 200).path("classificationDimensions"));
+		parent.put("description", 123);
+		data(write(post(api), command), 400);
+		parent.put("description", "  ");
+		assertFalse(data(write(post(api), command), 200).at("/classificationDimensions/0/terms/0").has("description"));
 		ObjectNode bind = json("""
 			{"op":"link","ids":["independent"],"linked":true}
 			""");

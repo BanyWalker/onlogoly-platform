@@ -3,7 +3,6 @@
 		<div v-if="catalogOpen && narrow" class="catalog-backdrop" @click="catalogVisible = false"></div>
 		<GraphCatalog
 			v-if="catalogOpen"
-			:key="scope"
 			:title="modelTitle"
 			:version="versionLabel"
 			:objects="available"
@@ -13,7 +12,13 @@
 			:styles="styles"
 			:degrees="degrees"
 			:current="
-				mode === 'focus' ? selected : mode === 'hierarchy' ? treeRoot : detail && !selectedLink && !bundle ? selected : ''
+				mode === 'focus'
+					? selected
+					: mode === 'hierarchy'
+						? inspected || treeRoot
+						: detail && (!selectedLink || linkSelection?.inherited) && !bundle
+							? selected
+							: ''
 			"
 			:active-domain="mode === 'domains' ? centerDomain : domain"
 			@domain="selectCatalogDomain"
@@ -22,7 +27,7 @@
 		/>
 		<section class="pane">
 			<header class="bar">
-				<nav>
+				<nav aria-label="对象建模视图">
 					<button
 						v-if="!catalogOpen"
 						class="icon"
@@ -34,7 +39,14 @@
 					>
 						<PanelIcon collapsed />
 					</button>
-					<button v-for="tab in tabs" :key="tab.id" :class="{ active: mode === tab.id }" @click="switchTab(tab.id)">
+					<button
+						v-for="tab in tabs"
+						:key="tab.id"
+						type="button"
+						class="view-tab"
+						:aria-pressed="mode === tab.id"
+						@click="switchTab(tab.id)"
+					>
 						<ElIcon><component :is="tab.icon" /></ElIcon>{{ tab.label }}
 					</button>
 				</nav>
@@ -76,29 +88,14 @@
 							<ElDropdownItem command="svg" :disabled="!nodes.length || !!emptyReason || !!store.loadError"
 								>导出视图 SVG</ElDropdownItem
 							>
-							<ElDropdownItem v-if="scope || !store.packages.length" divided :command="'json/' + scope"
-								>导出当前模型包 JSON</ElDropdownItem
-							>
-							<template v-else>
-								<ElDropdownItem v-if="available.some(o => !o.packageId)" divided command="json/"
-									>工作空间直属对象 JSON</ElDropdownItem
-								>
-								<ElDropdownItem v-for="(p, i) in store.packages" :key="p.id" :divided="!i" :command="'json/' + p.id"
-									>{{ p.name }} JSON</ElDropdownItem
-								>
-							</template>
+							<ElDropdownItem divided command="json" :disabled="store.loading || !!store.loadError">
+								导出当前模型包 JSON
+							</ElDropdownItem>
 						</ElDropdownMenu></template
 					></ElDropdown
 				>
 				<template v-if="editing">
-					<button
-						class="icon"
-						title="图谱显示设置"
-						aria-label="图谱显示设置"
-						@click="
-							settings?.open(current?.packageId ?? selectedView?.owner ?? presentation?.id ?? scope, view?.id ?? '', current?.id)
-						"
-					>
+					<button class="icon" title="图谱显示设置" aria-label="图谱显示设置" @click="openSettings()">
 						<ElIcon><SetUp /></ElIcon>
 					</button>
 					<button class="icon" title="手工布局" @click="emit('manual')">
@@ -127,24 +124,12 @@
 			</header>
 			<section v-loading="store.loading" class="surface">
 				<div v-if="mode === 'all'" class="options">
-					<ElDropdown v-if="store.packages.length" trigger="click" @command="chooseScope">
-						<button class="model-title">
-							<span>{{ modelTitle }}</span
-							><ElIcon><ArrowDown /></ElIcon>
-						</button>
-						<template #dropdown
-							><ElDropdownMenu>
-								<ElDropdownItem command="">全部模型</ElDropdownItem>
-								<ElDropdownItem v-for="p in store.packages" :key="p.id" :command="p.id"
-									>{{ p.name }} · {{ p.version }}</ElDropdownItem
-								>
-							</ElDropdownMenu></template
-						>
-					</ElDropdown>
-					<strong v-else class="model-title">对象图谱</strong>
+					<strong class="model-title" :title="modelTitle">{{ modelTitle }}</strong>
 					<small v-if="versionLabel" class="version">{{ versionLabel }}</small>
 					<small>{{ domainIds.length }} 个领域</small>
-					<small v-if="editing" class="main-help">{{ view ? "勾选节点右上角标记主线" : "选择或新建一条主线后可标记节点" }}</small>
+					<small v-if="editing" class="main-help">{{
+						view ? "勾选节点角标，在详情中勾选主线关系" : "选择或新建主线后标记节点和关系"
+					}}</small>
 					<div class="spacer"></div>
 					<button v-if="storyFrame" class="action story-back" @click="leaveStory">
 						<ElIcon><Back /></ElIcon>返回{{ storyFrame.title }}
@@ -256,6 +241,7 @@
 					<button v-if="filterActive && !filtering" class="action" @click="clearFilters">
 						<ElIcon><Close /></ElIcon>清除筛选
 					</button>
+					<ElCheckbox v-if="hasClassifications" v-model="showClassifications" class="show-classes">显示关联分类</ElCheckbox>
 					<button class="action relation-action" title="关系矩阵" aria-label="关系矩阵" @click="matrix = true">
 						<ElIcon><MatrixIcon /></ElIcon><span>关系矩阵</span>
 					</button>
@@ -314,15 +300,19 @@
 						/></ElSelect>
 					</template>
 					<template v-else-if="mode === 'hierarchy'">
-						<ElSelect :model-value="treeRoot" filterable placeholder="选择父类型" :prefix-icon="TreeIcon" @change="pivotTree">
-							<ElOption
-								v-for="[id, kids] in children"
-								:key="id"
-								:value="id"
-								:label="label(id) + ' · ' + kids.length + ' 个子类'"
-							/>
+						<ElSelect
+							:model-value="treeRoot"
+							:empty-values="[null, undefined]"
+							filterable
+							aria-label="继承范围"
+							:prefix-icon="TreeIcon"
+							@change="pivotTree"
+						>
+							<ElOption label="全部继承关系" value="" />
+							<ElOption v-for="id in treeRoots" :key="id" :value="id" :label="label(id)" />
 						</ElSelect>
 						<button v-if="parentId" class="action" @click="pivotTree(parentId)">↑ 上一级</button>
+						<ElCheckbox v-if="hasClassifications" v-model="showClassifications" class="show-classes">显示关联分类</ElCheckbox>
 					</template>
 					<template v-else-if="mode === 'path'">
 						<div class="switcher">
@@ -403,7 +393,10 @@
 							>
 								清除筛选
 							</button>
-							<button v-else-if="store.visibleObjects.length" class="action" @click="clearFilters">查看全部</button>
+							<template v-else-if="store.visibleObjects.length">
+								<button v-if="mode !== 'hierarchy'" class="action" @click="clearFilters">查看全部</button>
+								<button v-else-if="filterActive" class="action" @click="switchTab('hierarchy')">清除筛选</button>
+							</template>
 							<template v-else>
 								<button
 									class="action primary"
@@ -435,17 +428,17 @@
 								height: bounds.height + 'px'
 							}"
 						>
+							<ClassificationNodes v-if="visibleClassifications.length" :groups="visibleClassifications" />
 							<GraphExplorer
 								v-if="exploring"
 								:mode="mode"
 								:plan="explorer"
 								:info="exploreInfo"
 								:loops="ring.loops"
-								:inspected="selectedLink ? '' : inspected"
+								:inspected="selectedLink && !linkSelection?.inherited ? '' : inspected"
 								:selected-edges="detailEdges"
 								@inspect="inspectCard"
 								@focus="focusCard"
-								@children="pivotTree"
 								@edges="inspectEdges"
 							/>
 							<template v-else>
@@ -524,22 +517,37 @@
 											@mouseenter="traceWires($event, [l.edge])"
 											@mouseleave="clearWireHover"
 											@click="openBundle(l.edge)"
-										>
-											<title v-if="mode !== 'all'">
-												{{ label(l.edge.source) }} → {{ l.edge.members.map(e => e.name).join("、") }} → {{ label(l.edge.target) }}
-											</title>
-										</path>
+										/>
 									</g>
 									<g v-if="inheritedRoutes.length" class="inherited-preview">
 										<path
 											v-for="line in inheritedRoutes"
 											:key="JSON.stringify([line.edge.source, line.edge.target])"
 											class="inherited-wire"
+											:class="{ faded: wireFocus && !isLit(line) }"
 											:data-from="line.edge.source"
 											:data-to="line.edge.target"
 											:d="line.d"
 											marker-end="url(#arrow-inherited)"
 										/>
+										<template v-if="detailObject">
+											<path
+												v-for="line in inheritedRoutes"
+												:key="'hit/' + JSON.stringify([line.edge.source, line.edge.target])"
+												class="branch-hit inherited-hit"
+												:d="line.d"
+												@mouseenter="traceWires($event, [line.edge])"
+												@mouseleave="clearWireHover"
+											/>
+											<path
+												v-for="(trunk, i) in inheritedTrunks"
+												:key="'shared/' + i"
+												class="branch-hit inherited-hit"
+												:d="trunk.d"
+												@mouseenter="traceWires($event, trunk.edges)"
+												@mouseleave="clearWireHover"
+											/>
+										</template>
 									</g>
 									<path
 										v-for="(trunk, index) in wireGroups.trunks"
@@ -554,18 +562,33 @@
 										v-for="tag in labels"
 										:key="JSON.stringify(['label', tag.edge.source, tag.edge.target, tag.inherited])"
 										class="edge-label"
-										:class="{ strong: isLit(tag), dim: wireFocus && !isLit(tag), 'inherited-preview': tag.inherited }"
+										:class="{
+											strong: tag.transient || isLit(tag),
+											dim: wireFocus && !tag.transient && !isLit(tag),
+											'inherited-preview': tag.inherited,
+											'hover-label': tag.transient
+										}"
+										:data-label-from="tag.edge.source"
+										:data-label-to="tag.edge.target"
 										:transform="'translate(' + tag.x + ' ' + tag.y + ')'"
-										:role="tag.inherited ? undefined : 'button'"
-										:tabindex="tag.inherited ? undefined : 0"
+										:role="tag.inherited || tag.transient ? undefined : 'button'"
+										:tabindex="tag.inherited || tag.transient ? undefined : 0"
 										:aria-label="tag.name"
 										@mouseenter="traceWires($event, [tag.edge])"
 										@mouseleave="clearWireHover"
-										@click="openBundle(tag.edge)"
-										@keydown.enter.prevent="openBundle(tag.edge)"
+										@click="!tag.inherited && openBundle(tag.edge)"
+										@keydown.enter.prevent="!tag.inherited && openBundle(tag.edge)"
 									>
-										<rect :x="-tag.width / 2" y="-12" :width="tag.width" height="24" rx="6" />
-										<text y="4.5" text-anchor="middle">{{ tag.name }}</text>
+										<line v-if="tag.leader" :x2="tag.leader.x" :y2="tag.leader.y" />
+										<rect :x="-tag.width / 2" :y="-tag.height / 2" :width="tag.width" :height="tag.height" rx="5" />
+										<text
+											v-for="(part, i) in tag.rows"
+											:key="i"
+											:y="(i - (tag.rows.length - 1) / 2) * 14 + 4.5"
+											text-anchor="middle"
+										>
+											{{ part }}
+										</text>
 									</g>
 								</svg>
 
@@ -578,6 +601,7 @@
 									:data-mainline="marked.has(o.id)"
 									:class="{
 										important: important(o.id),
+										classified: mode === 'all' && classificationHeights.has(o.id),
 										overview: allSelected && !singleMainline && !active && !previewEdge && !inspection && !wireFocus,
 										muted: muted(o.id),
 										abstract: o.isAbstract
@@ -608,12 +632,24 @@
 										:aria-label="o.name + ' 主线'"
 										:aria-checked="marked.has(o.id)"
 										:disabled="savingMark"
-										:title="o.name + (marked.has(o.id) ? ' · 取消主线标记' : ' · 标记为主线节点')"
+										:title="o.name + (marked.has(o.id) ? ' · 移除节点及相连的主线关系' : ' · 标记为主线节点')"
 										@click.stop="toggleMainline(o.id)"
 									>
 										<ElIcon v-if="marked.has(o.id)"><Check /></ElIcon>
 									</button>
 								</template>
+							</template>
+						</div>
+						<div
+							v-if="mode === 'hierarchy' && !store.loadError && explorer.levels?.length"
+							class="tree-guide"
+							:style="{ '--guide-width': guideWidth + 'px' }"
+						>
+							<template v-for="(level, index) in explorer.levels" :key="level.number">
+								<i v-if="index" class="level-rule" :style="{ top: pan.y + level.top * zoom + 'px' }"></i>
+								<span v-if="index % levelStride === 0" class="level-title" :style="{ top: pan.y + level.y * zoom + 'px' }"
+									>第 {{ level.number }} 层</span
+								>
 							</template>
 						</div>
 						<div v-if="pinnedTrunk" class="switcher pinned-controls">
@@ -622,12 +658,11 @@
 								<ElIcon><Close /></ElIcon>
 							</button>
 						</div>
-						<div v-if="wireTip" ref="tipElement" class="wire-tip" role="tooltip">
+						<div v-if="wireTip" ref="tipElement" class="wire-tip" :class="{ many: wireTip.length > 10 }" role="tooltip">
 							<strong v-if="wireTip.length > 1">共用线束 · {{ wireTip.length }} 条连线</strong>
-							<div v-for="e in wireTip.slice(0, 5)" :key="e.id + '/' + e.target">
+							<div v-for="e in wireTip" :key="e.id + '/' + e.target">
 								{{ label(e.source) }} → {{ e.members.map(m => m.name).join("、") }} → {{ label(e.target) }}
 							</div>
-							<div v-if="wireTip.length > 5">另有 {{ wireTip.length - 5 }} 条</div>
 						</div>
 					</div>
 					<aside
@@ -653,14 +688,17 @@
 								{{ selectedLink.name }}
 								<button
 									class="star"
-									:class="{ marked: keyRelations.has(selectedLink.id) }"
-									:title="keyRelations.has(selectedLink.id) ? '取消重点关系' : '标记为重点关系'"
-									@click="flipMark(selectedLink.id, true)"
+									:class="{ marked: linkMarked }"
+									:title="linkMarked ? '取消重点关系' : '标记为重点关系'"
+									@click="flipLink"
 								>
-									<ElIcon><component :is="keyRelations.has(selectedLink.id) ? StarFilled : Star" /></ElIcon>
+									<ElIcon><component :is="linkMarked ? StarFilled : Star" /></ElIcon>
 								</button>
 							</h3>
 							<small>{{ selectedLink.id }}</small>
+							<div v-if="linkSelection?.inherited" class="inherited-source">
+								继承自 {{ sourceNames(linkSelection.inherited) }}
+							</div>
 							<div class="relation-endpoints">
 								{{ label(selectedLink.sourceType) }} → <strong>{{ selectedLink.name }}</strong> →
 								{{ linkTarget ? label(linkTarget) : linkTargets.length + " 个目标类型" }}
@@ -668,6 +706,19 @@
 									{{ objectDomain(selectedLink.sourceType) }}
 									<template v-if="home(selectedLink.sourceType) !== home(linkTarget)">→ {{ objectDomain(linkTarget) }}</template>
 								</small>
+							</div>
+							<div v-if="editableLinks.length" class="branch-mainline">
+								<h4>主线关系 · {{ view?.name }}</h4>
+								<ElCheckbox
+									v-for="edge in editableLinks"
+									:key="edge.target"
+									:model-value="selection.has(edge)"
+									:disabled="savingMark"
+									@change="toggleMainline(edge)"
+								>
+									{{ label(edge.source) }} → {{ edge.name }} → {{ label(edge.target) }}
+								</ElCheckbox>
+								<small>勾选关系会同时标记两端节点。</small>
 							</div>
 							<p class="relation-bounds">
 								出向基数 {{ cardinalityText(selectedLink.sourceCardinality) }} · 入向基数
@@ -684,13 +735,15 @@
 									<span
 										v-for="id in linkTargets"
 										:key="id"
-										:class="{ chosen: id === linkTarget }"
+										:class="{ chosen: id === linkTarget || linkSelection?.inherited?.declarations.some(e => e.target === id) }"
 										:title="objectDomain(id) + ' · ' + id"
 										>{{ label(id) }}</span
 									>
 								</div>
 							</template>
-							<button v-if="editing" class="action primary" @click="store.openRelation(selectedLink.id)">编辑关系及属性</button>
+							<button v-if="editing" class="action primary" @click="store.openRelation(selectedLink.id)">
+								{{ linkSelection?.inherited ? "编辑原关系及属性" : "编辑关系及属性" }}
+							</button>
 						</template>
 						<template v-else-if="bundle">
 							<button v-if="inspected || inspection" class="action" @click="bundle = undefined">← 返回详情</button>
@@ -701,7 +754,11 @@
 								:items="bundleMembers"
 								:label="label"
 								:domain="objectDomain"
+								:mainline="selection.has"
+								:editable="canMark(bundle.source)"
+								:saving="savingMark"
 								:highlight="traceMembers"
+								@mark="toggleMainline"
 								@preview="rowPreview = $event"
 								@pick="openEdge"
 							/>
@@ -771,7 +828,7 @@
 									class="star"
 									:class="{ marked: pinned.has(current.id) }"
 									:title="pinned.has(current.id) ? '移出重点对象' : '加入重点对象'"
-									@click="flipMark(current.id, false)"
+									@click="localObjects.set(current.id, !pinned.has(current.id))"
 								>
 									<ElIcon><component :is="pinned.has(current.id) ? StarFilled : Star" /></ElIcon>
 								</button>
@@ -788,13 +845,7 @@
 								<button v-if="editing" class="action primary" @click="store.openObject(current.id)">编辑对象</button>
 								<button v-if="editing" class="action" @click="emit('attribute', current.id)">新增属性</button>
 								<button v-if="editing" class="action" @click="add('relation')">新增关系</button>
-								<button
-									v-if="editing"
-									class="action"
-									@click="settings?.open(current.packageId ?? '', view?.id ?? '', current.id)"
-								>
-									图标与重点
-								</button>
+								<button v-if="editing" class="action" @click="openSettings()">图标与重点</button>
 								<button
 									v-if="canExpandCurrent"
 									class="action"
@@ -812,30 +863,48 @@
 							<button v-if="mode === 'path' && currentPath.length" class="link-row" @click="openOverview">
 								<span>← 返回路径详情</span>
 							</button>
-							<button v-if="attributeSources[1]" class="link-row" @click="showParent(attributeSources[1].id)">
-								<span>父类型 · {{ attributeSources[1].name }}</span
+							<button v-if="typeLineage[1]" class="link-row" @click="showParent(typeLineage[1].id)">
+								<span>父类型 · {{ typeLineage[1].name }}</span
 								><small>查看继承 →</small>
 							</button>
-							<p v-if="mode === 'hierarchy' && children.has(current.id)">
-								有 {{ children.get(current.id)?.length }} 个直接子类型。画布只展示继承结构。
-							</p>
-							<ElTabs :key="current.id" class="details-tabs" stretch>
+							<button
+								v-if="mode === 'hierarchy' && children.has(current.id) && current.id !== treeRoot"
+								class="link-row"
+								@click="pivotTree(current.id)"
+							>
+								<span>直接子类型 · {{ children.get(current.id)?.length }}</span
+								><small>查看分支 →</small>
+							</button>
+							<ElTabs :key="current.id" v-model="activePane" class="details-tabs" stretch>
 								<ElTabPane :label="'业务关系 · ' + connected.length">
-									<p v-if="!connected.length">暂无直接业务关系</p>
-									<template v-for="section in connections" :key="section.title">
-										<h4>{{ section.title }} · {{ section.items.length }}</h4>
+									<p v-if="!connected.length">暂无业务关系</p>
+									<section
+										v-for="(section, index) in connections"
+										:key="section.key"
+										class="connection-group"
+										:class="{ 'same-direction': connections[index - 1]?.title === section.title }"
+									>
+										<h4 class="connection-title">
+											<span>{{ section.title }} · {{ section.items.length }}</span>
+											<span v-if="section.origin" class="inherited-source">继承自 {{ section.origin }}</span>
+										</h4>
 										<GraphRelationRows
 											:items="section.items"
+											:inherited-from="section.origin"
+											:mainline="selection.has"
+											:editable="canMark(current.id)"
+											:saving="savingMark"
 											:label="label"
 											:domain="objectDomain"
 											:highlight="traceMembers"
+											@mark="toggleMainline"
 											@preview="rowPreview = $event"
 											@pick="openEdge"
 										/>
-									</template>
+									</section>
 								</ElTabPane>
-								<ElTabPane :label="'属性 · ' + (attributeSources[0]?.declaredNames.length ?? 0)">
-									<template v-for="(owner, i) in attributeSources" :key="owner.id">
+								<ElTabPane :label="'属性 · ' + (typeLineage[0]?.declaredNames.length ?? 0)">
+									<template v-for="(owner, i) in typeLineage" :key="owner.id">
 										<h4>
 											{{ i ? "继承自 " + owner.name : owner.missingParent ? "可用属性" : "本类型声明" }} ·
 											{{ owner.declaredNames.length }}
@@ -845,7 +914,7 @@
 										</div>
 									</template>
 								</ElTabPane>
-								<ElTabPane :label="'分类 · ' + dimensions.length">
+								<ElTabPane name="classification" :label="'分类 · ' + dimensions.length">
 									<ObjectDimensions
 										:key="current.id + ':' + dimensionReloadKey"
 										:object-type-ref="current.id"
@@ -857,10 +926,13 @@
 					</aside>
 				</div>
 				<footer>
+					<button v-if="mode === 'hierarchy' && (treeRoot || filterActive)" class="action" @click="switchTab('hierarchy')">
+						查看全部继承
+					</button>
 					<button
-						v-if="scope || filterActive || range !== 'all' || matrixPair.length || mode !== 'all'"
+						v-else-if="mode !== 'hierarchy' && (filterActive || range !== 'all' || matrixPair.length || mode !== 'all')"
 						class="action"
-						@click="chooseScope('')"
+						@click="resetGraph"
 					>
 						查看全部
 					</button>
@@ -882,8 +954,10 @@
 						<span><i class="blue"></i>模型关系方向</span
 						><span>{{ savedPath ? "预设路径" : "最短路径" }} · {{ currentPath.length }} 跳</span>
 					</div>
-					<div v-else-if="mode === 'hierarchy'" class="legend">
-						<span><i></i>父类型 → 直接子类型</span><span>已显示 {{ pageGroups.length }} / {{ treeGroups.length }} 个子类</span>
+					<div v-else-if="mode === 'hierarchy'" class="legend tree-legend">
+						<span>父类型<i></i>直接子类型</span
+						><span>{{ explorer.cards.length }} 个类型 · {{ explorer.links.length }} 条继承关系</span>
+						<span v-if="classificationCount" class="class-key"><b></b>{{ classificationCount }} 个关联分类</span>
 					</div>
 					<div v-else class="summary">
 						对象 <b>{{ nodes.length }} / {{ available.length }}</b> <span class="sep"></span>
@@ -912,6 +986,7 @@
 							><i></i>{{ range === "in" ? "域内关系" : highlighted && emphasized.size ? "其他业务关系" : "业务关系" }}</span
 						>
 						<span v-if="density !== 'story'"><i class="dashed"></i>继承关系</span>
+						<span v-if="classificationCount" class="class-key"><b></b>关联分类 {{ classificationCount }}</span>
 					</div>
 					<div class="spacer"></div>
 					<div class="zoom">
@@ -923,7 +998,7 @@
 							<button title="放大" @click="scale(1.2)">
 								<ElIcon><Plus /></ElIcon>
 							</button>
-							<button title="适应窗口" @click="fit">
+							<button title="适应窗口" @click="fitWindow">
 								<ElIcon><Aim /></ElIcon>
 							</button> </template
 						><button title="全屏" @click="toggleFull">
@@ -1037,6 +1112,9 @@ import {
 	Right,
 	StarFilled
 } from "@element-plus/icons-vue";
+import { useRoute } from "vue-router";
+import ClassificationNodes from "./ClassificationNodes.vue";
+import { classStacks, classBoxes, placeClassStacks } from "../classification-nodes";
 import { exportView, serializeModel } from "../graph-export";
 import { objectModelApi } from "../api";
 import { useObjectModelStore } from "../store";
@@ -1045,7 +1123,7 @@ import { applies } from "@/modules/classification/model";
 import type { useDimensions } from "@/modules/classification/useDimensions";
 import GraphSettings from "./GraphSettings.vue";
 import GraphExplorer from "./GraphExplorer.vue";
-import { exploreLayout, groupDomains, neighbors, routeSteps, lineage, type Neighbor } from "../exploration";
+import { exploreLayout, groupDomains, neighbors, routeSteps, lineage, treeInsets, type Neighbor } from "../exploration";
 import GraphCatalog from "./GraphCatalog.vue";
 import GraphBranches from "./GraphBranches.vue";
 import GraphRelationRows from "./GraphRelationRows.vue";
@@ -1061,15 +1139,28 @@ import {
 	TreeIcon,
 	TopologyIcon
 } from "../graph-icons";
-import { byDefinition, displayBranches, inspectBranches, collectMainlines, hasMainline, type Density } from "../graph-density";
-import { routeTopology, placeLabels, groupWires } from "../topology-routing";
+import {
+	byDefinition,
+	displayBranches,
+	inspectBranches,
+	collectMainlines,
+	hasMainline,
+	mainlineNodes,
+	mainlineSelection,
+	toggleBranch,
+	type Density
+} from "../graph-density";
+import { routeTopology, placeLabels, placeFocusLabels, groupWires } from "../topology-routing";
 import DomainOverview from "./DomainOverview.vue";
 import {
+	branchKey,
 	bundleBranches,
 	focusBranches,
 	type BranchBundle,
 	branches,
+	declaringTypes,
 	inheritedBranches,
+	type InheritedBranch,
 	layout,
 	relationDegrees,
 	neighborhood,
@@ -1084,6 +1175,15 @@ const { dimensionState } = defineProps<{ dimensionState: ReturnType<typeof useDi
 const { catalog: classificationCatalog, reloadKey: dimensionReloadKey } = dimensionState;
 const dimensions = computed(() =>
 	(classificationCatalog.value?.classificationDimensions ?? []).filter(d => applies(d, current.value?.id ?? ""))
+);
+const graphRoute = useRoute();
+const showClassifications = ref(true);
+const classificationStacks = computed(() => {
+	const data = classificationCatalog.value;
+	return classStacks(data?.classificationDimensions ?? [], data?.types ?? [], data?.classificationNodeStats ?? []);
+});
+const classificationHeights = computed(
+	() => new Map(showClassifications.value ? [...classificationStacks.value].map(([id, g]) => [id, g.height] as const) : [])
 );
 const importer = ref<InstanceType<typeof PackageImport>>();
 const settings = ref<InstanceType<typeof GraphSettings>>();
@@ -1115,7 +1215,6 @@ const palette = new Map(
 );
 const editing = ref(false),
 	mode = ref("all"),
-	scope = ref(""),
 	viewId = ref("all"),
 	category = ref(""),
 	group = ref(""),
@@ -1135,27 +1234,24 @@ const detail = ref(false),
 	savedPath = ref(""),
 	search = ref("");
 const pair = ref<string[]>([]),
-	linkSelection = ref<{ id: string; target?: string }>(),
+	linkSelection = ref<{ id: string; target?: string; inherited?: InheritedBranch }>(),
 	bundle = ref<Pick<Branch, "source" | "target">>(),
 	listQuery = ref("");
-const pack = computed(() => store.packages.find(p => p.id === scope.value));
-const presentation = computed(
-	() =>
-		pack.value ??
-		(store.packages.length === 1 && store.visibleObjects.every(o => o.packageId === store.packages[0].id)
-			? store.packages[0]
-			: undefined)
+const presentation = computed(() =>
+	store.packages.length === 1 && store.visibleObjects.every(o => o.packageId === store.packages[0].id)
+		? store.packages[0]
+		: undefined
 );
 const viewKey = (owner: string, id: string) => JSON.stringify([owner, id]);
 const views = computed(() => {
 	const owners = presentation.value
 		? [presentation.value]
-		: [{ id: "", name: "工作空间", views: store.workspacePresentation.views }, ...store.packages];
+		: [{ id: "", name: "", views: store.workspacePresentation.views }, ...store.packages];
 	return owners.flatMap(owner =>
 		(owner.views ?? []).map(view => ({
 			key: viewKey(owner.id, view.id),
 			owner: owner.id,
-			title: owners.length > 1 ? owner.name + " · " + view.name : view.name,
+			title: owners.length > 1 && owner.name ? owner.name + " · " + view.name : view.name,
 			view
 		}))
 	);
@@ -1175,10 +1271,11 @@ const mainlineTitle = computed(
 	() => selectedView.value?.title ?? (allSelected.value ? allTitle.value : personalOnly.value ? "个人重点" : "不突出主线")
 );
 const emphasizedTitle = computed(() => {
-	if (hovered.value) return label(hovered.value) + mainlineHint(hovered.value);
+	if (detailEdges.value || wireFocus.value) return "当前查看的关系";
+	if (active.value) return label(active.value) + " 的关联关系" + mainlineHint(active.value);
 	return allSelected.value && !mainlines.value.length ? "重点关系" : mainlineTitle.value;
 });
-const modelTitle = computed(() => presentation.value?.name || (store.packages.length ? "全部模型" : "对象图谱"));
+const modelTitle = computed(() => presentation.value?.name || "对象图谱");
 const versionLabel = computed(() => presentation.value?.version.replace(/^v?/i, "v"));
 const root = ref<HTMLElement>(),
 	catalogVisible = ref<boolean>(),
@@ -1198,8 +1295,14 @@ const filterActive = computed(() => !!(domain.value || group.value || category.v
 watch(hasFilterOptions, available => {
 	if (!available) filtering.value = false;
 });
+function openSettings(create = false) {
+	const owner = actionOwner.value;
+	if (owner === undefined) return ElMessage.info("请先选中要设置的对象");
+	const viewId = selectedView.value?.owner === owner ? selectedView.value.view.id : "";
+	settings.value?.open(owner, viewId, current.value?.id, create);
+}
 function showSettings(owner: string, id: string) {
-	chooseScope(owner);
+	resetGraph();
 	chooseView(viewKey(owner, id));
 }
 const domainName = (id: string) => store.domainNameMap.get(id) ?? id;
@@ -1238,7 +1341,7 @@ const styles = computed(() => {
 	}
 	return map;
 });
-const available = computed(() => store.visibleObjects.filter(o => !scope.value || scope.value === o.packageId));
+const available = computed(() => store.visibleObjects);
 const filtered = computed(() => {
 	const categories = new Set([category.value]);
 	for (let n = 0; n < (presentation.value?.categories?.length ?? 0); n++) {
@@ -1254,10 +1357,9 @@ const filtered = computed(() => {
 			(!members || members.includes(o.id))
 	);
 });
-const scopedRelations = computed(() => store.visibleRelations.filter(r => !scope.value || r.packageId === scope.value));
 const catalogGroups = computed(() => {
 	const directory = new Map(store.domains.map(d => [d.domainId, d]));
-	return groupDomains(store.domains, available.value, pack.value?.domains).map(({ id, objects }) => {
+	return groupDomains(store.domains, available.value).map(({ id, objects }) => {
 		const style = (objects.length ? styles.value.get(objects[0].id) : undefined) ?? domainStyle(id, presentation.value);
 		return {
 			id,
@@ -1269,14 +1371,27 @@ const catalogGroups = computed(() => {
 		};
 	});
 });
-const allBranches = computed(() => branches(available.value, scopedRelations.value));
+const allBranches = computed(() => branches(available.value, store.visibleRelations));
+const selectedBranches = computed(() => {
+	const link = selectedLink.value;
+	if (!link) return [];
+	return allBranches.value.filter(e => e.id === link.id && (!linkTarget.value || e.target === linkTarget.value));
+});
+const editableLinks = computed(() =>
+	selectedLink.value && !linkSelection.value?.inherited && canMark(selectedLink.value.sourceType) ? selectedBranches.value : []
+);
 const bundleMembers = computed(() => {
 	const endpoints = bundle.value;
-	return endpoints ? allBranches.value.filter(e => e.source === endpoints.source && e.target === endpoints.target) : [];
+	return endpoints
+		? allBranches.value.filter(
+				e =>
+					e.source === endpoints.source && e.target === endpoints.target && (density.value !== "story" || selection.value.has(e))
+			)
+		: [];
 });
 const totalRelations = computed(() => new Set(allBranches.value.map(e => e.id)).size);
 const degrees = computed(() => relationDegrees(allBranches.value));
-const edges = computed(() => branches(filtered.value, scopedRelations.value, mode.value === "hierarchy"));
+const edges = computed(() => branches(filtered.value, store.visibleRelations, mode.value === "hierarchy"));
 function same(edge: Branch) {
 	return allObjects.value.get(edge.source)?.domainId === allObjects.value.get(edge.target)?.domainId;
 }
@@ -1358,19 +1473,24 @@ const breakdown = computed(() =>
 );
 const loopCount = computed(() => inspectionEdges.value.filter(e => e.source === e.target).length);
 const shownBundles = computed(() => bundleBranches(shown.value));
-const mainEdges = computed(
-	() => new Set(highlighted.value ? shown.value.filter(e => localLinks.value.get(e.id) ?? selection.value.has(e)) : [])
+const mainEdges = computed(() => new Set(shown.value.filter(selection.value.has)));
+// Personal stars affect browsing only. The mainline-only view always uses the saved branches.
+const keyEdges = computed(() =>
+	density.value === "story" ? mainEdges.value : new Set(highlighted.value ? shown.value.filter(isKey) : [])
 );
 // Visibility in the condensed overview is independent of visual emphasis.
 const retainedMainEdges = computed(() =>
-	highlighted.value ? mainEdges.value : new Set(shown.value.filter(allMainlines.value.has))
+	highlighted.value ? keyEdges.value : new Set(shown.value.filter(allMainlines.value.has))
 );
-const hasStory = computed(() => mainEdges.value.size > 0);
+function hasVisibleNode(ids: Map<string, string[]>) {
+	return range.value === "all" && nodes.value.some(node => ids.has(node.id));
+}
+const hasStory = computed(() => mainEdges.value.size > 0 || hasVisibleNode(selection.value.byObject));
 // With no mainline selected, focus previews all mainlines in the current range.
 const canFocus = computed(() =>
 	view.value || allSelected.value
 		? hasStory.value
-		: shown.value.some(e => localLinks.value.get(e.id) ?? allMainlines.value.has(e))
+		: shown.value.some(allMainlines.value.has) || hasVisibleNode(allMainlines.value.byObject)
 );
 const density = computed<Density>(() => {
 	if (mode.value !== "all" || matrixPair.value.length) return "full";
@@ -1469,20 +1589,23 @@ const savingMark = ref(false);
 function canMark(id: string) {
 	return editing.value && !!view.value && (allObjects.value.get(id)?.packageId ?? "") === selectedView.value?.owner;
 }
-async function toggleMainline(id: string) {
-	if (savingMark.value || !canMark(id)) return;
+async function toggleMainline(item: string | Branch) {
+	if (savingMark.value || !canMark(typeof item === "string" ? item : item.source)) return;
 	const activeView = selectedView.value;
 	if (!activeView) return;
 	const { owner, view: original } = activeView;
 	const version = store.modelVersion;
-	const ids = new Set(marked.value);
-	if (ids.has(id)) ids.delete(id);
-	else ids.add(id);
+	const current = mainlineSelection(allBranches.value, original);
+	let emphasis;
+	if (typeof item === "string") {
+		const ids = new Set(current.objectIds);
+		if (ids.has(item)) ids.delete(item);
+		else ids.add(item);
+		emphasis = mainlineNodes([...ids], current.branches);
+	} else emphasis = toggleBranch(current, item);
 	const next = views.value
-		.filter(item => item.owner === owner)
-		.map(item =>
-			item.key === activeView.key ? { ...original, emphasis: { ...original.emphasis, objectIds: [...ids] } } : item.view
-		);
+		.filter(v => v.owner === owner)
+		.map(v => (v.key === activeView.key ? { ...original, emphasis } : v.view));
 	savingMark.value = true;
 	try {
 		await objectModelApi.savePresentation({ packageId: owner, views: next }, version);
@@ -1547,7 +1670,7 @@ const pinned = computed(() => {
 const pins = computed(() => {
 	const list = Array.from(pinned.value).flatMap(id => {
 		const o = allObjects.value.get(id);
-		return o && (!scope.value || o.packageId === scope.value) ? [o] : [];
+		return o ? [o] : [];
 	});
 	if (!allSelected.value || list.length <= 5) return list;
 	// Keep the catalog usable when many mainlines overlap. Retain explicit personal stars.
@@ -1555,28 +1678,25 @@ const pins = computed(() => {
 		.sort((a, b) => (degrees.value.get(b.id) ?? 0) - (degrees.value.get(a.id) ?? 0))
 		.filter((o, i) => i < 5 || localObjects.value.get(o.id));
 });
-const keyRelations = computed(() => {
-	const ids = new Set(spine.value.map(e => e.id));
-	for (const [id, on] of localLinks.value)
-		if (on) ids.add(id);
-		else ids.delete(id);
-	return ids;
-});
-function flipMark(id: string, relation: boolean) {
-	if (relation) localLinks.value.set(id, !keyRelations.value.has(id));
-	else localObjects.value.set(id, !pinned.value.has(id));
+function isKey(e: Branch) {
+	return localLinks.value.get(branchKey(e)) ?? selection.value.has(e);
+}
+const linkMarked = computed(() => selectedBranches.value.some(isKey));
+function flipLink() {
+	const next = !linkMarked.value;
+	for (const edge of selectedBranches.value) localLinks.value.set(branchKey(edge), next);
 }
 function keyBranch(e: Branch) {
-	return mode.value === "all" && mainEdges.value.has(e);
+	return mode.value === "all" && keyEdges.value.has(e);
 }
 const emphasized = computed(() => {
 	const ids = new Set<string>();
 	if (!highlighted.value || mode.value !== "all") return ids;
-	if (range.value === "all" && !matrixPair.value.length && density.value !== "story") {
+	if (range.value === "all" && !matrixPair.value.length) {
 		for (const id of marked.value) ids.add(id);
-		for (const [id, on] of localObjects.value) if (on) ids.add(id);
+		if (density.value !== "story") for (const [id, on] of localObjects.value) if (on) ids.add(id);
 	}
-	for (const e of mainEdges.value) {
+	for (const e of keyEdges.value) {
 		ids.add(e.source);
 		ids.add(e.target);
 	}
@@ -1585,12 +1705,16 @@ const emphasized = computed(() => {
 const retained = computed(() => new Set((breakdown.value?.visible ?? canvasEdges.value).flatMap(e => [e.source, e.target])));
 // Use the panel's current level, not the transient hover or the saved navigation target.
 const detailObject = computed(() =>
-	mode.value === "all" && detail.value && !selectedLink.value && !bundle.value ? inspected.value : ""
+	mode.value === "all" && detail.value && (!selectedLink.value || linkSelection.value?.inherited) && !bundle.value
+		? inspected.value
+		: ""
 );
 const detailEdges = computed(() => {
 	if (exploring.value && listing.value && manualRows.value) return new Set(manualRows.value);
 	if (!detail.value) return;
-	if (mode.value === "hierarchy") return new Set(shown.value.filter(e => e.source === inspected.value));
+	if (mode.value === "hierarchy" && inspected.value)
+		return new Set(shown.value.filter(e => e.source === inspected.value || e.target === inspected.value));
+	if (linkSelection.value?.inherited) return;
 	const link = selectedLink.value,
 		pair = bundle.value;
 	if (!link && !pair) return;
@@ -1638,29 +1762,58 @@ const adjacent = computed(() => {
 	return ids;
 });
 const current = computed(() => allObjects.value.get(inspected.value || selected.value));
+const actionOwner = computed(() =>
+	current.value ? (current.value.packageId ?? "") : (selectedView.value?.owner ?? store.defaultPackageId)
+);
 const detailPanel = ref<HTMLElement>();
 const detailKey = computed(() => {
 	if (selectedLink.value) return JSON.stringify(["relation", selectedLink.value.id, linkTarget.value]);
 	if (bundle.value) return JSON.stringify(["bundle", bundle.value.source, bundle.value.target]);
 	return inspected.value || inspection.value?.id || inspectedDomain.value?.id || current.value?.id;
 });
-const attributeSources = computed(() => lineage(current.value, allObjects.value));
-const connected = computed(() =>
-	current.value ? inspectBranches(allBranches.value, { kind: "object", id: current.value.id }, home).visible : []
-);
-const connections = computed(() =>
-	[
-		{
-			title: "出向关系",
-			items: connected.value.filter(e => e.source === current.value?.id && e.source !== e.target)
-		},
-		{
-			title: "入向关系",
-			items: connected.value.filter(e => e.target === current.value?.id && e.source !== e.target)
-		},
-		{ title: "自关联", items: connected.value.filter(e => e.source === e.target) }
-	].filter(g => g.items.length)
-);
+const typeLineage = computed(() => lineage(current.value, allObjects.value));
+function inheritedFor(id: string) {
+	const chain = id === current.value?.id ? typeLineage.value : lineage(allObjects.value.get(id), allObjects.value);
+	if (chain.length < 2) return [];
+	return inheritedBranches(allBranches.value, id, new Set(chain.slice(1).map(o => o.id)));
+}
+function isInherited(edge?: { id: string }): edge is InheritedBranch {
+	return !!edge && "declarations" in edge;
+}
+function sourcesFor(edge: InheritedBranch) {
+	const ids = new Set(declaringTypes(edge));
+	return typeLineage.value.filter(owner => ids.has(owner.id));
+}
+function sourceNames(edge: InheritedBranch) {
+	return sourcesFor(edge)
+		.map(o => o.name)
+		.join("、");
+}
+const inheritedConnections = computed(() => (current.value ? inheritedFor(current.value.id) : []));
+const connected = computed(() => {
+	const id = current.value?.id;
+	if (!id) return [];
+	return [...allBranches.value.filter(e => e.source === id || e.target === id), ...inheritedConnections.value];
+});
+const connections = computed(() => {
+	const sections = new Map<string, { key: string; title: string; origin: string; depth: number; items: Branch[] }>();
+	const directions = ["出向关系", "入向关系", "自关联"];
+	for (const edge of connected.value) {
+		const title = directions[edge.source === edge.target ? 2 : edge.source === current.value?.id ? 0 : 1];
+		const sources = isInherited(edge) ? sourcesFor(edge) : [];
+		const key = JSON.stringify([title, ...sources.map(o => o.id)]);
+		if (!sections.has(key))
+			sections.set(key, {
+				key,
+				title,
+				origin: sources.map(o => o.name).join("、"),
+				depth: sources.length ? typeLineage.value.indexOf(sources[0]) : 0,
+				items: []
+			});
+		sections.get(key)!.items.push(edge);
+	}
+	return [...sections.values()].sort((a, b) => directions.indexOf(a.title) - directions.indexOf(b.title) || a.depth - b.depth);
+});
 // Keep the diagram's branch identities when a group opens in the drawer.
 const manualRows = shallowRef<Branch[]>();
 
@@ -1741,27 +1894,22 @@ function openOverview() {
 	detail.value = true;
 }
 const shortcuts = computed(() => {
-	const owners = pack.value
-		? [pack.value]
-		: [{ id: "", name: "工作空间", views: store.workspacePresentation.views }, ...store.packages];
 	const ids = new Set(shown.value.map(e => JSON.stringify([e.id, e.target])));
-	return owners.flatMap(owner =>
-		(owner.views ?? []).flatMap(v =>
-			(v.paths ?? [])
-				.filter(p => p.steps.length && p.steps.every(s => ids.has(JSON.stringify([s.relationId, s.targetId]))))
-				.map(p => ({
-					owner: owner.id,
-					view: v.id,
-					id: p.id,
-					name: p.name,
-					title: owner.name + " · " + p.steps.map(s => allRelations.value.get(s.relationId)?.name).join(" → ")
-				}))
-		)
+	return views.value.flatMap(({ owner, view, title }) =>
+		(view.paths ?? [])
+			.filter(p => p.steps.length && p.steps.every(s => ids.has(JSON.stringify([s.relationId, s.targetId]))))
+			.map(p => ({
+				owner,
+				view: view.id,
+				id: p.id,
+				name: p.name,
+				title: title + " · " + p.steps.map(s => allRelations.value.get(s.relationId)?.name).join(" → ")
+			}))
 	);
 });
 function startPath(p: { owner: string; view: string; id: string }) {
 	domainDrawer.value = false;
-	chooseScope(p.owner);
+	resetGraph();
 	viewId.value = viewKey(p.owner, p.view);
 	changeMode("path");
 	savedPath.value = JSON.stringify([viewId.value, p.id]);
@@ -1805,7 +1953,10 @@ function openEdge(edge: { id: string; target?: string }) {
 	previewEdge.value = undefined;
 	if (listing.value) bundle.value = undefined;
 	listing.value = false;
-	linkSelection.value = { id: edge.id, target: edge.target };
+	if (isInherited(edge)) {
+		const targets = new Set(edge.declarations.map(e => e.target));
+		linkSelection.value = { id: edge.id, target: targets.size === 1 ? edge.declarations[0].target : undefined, inherited: edge };
+	} else linkSelection.value = { id: edge.id, target: edge.target };
 	detail.value = true;
 }
 function returnToDetails() {
@@ -1857,7 +2008,7 @@ function changeMode(value: string, id?: string) {
 			selected.value = pins.value.find(o => filtered.value.includes(o))?.id ?? stats.value[0]?.id ?? "";
 	}
 	if (value === "domains" && prior && domainIds.value.includes(prior.domainId)) pivot.value = prior.domainId;
-	if (value === "hierarchy" && prior) tree.value = children.value.has(prior.id) ? prior.id : (prior.parentTypeId ?? "");
+	if (value === "hierarchy") tree.value = "";
 	if (value === "path") {
 		target.value = "";
 		savedPath.value = "";
@@ -1870,7 +2021,7 @@ function changeMode(value: string, id?: string) {
 function switchTab(tab: string) {
 	domainDrawer.value = false;
 	filtering.value = false;
-	if (tab === "all" || tab === "domains") {
+	if (tab === "all" || tab === "domains" || tab === "hierarchy") {
 		domain.value = "";
 		category.value = "";
 		group.value = "";
@@ -1886,15 +2037,14 @@ function clearFilters() {
 	selected.value = "";
 	changeMode("all");
 }
-function chooseScope(id: string) {
+function resetGraph() {
 	preferredDensity.value = "dynamic";
-	scope.value = id;
 	viewId.value = "all";
 	clearFilters();
 }
-async function published(id: string) {
+async function published() {
 	await store.loadGraph();
-	chooseScope(id);
+	resetGraph();
 }
 function isEmptyDomain(id: string) {
 	return catalogGroups.value.find(d => d.id === id)?.objects.length === 0;
@@ -1913,7 +2063,7 @@ function chooseDomain(id: string) {
 }
 function chooseMainline(key: string) {
 	if (key === "focus") return storyFrame.value ? leaveStory() : enterStory();
-	if (key === "new") return settings.value?.open(presentation.value?.id ?? "", "", undefined, true);
+	if (key === "new") return openSettings(true);
 	if (key === "off" || key === "personal") storyFrame.value = undefined;
 	chooseView(key);
 }
@@ -1927,6 +2077,11 @@ function chooseView(key?: string) {
 }
 function catalogSelect(id: string) {
 	if (narrow.value) catalogVisible.value = false;
+	if (mode.value === "hierarchy" && edges.value.some(e => e.source === id || e.target === id)) {
+		if (!explorer.value.cards.some(card => card.id === id)) pivotTree("");
+		inspectCard(id);
+		return;
+	}
 	if (mode.value !== "all") {
 		if (filtered.value.some(o => o.id === id)) return startFocus(id);
 		clearFilters();
@@ -1945,16 +2100,13 @@ const found = computed(() => {
 			result.push({ value: "o" + o.id, name: o.name, type: domainName(o.domainId) + " · " + o.id });
 	}
 	for (const r of store.visibleRelations) {
-		if (
-			(!scope.value || r.packageId === scope.value) &&
-			[r.id, r.name, ...(r.attributeNames ?? [])].some(t => t.toLowerCase().includes(search.value))
-		)
+		if ([r.id, r.name, ...(r.attributeNames ?? [])].some(t => t.toLowerCase().includes(search.value)))
 			result.push({ value: "r" + r.id, name: r.name, type: "关系 · " + r.id });
 	}
 	return result.slice(0, 80);
 });
 function locate(result: string) {
-	if (mode.value !== "all") clearFilters();
+	if (mode.value !== "all" && !(mode.value === "hierarchy" && result[0] === "o")) clearFilters();
 	search.value = "";
 	const id = result.slice(1);
 	if (result[0] === "r") {
@@ -1968,15 +2120,33 @@ const viewport = ref({ w: 1100, h: 700 }),
 	zoom = ref(1),
 	pan = ref({ x: 0, y: 0 });
 const layoutRatio = ref(1.6);
+const treeWidth = ref(viewport.value.w);
 let moved = false;
-const diagram = computed(() =>
-	layout(nodes.value, edges.value, layoutRatio.value, mode.value, singleMainline.value ? spine.value : [], marked.value)
-);
+const diagram = computed(() => {
+	const all = mode.value === "all";
+	const plan = layout(
+		nodes.value,
+		edges.value,
+		layoutRatio.value,
+		mode.value,
+		singleMainline.value ? spine.value : [],
+		marked.value,
+		all ? classificationHeights.value : undefined
+	);
+	const stacks =
+		all && showClassifications.value
+			? placeClassStacks(
+					classificationStacks.value,
+					Array.from(plan.positions, ([id, pos]) => ({ id, ...pos }))
+				)
+			: [];
+	return { ...plan, stacks, classificationBoxes: classBoxes(stacks) };
+});
 const mainlineBand = computed(() => {
 	if (
 		mode.value !== "all" ||
 		!singleMainline.value ||
-		!hasStory.value ||
+		!mainEdges.value.size ||
 		inspection.value ||
 		matrixPair.value.length ||
 		range.value !== "all"
@@ -1998,38 +2168,35 @@ const children = computed(() => {
 		}
 	return result;
 });
-const treeRoot = computed(() =>
-	children.value.has(tree.value)
-		? tree.value
-		: ([...children.value.entries()].sort((a, b) => b[1].length - a[1].length)[0]?.[0] ?? "")
-);
+// Owners without inheritance edges still need a place in the hierarchy.
+const hierarchyHeights = computed(() => {
+	const ids = new Set(filtered.value.map(o => o.id));
+	return new Map([...classificationHeights.value].filter(([id]) => ids.has(id)));
+});
+const treeRoots = computed(() => {
+	const roots = new Set(children.value.keys());
+	for (const o of filtered.value) {
+		if (hierarchyHeights.value.has(o.id) && !(o.parentTypeId && children.value.has(o.parentTypeId))) roots.add(o.id);
+	}
+	return roots;
+});
+const treeRoot = computed(() => (treeRoots.value.has(tree.value) ? tree.value : ""));
 const parentId = computed(() => {
 	const parent = allObjects.value.get(treeRoot.value)?.parentTypeId;
 	return parent && children.value.has(parent) ? parent : "";
 });
-const treeGroups = computed<Neighbor[]>(() =>
-	(children.value.get(treeRoot.value) ?? []).map(id => ({
-		id,
-		edges: edges.value.filter(e => e.source === id),
-		outgoing: true,
-		incoming: false,
-		strong: false
-	}))
-);
 const centerDomain = computed<string>(() =>
 	domainIds.value.includes(pivot.value) ? pivot.value : ([...cards.value].sort((a, b) => b.external - a.external)[0]?.id ?? "")
 );
 const focusScope = computed(() =>
-	edgeScope.value.filter(
-		e => (!onlyKeys.value || keyRelations.value.has(e.id)) && (direction.value !== "self" || e.source === e.target)
-	)
+	edgeScope.value.filter(e => (!onlyKeys.value || isKey(e)) && (direction.value !== "self" || e.source === e.target))
 );
 const directEdges = computed(() => edgeScope.value.filter(e => e.source === selected.value || e.target === selected.value));
 const ring = computed(() => {
 	if (mode.value === "domains")
 		return neighbors(centerDomain.value, domainIds.value, edgeScope.value, id => allObjects.value.get(id)?.domainId ?? "");
 	const filteredEdges = directEdges.value.filter(e => {
-		if (onlyKeys.value && !keyRelations.value.has(e.id)) return false;
+		if (onlyKeys.value && !isKey(e)) return false;
 		if (direction.value === "both") return true;
 		if (direction.value === "self") return e.source === e.target;
 		if (e.source === e.target) return false;
@@ -2040,18 +2207,19 @@ const ring = computed(() => {
 		filtered.value.map(o => o.id),
 		filteredEdges,
 		undefined,
-		keyRelations.value,
+		isKey,
 		pinned.value
 	);
 });
-const pageSize = computed(() => (mode.value === "hierarchy" ? 6 : mode.value === "domains" ? 12 : unfold.value ? 10 : 8));
+const pageSize = computed(() => (mode.value === "domains" ? 12 : unfold.value ? 10 : 8));
 const pages = computed(() => {
-	if ((mode.value === "focus" && (!unfold.value || depth.value !== 1)) || mode.value === "path") return 1;
-	return Math.max(1, Math.ceil((mode.value === "hierarchy" ? treeGroups.value.length : ring.value.list.length) / pageSize.value));
+	if (mode.value !== "domains" && !(mode.value === "focus" && unfold.value && depth.value === 1)) return 1;
+	return Math.max(1, Math.ceil(ring.value.list.length / pageSize.value));
 });
 const pageGroups = computed<Neighbor[]>(() => {
-	const groups = mode.value === "hierarchy" ? treeGroups.value : ring.value.list;
-	return groups.slice(page.value * pageSize.value, (page.value + 1) * pageSize.value);
+	if (mode.value === "hierarchy")
+		return edges.value.map(edge => ({ id: edge.source, edges: [edge], outgoing: true, incoming: false, strong: false }));
+	return ring.value.list.slice(page.value * pageSize.value, (page.value + 1) * pageSize.value);
 });
 const displayedCount = computed(() => pageGroups.value.reduce((n, g) => n + g.edges.length, ring.value.loops.length));
 const explorer = computed(() => {
@@ -2063,12 +2231,35 @@ const explorer = computed(() => {
 				: mode.value === "path" && savedPath.value
 					? (currentPath.value[0]?.source ?? "")
 					: selected.value;
-	return exploreLayout(mode.value, center, pageGroups.value, currentPath.value, layoutRatio.value);
+	return exploreLayout(
+		mode.value,
+		center,
+		pageGroups.value,
+		currentPath.value,
+		layoutRatio.value,
+		mode.value === "hierarchy"
+			? treeRoot.value && classificationHeights.value.size
+				? viewport.value.w
+				: treeWidth.value
+			: undefined,
+		mode.value === "hierarchy" ? hierarchyHeights.value : classificationHeights.value
+	);
 });
+const hasClassifications = computed(() =>
+	mode.value === "hierarchy" && !treeRoot.value
+		? filtered.value.some(o => classificationStacks.value.has(o.id))
+		: (mode.value === "hierarchy" ? explorer.value.cards : nodes.value).some(card => classificationStacks.value.has(card.id))
+);
+const visibleClassifications = computed(() => {
+	if (!showClassifications.value) return [];
+	if (mode.value === "all") return diagram.value.stacks;
+	return mode.value === "hierarchy" ? placeClassStacks(classificationStacks.value, explorer.value.cards) : [];
+});
+const classificationCount = computed(() => visibleClassifications.value.reduce((n, g) => n + g.items.length, 0));
 const bounds = computed(() => (exploring.value ? explorer.value : diagram.value));
 const emptyReason = computed(() => {
 	if (!filtered.value.length) return "";
-	if (mode.value === "hierarchy" && !treeRoot.value) return "当前范围没有父子类型";
+	if (mode.value === "hierarchy" && !treeRoots.value.size) return "当前范围没有父子类型";
 	if (mode.value === "path" && !currentPath.value.length)
 		return !target.value && !savedPath.value ? "选择起点和终点查看路径" : "当前范围内没有可用路径";
 	if (mode.value === "focus" && depth.value === 1 && !displayedCount.value) return "当前筛选下没有直接关系";
@@ -2084,8 +2275,7 @@ function exploreInfo(id: string) {
 		name: label(id),
 		subtitle: domainName(allObjects.value.get(id)?.domainId ?? ""),
 		icon: style?.icon,
-		color: style?.color,
-		children: children.value.get(id)?.length
+		color: style?.color
 	};
 }
 function pivotDomain(id: string) {
@@ -2099,6 +2289,14 @@ function showParent(id: string) {
 	changeMode("hierarchy");
 	pivotTree(id);
 }
+const activePane = ref<string | number>("0");
+watch(
+	inspected,
+	() => {
+		activePane.value = "0";
+	},
+	{ flush: "sync" }
+);
 function pivotTree(id: string) {
 	tree.value = id;
 	page.value = 0;
@@ -2210,14 +2408,6 @@ watch(
 	},
 	{ flush: "post" }
 );
-watch(
-	scope,
-	() => {
-		past.value = [];
-		future.value = [];
-	},
-	{ flush: "post" }
-);
 function travel(delta: number) {
 	const s = (delta === -1 ? past : future).value.pop();
 	if (!s) return;
@@ -2265,37 +2455,39 @@ const diagonalLines = computed(() => routeTopology(diagram.value, routeEdges.val
 const inheritedRoutes = computed(() => {
 	const id = lineOwner.value;
 	if (!id || density.value === "story" || pinnedTrunk.value) return [];
-	const chain = lineage(allObjects.value.get(id), allObjects.value);
-	if (chain.length < 2) return [];
-	const ancestors = new Set(chain.slice(1).map(o => o.id));
+	const inherited = id === current.value?.id ? inheritedConnections.value : inheritedFor(id);
 	const positions = diagram.value.positions;
-	const projected = inheritedBranches(allBranches.value, id, ancestors).filter(
-		e => positions.has(e.source) && positions.has(e.target) && inRange(e)
-	);
+	const projected = inherited.filter(e => positions.has(e.source) && positions.has(e.target) && inRange(e));
 	if (!projected.length) return [];
 	const style = diagonal.value ? "diagonal" : bundled.value ? new Set(projected) : undefined;
 	return routeTopology(diagram.value, bundleBranches(projected), [], style);
 });
+const inheritedTrunks = computed(() => (bundled.value ? groupWires(inheritedRoutes.value).trunks : []));
 const rowPreview = shallowRef<Branch>();
 const pinnedTrunk = shallowRef<BranchBundle[]>();
 const wireTip = shallowRef<BranchBundle[]>();
+const tipFromLabel = ref(false);
 const tipElement = ref<HTMLElement>();
 async function traceWires(event: MouseEvent, edges: BranchBundle[]) {
-	if (mode.value !== "all" || pinnedTrunk.value || !stage.value || drag) return;
+	if (!stage.value || drag) return;
+	// Keep an existing label still under the pointer while showing its tooltip.
+	tipFromLabel.value = (event.currentTarget as Element).classList.contains("edge-label");
 	wireTip.value = edges;
 	await nextTick();
 	const tip = tipElement.value;
 	if (!stage.value || !tip || wireTip.value !== edges) return;
-	// Prefer a free quadrant so the popup does not cover the endpoints it describes.
+	// Keep the popup clear of highlighted endpoints and relation names.
 	const box = stage.value.getBoundingClientRect();
 	const { width, height } = tip.getBoundingClientRect();
-	const nodes = Array.from(stage.value.querySelectorAll(".vertex.important"), el => el.getBoundingClientRect());
+	const obstacles = Array.from(stage.value.querySelectorAll(".vertex.important, .classification-node, .edge-label rect"), el =>
+		el.getBoundingClientRect()
+	);
 	let best = Infinity;
 	for (const x of [event.clientX + 14, event.clientX - 14 - width]) {
 		for (const y of [event.clientY + 14, event.clientY - 14 - height]) {
 			const left = Math.max(box.left + 4, Math.min(x, box.right - width - 4));
 			const top = Math.max(box.top + 4, Math.min(y, box.bottom - height - 4));
-			const hits = nodes.filter(n => n.right > left && n.left < left + width && n.bottom > top && n.top < top + height);
+			const hits = obstacles.filter(n => n.right > left && n.left < left + width && n.bottom > top && n.top < top + height);
 			const score = hits.length * (width + height) + Math.abs(left - x) + Math.abs(top - y);
 			if (score >= best) continue;
 			best = score;
@@ -2343,7 +2535,7 @@ const canvasEdges = computed(() => {
 		if (inspection.value?.kind !== "cross" || selected || group) return visible;
 		return [...new Set([...overviewEdges.value, ...visible])];
 	}
-	const row = rowPreview.value && !pinnedTrunk.value ? rowPreview.value : undefined;
+	const row = rowPreview.value && !isInherited(rowPreview.value) && !pinnedTrunk.value ? rowPreview.value : undefined;
 	const selectedEdges = detailEdges.value;
 	const owner = lineOwner.value;
 	if (condensed.value && (owner || row || selectedEdges)) {
@@ -2389,9 +2581,20 @@ const wireGroups = computed(() => groupWires(bundled.value ? painted.value : [])
 watch(() => (mode.value === "all" ? painted.value : undefined), clearWireHover);
 const traceMembers = computed(() => (pinnedTrunk.value ?? wireTip.value)?.flatMap(edge => edge.members));
 const wireFocus = computed(() => {
-	if (mode.value !== "all" && !detailEdges.value) return;
+	if (mode.value !== "all" && !detailEdges.value && !wireTip.value) return;
 	const row = rowPreview.value,
 		selection = detailEdges.value;
+	// Trace the projected endpoints, not the parent's original branch. Use
+	// members from the rendered bundle so the row, label and wire agree.
+	const inherited = isInherited(row) ? row : linkSelection.value?.inherited;
+	if (inherited && !pinnedTrunk.value) {
+		const { id, source, target } = inherited;
+		const members = inheritedRoutes.value
+			.find(line => line.edge.source === source && line.edge.target === target)
+			?.edge.members.filter(e => e.id === id);
+		if (!members?.length) return;
+		return { edges: new Set(members), nodes: new Set([source, target]) };
+	}
 	// Passing over another wire on the way to the panel must not dim the selection.
 	if (detailObject.value && !pinnedTrunk.value && !row) return;
 	let members = traceMembers.value;
@@ -2401,9 +2604,9 @@ const wireFocus = computed(() => {
 	return { edges: new Set(members), nodes: new Set(members.flatMap(e => [e.source, e.target])) };
 });
 const dimWires = computed(() => !!(active.value || inspection.value || wireFocus.value));
-function isLit(line: { edge: BranchBundle; hot: boolean }) {
+function isLit(line: { edge: BranchBundle; hot?: boolean }) {
 	const focus = wireFocus.value;
-	return focus ? line.edge.members.some(e => focus.edges.has(e)) : line.hot;
+	return focus ? line.edge.members.some(e => focus.edges.has(e)) : !!line.hot;
 }
 const strokes = computed(() => {
 	const result: { d: string; hot: boolean }[] = [];
@@ -2459,37 +2662,41 @@ const crossBadges = computed(() => {
 	return badges;
 });
 const labels = computed(() => {
-	if (
-		mode.value === "all" &&
-		allSelected.value &&
-		!singleMainline.value &&
-		!active.value &&
-		!detailEdges.value &&
-		!inspection.value &&
-		!previewEdge.value &&
-		painted.value.length > 6
-	)
+	// Only focus lifts the overview's label limits. Use every directed pair,
+	// including repeated targets, multiple definitions and inherited routes.
+	const pointing = tipFromLabel.value ? undefined : wireTip.value;
+	const selection = pinnedTrunk.value || rowPreview.value || detailEdges.value;
+	if (active.value || selection || pointing || previewEdge.value) {
+		const focused = painted.value.filter(
+			line => ((active.value || previewEdge.value) && line.hot) || (selection && isLit(line)) || pointing?.includes(line.edge)
+		);
+		const routes = [
+			...focused.map(line => ({
+				...line,
+				inherited: false,
+				// A preview over a different line must not capture the cursor or replace the selection.
+				transient: !!pointing?.includes(line.edge) && !(detailObject.value && line.hot) && !(selection && isLit(line))
+			})),
+			...inheritedRoutes.value.map(line => ({ ...line, hot: true, inherited: true, transient: !detailObject.value }))
+		];
+		return placeFocusLabels(routes, diagram.value, active.value).map(tag => ({
+			...tag,
+			name: tag.edge.members.map(m => m.name).join("、")
+		}));
+	}
+	if (mode.value === "all" && allSelected.value && !singleMainline.value && !inspection.value && painted.value.length > 6)
 		return [];
 	const labeled = new Set<string>();
-	// Label a small highlighted neighborhood even in a large overview. Dense highlights
-	// keep the wires and rely on their titles or the inspector for names.
+	// The unfocused overview keeps its existing density rules.
 	const showNames = painted.value.filter(l => l.hot).length < 15;
 	const candidates = painted.value
 		.filter(l => (l.hot && (showNames || l.edge.members.some(keyBranch))) || painted.value.length <= 6)
 		.reverse()
 		.map(l => {
 			const main = l.edge.members.filter(keyBranch);
-			const name = main.length === 1 && !inspection.value ? main[0].name : l.edge.name;
+			const name = !main.length || inspection.value ? l.edge.name : main.length === 1 ? main[0].name : main.length + " 种关系";
 			return { ...l, name, inherited: false };
 		});
-	// Keep the hover preview readable on high-degree parent types.
-	const named = new Set<string>();
-	for (const line of inheritedRoutes.value) {
-		if (candidates.length >= 6) break;
-		if (line.edge.members.length !== 1 || named.has(line.edge.id)) continue;
-		named.add(line.edge.id);
-		candidates.push({ ...line, hot: true, name: line.edge.name, inherited: true });
-	}
 	const boxes = placeLabels(candidates, diagram.value);
 	return candidates.flatMap((line, i) => {
 		const box = boxes[i];
@@ -2499,11 +2706,85 @@ const labels = computed(() => {
 			if (labeled.has(line.edge.id)) return [];
 			labeled.add(line.edge.id);
 		}
-		return [{ ...line, ...box }];
+		return [{ ...line, ...box, rows: [line.name], height: 24, leader: undefined, transient: false }];
 	});
 });
+// The tree uses the whole work area as its reference, including the space
+// temporarily occupied by the inspector. Opening the panel never refits it.
+const guideWidth = 76;
+// Keep the pinned text legible even when zoomed far out.
+const levelStride = computed(() => {
+	const levels = explorer.value.levels ?? [];
+	let spacing = Infinity;
+	for (let i = 1; i < levels.length; i++) spacing = Math.min(spacing, levels[i].y - levels[i - 1].y);
+	return Math.max(1, Math.ceil(22 / (spacing * zoom.value)));
+});
+let treeZoom: number | undefined;
+let beforeInspect: { x: number; y: number } | undefined;
+function revealTreeCard() {
+	if (mode.value !== "hierarchy") return;
+	if (!detail.value) {
+		if (beforeInspect) pan.value = beforeInspect;
+		beforeInspect = undefined;
+		return;
+	}
+	const card = explorer.value.cards.find(c => c.id === inspected.value);
+	const area = stage.value?.getBoundingClientRect();
+	if (!area || !card?.width || !card.height) return;
+	const right = Math.min(area.right, detailPanel.value?.getBoundingClientRect().left ?? area.right) - area.left;
+	function adjust(position: number, size: number, start: number, end: number) {
+		const radius = (size * zoom.value) / 2 + 14;
+		if (end - start < radius * 2) return (start + end) / 2 - position;
+		return Math.max(start + radius - position, Math.min(0, end - radius - position));
+	}
+	const { x, y } = pan.value;
+	const dx = adjust(x + card.x * zoom.value, card.width, guideWidth, right);
+	const dy = adjust(y + card.y * zoom.value, card.height, 0, area.height);
+	if (dx || dy) {
+		beforeInspect ??= pan.value;
+		pan.value = { x: x + dx, y: y + dy };
+	}
+}
+watch([inspected, detail], revealTreeCard, { flush: "post" });
+function fitTree(explicit = false) {
+	const { w, h } = viewport.value;
+	treeWidth.value = stage.value?.parentElement?.clientWidth || w;
+	layoutRatio.value = treeWidth.value / h;
+	const { width, height, cards } = explorer.value;
+	if (treeRoot.value && classificationCount.value && cards.length) {
+		const left = Math.min(...cards.map(c => c.x - (c.width ?? 160) / 2)),
+			right = Math.max(...cards.map(c => c.x + (c.width ?? 160) / 2));
+		const top = Math.min(...cards.map(c => c.y - (c.height ?? 52) / 2)),
+			bottom = Math.max(...cards.map(c => c.y + (c.height ?? 52) / 2 + (classificationHeights.value.get(c.id) ?? 0)));
+		const area = stage.value?.getBoundingClientRect();
+		const panel = detailPanel.value?.getBoundingClientRect();
+		const usable = area && panel && panel.left > area.left ? Math.min(w, panel.left - area.left) : w;
+		const room = Math.max(160, usable - guideWidth);
+		zoom.value = Math.max(0.03, Math.min(1.2, (room - 64) / (right - left), (h - 72) / (bottom - top)));
+		pan.value = { x: guideWidth + room / 2 - ((left + right) * zoom.value) / 2, y: h / 2 - ((top + bottom) * zoom.value) / 2 };
+		beforeInspect = undefined;
+		return;
+	}
+	const available = (explicit ? w : treeWidth.value) - guideWidth;
+	const auto = Math.max(0.03, Math.min(1, (available - 36) / (width - treeInsets.left - treeInsets.right), (h - 40) / height));
+	if (explicit) treeZoom = w < treeWidth.value ? auto : undefined;
+	zoom.value = treeZoom ?? auto;
+	pan.value = {
+		x: guideWidth + available / 2 - ((width + treeInsets.left - treeInsets.right) * zoom.value) / 2,
+		y: (h - height * zoom.value) / 2
+	};
+	beforeInspect = undefined;
+	revealTreeCard();
+}
+function fitWindow() {
+	if (mode.value === "hierarchy") fitTree(true);
+	else fit();
+}
 function fit() {
 	moved = false;
+	if (mode.value === "hierarchy") return fitTree();
+	treeZoom = undefined;
+	beforeInspect = undefined;
 	layoutRatio.value =
 		(mode.value === "all" ? stage.value?.parentElement?.clientWidth || viewport.value.w : viewport.value.w) / viewport.value.h;
 	const { width, height } = bounds.value;
@@ -2514,6 +2795,10 @@ function fit() {
 function scale(factor: number, x = viewport.value.w / 2, y = viewport.value.h / 2) {
 	moved = true;
 	const next = Math.min(3, Math.max(0.03, zoom.value * factor));
+	if (mode.value === "hierarchy") {
+		beforeInspect = undefined;
+		treeZoom = next;
+	}
 	pan.value = { x: x + ((pan.value.x - x) * next) / zoom.value, y: y + ((pan.value.y - y) * next) / zoom.value };
 	zoom.value = next;
 }
@@ -2543,9 +2828,45 @@ function move(e: PointerEvent) {
 		if (pointerOrigin && Math.hypot(pointerOrigin.x - e.clientX, pointerOrigin.y - e.clientY) < 4) return;
 		pointerOrigin = undefined;
 		moved = true;
+		beforeInspect = undefined;
 		pan.value = { x: e.clientX - drag.x, y: e.clientY - drag.y };
 	}
 }
+watch(
+	[classificationHeights, treeRoot],
+	() => {
+		if (mode.value === "hierarchy" || mode.value === "all") fit();
+	},
+	{ flush: "post" }
+);
+let openedType = "";
+watch(
+	[() => graphRoute?.query.classificationType, allObjects, classificationCatalog],
+	async ([id, objects, catalog]) => {
+		if (!id) {
+			openedType = "";
+			return;
+		}
+		if (typeof id !== "string" || !catalog || !objects.has(id) || openedType === id) return;
+		openedType = id;
+		const parent = objects.get(id)?.parentTypeId;
+		if (graphRoute.query.classificationView === "hierarchy" && classificationStacks.value.has(id))
+			showClassifications.value = true;
+		const branch = treeRoots.value.has(id) ? id : parent && children.value.has(parent) ? parent : "";
+		if (graphRoute.query.classificationView === "hierarchy" && branch) {
+			switchTab("hierarchy");
+			pivotTree(branch);
+			inspectCard(id);
+		} else {
+			switchTab("all");
+			select(id);
+		}
+		activePane.value = "classification";
+		await nextTick();
+		fit();
+	},
+	{ immediate: true, flush: "post" }
+);
 let observer: ResizeObserver, rootObserver: ResizeObserver;
 onMounted(() => {
 	observer = new ResizeObserver(entries => {
@@ -2553,6 +2874,12 @@ onMounted(() => {
 		if (!w || !h) return;
 		const previous = viewport.value;
 		viewport.value = { w, h };
+		if (mode.value === "hierarchy") {
+			if (treeWidth.value !== stage.value?.parentElement?.clientWidth || previous.h !== h) fitTree();
+			else if (treeRoot.value && classificationCount.value && previous.w !== w) fitTree();
+			else revealTreeCard();
+			return;
+		}
 		if (moved) {
 			pan.value = { x: pan.value.x + (w - previous.w) / 2, y: pan.value.y + (h - previous.h) / 2 };
 		} else fit();
@@ -2570,7 +2897,8 @@ onBeforeUnmount(() => {
 	rootObserver?.disconnect();
 });
 watch(
-	() => nodes.value.map(o => o.id).join("/"),
+	() =>
+		mode.value === "hierarchy" ? edges.value.map(e => e.source + "/" + e.target).join("|") : nodes.value.map(o => o.id).join("/"),
 	() => fit(),
 	{ flush: "post" }
 );
@@ -2581,12 +2909,6 @@ watch(views, () => {
 		storyFrame.value = undefined;
 	}
 });
-watch(
-	() => store.packages,
-	() => {
-		if (scope.value && !pack.value) chooseScope("");
-	}
-);
 watch(
 	() => store.visibleObjects,
 	() => {
@@ -2619,15 +2941,25 @@ watch(filtered, items => {
 	if (target.value && !visible.has(target.value)) target.value = "";
 });
 function exportSelection(command: string) {
-	if (command.startsWith("json/")) return download(command.slice(5));
+	if (command === "json") {
+		if (actionOwner.value === undefined) return ElMessage.info("请先选中要导出的模型中的对象");
+		return download(actionOwner.value);
+	}
+	if (command !== "svg") return;
 	const scene = stage.value?.querySelector<HTMLElement>(".scene");
-	if (scene) exportView(scene, modelTitle.value + " · " + tabs.find(t => t.id === mode.value)?.label, zoom.value);
+	if (scene)
+		exportView(
+			scene,
+			modelTitle.value + " · " + tabs.find(t => t.id === mode.value)?.label,
+			zoom.value,
+			mode.value === "hierarchy" ? explorer.value.levels : undefined
+		);
 }
 async function download(id: string) {
 	try {
 		const body = await objectModelApi.fetchPackage(id);
 		const link = document.createElement("a");
-		link.download = (id || "workspace") + ".json";
+		link.download = (id || "object-model") + ".json";
 		link.href = URL.createObjectURL(new Blob([serializeModel(body)], { type: "application/json" }));
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -2636,9 +2968,8 @@ async function download(id: string) {
 	}
 }
 function add(kind: string) {
-	const owner = current.value?.packageId ?? presentation.value?.id ?? scope.value;
-	if (kind === "object") store.startCreateObject(owner);
-	if (kind === "relation") store.startCreateRelation(current.value?.id ?? "", "", owner);
+	if (kind === "object") store.startCreateObject(actionOwner.value);
+	if (kind === "relation") store.startCreateRelation(current.value?.id ?? "", "", actionOwner.value);
 	if (kind === "attribute") {
 		if (current.value) emit("attribute", current.value.id);
 		else chooseOwner.value = true;
@@ -2682,11 +3013,43 @@ onMounted(() => window.addEventListener("keydown", escape));
 onBeforeUnmount(() => window.removeEventListener("keydown", escape));
 </script>
 <style scoped>
+.show-classes {
+	flex: none;
+	margin: 0 6px;
+}
+
+.show-classes :deep(.el-checkbox__label) {
+	font-size: 13px;
+}
+
+.legend .class-key {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	color: #087767;
+}
+
+.class-key b {
+	width: 18px;
+	border-top: 2px dashed #259e85;
+}
+
 .node-mainline {
 	display: flex;
 	gap: 12px;
 	align-items: center;
 	margin-top: 6px;
+}
+
+.branch-mainline {
+	display: grid;
+	gap: 4px;
+}
+
+.branch-mainline .el-checkbox {
+	height: auto;
+	margin: 0;
+	white-space: normal;
 }
 
 .scene .main-flag {
@@ -2836,7 +3199,17 @@ footer,
 	border-bottom: 2px solid transparent;
 }
 
-.bar nav .active {
+.bar .view-tab {
+	border-radius: 0;
+	transition: none;
+}
+
+.bar .view-tab:hover {
+	color: var(--blue);
+	background: transparent;
+}
+
+.bar .view-tab[aria-pressed="true"] {
 	font-weight: 600;
 	color: var(--blue);
 	border-color: var(--blue);
@@ -2982,7 +3355,7 @@ footer {
 }
 
 .view-button span,
-.options .model-title span,
+.options .model-title,
 .legend span {
 	max-width: 170px;
 	overflow: hidden;
@@ -3186,6 +3559,11 @@ footer {
 	color: var(--blue);
 }
 
+.tree-legend i {
+	width: 15px;
+	transform: rotate(90deg);
+}
+
 .legend i.dashed {
 	color: #3772cb;
 	background: repeating-linear-gradient(to right, currentColor 0 5px, transparent 5px 8px);
@@ -3214,7 +3592,7 @@ footer {
 		padding: 0 6px;
 	}
 
-	.options .model-title span {
+	.options .model-title {
 		max-width: 120px;
 	}
 
@@ -3293,6 +3671,40 @@ small,
 .scene {
 	position: absolute;
 	transform-origin: 0 0;
+}
+
+.tree-guide {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.tree-guide::before {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: var(--guide-width);
+	pointer-events: auto;
+	content: "";
+	background: linear-gradient(to right, #f8faff 86%, transparent);
+}
+
+.tree-guide .level-title {
+	position: absolute;
+	left: 0;
+	width: var(--guide-width);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	color: #577196;
+	text-align: center;
+	transform: translateY(-50%);
+}
+
+.tree-guide .level-rule {
+	position: absolute;
+	right: 18px;
+	left: 18px;
+	border-top: 1px dashed #ccdcef;
 }
 
 .empty {
@@ -3501,9 +3913,18 @@ small,
 }
 
 .wire-tip div {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
+	break-inside: avoid;
+}
+
+.wire-tip.many {
+	column-gap: 20px;
+	max-width: min(730px, 80%);
+	column-count: 2;
+}
+
+.wire-tip.many strong {
+	column-span: all;
 }
 
 .edge-label {
@@ -3514,6 +3935,12 @@ small,
 .edge-label rect {
 	fill: white;
 	stroke: #d9e3ef;
+}
+
+.edge-label line {
+	pointer-events: none;
+	stroke: #6894de;
+	stroke-width: 1.25;
 }
 
 .edge-label text {
@@ -3542,7 +3969,16 @@ small,
 	stroke-dasharray: 6 4;
 }
 
+.inherited-wire.faded {
+	opacity: 0.15;
+}
+
+.edges .inherited-hit,
 .edge-label.inherited-preview {
+	cursor: help;
+}
+
+.edge-label.hover-label {
 	pointer-events: none;
 }
 
@@ -3577,6 +4013,14 @@ small,
 	flex-shrink: 0;
 	font-size: 16px;
 	color: var(--tone);
+}
+
+.vertex.classified span {
+	max-height: 30px;
+	font-size: 13px;
+	line-height: 15px;
+	overflow-wrap: anywhere;
+	white-space: normal;
 }
 
 .vertex.abstract {
@@ -3735,6 +4179,48 @@ aside h4 {
 	font-weight: 600;
 }
 
+.details-tabs :deep(.el-tabs__content:has(.connection-group)) {
+	overflow: clip;
+}
+
+.connection-group + .connection-group {
+	margin-top: 14px;
+}
+
+.connection-group.same-direction {
+	margin-top: 4px;
+}
+
+aside .connection-title {
+	position: sticky;
+	top: -20px;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 5px 0;
+	margin: 0;
+	background: white;
+}
+
+.inherited-source {
+	width: fit-content;
+	max-width: 100%;
+	padding: 1px 6px;
+	font-size: 12px;
+	font-weight: 500;
+	color: #315fa7;
+	background: #f2f7ff;
+	border: 1px dashed #acc8f4;
+	border-radius: 5px;
+}
+
+aside > .inherited-source {
+	margin-top: 10px;
+}
+
 aside p {
 	margin: 12px 0;
 	color: #516782;
@@ -3860,7 +4346,7 @@ footer {
 }
 
 @container (max-width:1020px) {
-	.options .model-title span {
+	.options .model-title {
 		max-width: 115px;
 	}
 
@@ -3942,7 +4428,7 @@ footer {
 		max-width: 120px;
 	}
 
-	.legend:not(.topology-legend) {
+	.legend:not(.topology-legend, .tree-legend) {
 		display: none;
 	}
 
@@ -3975,7 +4461,7 @@ footer {
 		display: none;
 	}
 
-	.options:not(.subtools) .model-title span {
+	.options:not(.subtools) .model-title {
 		max-width: 80px;
 	}
 

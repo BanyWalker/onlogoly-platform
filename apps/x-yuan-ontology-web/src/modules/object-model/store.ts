@@ -108,6 +108,8 @@ export const useObjectModelStore = defineStore("objectModel", {
 
 	getters: {
 		layoutBusy: state => state.layoutPendingSaves > 0,
+		// An empty ID is the native model. Multiple imported packages need an object or view as context.
+		defaultPackageId: state => (state.packages.length > 1 ? undefined : (state.packages[0]?.id ?? "")),
 		domainColorMap(state): Map<string, string> {
 			return new Map(state.domains.map((domain, index) => [domain.domainId, domainUiColor(domain, index)]));
 		},
@@ -220,8 +222,13 @@ export const useObjectModelStore = defineStore("objectModel", {
 			}
 		},
 
-		startCreateObject(packageId = "") {
-			this.newPackageId = packageId;
+		startCreateObject(packageId?: string) {
+			const owner = packageId ?? this.defaultPackageId;
+			if (owner === undefined) {
+				ElMessage.info("请先选中一个对象以确定新增对象的归属");
+				return;
+			}
+			this.newPackageId = owner;
 			detailRequests.delete(this);
 			this.selectedObjectId = "";
 			this.currentObject = null;
@@ -247,8 +254,19 @@ export const useObjectModelStore = defineStore("objectModel", {
 			}
 		},
 
-		startCreateRelation(sourceType: string, targetType: string, packageId = "") {
-			this.newPackageId = packageId;
+		startCreateRelation(sourceType: string, targetType: string, packageId?: string) {
+			const source = this.visibleObjects.find(object => object.id === sourceType);
+			const owner = source ? (source.packageId ?? "") : (packageId ?? this.defaultPackageId);
+			if (owner === undefined) {
+				ElMessage.info("请先选中关系的来源对象");
+				return;
+			}
+			const target = this.visibleObjects.find(object => object.id === targetType);
+			if (target && (target.packageId ?? "") !== owner) {
+				ElMessage.warning("请选择同一模型内的对象建立关系");
+				return;
+			}
+			this.newPackageId = owner;
 			detailRequests.delete(this);
 			this.pendingRelationSource = sourceType;
 			this.pendingRelationTarget = targetType;

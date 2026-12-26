@@ -224,10 +224,16 @@ export interface GraphStyle {
 	colorKey?: string;
 }
 
+export interface GraphBranchRef {
+	sourceId: string;
+	relationId: string;
+	targetId: string;
+}
+
 export interface GraphView {
 	id: string;
 	name: string;
-	emphasis?: { objectIds?: string[]; relationIds?: string[] };
+	emphasis?: { objectIds?: string[]; branches?: GraphBranchRef[]; relationIds?: string[] };
 	groups?: { id: string; name: string; objectIds: string[] }[];
 	paths?: { id: string; name: string; steps: { relationId: string; targetId: string }[] }[];
 }
