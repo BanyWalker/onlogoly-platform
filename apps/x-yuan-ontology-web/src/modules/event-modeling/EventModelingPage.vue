@@ -2,9 +2,10 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { onBeforeRouteLeave, useRoute } from "vue-router";
 import { ElDialog, ElMessage, ElMessageBox } from "element-plus";
+import FlowGraph from "../state-flow/FlowGraph.vue";
 import BusinessFlow from "./BusinessFlow.vue";
 import { eventApi, newOperationKey } from "./api";
-import type { BusinessCase, Capabilities, Definition, EventResource, ModelObject, Transition } from "./types";
+import type { BusinessCase, Capabilities, Definition, EventResource, ModelObject, Report, Transition } from "./types";
 import { enumValueCode, enumValueMeaning } from "../object-model/enum-values";
 import "./event-modeling.css";
 
@@ -52,12 +53,26 @@ const attributes = computed(
 );
 const transition = computed(() => payload.value.transitions?.find(item => item.id === transitionId.value));
 const publishedEvents = computed(() =>
-	resources.value.filter(item => item.kind === "EVENT_TYPE" && item.publications.length > 0)
+	resources.value.filter(
+		item => item.kind === "EVENT_TYPE" && item.publications.some(p => p.payload.objectTypeRef === payload.value.objectTypeRef)
+	)
 );
-const latestReport = computed(() => current.value?.reports.at(-1));
-const quantityFields = computed(() => publishedEvents.value
-	.find(item => item.resourceKey === transition.value?.eventResourceKey)?.publications
-	.find(p => p.revision === transition.value?.eventRevision)?.payload.fields?.filter(f => f.type === "Number") ?? []);
+const preview = ref<Report>();
+const latestReport = computed(() => preview.value ?? current.value?.reports.at(-1));
+async function check() {
+	await run(async () => {
+		if (!current.value) return;
+		preview.value = await eventApi.check(current.value);
+		section.value = "report";
+	});
+}
+const quantityFields = computed(
+	() =>
+		publishedEvents.value
+			.find(item => item.resourceKey === transition.value?.eventResourceKey)
+			?.publications.find(p => p.revision === transition.value?.eventRevision)
+			?.payload.fields?.filter(f => f.type === "Number") ?? []
+);
 const canEdit = computed(() => caps.value?.canModel && !busy.value);
 const stateOptions = computed(() => attributes.value.find(item => item.id === payload.value.attributeId)?.allowedValues ?? []);
 function protectUnload(event: BeforeUnloadEvent) {
@@ -96,6 +111,7 @@ async function run(action: () => Promise<void>) {
 	}
 }
 function apply(resource: EventResource) {
+	preview.value = undefined;
 	current.value = resource;
 	const p = resource.payload;
 	const compatible =
@@ -270,28 +286,8 @@ function setEvent() {
 	if (!transition.value) return;
 	const event = publishedEvents.value.find(item => item.resourceKey === transition.value?.eventResourceKey);
 	const publication = event?.publications.find(item => item.revision === Number(transition.value?.eventRevision));
-	if (publication) transition.value.triggerCode = publication.payload.code;
-}
-function graphPath(t: Transition) {
-	const states = payload.value.states ?? [];
-	const from = states.findIndex(item => item.code === t.from);
-	const to = states.findIndex(item => item.code === t.to);
-	if (from < 0 || to < 0) return "";
-	const x1 = 110 + from * 210,
-		x2 = 110 + to * 210;
-	if (from === to) return `M ${x1 - 25} 120 C ${x1 - 90} 25 ${x1 + 90} 25 ${x1 + 25} 120`;
-	return from < to
-		? `M ${x1 + 75} 150 Q ${(x1 + x2) / 2} ${150 - (to - from - 1) * 65} ${x2 - 80} 150`
-		: `M ${x1 - 40} 180 Q ${(x1 + x2) / 2} 285 ${x2 + 40} 180`;
-}
-function graphLabel(t: Transition) {
-	return (
-		110 +
-		(((payload.value.states ?? []).findIndex(item => item.code === t.from) +
-			(payload.value.states ?? []).findIndex(item => item.code === t.to)) /
-			2) *
-			210
-	);
+	transition.value.triggerCode = publication?.payload.code ?? "";
+	transition.value.quantityField = undefined;
 }
 onBeforeRouteLeave(async () => !busy.value && (await confirmLeave()));
 onMounted(() =>
@@ -300,7 +296,11 @@ onMounted(() =>
 		caps.value = capabilities;
 		objects.value = catalog.objects;
 		await refreshList();
-		if (route.query.objectType) {
+		const linked = resources.value.find(r => r.resourceKey === route.query.resource);
+		if (linked) {
+			view.value = linked.kind === "EVENT_TYPE" ? "events" : "machines";
+			apply(await eventApi.bundle(linked.resourceKey));
+		} else if (route.query.objectType) {
 			view.value = "machines";
 			const item = listed.value.find(item => item.payload.objectTypeRef === route.query.objectType);
 			if (item) apply(await eventApi.bundle(item.resourceKey));
@@ -341,7 +341,7 @@ onMounted(() =>
 		</ElTabs>
 		<ElAlert v-if="error" :title="error" type="error" show-icon @close="error = ''" />
 		<ElAlert v-if="caps && !caps.storageAvailable" :title="caps.storageMessage" type="error" :closable="false" show-icon />
-		<BusinessFlow v-if="view === 'flow'" />
+		<BusinessFlow v-if="view === 'flow'" :resources="resources" :available="caps?.liveRuntimeAvailable" @open="changeView" />
 		<div v-else class="ev-workbench">
 			<aside class="ev-catalog">
 				<div class="ev-section-head">
@@ -397,8 +397,11 @@ onMounted(() =>
 						</p>
 					</div>
 					<div class="ev-actions">
-						<ElButton class="ev-button" :disabled="!canEdit" @click="save">保存草稿</ElButton
-						><ElButton class="ev-button" :disabled="!canEdit || !!dirty" type="primary" @click="publish">发布</ElButton>
+						<ElButton class="ev-button" :disabled="!canEdit" @click="save">保存草稿</ElButton>
+						<ElButton class="ev-button" :disabled="busy || !!dirty" @click="check">检查定义</ElButton>
+						<ElButton class="ev-button" :disabled="!canEdit || !!dirty || !current.reviewCurrent" type="primary" @click="publish"
+							>发布</ElButton
+						>
 					</div>
 				</div>
 				<div class="ev-progress">
@@ -464,18 +467,18 @@ onMounted(() =>
 						</details>
 						<template v-if="current.kind === 'EVENT_TYPE'"
 							><label class="ev-field"
-								>逻辑来源与产生条件<ElInput
+								>固定来源标识<ElInput
 									v-model="payload.source"
 									class="ev-input"
 									:rows="2"
-									placeholder="例如：监控系统检测到告警异常恢复后产生。定义保存不执行采集。"
+									placeholder="登记时逐字匹配来源。产生条件请填在业务含义中。"
 									:disabled="!canEdit"
 									type="textarea"
 									resize="vertical"
 								/>
 							</label>
 							<div class="ev-section-head">
-								<h3>载荷字段</h3>
+								<h3>载荷字段与口径</h3>
 								<ElButton
 									class="ev-button"
 									@click="
@@ -493,14 +496,33 @@ onMounted(() =>
 									placeholder="字段代码"
 									aria-label="字段代码"
 									:disabled="!canEdit"
-								/><ElSelect v-model="field.type" class="ev-input" aria-label="字段类型" :disabled="!canEdit"
+								/><ElInput
+									v-model="field.label"
+									class="ev-input"
+									placeholder="含义与单位"
+									aria-label="含义与单位"
+									:disabled="!canEdit"
+								/>
+								<ElSelect v-model="field.type" class="ev-input" aria-label="字段类型" :disabled="!canEdit"
 									><ElOption :label="'String'" :value="'String'" /><ElOption :label="'Number'" :value="'Number'" /><ElOption
 										:label="'Boolean'"
 										:value="'Boolean'" /><ElOption :label="'DateTime'" :value="'DateTime'" /></ElSelect
 								><ElCheckbox v-model="field.required" class="ev-check" :disabled="!canEdit">必填</ElCheckbox
 								><ElButton class="ev-button" @click="payload.fields?.splice(index, 1)">移除</ElButton>
 							</div>
-							<div class="ev-notice">事件保存后可供显式引用。登记事件不会自动改变实例状态，转换需要单独申请应用。</div></template
+							<label class="ev-field"
+								>凭证与更正约定
+								<ElInput
+									v-model="payload.evidencePolicy"
+									type="textarea"
+									:rows="2"
+									placeholder="说明材料定位、可知时间、冲突及迟到处理。需逐次采集的信息请同时声明为载荷字段。"
+									:disabled="!canEdit"
+								/>
+							</label>
+							<div class="ev-notice">
+								正式活动按来源与事件标识去重。发生时间必须带时区，不能早于上一步。固定事件修订后，登记成功会同步更新活动和实例状态。
+							</div></template
 						>
 						<template v-else>
 							<div class="ev-form-grid ev-machine-meta">
@@ -530,7 +552,7 @@ onMounted(() =>
 								<div class="ev-actions">
 									<ElCheckbox
 										v-for="option in stateOptions"
-									:key="enumValueCode(option)"
+										:key="enumValueCode(option)"
 										class="ev-check"
 										:model-value="payload.states?.some(item => item.code === enumValueCode(option))"
 										:disabled="!canEdit"
@@ -553,75 +575,24 @@ onMounted(() =>
 								<h3>状态图与转换</h3>
 								<ElButton class="ev-button" @click="addTransition">＋ 新增转换</ElButton>
 							</div>
-							<div class="ev-state-graph">
-								<svg
-									:viewBox="`0 0 ${Math.max(700, (payload.states?.length ?? 0) * 210 + 20)} 300`"
-									:style="{ minWidth: `${Math.max(700, (payload.states?.length ?? 0) * 210 + 20)}px` }"
-									aria-label="状态转换图"
-								>
-									<defs>
-										<marker id="ev-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-											<path d="M0,0 L8,4 L0,8" fill="var(--el-color-primary)" />
-										</marker>
-									</defs>
-									<g
-										v-for="t in payload.transitions"
-										:key="t.id"
-										class="ev-graph-transition"
-										role="button"
-										tabindex="0"
-										:aria-label="t.name"
-										@click="transitionId = t.id"
-										@keydown.enter="transitionId = t.id"
-									>
-										<path
-											:d="graphPath(t)"
-											fill="none"
-											:stroke="transitionId === t.id ? 'var(--el-color-primary)' : 'var(--el-border-color)'"
-											:stroke-width="transitionId === t.id ? 3 : 1.5"
-											marker-end="url(#ev-arrow)"
-										/>
-										<text
-											:x="graphLabel(t)"
-											:y="
-												t.from === t.to
-													? 65
-													: (payload.states ?? []).findIndex(s => s.code === t.from) >
-														  (payload.states ?? []).findIndex(s => s.code === t.to)
-														? 240
-														: 130
-											"
-											text-anchor="middle"
-										>
-											{{ t.name }}
-										</text>
-									</g>
-									<g v-for="(state, index) in payload.states" :key="state.code">
-										<rect
-											:x="35 + index * 210"
-											y="120"
-											width="150"
-											height="65"
-											rx="10"
-											:fill="state.initial ? 'var(--el-color-primary-light-9)' : 'var(--el-bg-color)'"
-											:stroke="state.final ? 'var(--el-color-primary)' : 'var(--el-border-color)'"
-											:stroke-width="state.final ? 2 : 1"
-										/>
-										<text :x="110 + index * 210" y="148" text-anchor="middle">{{ state.label }}</text>
-										<text :x="110 + index * 210" y="168" text-anchor="middle" class="ev-node-code">{{ state.code }}</text>
-									</g>
-								</svg>
-							</div>
+							<FlowGraph
+								:states="payload.states ?? []"
+								:paths="payload.transitions ?? []"
+								:selected="payload.transitions?.findIndex(t => t.id === transitionId)"
+								@pick="i => (transitionId = payload.transitions?.[i]?.id ?? '')"
+								@focus="code => (transitionId = payload.transitions?.find(t => t.from === code || t.to === code)?.id ?? '')"
+							/>
+							<p>图中编号对应下方路径。选择节点查看相关转换。</p>
 							<div class="ev-transition-layout">
 								<div class="ev-transition-list">
 									<button
-										v-for="t in payload.transitions"
+										v-for="(t, idx) in payload.transitions"
 										:key="t.id"
 										class="ev-resource"
 										:class="{ selected: transitionId === t.id }"
 										@click="transitionId = t.id"
 									>
-										<strong>{{ t.name }}</strong
+										<strong>{{ idx + 1 }} · {{ t.name }}</strong
 										><span>{{ t.from }} → {{ t.to }}</span
 										><code>{{ t.triggerKind }} · {{ t.triggerCode || "触发待配置" }}</code>
 									</button>
@@ -644,11 +615,26 @@ onMounted(() =>
 												:value="state.code"
 												:label="String(state.label)" /></ElSelect></label
 									><label
-										>触发类型<ElSelect v-model="transition.triggerKind" class="ev-input" :disabled="!canEdit" @change="transition.guard = 'NONE'"
+										>触发类型<ElSelect
+											v-model="transition.triggerKind"
+											class="ev-input"
+											:disabled="!canEdit"
+											@change="
+												transition.guard = 'NONE';
+												transition.triggerCode = '';
+												transition.eventResourceKey = undefined;
+												transition.eventRevision = undefined;
+												transition.quantityField = undefined;
+											"
 											><ElOption value="REQUEST" :label="'操作请求'" /><ElOption
 												value="EVENT"
 												:label="'来源事件'" /></ElSelect></label
-									><label>触发代码<ElInput v-model="transition.triggerCode" class="ev-input" :disabled="!canEdit" /></label
+									><label
+										>触发代码<ElInput
+											v-model="transition.triggerCode"
+											class="ev-input"
+											:disabled="!canEdit || transition.triggerKind === 'EVENT'"
+											:placeholder="transition.triggerKind === 'EVENT' ? '选择事件修订后带入' : '填写操作请求代码'" /></label
 									><template v-if="transition.triggerKind === 'EVENT'"
 										><label
 											>固定事件定义<ElSelect
@@ -657,7 +643,11 @@ onMounted(() =>
 												:placeholder="'选择已发布事件'"
 												filterable
 												:disabled="!canEdit"
-												@change="transition.eventRevision = undefined"
+												@change="
+													transition.eventRevision = undefined;
+													transition.triggerCode = '';
+													transition.quantityField = undefined;
+												"
 												><ElOption
 													v-for="event in publishedEvents"
 													:key="event.resourceKey"
@@ -671,8 +661,9 @@ onMounted(() =>
 												:disabled="!canEdit"
 												@change="setEvent"
 												><ElOption :value="undefined" :label="'显式选择修订'" /><ElOption
-													v-for="publication in publishedEvents.find(e => e.resourceKey === transition?.eventResourceKey)
-														?.publications ?? []"
+													v-for="publication in publishedEvents
+														.find(e => e.resourceKey === transition?.eventResourceKey)
+														?.publications.filter(p => p.payload.objectTypeRef === payload.objectTypeRef) ?? []"
 													:key="publication.revision"
 													:value="publication.revision"
 													:label="' r' + String(publication.revision)" /></ElSelect></label></template
@@ -681,17 +672,18 @@ onMounted(() =>
 											><ElOption value="NONE" label="无额外条件，不累计" />
 											<ElOption v-if="transition.triggerKind === 'EVENT'" value="BELOW_TARGET" label="累计后低于活动目标" />
 											<ElOption v-if="transition.triggerKind === 'EVENT'" value="TARGET_REACHED" label="累计后达到活动目标" />
-											<ElOption
-												value="RULE"
-												:label="'规则引用（本增量仅保存草稿）'" /></ElSelect
+											<ElOption value="RULE" :label="'规则引用（本增量仅保存草稿）'" /></ElSelect
 									></label>
-									<template v-if="['BELOW_TARGET','TARGET_REACHED'].includes(transition.guard)">
-										<label class="wide">本次增量字段
+									<template v-if="['BELOW_TARGET', 'TARGET_REACHED'].includes(transition.guard)">
+										<label class="wide"
+											>本次增量字段
 											<ElSelect v-model="transition.quantityField" :disabled="!canEdit" placeholder="选择事件中的数值字段">
 												<ElOption v-for="f in quantityFields" :key="f.name" :value="f.name" :label="f.name" />
 											</ElSelect>
 										</label>
-										<div class="wide ev-notice">同一触发可分别配置低于目标和达到目标的路径。允许连续分次上报时，请为中间状态配置回到自身的路径。超量会被拒绝。</div>
+										<div class="wide ev-notice">
+											同一触发可分别配置低于目标和达到目标的路径。允许连续分次上报时，请为中间状态配置回到自身的路径。超量会被拒绝。
+										</div>
 									</template>
 									<ElButton
 										class="ev-button"
@@ -766,8 +758,14 @@ onMounted(() =>
 						</details></template
 					>
 					<template v-if="section === 'report'"
-						><div v-if="!latestReport" class="ev-empty">发布时生成检查报告</div>
-						<div v-else-if="!latestReport.issues.length" class="ev-notice">本次发布检查通过。</div>
+						><p v-if="latestReport">
+							{{ preview ? "草稿检查" : "最近一次发布检查" }} · {{ new Date(latestReport.at).toLocaleString()
+							}}{{ dirty ? " · 未包含尚未保存的修改" : "" }}
+						</p>
+						<div v-if="!latestReport" class="ev-empty">保存草稿后，可先检查定义再签认。</div>
+						<div v-else-if="!latestReport.issues.length" class="ev-notice">
+							{{ preview ? "当前定义与案例的结构检查通过。请完成业务签认，不会自动执行案例。" : "上次发布检查通过。" }}
+						</div>
 						<button
 							v-for="(issue, index) in latestReport?.issues ?? []"
 							:key="index"

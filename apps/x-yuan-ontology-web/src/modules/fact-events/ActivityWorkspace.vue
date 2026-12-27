@@ -52,7 +52,12 @@ const definition = computed(
 			?.publications.find(p => p.revision === current.value?.eventRevision)?.payload
 );
 const request = computed(() => current.value?.triggerKind === "REQUEST");
-const source = computed(() => (request.value ? "REQUEST" : (definition.value?.source ?? "")));
+const source = computed(() => (request.value ? "REQUEST" : (definition.value?.source ?? "").trim()));
+const paths = computed(() =>
+	machine.value?.transitions?.filter(t =>
+		t.from === active.value?.state && t.triggerCode === current.value?.triggerCode && t.triggerKind === current.value?.triggerKind
+	) ?? []
+);
 const fields = computed(() =>
 	request.value ? [] : (definition.value?.fields ?? []).filter(f => !["activityId", "eventId", "occurredAt"].includes(f.name))
 );
@@ -256,7 +261,7 @@ onMounted(refresh);
 						<label>{{ request ? "请求标识" : "事件标识" }}<ElInput v-model.trim="eventId" placeholder="同一来源内唯一" /></label>
 						<label>来源<ElInput :model-value="source" readonly /></label>
 						<label v-for="f in fields" :key="f.name"
-							>{{ f.name }}{{ f.required || f.name === current?.quantityField ? " *" : "" }}
+							>{{ f.label || f.name }}{{ f.required || f.name === current?.quantityField ? " *" : "" }}
 							<ElInputNumber v-if="f.type === 'Number'" v-model="values[f.name]" :controls="false" :aria-label="f.name" />
 							<ElDatePicker v-else-if="f.type === 'DateTime'" v-model="values[f.name]" type="datetime" />
 							<ElSelect v-else-if="f.type === 'Boolean'" v-model="values[f.name]" clearable
@@ -265,8 +270,16 @@ onMounted(refresh);
 							<ElInput v-else v-model="values[f.name]" />
 						</label>
 					</div>
+					<div class="ev-notice">
+						<div v-if="request">只按请求路径更新活动与实例状态，不调用外部服务。</div>
+						<div v-else>{{ definition?.name }} r{{ current?.eventRevision }} · 同一来源和标识仅登记一次。{{ definition?.evidencePolicy }}</div>
+						<div v-for="p in paths" :key="p.id">
+							{{ p.guard === "BELOW_TARGET" ? "累计低于目标" : p.guard === "TARGET_REACHED" ? "累计达到目标" : "满足触发条件" }}
+							→ {{ stateLabel(p.to) }} · {{ p.name }}
+						</div>
+					</div>
 					<ElButton type="primary" :disabled="!eventId || !source || !occurred" @click="submit">{{
-						request ? "执行请求" : "登记事件"
+						request ? "登记请求" : "登记事件"
 					}}</ElButton>
 				</section>
 				<p v-else-if="!active.terminal && !options.length">当前状态没有可用的转换路径。</p>

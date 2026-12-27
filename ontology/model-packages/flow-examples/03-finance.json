@@ -1,0 +1,24 @@
+{
+  "name":"融资批次到账","code":"FINANCING_RECEIPT","scope":"单次融资批次与同币种收款","owner":"融资核对岗","unit":"万元",
+  "goal":"分别跟踪申请、批准和实际到账。按本批次预计到账金额核对，授信额度单独记录。",
+  "states":[{"code":"PLAN","label":"拟议","initial":true},{"code":"REVIEW","label":"待审批"},{"code":"ACTIVE","label":"执行中"},{"code":"DONE","label":"已到账","final":true},{"code":"STOP","label":"未获批","final":true}],
+  "triggers":[
+    {"code":"SUBMIT","name":"提请审批","kind":"REQUEST","source":"内部经办","fields":[]},
+    {"code":"APPROVE","name":"审批通过","kind":"EVENT","source":"审批记录","fields":[]},
+    {"code":"DENY","name":"审批驳回","kind":"EVENT","source":"审批记录","fields":[]},
+    {"code":"RECEIVE","name":"到账确认","kind":"EVENT","source":"银行回单","quantityField":"amount","fields":[{"name":"amount","label":"到账金额（万元）","type":"Number","required":true}]}
+  ],
+  "transitions":[
+    {"from":"PLAN","trigger":"SUBMIT","guard":"NONE","to":"REVIEW","effect":"记录申请，等待审批结果"},
+    {"from":"REVIEW","trigger":"APPROVE","guard":"NONE","to":"ACTIVE","effect":"记录批准，尚未到账"},
+    {"from":"REVIEW","trigger":"DENY","guard":"NONE","to":"STOP","effect":"终止本次申请"},
+    {"from":"ACTIVE","trigger":"RECEIVE","guard":"BELOW_TARGET","to":"ACTIVE","effect":"累计本次到账金额"},
+    {"from":"ACTIVE","trigger":"RECEIVE","guard":"TARGET_REACHED","to":"DONE","effect":"完成到账核对"}
+  ],
+  "cases":[{"name":"获批与到账分开","target":40,"steps":[
+    {"trigger":"SUBMIT","eventId":"R1","occurredAt":"2026-01-05T09:00:00+08:00","evidence":"申请单","payload":{},"expected":"APPLIED","state":"REVIEW","completed":0},
+    {"trigger":"RECEIVE","eventId":"A1","occurredAt":"2026-01-05T10:00:00+08:00","evidence":"待核回单","payload":{"amount":40},"expected":"PATH","state":"REVIEW","completed":0},
+    {"trigger":"APPROVE","eventId":"P1","occurredAt":"2026-01-05T12:00:00+08:00","evidence":"批复","payload":{},"expected":"APPLIED","state":"ACTIVE","completed":0},
+    {"trigger":"RECEIVE","eventId":"A2","occurredAt":"2026-01-06T10:00:00+08:00","evidence":"到账回单","payload":{"amount":40},"expected":"APPLIED","state":"DONE","completed":40}
+  ]}]
+}

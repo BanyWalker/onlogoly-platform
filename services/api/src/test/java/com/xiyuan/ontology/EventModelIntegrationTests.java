@@ -31,6 +31,150 @@ class EventModelIntegrationTests {
 	@Autowired EventModelStore store;
 	@Autowired FactStorage facts;
 
+	@Test void independentFlowsReplayPublishPinAndAuditWithoutFactWrites() throws Exception {
+		String original = facts.read(ObjectNode::toString);
+		String base = ROOT + "/flows";
+		var catalog = call(get(base), null, 200);
+		var samples = catalog.path("examples");
+		assertTrue(samples.size() >= 6, catalog.toString());
+		long commit = store.read(root -> root.path("commitVersion").asLong());
+		for (var model : samples) {
+			var check = call(post(base+"/check"), model, 200);
+			assertTrue(check.path("passed").asBoolean(), check.toString());
+		}
+		var model = (ObjectNode)JSON.readTree(java.nio.file.Files.readString(Path.of("../../ontology/model-packages/flow-examples/01-order.json")));
+		var broken = model.deepCopy();
+		broken.withArray("transitions").remove(0);
+		assertFalse(call(post(base+"/check"), broken, 200).path("passed").asBoolean());
+		broken = model.deepCopy();
+		((ObjectNode)broken.path("cases").get(0).path("steps").get(0)).put("completed", 99);
+		assertFalse(call(post(base+"/check"), broken, 200).path("passed").asBoolean());
+		assertEquals(commit, (long)store.read(root -> root.path("commitVersion").asLong()));
+
+		model.put("code", "T" + UUID.randomUUID());
+		var flow = call(post(base), model, 200);
+		var url = base+"/"+flow.path("id").asString();
+		call(post(url+"/publications").header("If-Match",1), null, 422);
+		call(post(url+"/reviews").header("If-Match",1), null, 200);
+		call(put(url).header("If-Match",1), model, 412);
+		call(post(url+"/publications").header("If-Match",2), null, 200);
+		call(delete(url).header("If-Match",3), null, 409);
+		var input = object().put("flowId",flow.path("id").asString()).put("version",1).put("id","a")
+				.put("startedAt","2026-01-01T00:00:00Z").put("goal","验收").put("subject","同一参与方").put("target",100);
+		call(post(base+"/runs"), input, 200);
+		call(post(base+"/runs"), input.put("id","b"), 200);
+		model.put("name","新版本");
+		call(put(url).header("If-Match",3), model, 200);
+		call(post(url+"/publications").header("If-Match",4), null, 422);
+		call(post(url+"/reviews").header("If-Match",4), null, 200);
+		call(post(url+"/publications").header("If-Match",5), null, 200);
+
+		String entries = base+"/runs/a/entries";
+		int revision = 1;
+		for (var step : model.path("cases").get(2).path("steps")) {
+			var body = (ObjectNode)step.deepCopy();
+			body.remove(java.util.List.of("state","expected","completed"));
+			body.put("source",model.path("triggers").get(0).path("source").asString());
+			var result = call(post(entries).header("If-Match",revision),body,200);
+			assertEquals(step.path("expected"),result.path("outcome"));
+			assertEquals(step.path("completed").asInt(),result.path("run").path("completed").asInt());
+			assertEquals(1,result.path("run").path("version").asInt());
+			if (revision == 1) {
+				commit = store.read(root -> root.path("commitVersion").asLong());
+				var duplicate = call(post(entries).header("If-Match",1),body,200);
+				assertEquals("DUPLICATE",duplicate.path("outcome").asString());
+				assertEquals(commit,(long)store.read(root -> root.path("commitVersion").asLong()));
+				var conflict = call(post(base+"/runs/b/entries").header("If-Match",1),body,200);
+				assertEquals("CONFLICT",conflict.path("outcome").asString());
+				assertEquals(0,conflict.path("run").path("completed").asInt());
+				call(post(entries).header("If-Match",1),body.put("eventId","stale"),412);
+			}
+			revision++;
+		}
+		var updated = call(post(entries+"/3/resolution").header("If-Match",revision), object().put("note","已核原件"),200);
+		assertTrue(updated.path("entries").get(2).has("resolution"));
+		assertEquals(80,updated.path("completed").asInt());
+		assertEquals(original, facts.read(ObjectNode::toString));
+	}
+
+	@Test void genericFlowChecksCoverageAndConflictsThenPinsPreview() throws Exception {
+		String base=ROOT+"/flows";
+		var demo=(ObjectNode)call(get(base),null,200).path("examples").path(0).deepCopy();
+		var report=call(post(base+"/check"),demo,200);
+		assertTrue(report.path("passed").asBoolean(),report.toString());
+		assertEquals(report.path("coverage").path("total"), report.path("coverage").path("hit"));
+		var broken=demo.deepCopy();
+		broken.withArray("cases").remove(0);
+		assertFalse(call(post(base+"/check"),broken,200).path("passed").asBoolean());
+		broken=demo.deepCopy();
+		((ObjectNode)broken.path("transitions").path(0)).put("condition","unrecognized");
+		assertFalse(call(post(base+"/check"),broken,200).path("passed").asBoolean());
+		broken=demo.deepCopy();
+		((ObjectNode)broken.path("transitions").path(0).path("when").path("args").path(1)).put("op","LE");
+		assertFalse(call(post(base+"/check"),broken,200).path("passed").asBoolean());
+		demo.put("code","X"+UUID.randomUUID());
+		var f=call(post(base),demo,200);
+		var id=f.path("id").asString();
+		call(post(base+"/"+id+"/reviews").header("If-Match",1),null,200);
+		call(post(base+"/"+id+"/publications").header("If-Match",2),null,200);
+		var sample=demo.path("cases").path(1);
+		var start=object().put("flowId",id).put("version",1).put("startedAt","2025-01-01T00:00:00Z")
+				.put("goal","试运行").put("id","v2").put("subject","测试");
+		start.set("values",sample.path("values"));
+		call(post(base+"/runs"),start,200);
+		String url=base+"/runs/v2";
+		int rev=1;
+		for(var s:sample.path("steps")) {
+			var step=(ObjectNode)s.deepCopy();
+			step.remove(java.util.List.of("expected","state","pathId","expectedValues"));
+			for(var t:demo.path("triggers"))if(t.path("code").equals(step.path("trigger")))step.set("source",t.path("source"));
+			if (rev == 1) {
+				var intake = step.deepCopy().put("intakeOnly",true);
+				var receipt = call(post(url+"/preview").header("If-Match",rev),intake,200);
+				assertEquals("RECEIVED",receipt.path("outcome").asString());
+				intake.set("previewToken",receipt.path("previewToken"));
+				var received = call(post(url+"/entries").header("If-Match",rev),intake,200).path("run");
+				assertEquals(received.path("startedAt"),received.path("lastAt"));
+				assertEquals("OPEN",received.path("state").asString());
+				rev++;
+				assertEquals("DUPLICATE",call(post(url+"/preview").header("If-Match",rev),step,200).path("outcome").asString());
+				step.put("receiptSeq",1);
+				call(post(url+"/preview").header("If-Match",rev),step.deepCopy().put("evidence","edited"),422);
+				call(post(url+"/entries/1/resolution").header("If-Match",rev),object().put("note","premature"),422);
+			}
+			long before=store.read(r->r.path("commitVersion").asLong());
+			var preview=call(post(url+"/preview").header("If-Match",rev),step,200);
+			assertEquals(s.path("expected"),preview.path("outcome"),preview.toString());
+			assertEquals(s.path("pathId"),preview.path("pathId"));
+			step.set("previewToken",preview.path("previewToken"));
+			call(post(url+"/entries").header("If-Match",rev),step.deepCopy().put("eventId","changed"),step.has("receiptSeq") ? 422 : 412);
+			assertEquals(before,(long)store.read(r->r.path("commitVersion").asLong()));
+			var res=call(post(url+"/entries").header("If-Match",rev),step,200);
+			if (step.has("receiptSeq")) assertEquals(1,res.path("run").path("entries").path(1).path("appliesTo").asInt());
+			assertEquals(s.path("expected"),res.path("outcome"));
+			assertEquals(s.path("state"),res.path("run").path("state"));
+			for(String k:s.path("expectedValues").propertyNames()) assertEquals(s.path("expectedValues").path(k).asInt(),res.path("run").path("values").path(k).asInt());
+			assertEquals("DUPLICATE",call(post(url+"/entries").header("If-Match",rev),step,200).path("outcome").asString());
+			rev++;
+		}
+		// Test a cold read through the real pointer and commit, including the signed report and computed values.
+		var snapshot = WORKSPACE.resolve("restart");
+		var source = WORKSPACE.resolve(".event-model-store");
+		var destination = snapshot.resolve(".event-model-store");
+		java.nio.file.Files.createDirectories(destination.resolve("commits"));
+		var pointer = java.nio.file.Files.copy(source.resolve("current.json"),destination.resolve("current.json"));
+		String name = JSON.readTree(java.nio.file.Files.readString(pointer)).path("hash").asString()+".json";
+		java.nio.file.Files.copy(source.resolve("commits").resolve(name),destination.resolve("commits").resolve(name));
+		var restored = new EventModelStore(snapshot.toString());
+		try {
+			assertNull(restored.problem());
+			String beforeRestart = store.read(root -> hash(root));
+			assertEquals(beforeRestart, restored.read(root -> hash(root)));
+		} finally {
+			restored.close();
+		}
+	}
+
 	@Test void partialAndUnknownDraftsRoundTripWithOptimisticLocking() throws Exception {
 		var draft = create("EVENT_TYPE", object().put("unknown", "preserve me")); String path = path(draft);
 		var body = object(); body.set("payload", JSON.nullNode()); body.set("cases", array());

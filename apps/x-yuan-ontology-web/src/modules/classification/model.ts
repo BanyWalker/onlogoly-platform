@@ -196,14 +196,21 @@ export function tree(dim: Dimension) {
 }
 export type Directory = ReturnType<typeof tree>;
 
-// Aggregates include every descendant. Only explicit links become nodes, except
-// where a same-name folder is replaced by the subdivisions of the object.
-export function projectsTerm(dir: Directory, termId: string, ownerName: string) {
-	const term = dir.byId.get(termId);
-	if (!term) return false;
-	if (term.linkedTypeRef) return true;
-	const linked = term.ancestors.findLast(id => dir.byId.get(id)?.linkedTypeRef);
-	return !linked || dir.byId.get(linked)?.name === ownerName;
+// A parent may aggregate descendants without turning them into business types.
+export function projectsTerm(dir: Directory, termId: string, owner: string) {
+	return !!owner && dir.byId.get(termId)?.linkedTypeRef === owner;
+}
+
+export function activeBusinessTerm(dir: Directory, types: TypeNode[], owner: string, term: string) {
+	return (
+		projectsTerm(dir, term, owner) &&
+		applicableTypes(dir.dim, types, owner).some(id => businessChoices(dir, types, id, owner, term).length > 0)
+	);
+}
+
+export function businessChoices(dir: Directory, types: TypeNode[], type: string, owner: string, term: string) {
+	if (!projectsTerm(dir, term, owner) || !typePath(types, type).includes(owner)) return [];
+	return choices(dir, types, type).filter(t => t.id === term || t.ancestors.includes(term));
 }
 export function effectiveRoots(dim: Dimension, types: TypeNode[], type: string) {
 	if (!dim.branchRootsByType) return;

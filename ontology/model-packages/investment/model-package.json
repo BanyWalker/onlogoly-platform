@@ -4,7 +4,7 @@
   "model": {
     "id": "investment-domain-design",
     "name": "全球投资本体",
-    "version": "1.7",
+    "version": "1.8",
     "categories": [],
     "domains": [
       {
@@ -53,7 +53,7 @@
     "objectTypes": [
       {
         "name": "参与方",
-        "definition": "可参与投资业务的个人、组织，或可单独识别和核算的基金、信托、专项计划。具体签约、发行、支付和担保资格按凭证核实。",
+        "definition": "可参与投资业务的个人、组织，或按文件独立识别和核算的基金、信托、资产支持专项计划、理财及资管计划、公共储备基金。签约、发行、支付和担保按实际资格核实。",
         "domainId": "D2",
         "lifecycle": "ACTIVE",
         "status": "active",
@@ -282,7 +282,7 @@
       },
       {
         "name": "个人",
-        "definition": "以个人身份投资、担责或控制企业的自然人。",
+        "definition": "可识别的自然人，包括投资人、实际控制人、经营管理人员、投资决策和执行人员。任职或职责变动不另建个人档案。",
         "domainId": "D2",
         "lifecycle": "ACTIVE",
         "status": "active",
@@ -710,8 +710,8 @@
         "parentId": "Party"
       },
       {
-        "name": "公司",
-        "definition": "有独立登记依据的企业经营主体，含合伙等形式。银行、券商、保险等业务按实际业务分类，许可范围查授权，交易职责按关系记录。",
+        "name": "企业",
+        "definition": "有独立登记依据的经营主体，含公司、合伙企业等形式。机构业务通过分类表达，投资角色按关系记录。自身即基金的企业按同一财产边界保留一份档案。",
         "domainId": "D2",
         "lifecycle": "ACTIVE",
         "status": "active",
@@ -787,7 +787,7 @@
           "investment-domain-design@1.3"
         ],
         "categoryIds": [],
-        "scope": "公司自行维护登记号、签发辖区和别名。集团及分支单独识别。",
+        "scope": "按登记地及登记号核对主体，法律形式、经营职能和出资性质分别分类。集团及组织单元另行识别。",
         "owner": "主体资料维护岗",
         "id": "Company",
         "abstract": false,
@@ -795,7 +795,7 @@
       },
       {
         "name": "公共机构",
-        "definition": "政府部门、货币当局、监管机关等公共组织。",
+        "definition": "依法设立的政府本级、政府部门、货币当局、监管机关及其他具备明确公共职责的机构。政府本级用政府子类型。国有企业及受托管理的资金分开建档。",
         "domainId": "D2",
         "lifecycle": "ACTIVE",
         "status": "active",
@@ -922,8 +922,8 @@
         "parentId": "Organization"
       },
       {
-        "name": "分支部门",
-        "definition": "可持续识别并单独引用的分支、部门或委员会。按上级机构和授权期间核实职责，部门称谓本身不能证明签约或付款资格。",
+        "name": "组织单元",
+        "definition": "需持续识别和引用的分支机构、内设部门或委员会。用隶属关系确认上级，授权范围以文件为准。",
         "domainId": "D2",
         "lifecycle": "ACTIVE",
         "status": "active",
@@ -1250,7 +1250,7 @@
       },
       {
         "name": "投资基金",
-        "definition": "依基金文件设立并单独核算的投资基金，按明确目标运作。信托型基金在本档记录信托依据。若公司或合伙企业本身即基金且财产范围相同，沿用公司档案。",
+        "definition": "依基金文件设立并单独核算的投资基金。募集方式、投向、组织形式和政策目标分维度选择。同一财产不因信托形式重复建档，企业自身即基金时使用企业档案。",
         "domainId": "D2",
         "lifecycle": "ACTIVE",
         "status": "active",
@@ -1682,7 +1682,7 @@
         "parentId": "Party"
       },
       {
-        "name": "专项计划",
+        "name": "资产支持专项计划",
         "definition": "按设立文件独立核算的资产支持专项计划。计划、证券分档和偿付资产池分别识别。特殊目的公司沿用公司，证券化信托沿用信托，筹资意向归融资安排。",
         "domainId": "D2",
         "lifecycle": "ACTIVE",
@@ -1789,6 +1789,7 @@
             "id": "establishedOn",
             "name": "设立日",
             "dataType": "DateTime",
+            "timeZonePolicy": "DATE_ONLY",
             "valueSemantics": "计划依法设立的日期，区别于挂牌或证券起息日。",
             "logicalType": "日期",
             "required": false,
@@ -1797,13 +1798,13 @@
               "min": 0,
               "max": 1
             },
-            "termRefs": [],
-            "timeZonePolicy": "DATE_ONLY"
+            "termRefs": []
           },
           {
             "id": "expectedEnd",
             "name": "预计到期日",
             "dataType": "DateTime",
+            "timeZonePolicy": "DATE_ONLY",
             "valueSemantics": "依据计划文件记录的预计结束日期，区别于各档证券到期日。",
             "logicalType": "日期",
             "required": false,
@@ -1812,13 +1813,13 @@
               "min": 0,
               "max": 1
             },
-            "termRefs": [],
-            "timeZonePolicy": "DATE_ONLY"
+            "termRefs": []
           },
           {
             "id": "terminatedOn",
             "name": "终止日",
             "dataType": "DateTime",
+            "timeZonePolicy": "DATE_ONLY",
             "valueSemantics": "按公告或清算文件核实实际终止日期，不能从单档摘牌推定。",
             "logicalType": "日期",
             "required": false,
@@ -1827,8 +1828,7 @@
               "min": 0,
               "max": 1
             },
-            "termRefs": [],
-            "timeZonePolicy": "DATE_ONLY"
+            "termRefs": []
           }
         ],
         "identitySpec": {
@@ -11011,6 +11011,326 @@
         "owner": "监管研究岗",
         "id": "Decision",
         "abstract": false
+      },
+      {
+        "name": "政府",
+        "definition": "在确定辖区依法承担政府本级职责的中央或地方政府。财政部门、国资机构和地方融资平台分别建档。",
+        "domainId": "D2",
+        "lifecycle": "ACTIVE",
+        "status": "active",
+        "completeness": "draft",
+        "attributes": [
+          {
+            "id": "jurisdiction",
+            "name": "管辖区域",
+            "dataType": "String",
+            "valueSemantics": "行政区划名称或辖区编码，区分同名政府。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "budgetScope",
+            "name": "本级预算范围",
+            "dataType": "String",
+            "valueSemantics": "列明本级财政责任边界及依法适用的口径。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "mode": "SINGLE",
+          "attributes": []
+        },
+        "staticConstraints": [],
+        "termRefs": [],
+        "actions": [],
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "categoryIds": [],
+        "scope": "按法定政府名称、辖区及层级识别。任期或负责人变动不另建政府。作为履职授权的政府引用时核实授权文书。",
+        "owner": "主体资料维护岗",
+        "id": "Government",
+        "abstract": false,
+        "parentId": "PublicBody"
+      },
+      {
+        "name": "理财及资管计划",
+        "definition": "独立核算、可以被持仓、投资份额或管理关系引用的银行理财产品及资产管理计划。已有基金、信托、养老基金和资产支持专项计划定义适用时优先沿用。纯账户委托不建产品档案。",
+        "domainId": "D2",
+        "lifecycle": "ACTIVE",
+        "status": "active",
+        "completeness": "draft",
+        "attributes": [
+          {
+            "id": "localKey",
+            "name": "本地业务编号",
+            "dataType": "String",
+            "valueSemantics": "同一产品使用稳定编号。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "formationDoc",
+            "name": "设立文件",
+            "dataType": "String",
+            "valueSemantics": "产品合同、备案或注册文件。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "registrationNo",
+            "name": "产品登记编号",
+            "dataType": "String",
+            "valueSemantics": "保存产品登记系统名称及完整编号。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "baseCurrency",
+            "name": "核算币种",
+            "dataType": "String",
+            "valueSemantics": "按产品核算口径填写。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "segregation",
+            "name": "财产隔离依据",
+            "dataType": "String",
+            "valueSemantics": "产品财产与管理人、托管人自有财产的区分依据。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "investmentScope",
+            "name": "投资范围",
+            "dataType": "String",
+            "valueSemantics": "合同允许投资的资产和限制。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "dealingRule",
+            "name": "开放安排",
+            "dataType": "String",
+            "valueSemantics": "交易日、申赎窗口及封闭期限。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "distributionRule",
+            "name": "分配规则",
+            "dataType": "String",
+            "valueSemantics": "依产品文件记录费用与收益分配顺序。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "terminationRule",
+            "name": "终止与清算条件",
+            "dataType": "String",
+            "valueSemantics": "记录产品到期、提前终止和清算条件。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "mode": "SINGLE",
+          "attributes": [
+            "localKey"
+          ],
+          "uniqueScope": "理财及资管计划及其子类型",
+          "source": "各对象本地台账"
+        },
+        "staticConstraints": [],
+        "termRefs": [],
+        "actions": [],
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "categoryIds": [],
+        "scope": "按登记或合同编号、设立文件及独立财产边界识别。管理人、销售渠道及份额级别变更不另建产品。",
+        "owner": "主体资料维护岗",
+        "id": "ManagedPlan",
+        "abstract": false,
+        "parentId": "Party"
+      },
+      {
+        "name": "公共储备基金",
+        "definition": "依公共授权设立、独立核算且有明确补充来源和动用条件的储备财产。与管理机构、普通财政预算、投资组合以及直接承担待遇支付的养老基金分别识别。",
+        "domainId": "D2",
+        "lifecycle": "ACTIVE",
+        "status": "active",
+        "completeness": "draft",
+        "attributes": [
+          {
+            "id": "localKey",
+            "name": "本地业务编号",
+            "dataType": "String",
+            "valueSemantics": "同一法定储备范围使用稳定编号。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "formationDoc",
+            "name": "设立依据",
+            "dataType": "String",
+            "valueSemantics": "法律、条例或其他明确设立和授权的文件。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "reservePurpose",
+            "name": "储备用途",
+            "dataType": "String",
+            "valueSemantics": "补充和调剂目的及受益范围。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "fundingRule",
+            "name": "补充来源",
+            "dataType": "String",
+            "valueSemantics": "预算拨款、资产划转、收益留存等补充规则。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "releaseRule",
+            "name": "动用条件",
+            "dataType": "String",
+            "valueSemantics": "拨付触发条件、批准权限及程序。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "baseCurrency",
+            "name": "核算币种",
+            "dataType": "String",
+            "valueSemantics": "独立核算使用的币种。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "investmentScope",
+            "name": "投资范围",
+            "dataType": "String",
+            "valueSemantics": "允许投资的资产类别和法定限制。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "mode": "SINGLE",
+          "attributes": [
+            "localKey"
+          ],
+          "uniqueScope": "公共储备基金及其子类型",
+          "source": "各对象本地台账"
+        },
+        "staticConstraints": [],
+        "termRefs": [],
+        "actions": [],
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "categoryIds": [],
+        "scope": "按法定设立依据、储备用途和核算范围识别。单纯的储备规模统计不建档。",
+        "owner": "主体资料维护岗",
+        "id": "ReserveFund",
+        "abstract": false,
+        "parentId": "Party"
       }
     ],
     "relationTypes": [
@@ -11243,6 +11563,10 @@
               {
                 "code": "R44",
                 "label": "实物交割服务机构"
+              },
+              {
+                "code": "R45",
+                "label": "账户管理机构"
               }
             ],
             "cardinality": {
@@ -11457,7 +11781,7 @@
           "max": "N"
         },
         "compositionKind": "Association",
-        "direction": "Party→Fund / Pension / Trust / PoolVehicle",
+        "direction": "Party→Fund / Pension / Trust / PoolVehicle / ManagedPlan / ReserveFund",
         "annotation": {
           "label": "设立 0..N → 0..N",
           "showLabel": true
@@ -11477,7 +11801,9 @@
           "Fund",
           "Pension",
           "Trust",
-          "PoolVehicle"
+          "PoolVehicle",
+          "ManagedPlan",
+          "ReserveFund"
         ],
         "attributes": [
           {
@@ -11676,7 +12002,7 @@
       },
       {
         "name": "委托",
-        "definition": "委托方指向受托管理方，按授权书核对委托对象。公司仅限有文件证明企业自身即基金的情形。",
+        "definition": "实际签署委托的参与方指向受托管理方。委托对象指向被管理的财产、组合或账户，企业仅限自身即基金的情形。额度、资产比例及计算基数以当期授权文件为准。",
         "condition": "一份委托中对一个受托方的一段授权 同端点和业务键重复时核对资料版本，重复不新增，更正保留旧版。",
         "sourceCardinality": {
           "min": 0,
@@ -11724,7 +12050,7 @@
             "id": "mandate",
             "name": "委托对象",
             "dataType": "Reference",
-            "valueSemantics": "基金、信托、专项计划、投资组合或账户。引用公司时须核实登记组织自身即基金。",
+            "valueSemantics": "所管财产、组合或账户。公司或合伙企业仅限自身即基金。",
             "required": true,
             "nullable": false,
             "cardinality": {
@@ -11738,7 +12064,9 @@
               "PoolVehicle",
               "Portfolio",
               "Account",
-              "Company"
+              "Company",
+              "ManagedPlan",
+              "ReserveFund"
             ],
             "termRefs": []
           },
@@ -11916,6 +12244,99 @@
               "max": 1
             },
             "termRefs": []
+          },
+          {
+            "id": "authorizationNo",
+            "name": "授权文件编号",
+            "dataType": "String",
+            "valueSemantics": "合同或授权文书编号，版本及期间随本记录保存。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "authorizedAmount",
+            "name": "授权金额",
+            "dataType": "Decimal",
+            "unit": "货币金额",
+            "valueSemantics": "授权限额，区别于合同实际划款和当前净资产。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "authorizedCurrency",
+            "name": "授权币种",
+            "dataType": "String",
+            "valueSemantics": "授权金额币种，按原始文件记录。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "limitAsset",
+            "name": "限制资产类别",
+            "dataType": "String",
+            "valueSemantics": "例如股票，不能推断全部组合均有限制。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "limitRatio",
+            "name": "比例上限",
+            "dataType": "Decimal",
+            "unit": "比值",
+            "valueSemantics": "如百分之三十存 0.30，未披露留空。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "limitBasis",
+            "name": "比例计算基数",
+            "dataType": "String",
+            "valueSemantics": "授权金额、组合净资产或其他合同口径。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "limitMeasurement",
+            "name": "估值时点与例外",
+            "dataType": "String",
+            "valueSemantics": "估值频率、适用时点、豁免和调整期。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
           }
         ],
         "identitySpec": {
@@ -11938,7 +12359,7 @@
           "max": "N"
         },
         "compositionKind": "Association",
-        "direction": "Party→Fund / Pension / Trust / PoolVehicle / Portfolio / Company",
+        "direction": "Party→Fund / Pension / Trust / PoolVehicle / Portfolio / Company / ManagedPlan / ReserveFund",
         "annotation": {
           "label": "管理 0..N → 0..N",
           "showLabel": true
@@ -11960,7 +12381,9 @@
           "Trust",
           "PoolVehicle",
           "Portfolio",
-          "Company"
+          "Company",
+          "ManagedPlan",
+          "ReserveFund"
         ],
         "attributes": [
           {
@@ -12156,7 +12579,7 @@
           "max": "N"
         },
         "compositionKind": "Association",
-        "direction": "Party→Account / Portfolio / Asset / Fund / Pension / Trust / PoolVehicle / Company",
+        "direction": "Party→Account / Portfolio / Asset / Fund / Pension / Trust / PoolVehicle / Company / ManagedPlan / ReserveFund",
         "annotation": {
           "label": "托管 0..N → 0..N",
           "showLabel": true
@@ -12180,7 +12603,9 @@
           "Pension",
           "Trust",
           "PoolVehicle",
-          "Company"
+          "Company",
+          "ManagedPlan",
+          "ReserveFund"
         ],
         "attributes": [
           {
@@ -12389,7 +12814,7 @@
           "max": "N"
         },
         "compositionKind": "Association",
-        "direction": "Party→Fund / Pension / Trust / PoolVehicle",
+        "direction": "Party→Fund / Pension / Trust / PoolVehicle / ManagedPlan",
         "annotation": {
           "label": "享有受益权 0..N → 0..N",
           "showLabel": true
@@ -12409,7 +12834,8 @@
           "Fund",
           "Pension",
           "Trust",
-          "PoolVehicle"
+          "PoolVehicle",
+          "ManagedPlan"
         ],
         "attributes": [
           {
@@ -13290,6 +13716,30 @@
               {
                 "code": "R44",
                 "label": "实物交割服务机构"
+              },
+              {
+                "code": "R46",
+                "label": "发行经办人"
+              },
+              {
+                "code": "R47",
+                "label": "提议人"
+              },
+              {
+                "code": "R48",
+                "label": "批准人"
+              },
+              {
+                "code": "R49",
+                "label": "否决人"
+              },
+              {
+                "code": "R50",
+                "label": "执行人"
+              },
+              {
+                "code": "R51",
+                "label": "监督人"
               }
             ],
             "cardinality": {
@@ -14002,7 +14452,7 @@
       },
       {
         "name": "承接或代表",
-        "definition": "组织按文件担任基金、信托或专项计划的法律承接主体或代表。按身份和授权期间记录，不由管理、托管关系推定。",
+        "definition": "组织依文件承接或代表指定基金、信托、专项计划、理财及资管计划或公共储备基金。管理和托管身份不直接证明法律代表资格。",
         "condition": "一项法律安排的一段有效期 同端点和业务键重复时核对资料版本，重复不新增，更正保留旧版。",
         "sourceCardinality": {
           "min": 0,
@@ -14013,7 +14463,7 @@
           "max": "N"
         },
         "compositionKind": "Association",
-        "direction": "Organization→Fund / Pension / Trust / PoolVehicle",
+        "direction": "Organization→Fund / Pension / Trust / PoolVehicle / ManagedPlan / ReserveFund",
         "annotation": {
           "label": "承接或代表 0..N → 0..N",
           "showLabel": true
@@ -14031,7 +14481,9 @@
           "Fund",
           "Pension",
           "Trust",
-          "PoolVehicle"
+          "PoolVehicle",
+          "ManagedPlan",
+          "ReserveFund"
         ],
         "attributes": [
           {
@@ -15535,7 +15987,7 @@
           "max": "N"
         },
         "compositionKind": "Association",
-        "direction": "Unit→Fund / Pension / Trust / PoolVehicle / Company",
+        "direction": "Unit→Fund / Pension / Trust / PoolVehicle / Company / ManagedPlan",
         "annotation": {
           "label": "份额归属 1..1 → 0..N",
           "showLabel": true
@@ -15553,7 +16005,8 @@
           "Pension",
           "Trust",
           "PoolVehicle",
-          "Company"
+          "Company",
+          "ManagedPlan"
         ]
       },
       {
@@ -22864,6 +23317,7 @@
       {
         "name": "采用方",
         "definition": "从投资策略查实际采用该策略的主体或投资组合。公司仅限登记组织自身即基金的公司制或合伙制基金。",
+        "condition": "核对策略版本及执行依据。仅列为可选、用于对比或由管理人提供，不表示已经采用。",
         "sourceCardinality": {
           "min": 0,
           "max": "N"
@@ -22873,7 +23327,7 @@
           "max": "N"
         },
         "compositionKind": "Association",
-        "direction": "Strategy→Fund / Pension / Trust / PoolVehicle / Portfolio / Company",
+        "direction": "Strategy→Fund / Pension / Trust / PoolVehicle / Portfolio / Company / ManagedPlan / ReserveFund",
         "annotation": {
           "label": "采用方 0..N → 0..N",
           "showLabel": true
@@ -22890,9 +23344,10 @@
           "Trust",
           "PoolVehicle",
           "Portfolio",
-          "Company"
-        ],
-        "condition": "核对策略版本及执行依据。仅列为可选、用于对比或由管理人提供，不表示已经采用。"
+          "Company",
+          "ManagedPlan",
+          "ReserveFund"
+        ]
       },
       {
         "name": "跟踪",
@@ -28706,7 +29161,7 @@
       },
       {
         "name": "权益来源",
-        "definition": "已单独确认的非份额权益源自哪项信托、基金或专项计划。按权利文件核实，责任方另见 T036。",
+        "definition": "已确认的非份额权益对应的基金、信托、资产支持专项计划或理财及资管计划。责任方另查 T036。",
         "condition": "同一独立权利至多指向一个已核实来源。仅记受益人资格用 T015，按份额计量用 T035。",
         "sourceCardinality": {
           "min": 0,
@@ -28717,7 +29172,7 @@
           "max": "N"
         },
         "compositionKind": "Association",
-        "direction": "Benefit→Fund / Pension / Trust / PoolVehicle",
+        "direction": "Benefit→Fund / Pension / Trust / PoolVehicle / ManagedPlan",
         "annotation": {
           "label": "权益来源 0..1 → 0..N",
           "showLabel": true
@@ -28734,7 +29189,8 @@
           "Fund",
           "Pension",
           "Trust",
-          "PoolVehicle"
+          "PoolVehicle",
+          "ManagedPlan"
         ]
       },
       {
@@ -28768,6 +29224,2371 @@
           "Trust",
           "Company"
         ]
+      },
+      {
+        "name": "任职于",
+        "definition": "按任命文件记录个人在一家公司、公共机构或组织单元内的一段职务。任职本身不产生交易授权。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Person→Organization",
+        "annotation": {
+          "label": "任职于 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T151",
+        "sourceId": "Person",
+        "targetIds": [
+          "Organization"
+        ],
+        "attributes": [
+          {
+            "id": "post",
+            "name": "职务",
+            "dataType": "String",
+            "valueSemantics": "董事长、董事、独立董事、基金经理、投资委员会委员等。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "appointment",
+            "name": "任命依据",
+            "dataType": "String",
+            "valueSemantics": "任命文件、任期或届次。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "duties",
+            "name": "任职职责",
+            "dataType": "String",
+            "valueSemantics": "任期内的职责与权限边界。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
+      },
+      {
+        "name": "参与一致行动",
+        "definition": "成员指向同一目标企业。相同目标、组号、适用事项和期间界定同一组，不重复登记合计持股。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Party→Company",
+        "annotation": {
+          "label": "参与一致行动 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T152",
+        "sourceId": "Party",
+        "targetIds": [
+          "Company"
+        ],
+        "attributes": [
+          {
+            "id": "concertKey",
+            "name": "行动组编号",
+            "dataType": "String",
+            "valueSemantics": "由目标、协议或披露认定范围给出稳定组号。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "matters",
+            "name": "适用事项",
+            "dataType": "String",
+            "valueSemantics": "统一表决适用的议题和例外。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "basis",
+            "name": "行动依据",
+            "dataType": "String",
+            "valueSemantics": "协议、共同安排或有依据的认定。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "coveredVotes",
+            "name": "覆盖表决权比例",
+            "dataType": "Decimal",
+            "unit": "比值",
+            "valueSemantics": "仅填该成员覆盖比例，合计按同口径去重。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
+      },
+      {
+        "name": "委托表决权",
+        "definition": "委托人指向受托投票人，按目标企业及议题区分期间。委托不改变经济持股。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Party→Party",
+        "annotation": {
+          "label": "委托表决权 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T153",
+        "sourceId": "Party",
+        "targetIds": [
+          "Party"
+        ],
+        "attributes": [
+          {
+            "id": "issuer",
+            "name": "目标企业",
+            "dataType": "Reference",
+            "valueSemantics": "所涉公司。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "referenceTarget": [
+              "Company"
+            ],
+            "termRefs": []
+          },
+          {
+            "id": "matters",
+            "name": "表决事项",
+            "dataType": "String",
+            "valueSemantics": "可代为表决的范围。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "votingRatio",
+            "name": "委托表决权比例",
+            "dataType": "Decimal",
+            "unit": "比值",
+            "valueSemantics": "按披露的表决权口径填写。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "revocation",
+            "name": "撤销条件",
+            "dataType": "String",
+            "valueSemantics": "可撤销性及终止条件。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
+      },
+      {
+        "name": "代为持有",
+        "definition": "名义持有人指向实际权益方，按标的和期间区分。登记口径和穿透口径分开汇总。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Party→Party",
+        "annotation": {
+          "label": "代为持有 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T154",
+        "sourceId": "Party",
+        "targetIds": [
+          "Party"
+        ],
+        "attributes": [
+          {
+            "id": "subject",
+            "name": "代持标的",
+            "dataType": "Reference",
+            "valueSemantics": "目标企业或具体投资标的。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "referenceTarget": [
+              "Company",
+              "Asset"
+            ],
+            "termRefs": []
+          },
+          {
+            "id": "terms",
+            "name": "代持范围",
+            "dataType": "String",
+            "valueSemantics": "数量、计量单位和覆盖范围。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "allocation",
+            "name": "权益分配",
+            "dataType": "String",
+            "valueSemantics": "约定的收益和投票权分配。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
+      },
+      {
+        "name": "代表履行出资人职责",
+        "definition": "履职机构指向具体企业，引用实际授权政府。代表履职与持股、控制、担保分开认定。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Organization→Company",
+        "annotation": {
+          "label": "代表履行出资人职责 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T155",
+        "sourceId": "Organization",
+        "targetIds": [
+          "Company"
+        ],
+        "attributes": [
+          {
+            "id": "government",
+            "name": "授权政府",
+            "dataType": "Reference",
+            "valueSemantics": "授权文件载明的本级政府。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "referenceTarget": [
+              "Government"
+            ],
+            "termRefs": []
+          },
+          {
+            "id": "powers",
+            "name": "授权事项",
+            "dataType": "String",
+            "valueSemantics": "履职范围与保留事项。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "instrument",
+            "name": "授权依据",
+            "dataType": "String",
+            "valueSemantics": "按授权文件标识和期限核实。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
+      },
+      {
+        "name": "创立企业",
+        "definition": "按设立文书记录企业创立人及其创立身份，区别于当前股东。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Party→Company",
+        "annotation": {
+          "label": "创立企业 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T156",
+        "sourceId": "Party",
+        "targetIds": [
+          "Company"
+        ],
+        "attributes": [
+          {
+            "id": "founderRole",
+            "name": "创立身份",
+            "dataType": "String",
+            "valueSemantics": "发起设立或共同创始等。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
+      },
+      {
+        "name": "负责投资",
+        "definition": "个人在特定组合或产品中的投资职责。企业仅限自身即基金。与机构管理合同及任职关系分别核实。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Person→Fund / Pension / Trust / PoolVehicle / ManagedPlan / ReserveFund / Portfolio / Company",
+        "annotation": {
+          "label": "负责投资 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T157",
+        "sourceId": "Person",
+        "targetIds": [
+          "Fund",
+          "Pension",
+          "Trust",
+          "PoolVehicle",
+          "ManagedPlan",
+          "ReserveFund",
+          "Portfolio",
+          "Company"
+        ],
+        "attributes": [
+          {
+            "id": "duty",
+            "name": "分工范围",
+            "dataType": "String",
+            "valueSemantics": "投资决策、组合执行或共同管理职责。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "employer",
+            "name": "任职机构",
+            "dataType": "Reference",
+            "valueSemantics": "按任期核实所属管理机构。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "referenceTarget": [
+              "Organization"
+            ],
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
+      },
+      {
+        "name": "以其为目标基金",
+        "definition": "仅用于联接基金依文件指定的目标基金。两端均须为投资基金或本身即基金的企业，实际持有情况另查份额与持仓。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Party→Fund / Company",
+        "annotation": {
+          "label": "以其为目标基金 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T158",
+        "sourceId": "Party",
+        "targetIds": [
+          "Fund",
+          "Company"
+        ],
+        "attributes": [
+          {
+            "id": "basis",
+            "name": "目标依据",
+            "dataType": "String",
+            "valueSemantics": "产品合同中的目标基金约定。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
+      },
+      {
+        "name": "归属伞型基金",
+        "definition": "仅限独立核算的子基金指向伞型基金，企业限自身即基金。不得以此表达母基金对子基金的投资。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Party→Fund / Company",
+        "annotation": {
+          "label": "归属伞型基金 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T159",
+        "sourceId": "Party",
+        "targetIds": [
+          "Fund",
+          "Company"
+        ],
+        "attributes": [
+          {
+            "id": "basis",
+            "name": "结构依据",
+            "dataType": "String",
+            "valueSemantics": "产品设立文件及核算边界。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
+      },
+      {
+        "name": "授予资格",
+        "definition": "许可机关或授权组织指向获准的参与方。仅用于明确的资格和有效范围，已有监管决定优先复用并核对。",
+        "condition": "按同一对端点和明细业务键判重。保留有效期间、可知时间和证据，更正记录保留原版本。",
+        "sourceCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "targetCardinality": {
+          "min": 0,
+          "max": "N"
+        },
+        "compositionKind": "Association",
+        "direction": "Organization→Party",
+        "annotation": {
+          "label": "授予资格 0..N → 0..N",
+          "showLabel": true
+        },
+        "termRefs": [],
+        "recordPolicy": {
+          "maxRecordsPerPair": "N"
+        },
+        "status": "active",
+        "owner": "主体资料维护岗",
+        "source": [
+          "investment-domain-design@1.8"
+        ],
+        "id": "T160",
+        "sourceId": "Organization",
+        "targetIds": [
+          "Party"
+        ],
+        "attributes": [
+          {
+            "id": "qualification",
+            "name": "资格名称",
+            "dataType": "String",
+            "valueSemantics": "许可项目或制度名称。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "scope",
+            "name": "适用范围",
+            "dataType": "String",
+            "valueSemantics": "适用业务和地区。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "certificate",
+            "name": "许可编号",
+            "dataType": "String",
+            "valueSemantics": "许可、登记或授权编号。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "decision",
+            "name": "依据决定",
+            "dataType": "Reference",
+            "valueSemantics": "可引用已经登记的监管决定。",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "referenceTarget": [
+              "Decision"
+            ],
+            "termRefs": []
+          },
+          {
+            "id": "detailKey",
+            "name": "明细业务键",
+            "dataType": "String",
+            "valueSemantics": "同一对端点内按文件、明细行或适用范围和期间稳定识别。更正另存版本，不以可变比例和金额作为标识。",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "versionId",
+            "name": "记录版本号",
+            "dataType": "String",
+            "valueSemantics": "每次修订重新编号，旧版保留",
+            "logicalType": "id",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validFrom",
+            "name": "有效起点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "起点含，挂牌和授权等限期事实必须给出",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "validTo",
+            "name": "有效终点",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "终点不含，未知时不得断言永久有效",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "knownAt",
+            "name": "可知时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "该版首次可知时刻，未知时历史查询排除",
+            "logicalType": "时刻",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "recordedAt",
+            "name": "入库时间",
+            "dataType": "DateTime",
+            "timeZonePolicy": "OFFSET_REQUIRED",
+            "valueSemantics": "不早于实际采集",
+            "logicalType": "时刻",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "supersedes",
+            "name": "前版标识",
+            "dataType": "String",
+            "valueSemantics": "同一逻辑记录的前版，修订不可覆盖原始披露",
+            "logicalType": "id",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "assessment",
+            "name": "依据性质",
+            "dataType": "String",
+            "valueSemantics": "原始披露、研究判断、计算结果或待核",
+            "logicalType": "文本",
+            "required": true,
+            "nullable": false,
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "evidence",
+            "name": "资料依据",
+            "dataType": "String",
+            "valueSemantics": "资料随记录保存。每项注明标题、发布方、原文地址或文号、版本、公开和采集时间。已确认事实至少一项。每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "logicalType": "资料引用",
+            "valueFormat": "每条记录可附多项依据。保留标题、发布方、文号或地址、版本、公开时间、采集时间及原文位置。",
+            "textFormat": "multiline",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": "N"
+            },
+            "termRefs": []
+          },
+          {
+            "id": "locator",
+            "name": "原文位置",
+            "dataType": "String",
+            "valueSemantics": "按资料逐项对应页码、条款或表格",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          },
+          {
+            "id": "methodNote",
+            "name": "判断依据",
+            "dataType": "String",
+            "valueSemantics": "研究和计算结果必须说明方法、版本及输入",
+            "logicalType": "文本",
+            "required": false,
+            "nullable": true,
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "termRefs": []
+          }
+        ],
+        "identitySpec": {
+          "attributes": [
+            "detailKey"
+          ],
+          "mode": "SINGLE"
+        }
       }
     ]
   },
@@ -28827,5 +31648,29 @@
       }
     ]
   },
-  "views": []
+  "views": [
+    {
+      "id": "view-cebc5da9-ce62-419e-a29d-3eaa92499bec",
+      "name": "业务与产品",
+      "emphasis": {
+        "objectIds": [
+          "Organization",
+          "Activity",
+          "Offering"
+        ],
+        "branches": [
+          {
+            "sourceId": "Organization",
+            "relationId": "T025",
+            "targetId": "Activity"
+          },
+          {
+            "sourceId": "Activity",
+            "relationId": "T027",
+            "targetId": "Offering"
+          }
+        ]
+      }
+    }
+  ]
 }

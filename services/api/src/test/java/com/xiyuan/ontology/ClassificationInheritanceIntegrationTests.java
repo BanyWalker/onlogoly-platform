@@ -268,10 +268,30 @@ class ClassificationInheritanceIntegrationTests {
 		assertEquals("[0]", checked.get(0).path("missingRules").path(example).toString());
 		assertEquals(checked, call(get(API + "object-types"), 200).path("classificationNodeStats"));
 		assertEquals(requirements, findDimension(call(get(API+"export"),200),"shared").at("/terms/0/requirements"));
+		// A parent, its child and another dimension can all ask for the same inherited field.
+		var child = (ObjectNode) edit.at("/dimension/terms/1");
+		child.put("linkedTypeRef", "Dim-B").putArray("requirements").add(rule.deepCopy());
+		write(post(endpoint), edit, 200);
+		var another = mapper.createObjectNode().put("op", "configure").put("id", "local");
+		another.set("dimension", fixture.at("/classificationDimensions/2").deepCopy());
+		var otherTerm = (ObjectNode) another.at("/dimension/terms/0");
+		otherTerm.put("linkedTypeRef", "Dim-B").putArray("requirements").add(rule.deepCopy());
+		var combined = write(post(endpoint), another, 200);
+		assertEquals(combined.path("classificationNodeStats"),
+				call(get(API+"object-types"),200).path("classificationNodeStats"));
+		assertEquals(3L, combined.path("classificationNodeStats").valueStream()
+				.filter(item -> item.path("missingRules").has(example)).count());
+		otherTerm.remove("requirements");
+		otherTerm.remove("linkedTypeRef");
+		assertEquals(2L, write(post(endpoint), another, 200).path("classificationNodeStats").valueStream()
+				.filter(item -> item.path("missingRules").has(example)).count());
+		child.remove("linkedTypeRef");
+		child.remove("requirements");
 		parent.remove("linkedTypeRef");
 		write(post(endpoint), edit, 400);
 		parent.remove("requirements");
-		assertTrue(write(post(endpoint), edit, 200).path("classificationNodeStats").isEmpty());
+		var cleared = write(post(endpoint), edit, 200);
+		assertTrue(cleared.path("classificationNodeStats").isEmpty());
 		edit.put("id", "local").set("dimension", fixture.at("/classificationDimensions/2").deepCopy());
 		((ObjectNode)edit.at("/dimension/terms/0")).put("linkedTypeRef","Dim-C");
 		write(post(endpoint),edit,400);

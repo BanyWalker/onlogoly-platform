@@ -1,0 +1,23 @@
+{
+  "name":"交收与补交","code":"DELIVERY_RECOVERY","scope":"按单个交收批次跟踪","owner":"交收岗",
+  "goal":"核对交付失败、补交申请与实际交收确认。按交收凭证追溯，持仓变化另核。",
+  "states":[{"code":"OPEN","label":"待交收","initial":true},{"code":"FAILED","label":"交付失败"},{"code":"RETRY","label":"待补交确认"},{"code":"DONE","label":"已交收","final":true}],
+  "triggers":[
+    {"code":"FAIL","kind":"EVENT","source":"交收回报","name":"交付失败","fields":[{"name":"reason","type":"String","required":true,"label":"失败原因"}]},
+    {"code":"RETRY","kind":"REQUEST","source":"交收岗","name":"申请补交","fields":[]},
+    {"code":"OK","kind":"EVENT","source":"交收回报","name":"交收确认","fields":[]}
+  ],
+  "transitions":[
+    {"from":"OPEN","trigger":"FAIL","guard":"NONE","to":"FAILED","effect":"保留失败原因"},
+    {"from":"FAILED","trigger":"RETRY","guard":"NONE","to":"RETRY","effect":"等待补交回报"},
+    {"from":"RETRY","trigger":"FAIL","guard":"NONE","to":"FAILED","effect":"再次交付失败"},
+    {"from":"RETRY","trigger":"OK","guard":"NONE","to":"DONE","effect":"确认补交完成"},
+    {"from":"OPEN","trigger":"OK","guard":"NONE","to":"DONE","effect":"确认本批交收"}
+  ],
+  "cases":[{"name":"失败后重新申请和确认","steps":[
+    {"trigger":"RETRY","eventId":"R1","occurredAt":"2026-02-06T09:00:00Z","evidence":"申请 01","payload":{},"expected":"PATH","state":"OPEN"},
+    {"trigger":"FAIL","eventId":"E1","occurredAt":"2026-02-06T09:10:00Z","evidence":"回报 01","payload":{"reason":"资料缺失"},"expected":"APPLIED","state":"FAILED"},
+    {"trigger":"RETRY","eventId":"R2","occurredAt":"2026-02-06T09:20:00Z","evidence":"申请 02","payload":{},"expected":"APPLIED","state":"RETRY"},
+    {"trigger":"OK","eventId":"E2","occurredAt":"2026-02-06T09:30:00Z","evidence":"回报 02","payload":{},"expected":"APPLIED","state":"DONE"}
+  ]}]
+}

@@ -5,7 +5,7 @@
 				<ElIcon><PriceTag /></ElIcon>{{ dir.dim.name }} <ElIcon><ArrowRight /></ElIcon><b>{{ term.path }}</b
 				><ElTag v-if="term.code" type="info">{{ term.code }}</ElTag>
 			</div>
-			<strong>分类项如何参与建模</strong>
+			<strong>这个分类项如何使用？</strong>
 			<button v-for="item in options" :key="item.id" class="mode" :aria-pressed="mode === item.id" @click="mode = item.id">
 				<ElIcon><component :is="item.icon" /></ElIcon
 				><span
@@ -15,7 +15,7 @@
 				<ElIcon v-if="mode === item.id"><CircleCheckFilled /></ElIcon>
 			</button>
 			<template v-if="mode === 'linked'">
-				<strong>所属对象类型</strong>
+				<strong>关联对象类型</strong>
 				<TypePicker
 					v-if="candidates.length"
 					v-model="target"
@@ -34,11 +34,19 @@
 				>
 				<small v-if="target.length && !owner">原关联已暂停。可恢复适用范围，或选择其他对象类型。</small>
 				<div v-if="owner" class="impact">
-					<b>图谱节点 {{ owner.name }}{{ owner.name === term.name ? "" : " › " + term.name }}</b>
-					<p>在类型继承和全量拓扑中展示，保留原有类型和继承关系。</p>
+					<b>业务类型 {{ owner.name }}{{ owner.name === term.name ? "" : " › " + term.name }}</b>
+					<p>
+						按分类归属认定。已归入「{{ dir.dim.name }} / {{ term.name }}」{{ term.branch ? "或下级分类" : "" }}的「{{
+							owner.name
+						}}」及适用子类型实例将成为成员。
+					</p>
+					<p v-if="canCreate">
+						可直接新建「{{ term.name }}」实例或添加已有实例。新建时按「{{ owner.name }}」建档，自动登记这项归属。
+					</p>
+					<p v-else>新建或添加已有实例时，需选择适用的具体建档类型{{ dir.dim.leaf && term.branch ? "和末级分类" : "" }}。</p>
 					<p v-if="!applies(dir.dim, owner.id)">该类型尚未启用本维度，可在对象建模中逐级启用继承。</p>
 					<template v-if="!loading">
-						<strong>{{ matched.length }} 个实例计入节点</strong> · {{ members.length - matched.length }} 个仅分类
+						<strong>{{ matched.length }} 个实例符合此业务类型</strong> · {{ members.length - matched.length }} 个仅分类
 						<small v-if="matched.length">{{
 							matched
 								.slice(0, 4)
@@ -74,7 +82,7 @@ import { ElMessageBox } from "element-plus";
 import { PriceTag, Link, Box, CircleCheckFilled, ArrowRight } from "@element-plus/icons-vue";
 import TypePicker from "./TypePicker.vue";
 import type { FactCatalog, FactSummary } from "../object-fact/types";
-import { linkedCandidates, applies, typePath, type Directory, type Term } from "./model";
+import { choices, linkedCandidates, applies, typePath, type Directory, type Term } from "./model";
 const props = defineProps<{
 	dir: Directory;
 	term: Directory["rows"][number];
@@ -87,13 +95,28 @@ const props = defineProps<{
 const emit = defineEmits<{ scope: [] }>();
 const options = [
 	{ id: "plain", icon: PriceTag, title: "仅分类", note: "用于筛选和汇总，保留实例原有类型。" },
-	{ id: "linked", icon: Link, title: "关联已有类型", note: "在选中的对象类型下展示此分类节点。其他适用对象仍可使用同一目录。" }
+	{
+		id: "linked",
+		icon: Link,
+		title: "作为动态业务类型使用",
+		note: "成员随分类归属更新，可在拓扑中查看和筛选。保留原建档类型和单继承关系，其他适用对象仍可使用同一目录。"
+	}
 ];
 const open = ref(false),
 	mode = ref("plain"),
 	target = ref<string[]>([]);
 const candidates = computed(() => linkedCandidates(props.dir.dim, props.catalog.types));
 const owner = computed(() => candidates.value.find(t => t.id === target.value[0]));
+const canCreate = computed(() => {
+	const type = props.catalog.types.find(t => t.id === owner.value?.id);
+	return (
+		type &&
+		!type.isAbstract &&
+		type.lifecycle !== "RETIRED" &&
+		type.status !== "deprecated" &&
+		choices(props.dir, props.catalog.types, type.id).some(t => t.id === props.term.id)
+	);
+});
 const nextOwner = computed(() => (mode.value === "linked" ? owner.value?.id : undefined));
 const matched = computed(() => {
 	const types = new Set(props.members.map(n => n.objectTypeRef));

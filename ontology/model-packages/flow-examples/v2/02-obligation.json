@@ -1,0 +1,621 @@
+{
+  "name": "分期义务履行",
+  "code": "OBLIGATION_PROGRESS",
+  "scope": "同一责任组合、期次、偿付项目和币种",
+  "owner": "履约复核岗",
+  "goal": "以实付凭证核对当期利息。逾期需独立证据，违约认定另行核实。",
+  "states": [
+    {
+      "code": "OPEN",
+      "label": "未到期",
+      "initial": true
+    },
+    {
+      "code": "PART",
+      "label": "部分履行"
+    },
+    {
+      "code": "OVERDUE",
+      "label": "已逾期"
+    },
+    {
+      "code": "DONE",
+      "label": "履行完毕",
+      "final": true
+    }
+  ],
+  "triggers": [
+    {
+      "code": "PAY",
+      "name": "核销实付",
+      "source": "收付凭证",
+      "kind": "EVENT",
+      "fields": [
+        {
+          "name": "amount",
+          "label": "本期核销金额",
+          "type": "Number",
+          "required": true,
+          "unit": "元"
+        },
+        {
+          "name": "currency",
+          "label": "币种",
+          "type": "String",
+          "required": true,
+          "equals": "CNY"
+        }
+      ]
+    },
+    {
+      "code": "DUE",
+      "name": "逾期确认",
+      "source": "到期核对单",
+      "kind": "EVENT",
+      "fields": []
+    }
+  ],
+  "transitions": [
+    {
+      "from": "OPEN",
+      "trigger": "PAY",
+      "to": "PART",
+      "effect": "冲减本期未偿额",
+      "id": "P1",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.amount"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "LT",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "OPEN",
+      "trigger": "PAY",
+      "to": "DONE",
+      "effect": "一次清偿",
+      "id": "P2",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.amount"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "EQ",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "PART",
+      "trigger": "PAY",
+      "to": "PART",
+      "effect": "增加本期核销量",
+      "id": "P3",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.amount"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "LT",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "PART",
+      "trigger": "PAY",
+      "to": "DONE",
+      "effect": "本期结清",
+      "id": "P4",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.amount"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "EQ",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "OPEN",
+      "trigger": "DUE",
+      "to": "OVERDUE",
+      "effect": "标记到期未付",
+      "id": "P5",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "PART",
+      "trigger": "DUE",
+      "to": "OVERDUE",
+      "effect": "保留已付，复核余额",
+      "id": "P6",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "OVERDUE",
+      "trigger": "PAY",
+      "to": "OVERDUE",
+      "effect": "冲减仍逾期的金额",
+      "id": "P7",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.amount"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "LT",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "OVERDUE",
+      "trigger": "PAY",
+      "to": "DONE",
+      "effect": "逾期余额结清",
+      "id": "P8",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.amount"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "EQ",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "本期利息与跨币种误报",
+      "steps": [
+        {
+          "trigger": "PAY",
+          "eventId": "P1",
+          "occurredAt": "2026-02-01T10:00:00+08:00",
+          "evidence": "核销 01",
+          "payload": {
+            "amount": 3000,
+            "currency": "CNY"
+          },
+          "expected": "APPLIED",
+          "state": "PART",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 3000
+          }
+        },
+        {
+          "trigger": "DUE",
+          "eventId": "D1",
+          "occurredAt": "2026-02-02T09:00:00+08:00",
+          "evidence": "到期清单 01",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "OVERDUE",
+          "pathId": "P6",
+          "expectedValues": {
+            "completed": 3000
+          }
+        },
+        {
+          "trigger": "PAY",
+          "eventId": "P2",
+          "occurredAt": "2026-02-03T10:00:00+08:00",
+          "evidence": "待核 02",
+          "payload": {
+            "amount": 2000,
+            "currency": "USD"
+          },
+          "expected": "FIELD",
+          "state": "OVERDUE",
+          "expectedValues": {
+            "completed": 3000
+          }
+        },
+        {
+          "trigger": "PAY",
+          "eventId": "P3",
+          "occurredAt": "2026-02-04T10:00:00+08:00",
+          "evidence": "核销 03",
+          "payload": {
+            "amount": 2000,
+            "currency": "CNY"
+          },
+          "expected": "APPLIED",
+          "state": "DONE",
+          "pathId": "P8",
+          "expectedValues": {
+            "completed": 5000
+          }
+        }
+      ],
+      "values": {
+        "target": 5000
+      }
+    },
+    {
+      "name": "一笔结清本期",
+      "steps": [
+        {
+          "trigger": "PAY",
+          "eventId": "AUDIT-2",
+          "occurredAt": "2026-12-20T10:02:00+08:00",
+          "evidence": "模拟凭据 2",
+          "payload": {
+            "amount": 100,
+            "currency": "CNY"
+          },
+          "expected": "APPLIED",
+          "state": "DONE",
+          "pathId": "P2",
+          "expectedValues": {
+            "completed": 100
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    },
+    {
+      "name": "连续分期再补齐",
+      "steps": [
+        {
+          "trigger": "PAY",
+          "eventId": "AUDIT-3",
+          "occurredAt": "2026-12-20T10:03:00+08:00",
+          "evidence": "模拟凭据 3",
+          "payload": {
+            "amount": 10,
+            "currency": "CNY"
+          },
+          "expected": "APPLIED",
+          "state": "PART",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 10
+          }
+        },
+        {
+          "trigger": "PAY",
+          "eventId": "AUDIT-4",
+          "occurredAt": "2026-12-20T10:04:00+08:00",
+          "evidence": "模拟凭据 4",
+          "payload": {
+            "amount": 30,
+            "currency": "CNY"
+          },
+          "expected": "APPLIED",
+          "state": "PART",
+          "pathId": "P3",
+          "expectedValues": {
+            "completed": 40
+          }
+        },
+        {
+          "trigger": "PAY",
+          "eventId": "AUDIT-5",
+          "occurredAt": "2026-12-20T10:05:00+08:00",
+          "evidence": "模拟凭据 5",
+          "payload": {
+            "amount": 60,
+            "currency": "CNY"
+          },
+          "expected": "APPLIED",
+          "state": "DONE",
+          "pathId": "P4",
+          "expectedValues": {
+            "completed": 100
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    },
+    {
+      "name": "到期未付再分期核销",
+      "steps": [
+        {
+          "trigger": "DUE",
+          "eventId": "AUDIT-6",
+          "occurredAt": "2026-12-20T10:06:00+08:00",
+          "evidence": "模拟凭据 6",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "OVERDUE",
+          "pathId": "P5",
+          "expectedValues": {
+            "completed": 0
+          }
+        },
+        {
+          "trigger": "PAY",
+          "eventId": "AUDIT-7",
+          "occurredAt": "2026-12-20T10:07:00+08:00",
+          "evidence": "模拟凭据 7",
+          "payload": {
+            "amount": 35,
+            "currency": "CNY"
+          },
+          "expected": "APPLIED",
+          "state": "OVERDUE",
+          "pathId": "P7",
+          "expectedValues": {
+            "completed": 35
+          }
+        },
+        {
+          "trigger": "PAY",
+          "eventId": "AUDIT-8",
+          "occurredAt": "2026-12-20T10:08:00+08:00",
+          "evidence": "模拟凭据 8",
+          "payload": {
+            "amount": 65,
+            "currency": "CNY"
+          },
+          "expected": "APPLIED",
+          "state": "DONE",
+          "pathId": "P8",
+          "expectedValues": {
+            "completed": 100
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    }
+  ],
+  "formatVersion": 2,
+  "dimension": "本期履行状态",
+  "variables": [
+    {
+      "name": "target",
+      "label": "目标量",
+      "type": "Number",
+      "unit": "元",
+      "required": true,
+      "locked": true
+    },
+    {
+      "name": "completed",
+      "label": "已完成量",
+      "type": "Number",
+      "unit": "元",
+      "required": true,
+      "initial": 0
+    }
+  ],
+  "calculations": [
+    {
+      "name": "after",
+      "label": "本次后累计量",
+      "type": "Number",
+      "unit": "元",
+      "trigger": "PAY",
+      "value": {
+        "kind": "ADD",
+        "left": {
+          "kind": "VAR",
+          "binding": "activity.completed"
+        },
+        "right": {
+          "kind": "VAR",
+          "binding": "event.amount"
+        }
+      }
+    }
+  ]
+}

@@ -171,7 +171,10 @@ onMounted(() =>
 				<h1>状态与事件</h1>
 				<p>{{ mode === "live" ? "按已发布的状态机登记活动，追溯每次触发与实例状态。" : "在独立沙盘中验证触发、条件、状态及处理记录。" }}</p>
 			</div>
-			<ElButton class="ev-button" @click="router.push('/event-modeling')">事件与状态建模</ElButton>
+			<div class="ev-actions">
+				<ElButton class="ev-button" @click="router.push('/state-transitions?view=ledger')">独立活动台账</ElButton>
+				<ElButton class="ev-button" @click="router.push('/event-modeling')">事件与状态建模</ElButton>
+			</div>
 		</header>
 		<ElTabs v-model="mode" class="ev-tabs">
 			<ElTabPane label="正式活动" name="live" />

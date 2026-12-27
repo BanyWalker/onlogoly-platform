@@ -11,6 +11,7 @@
 | `events.jsonl` | 审计事件 |
 | `review-flags.json` | 预留复核数据，迁移时保留 |
 | `.store/current.json` | 当前已提交版本指针 |
+| `.event-model-store/` | 正式事件和状态机定义、沙盘、独立流转方案与活动台账。备份包含提交指针和全部提交文件 |
 | `.store/commits/` | 不可变事务版本，包括定义、布局和本次新增历史、审计 |
 | `.facts-store/current.json` | 对象事实的唯一权威提交，包含当前实例、关系、标识序列、一致性标记及只增操作记录；不保留实例历史版本 |
 | `.facts-store/writer.lock` | 对象事实模块的独立进程写锁 |

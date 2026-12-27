@@ -1,0 +1,374 @@
+{
+  "name": "资金收付核验",
+  "code": "CASH_VERIFICATION",
+  "scope": "同一收付业务号、期次和凭证版本",
+  "owner": "资金复核岗",
+  "goal": "区分预计、应付、实付与撤销。分摊只解释用途，退款另起反向业务，保留原付款定位。",
+  "states": [
+    {
+      "code": "PLAN",
+      "label": "预计",
+      "initial": true
+    },
+    {
+      "code": "DUE",
+      "label": "应付"
+    },
+    {
+      "code": "PAID",
+      "label": "实付",
+      "final": true
+    },
+    {
+      "code": "VOID",
+      "label": "已撤销",
+      "final": true
+    }
+  ],
+  "triggers": [
+    {
+      "code": "DUE",
+      "name": "确认应付",
+      "kind": "EVENT",
+      "source": "应付台账",
+      "fields": []
+    },
+    {
+      "code": "PAID",
+      "name": "银行付款确认",
+      "kind": "EVENT",
+      "source": "银行流水",
+      "fields": [
+        {
+          "name": "cash",
+          "label": "本次实付（元）",
+          "type": "Number",
+          "required": true,
+          "unit": "元"
+        }
+      ]
+    },
+    {
+      "code": "VOID",
+      "name": "撤销应付",
+      "kind": "EVENT",
+      "source": "应付台账",
+      "fields": []
+    }
+  ],
+  "transitions": [
+    {
+      "from": "PLAN",
+      "trigger": "DUE",
+      "to": "DUE",
+      "effect": "仅确认应付",
+      "id": "P1",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "DUE",
+      "trigger": "PAID",
+      "to": "DUE",
+      "effect": "部分支付，保留未付款项",
+      "id": "P2",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.cash"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "LT",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "DUE",
+      "trigger": "PAID",
+      "to": "PAID",
+      "effect": "核对实付总额",
+      "id": "P3",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.cash"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "EQ",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "PLAN",
+      "trigger": "VOID",
+      "to": "VOID",
+      "effect": "结束预计付款",
+      "id": "P4",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "id": "P5",
+      "from": "DUE",
+      "to": "DUE",
+      "trigger": "PAID",
+      "when": {
+        "kind": "ELSE"
+      },
+      "effect": "实付金额超出可支付范围",
+      "assign": [],
+      "result": "REVIEW"
+    }
+  ],
+  "cases": [
+    {
+      "name": "同一流水只计算一次",
+      "steps": [
+        {
+          "trigger": "DUE",
+          "eventId": "D1",
+          "occurredAt": "2026-01-04T08:00:00Z",
+          "evidence": "计划单",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "DUE",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 0
+          }
+        },
+        {
+          "trigger": "PAID",
+          "eventId": "P0",
+          "occurredAt": "2026-01-05T08:00:00Z",
+          "evidence": "分配差错",
+          "payload": {
+            "cash": 105
+          },
+          "expected": "REVIEW",
+          "state": "DUE",
+          "expectedValues": {
+            "completed": 0
+          },
+          "pathId": "P5"
+        },
+        {
+          "trigger": "PAID",
+          "eventId": "P1",
+          "occurredAt": "2026-01-05T08:00:00Z",
+          "evidence": "合付流水",
+          "payload": {
+            "cash": 100
+          },
+          "expected": "APPLIED",
+          "state": "PAID",
+          "pathId": "P3",
+          "expectedValues": {
+            "completed": 100
+          }
+        },
+        {
+          "trigger": "PAID",
+          "eventId": "P1",
+          "occurredAt": "2026-01-05T08:00:00Z",
+          "evidence": "合付流水",
+          "payload": {
+            "cash": 100
+          },
+          "expected": "DUPLICATE",
+          "state": "PAID",
+          "expectedValues": {
+            "completed": 100
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    },
+    {
+      "name": "预计阶段撤销",
+      "steps": [
+        {
+          "trigger": "VOID",
+          "eventId": "AUDIT-27",
+          "occurredAt": "2026-12-20T10:27:00+08:00",
+          "evidence": "模拟凭据 27",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "VOID",
+          "pathId": "P4",
+          "expectedValues": {
+            "completed": 0
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    },
+    {
+      "name": "分笔支付",
+      "steps": [
+        {
+          "trigger": "DUE",
+          "eventId": "AUDIT-28",
+          "occurredAt": "2026-12-20T10:28:00+08:00",
+          "evidence": "模拟凭据 28",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "DUE",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 0
+          }
+        },
+        {
+          "trigger": "PAID",
+          "eventId": "AUDIT-29",
+          "occurredAt": "2026-12-20T10:29:00+08:00",
+          "evidence": "模拟凭据 29",
+          "payload": {
+            "cash": 15
+          },
+          "expected": "APPLIED",
+          "state": "DUE",
+          "pathId": "P2",
+          "expectedValues": {
+            "completed": 15
+          }
+        },
+        {
+          "trigger": "PAID",
+          "eventId": "AUDIT-30",
+          "occurredAt": "2026-12-20T10:30:00+08:00",
+          "evidence": "模拟凭据 30",
+          "payload": {
+            "cash": 85
+          },
+          "expected": "APPLIED",
+          "state": "PAID",
+          "pathId": "P3",
+          "expectedValues": {
+            "completed": 100
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    }
+  ],
+  "formatVersion": 2,
+  "dimension": "收付状态",
+  "variables": [
+    {
+      "name": "target",
+      "label": "目标量",
+      "type": "Number",
+      "unit": "元",
+      "required": true,
+      "locked": true
+    },
+    {
+      "name": "completed",
+      "label": "已完成量",
+      "type": "Number",
+      "unit": "元",
+      "required": true,
+      "initial": 0
+    }
+  ],
+  "calculations": [
+    {
+      "name": "after",
+      "label": "本次后累计量",
+      "type": "Number",
+      "unit": "元",
+      "trigger": "PAID",
+      "value": {
+        "kind": "ADD",
+        "left": {
+          "kind": "VAR",
+          "binding": "activity.completed"
+        },
+        "right": {
+          "kind": "VAR",
+          "binding": "event.cash"
+        }
+      }
+    }
+  ]
+}

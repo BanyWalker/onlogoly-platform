@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
   "kind": "instance-topology",
-  "sourceRef": "全球公司及行业分类词典、证券品种划分评审 v1.7",
+  "sourceRef": "全球投资本体 v1.8 事实修订 31 · 投资主体 141 项与投资标的 41 项",
   "classificationDimensions": [
     {
       "id": "L029_Company",
@@ -7929,11 +7929,11 @@
       "id": "L015_Company",
       "objectTypeRef": "Company",
       "name": "法律形式",
+      "linked": true,
       "multi": false,
       "leaf": true,
       "filter": true,
       "summary": true,
-      "linked": true,
       "terms": [
         {
           "id": "ENT-01",
@@ -7990,47 +7990,53 @@
       "id": "L018_Company",
       "objectTypeRef": "Company",
       "name": "经营职能",
+      "linked": true,
       "multi": true,
       "leaf": true,
       "filter": true,
       "summary": true,
-      "linked": true,
       "terms": [
         {
           "id": "ENT-16",
           "name": "运营公司",
           "parentId": "",
-          "code": "ENT-16"
+          "code": "ENT-16",
+          "linkedTypeRef": "Company"
         },
         {
           "id": "ENT-17",
           "name": "控股公司",
           "parentId": "",
-          "code": "ENT-17"
+          "code": "ENT-17",
+          "linkedTypeRef": "Company"
         },
         {
           "id": "ENT-18-1",
           "name": "投资公司",
           "parentId": "",
-          "code": "ENT-18-1"
+          "code": "ENT-18-1",
+          "linkedTypeRef": "Company"
         },
         {
           "id": "ENT-18-2",
           "name": "管理公司",
           "parentId": "",
-          "code": "ENT-18-2"
+          "code": "ENT-18-2",
+          "linkedTypeRef": "Company"
         },
         {
           "id": "ENT-19-1",
           "name": "项目公司",
           "parentId": "",
-          "code": "ENT-19-1"
+          "code": "ENT-19-1",
+          "linkedTypeRef": "Company"
         },
         {
           "id": "ENT-19-2",
           "name": "特殊目的公司",
           "parentId": "",
-          "code": "ENT-19-2"
+          "code": "ENT-19-2",
+          "linkedTypeRef": "Company"
         }
       ],
       "links": {}
@@ -8070,11 +8076,11 @@
       "id": "L023_Company",
       "objectTypeRef": "Company",
       "name": "经济部门",
+      "linked": true,
       "multi": false,
       "leaf": true,
       "filter": true,
       "summary": true,
-      "linked": true,
       "terms": [
         {
           "id": "NAT-01",
@@ -8095,11 +8101,11 @@
       "id": "L024_Company",
       "objectTypeRef": "Company",
       "name": "所有权",
+      "linked": true,
       "multi": false,
       "leaf": true,
       "filter": true,
       "summary": true,
-      "linked": true,
       "terms": [
         {
           "id": "NAT-03",
@@ -8132,11 +8138,11 @@
       "id": "L025_Company",
       "objectTypeRef": "Company",
       "name": "控制主体",
+      "linked": true,
       "multi": true,
       "leaf": true,
       "filter": true,
       "summary": true,
-      "linked": true,
       "terms": [
         {
           "id": "NAT-07",
@@ -8760,9 +8766,976 @@
       "links": {}
     },
     {
-      "id": "SEC_KIND",
-      "objectTypeRef": "Asset",
-      "name": "证券品种",
+      "id": "DEBT_FEATURE",
+      "objectTypeRef": "DebtSecurity",
+      "name": "债务结构特征",
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "DF03",
+          "name": "收益挂钩",
+          "parentId": "",
+          "code": "DF03",
+          "linkedTypeRef": "DebtSecurity",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T045"
+            }
+          ],
+          "description": "收益明确挂钩外部参照，保留依据。"
+        },
+        {
+          "id": "DF06",
+          "name": "永续",
+          "parentId": "",
+          "code": "DF06",
+          "description": "须有无固定到期安排的正面依据。"
+        },
+        {
+          "id": "DF07",
+          "name": "资产支持证券债务档",
+          "parentId": "",
+          "code": "DF07",
+          "linkedTypeRef": "DebtSecurity",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T150"
+            },
+            {
+              "kind": "relation",
+              "ref": "T043"
+            }
+          ],
+          "description": "已确认债务档，分开追载体和实际偿付池。"
+        },
+        {
+          "id": "DF08",
+          "name": "次级受偿",
+          "parentId": "",
+          "code": "DF08",
+          "linkedTypeRef": "DebtSecurity",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "rank"
+            }
+          ],
+          "description": "核对顺位及对应责任结构。"
+        },
+        {
+          "id": "DF09",
+          "name": "合同减记条款",
+          "parentId": "",
+          "code": "DF09",
+          "description": "以合同写明的触发和减记机制为准。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_PUBLIC_KIND",
+      "objectTypeRef": "PublicBody",
+      "name": "公共机构类别",
+      "linked": true,
+      "multi": false,
+      "leaf": false,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "DEPARTMENT",
+          "name": "政府部门",
+          "parentId": "",
+          "code": "DEPARTMENT",
+          "linkedTypeRef": "PublicBody",
+          "description": "本级政府请用政府子类型。按机构实际设立依据及法定职责选择部门。"
+        },
+        {
+          "id": "FISCAL",
+          "name": "财政部门",
+          "parentId": "DEPARTMENT",
+          "code": "FISCAL",
+          "linkedTypeRef": "PublicBody",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "mandate"
+            }
+          ]
+        },
+        {
+          "id": "STATEASSET",
+          "name": "国有资产管理机构",
+          "parentId": "DEPARTMENT",
+          "code": "STATEASSET",
+          "linkedTypeRef": "PublicBody",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "mandate"
+            }
+          ]
+        },
+        {
+          "id": "INDUSTRY",
+          "name": "产业主管部门",
+          "parentId": "DEPARTMENT",
+          "code": "INDUSTRY",
+          "linkedTypeRef": "PublicBody"
+        },
+        {
+          "id": "TAX",
+          "name": "税务机构",
+          "parentId": "DEPARTMENT",
+          "code": "TAX",
+          "linkedTypeRef": "PublicBody"
+        },
+        {
+          "id": "STAT",
+          "name": "统计机构",
+          "parentId": "DEPARTMENT",
+          "code": "STAT",
+          "linkedTypeRef": "PublicBody"
+        },
+        {
+          "id": "ADMIN",
+          "name": "其他行政机关",
+          "parentId": "DEPARTMENT",
+          "code": "ADMIN",
+          "linkedTypeRef": "PublicBody"
+        },
+        {
+          "id": "MONETARY",
+          "name": "中央银行",
+          "parentId": "",
+          "code": "MONETARY",
+          "linkedTypeRef": "PublicBody",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "mandate"
+            }
+          ]
+        },
+        {
+          "id": "FX",
+          "name": "外汇管理机构",
+          "parentId": "",
+          "code": "FX",
+          "linkedTypeRef": "PublicBody"
+        },
+        {
+          "id": "REGULATOR",
+          "name": "金融监管机构",
+          "parentId": "",
+          "code": "REGULATOR",
+          "linkedTypeRef": "PublicBody",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "mandate"
+            }
+          ]
+        },
+        {
+          "id": "INSURER",
+          "name": "存款保险及风险处置机构",
+          "parentId": "",
+          "code": "INSURER",
+          "linkedTypeRef": "PublicBody"
+        },
+        {
+          "id": "LEGIS",
+          "name": "立法机关",
+          "parentId": "",
+          "code": "LEGIS",
+          "linkedTypeRef": "PublicBody"
+        },
+        {
+          "id": "COURT",
+          "name": "司法机关",
+          "parentId": "",
+          "code": "COURT",
+          "linkedTypeRef": "PublicBody"
+        },
+        {
+          "id": "PUBLICUNIT",
+          "name": "公共事业机构",
+          "parentId": "",
+          "code": "PUBLICUNIT",
+          "linkedTypeRef": "PublicBody"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_PUBLIC_DUTY",
+      "objectTypeRef": "PublicBody",
+      "name": "公共职能",
+      "objectTypeRefs": [
+        "PublicBody",
+        "Institution",
+        "OrgUnit"
+      ],
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "MON",
+          "name": "货币政策",
+          "parentId": "",
+          "code": "MON"
+        },
+        {
+          "id": "FIN",
+          "name": "维护金融稳定",
+          "parentId": "",
+          "code": "FIN"
+        },
+        {
+          "id": "FIS",
+          "name": "财政管理",
+          "parentId": "",
+          "code": "FIS"
+        },
+        {
+          "id": "FOREX",
+          "name": "外汇管理",
+          "parentId": "",
+          "code": "FOREX"
+        },
+        {
+          "id": "CENS",
+          "name": "官方统计",
+          "parentId": "",
+          "code": "CENS"
+        },
+        {
+          "id": "TAX",
+          "name": "税收征管",
+          "parentId": "",
+          "code": "TAX"
+        },
+        {
+          "id": "INV",
+          "name": "产业投资管理",
+          "parentId": "",
+          "code": "INV"
+        },
+        {
+          "id": "CAP",
+          "name": "公共资本管理",
+          "parentId": "",
+          "code": "CAP"
+        },
+        {
+          "id": "LEG",
+          "name": "立法",
+          "parentId": "",
+          "code": "LEG"
+        },
+        {
+          "id": "LAW",
+          "name": "司法裁判及执行",
+          "parentId": "",
+          "code": "LAW"
+        },
+        {
+          "id": "OVERSIGHT",
+          "name": "金融监管",
+          "parentId": "",
+          "code": "OVERSIGHT"
+        },
+        {
+          "id": "PRU",
+          "name": "审慎监管",
+          "parentId": "OVERSIGHT",
+          "code": "PRU"
+        },
+        {
+          "id": "BANK",
+          "name": "银行监管",
+          "parentId": "OVERSIGHT",
+          "code": "BANK"
+        },
+        {
+          "id": "SEC",
+          "name": "证券市场监管",
+          "parentId": "OVERSIGHT",
+          "code": "SEC"
+        },
+        {
+          "id": "DER",
+          "name": "衍生品监管",
+          "parentId": "OVERSIGHT",
+          "code": "DER"
+        },
+        {
+          "id": "INS",
+          "name": "保险监管",
+          "parentId": "OVERSIGHT",
+          "code": "INS"
+        },
+        {
+          "id": "PEN",
+          "name": "养老金监管",
+          "parentId": "OVERSIGHT",
+          "code": "PEN"
+        },
+        {
+          "id": "MKT",
+          "name": "市场行为监管",
+          "parentId": "OVERSIGHT",
+          "code": "MKT"
+        },
+        {
+          "id": "INFRA",
+          "name": "金融市场基础设施监管",
+          "parentId": "OVERSIGHT",
+          "code": "INFRA"
+        },
+        {
+          "id": "DISP",
+          "name": "存款保险和风险处置",
+          "parentId": "",
+          "code": "DISP"
+        },
+        {
+          "id": "AML",
+          "name": "反洗钱",
+          "parentId": "",
+          "code": "AML"
+        },
+        {
+          "id": "SAN",
+          "name": "经济制裁",
+          "parentId": "",
+          "code": "SAN"
+        },
+        {
+          "id": "FDI",
+          "name": "外资安全审查",
+          "parentId": "",
+          "code": "FDI"
+        },
+        {
+          "id": "COMP",
+          "name": "竞争审查",
+          "parentId": "",
+          "code": "COMP"
+        },
+        {
+          "id": "INTL",
+          "name": "国际金融合作",
+          "parentId": "",
+          "code": "INTL"
+        },
+        {
+          "id": "STD",
+          "name": "专业标准制定",
+          "parentId": "",
+          "code": "STD"
+        },
+        {
+          "id": "SRO",
+          "name": "行业自律",
+          "parentId": "",
+          "code": "SRO"
+        },
+        {
+          "id": "MDB",
+          "name": "多边投融资",
+          "parentId": "",
+          "code": "MDB"
+        }
+      ],
+      "links": {},
+      "inheritedTypeRefs": [
+        "Government"
+      ]
+    },
+    {
+      "id": "D2_INST_KIND",
+      "objectTypeRef": "Institution",
+      "name": "机构性质与设立形式",
+      "objectTypeRefs": [
+        "Institution",
+        "PublicBody"
+      ],
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "GOV",
+          "name": "事业单位",
+          "parentId": "",
+          "code": "GOV",
+          "linkedTypeRef": "PublicBody"
+        },
+        {
+          "id": "INT",
+          "name": "国际组织",
+          "parentId": "",
+          "code": "INT",
+          "linkedTypeRef": "Institution"
+        },
+        {
+          "id": "MULTI",
+          "name": "国际金融机构",
+          "parentId": "INT",
+          "code": "MULTI",
+          "linkedTypeRef": "Institution",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "formationBasis"
+            }
+          ]
+        },
+        {
+          "id": "COORD",
+          "name": "国际协调组织",
+          "parentId": "INT",
+          "code": "COORD",
+          "linkedTypeRef": "Institution"
+        },
+        {
+          "id": "STAND",
+          "name": "国际标准组织",
+          "parentId": "INT",
+          "code": "STAND",
+          "linkedTypeRef": "Institution"
+        },
+        {
+          "id": "NONPROFIT",
+          "name": "非营利组织",
+          "parentId": "",
+          "code": "NONPROFIT",
+          "linkedTypeRef": "Institution"
+        },
+        {
+          "id": "ASSOC",
+          "name": "行业协会",
+          "parentId": "NONPROFIT",
+          "code": "ASSOC",
+          "linkedTypeRef": "Institution",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "charterKind"
+            }
+          ]
+        },
+        {
+          "id": "SRO",
+          "name": "自律组织",
+          "parentId": "",
+          "code": "SRO",
+          "linkedTypeRef": "Institution"
+        },
+        {
+          "id": "FOUND",
+          "name": "基金会",
+          "parentId": "NONPROFIT",
+          "code": "FOUND",
+          "linkedTypeRef": "Institution",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "charterKind"
+            }
+          ]
+        },
+        {
+          "id": "CHARITY",
+          "name": "慈善组织",
+          "parentId": "NONPROFIT",
+          "code": "CHARITY",
+          "linkedTypeRef": "Institution"
+        },
+        {
+          "id": "EDU",
+          "name": "教育机构",
+          "parentId": "",
+          "code": "EDU",
+          "linkedTypeRef": "Institution"
+        },
+        {
+          "id": "MED",
+          "name": "医疗机构",
+          "parentId": "",
+          "code": "MED",
+          "linkedTypeRef": "Institution"
+        },
+        {
+          "id": "RES",
+          "name": "科研院所",
+          "parentId": "",
+          "code": "RES",
+          "linkedTypeRef": "Institution"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_FIN_BUSINESS",
+      "objectTypeRef": "Company",
+      "name": "金融机构业务类别",
+      "objectTypeRefs": [
+        "Company",
+        "Institution"
+      ],
+      "linked": true,
+      "multi": true,
+      "leaf": false,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "BANK",
+          "name": "银行",
+          "parentId": "",
+          "code": "BANK",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "COMM",
+          "name": "商业银行",
+          "parentId": "BANK",
+          "code": "COMM",
+          "linkedTypeRef": "Company",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "localForm"
+            }
+          ]
+        },
+        {
+          "id": "POL",
+          "name": "政策性银行",
+          "parentId": "BANK",
+          "code": "POL",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "DEV",
+          "name": "开发性金融机构",
+          "parentId": "BANK",
+          "code": "DEV",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "DEPO",
+          "name": "其他存款类金融机构",
+          "parentId": "",
+          "code": "DEPO",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "SAV",
+          "name": "储蓄机构",
+          "parentId": "DEPO",
+          "code": "SAV",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "CREDIT",
+          "name": "信用合作社",
+          "parentId": "DEPO",
+          "code": "CREDIT",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "CF",
+          "name": "企业集团财务公司",
+          "parentId": "DEPO",
+          "code": "CF",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "FIN",
+          "name": "非存款类融资机构",
+          "parentId": "",
+          "code": "FIN",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "LEASE",
+          "name": "融资租赁公司",
+          "parentId": "FIN",
+          "code": "LEASE",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "CONS",
+          "name": "消费金融公司",
+          "parentId": "FIN",
+          "code": "CONS",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "SEC",
+          "name": "证券期货经营机构",
+          "parentId": "",
+          "code": "SEC",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "BROKER",
+          "name": "证券公司",
+          "parentId": "SEC",
+          "code": "BROKER",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "FUT",
+          "name": "期货公司",
+          "parentId": "SEC",
+          "code": "FUT",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "IB",
+          "name": "投资银行业务",
+          "parentId": "SEC",
+          "code": "IB",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "INS",
+          "name": "保险机构",
+          "parentId": "",
+          "code": "INS",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "DIRECT",
+          "name": "保险公司",
+          "parentId": "INS",
+          "code": "DIRECT",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "REINS",
+          "name": "再保险公司",
+          "parentId": "INS",
+          "code": "REINS",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "AM",
+          "name": "投资管理与咨询机构",
+          "parentId": "",
+          "code": "AM",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "FUNDCO",
+          "name": "基金管理公司",
+          "parentId": "AM",
+          "code": "FUNDCO",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "PUB",
+          "name": "公募基金公司",
+          "parentId": "FUNDCO",
+          "code": "PUB",
+          "linkedTypeRef": "Company",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "formationBasis"
+            }
+          ]
+        },
+        {
+          "id": "PRI",
+          "name": "私募基金管理机构",
+          "parentId": "AM",
+          "code": "PRI",
+          "linkedTypeRef": "Company",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "formationBasis"
+            }
+          ]
+        },
+        {
+          "id": "BANKAM",
+          "name": "理财公司",
+          "parentId": "AM",
+          "code": "BANKAM",
+          "linkedTypeRef": "Company",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "formationBasis"
+            }
+          ]
+        },
+        {
+          "id": "INSAM",
+          "name": "保险资管机构",
+          "parentId": "AM",
+          "code": "INSAM",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "TRUST",
+          "name": "信托公司",
+          "parentId": "AM",
+          "code": "TRUST",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "ADVISER",
+          "name": "投资顾问机构",
+          "parentId": "AM",
+          "code": "ADVISER",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "FAMILY",
+          "name": "家族办公室",
+          "parentId": "AM",
+          "code": "FAMILY",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "SAFE",
+          "name": "托管服务机构",
+          "parentId": "AM",
+          "code": "SAFE",
+          "linkedTypeRef": "Company"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_SERVICE",
+      "objectTypeRef": "Company",
+      "name": "市场及专业服务",
+      "objectTypeRefs": [
+        "Company",
+        "Institution"
+      ],
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "EX",
+          "name": "交易场所运营机构",
+          "parentId": "",
+          "code": "EX",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "SECEX",
+          "name": "证券交易所运营机构",
+          "parentId": "EX",
+          "code": "SECEX",
+          "linkedTypeRef": "Company",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T052"
+            }
+          ]
+        },
+        {
+          "id": "FUTEX",
+          "name": "期货交易所运营机构",
+          "parentId": "EX",
+          "code": "FUTEX",
+          "linkedTypeRef": "Company",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T052"
+            }
+          ]
+        },
+        {
+          "id": "OTC",
+          "name": "交易平台运营机构",
+          "parentId": "EX",
+          "code": "OTC",
+          "linkedTypeRef": "Company",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T052"
+            }
+          ]
+        },
+        {
+          "id": "INF",
+          "name": "金融基础设施服务机构",
+          "parentId": "",
+          "code": "INF",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "CLR",
+          "name": "清算机构",
+          "parentId": "INF",
+          "code": "CLR",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "CSD",
+          "name": "登记结算机构",
+          "parentId": "INF",
+          "code": "CSD",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "PAY",
+          "name": "支付机构",
+          "parentId": "INF",
+          "code": "PAY",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "INFO",
+          "name": "信息服务机构",
+          "parentId": "",
+          "code": "INFO",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "RATE",
+          "name": "信用评级机构",
+          "parentId": "INFO",
+          "code": "RATE",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "IDX",
+          "name": "指数编制机构",
+          "parentId": "INFO",
+          "code": "IDX",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "DATA",
+          "name": "数据服务机构",
+          "parentId": "INFO",
+          "code": "DATA",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "PRO",
+          "name": "专业服务机构",
+          "parentId": "",
+          "code": "PRO",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "CPA",
+          "name": "会计师事务所",
+          "parentId": "PRO",
+          "code": "CPA",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "LAW",
+          "name": "律师事务所",
+          "parentId": "PRO",
+          "code": "LAW",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "VAL",
+          "name": "资产评估机构",
+          "parentId": "PRO",
+          "code": "VAL",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "AUD",
+          "name": "审计机构",
+          "parentId": "PRO",
+          "code": "AUD",
+          "linkedTypeRef": "Company"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_STATE_CAPITAL",
+      "objectTypeRef": "Company",
+      "name": "国资经营定位",
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "CENTRAL",
+          "name": "中央企业",
+          "parentId": "",
+          "code": "CENTRAL",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "LOCAL",
+          "name": "地方国企",
+          "parentId": "",
+          "code": "LOCAL",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "INV",
+          "name": "国有资本投资公司",
+          "parentId": "",
+          "code": "INV",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "OP",
+          "name": "国有资本运营公司",
+          "parentId": "",
+          "code": "OP",
+          "linkedTypeRef": "Company"
+        },
+        {
+          "id": "PLAT",
+          "name": "地方政府融资平台",
+          "parentId": "",
+          "code": "PLAT",
+          "linkedTypeRef": "Company"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_FUND_OFFER",
+      "objectTypeRef": "Fund",
+      "name": "基金募集方式",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
+      ],
       "linked": true,
       "multi": false,
       "leaf": true,
@@ -8770,94 +9743,943 @@
       "summary": true,
       "terms": [
         {
-          "id": "EQ",
-          "linkedTypeRef": "Equity",
-          "name": "股票及其他股权",
+          "id": "PUBLIC",
+          "name": "公募基金",
           "parentId": "",
-          "code": "EQ"
+          "code": "PUBLIC",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "investmentScope"
+            }
+          ]
         },
         {
-          "id": "EQ01",
-          "name": "普通股",
-          "parentId": "EQ",
-          "code": "EQ01"
-        },
-        {
-          "id": "EQ02",
-          "name": "优先股",
-          "parentId": "EQ",
-          "code": "EQ02"
-        },
-        {
-          "id": "EQ03",
-          "name": "股权存托凭证",
-          "parentId": "EQ",
-          "code": "EQ03"
-        },
-        {
-          "id": "DB",
-          "linkedTypeRef": "DebtSecurity",
-          "name": "债务证券",
+          "id": "PRIVATE",
+          "name": "私募基金",
           "parentId": "",
-          "code": "DB"
-        },
-        {
-          "id": "DB01",
-          "name": "债券",
-          "parentId": "DB",
-          "code": "DB01"
-        },
-        {
-          "id": "DB02",
-          "name": "票据",
-          "parentId": "DB",
-          "code": "DB02"
-        },
-        {
-          "id": "DB03",
-          "name": "资产支持证券（债务档）",
-          "parentId": "DB",
-          "code": "DB03"
-        },
-        {
-          "id": "UT",
-          "linkedTypeRef": "Unit",
-          "name": "投资产品份额",
-          "parentId": "",
-          "code": "UT"
-        },
-        {
-          "id": "UT01",
-          "name": "ETF 份额",
-          "parentId": "UT",
-          "code": "UT01"
-        },
-        {
-          "id": "UT02",
-          "name": "LOF 份额",
-          "parentId": "UT",
-          "code": "UT02"
-        },
-        {
-          "id": "UT03",
-          "name": "其他开放式基金份额",
-          "parentId": "UT",
-          "code": "UT03"
-        },
-        {
-          "id": "UT04",
-          "name": "封闭式基金份额",
-          "parentId": "UT",
-          "code": "UT04"
+          "code": "PRIVATE",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "investmentScope"
+            }
+          ],
+          "description": "按非公开募集文件核实。结合投资方向筛选私募证券、私募股权等基金。"
         }
       ],
-      "links": {},
-      "inheritedTypeRefs": [
-        "Equity",
-        "DebtSecurity",
-        "Unit"
+      "links": {}
+    },
+    {
+      "id": "D2_FUND_ASSETS",
+      "objectTypeRef": "Fund",
+      "name": "基金投资方向",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
       ],
+      "linked": true,
+      "multi": true,
+      "leaf": false,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "SEC",
+          "name": "证券投资基金",
+          "parentId": "",
+          "code": "SEC",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "STOCK",
+          "name": "股票基金",
+          "parentId": "SEC",
+          "code": "STOCK",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "BOND",
+          "name": "债券基金",
+          "parentId": "SEC",
+          "code": "BOND",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "MONEY",
+          "name": "货币市场基金",
+          "parentId": "SEC",
+          "code": "MONEY",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "MIX",
+          "name": "混合基金",
+          "parentId": "SEC",
+          "code": "MIX",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "PE",
+          "name": "股权投资基金",
+          "parentId": "",
+          "code": "PE",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "investmentScope"
+            }
+          ]
+        },
+        {
+          "id": "VC",
+          "name": "创业投资基金",
+          "parentId": "",
+          "code": "VC",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "investmentScope"
+            }
+          ]
+        },
+        {
+          "id": "IND",
+          "name": "产业投资基金",
+          "parentId": "",
+          "code": "IND",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "FOF",
+          "name": "基金中基金",
+          "parentId": "",
+          "code": "FOF",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "REAL",
+          "name": "不动产投资基金",
+          "parentId": "",
+          "code": "REAL",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "COM",
+          "name": "商品基金",
+          "parentId": "",
+          "code": "COM",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "OTHER",
+          "name": "其他投资方向",
+          "parentId": "",
+          "code": "OTHER",
+          "linkedTypeRef": "Fund"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_FUND_FORM",
+      "objectTypeRef": "Fund",
+      "name": "基金组织形式",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
+      ],
+      "linked": true,
       "branchRootsByType": {
+        "Fund": [
+          "CONTRACT",
+          "TRUST",
+          "CORP",
+          "LP"
+        ],
+        "Company": [
+          "CORP",
+          "LP"
+        ]
+      },
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "CONTRACT",
+          "name": "契约型基金",
+          "parentId": "",
+          "code": "CONTRACT",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "TRUST",
+          "name": "信托型基金",
+          "parentId": "",
+          "code": "TRUST",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "trustBasis"
+            }
+          ]
+        },
+        {
+          "id": "CORP",
+          "name": "公司型基金",
+          "parentId": "",
+          "code": "CORP",
+          "linkedTypeRef": "Company",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "localForm"
+            }
+          ],
+          "description": "企业自身即基金且财产范围相同时仅建企业档案，基金业务分类可交叉筛选。"
+        },
+        {
+          "id": "LP",
+          "name": "合伙型基金",
+          "parentId": "",
+          "code": "LP",
+          "linkedTypeRef": "Company",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "localForm"
+            }
+          ],
+          "description": "企业自身即基金且财产范围相同时仅建企业档案，基金业务分类可交叉筛选。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_FUND_POLICY",
+      "objectTypeRef": "Fund",
+      "name": "基金出资背景及政策目标",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
+      ],
+      "linked": true,
+      "multi": true,
+      "leaf": false,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "GOV",
+          "name": "政府投资基金",
+          "parentId": "",
+          "code": "GOV",
+          "linkedTypeRef": "Fund",
+          "description": "按设立文件和实际出资依据认定，政府出资不直接证明政府控制、担保或亲自管理。"
+        },
+        {
+          "id": "DIRECT",
+          "name": "政府直接出资基金",
+          "parentId": "GOV",
+          "code": "DIRECT",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "GUIDE",
+          "name": "政府引导基金",
+          "parentId": "GOV",
+          "code": "GUIDE",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "IND",
+          "name": "政府产业引导基金",
+          "parentId": "GUIDE",
+          "code": "IND",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "investmentGoal"
+            }
+          ]
+        },
+        {
+          "id": "VENTURE",
+          "name": "创业投资引导基金",
+          "parentId": "GUIDE",
+          "code": "VENTURE",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "investmentGoal"
+            }
+          ]
+        },
+        {
+          "id": "OTHER",
+          "name": "其他政府引导基金",
+          "parentId": "GUIDE",
+          "code": "OTHER",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "SWF",
+          "name": "主权投资基金",
+          "parentId": "",
+          "code": "SWF",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "GIFT",
+          "name": "捐赠基金",
+          "parentId": "",
+          "code": "GIFT",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "PENSION",
+          "name": "养老目标基金",
+          "parentId": "",
+          "code": "PENSION",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "PRIVATE",
+          "name": "社会资本出资基金",
+          "parentId": "",
+          "code": "PRIVATE",
+          "linkedTypeRef": "Fund"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_FUND_STRUCTURE",
+      "objectTypeRef": "Fund",
+      "name": "基金运作结构",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
+      ],
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "ETF",
+          "name": "交易型开放式基金（ETF）",
+          "parentId": "",
+          "code": "ETF",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "dealingRule"
+            }
+          ]
+        },
+        {
+          "id": "LINK",
+          "name": "联接基金",
+          "parentId": "",
+          "code": "LINK",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T158"
+            }
+          ]
+        },
+        {
+          "id": "UMBRELLA",
+          "name": "伞型基金",
+          "parentId": "",
+          "code": "UMBRELLA",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "SUB",
+          "name": "子基金",
+          "parentId": "",
+          "code": "SUB",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T159"
+            }
+          ]
+        },
+        {
+          "id": "PARENT",
+          "name": "母基金",
+          "parentId": "",
+          "code": "PARENT",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "HEDGE",
+          "name": "对冲基金",
+          "parentId": "",
+          "code": "HEDGE",
+          "linkedTypeRef": "Fund"
+        },
+        {
+          "id": "LOF",
+          "name": "上市开放式基金（LOF）",
+          "parentId": "",
+          "code": "LOF",
+          "linkedTypeRef": "Fund"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_FUND_ACCESS",
+      "objectTypeRef": "Fund",
+      "name": "产品开放方式",
+      "objectTypeRefs": [
+        "Fund",
+        "ManagedPlan",
+        "Company"
+      ],
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "OPEN",
+          "name": "开放式",
+          "parentId": "",
+          "code": "OPEN",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "dealingRule"
+            }
+          ]
+        },
+        {
+          "id": "FIXED",
+          "name": "定期开放式",
+          "parentId": "",
+          "code": "FIXED",
+          "linkedTypeRef": "Fund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "dealingRule"
+            }
+          ]
+        },
+        {
+          "id": "CLOSED",
+          "name": "封闭式",
+          "parentId": "",
+          "code": "CLOSED",
+          "linkedTypeRef": "Fund"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_TRUST_USE",
+      "objectTypeRef": "Trust",
+      "name": "信托用途",
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "FAMILY",
+          "name": "家族信托",
+          "parentId": "",
+          "code": "FAMILY",
+          "linkedTypeRef": "Trust",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "trustPurpose"
+            }
+          ]
+        },
+        {
+          "id": "SEC",
+          "name": "证券化信托",
+          "parentId": "",
+          "code": "SEC",
+          "linkedTypeRef": "Trust",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "trustPurpose"
+            }
+          ]
+        },
+        {
+          "id": "CHARITY",
+          "name": "慈善信托",
+          "parentId": "",
+          "code": "CHARITY",
+          "linkedTypeRef": "Trust"
+        },
+        {
+          "id": "INV",
+          "name": "投资信托",
+          "parentId": "",
+          "code": "INV",
+          "linkedTypeRef": "Trust"
+        },
+        {
+          "id": "SERVICE",
+          "name": "资产服务信托",
+          "parentId": "",
+          "code": "SERVICE",
+          "linkedTypeRef": "Trust"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_PENSION_PLAN",
+      "objectTypeRef": "Pension",
+      "name": "养老保障计划类别",
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "BASIC",
+          "name": "基本养老保险基金",
+          "parentId": "",
+          "code": "BASIC",
+          "linkedTypeRef": "Pension",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "planRef"
+            }
+          ],
+          "description": "以具体养老保险基金的独立核算边界为准。社会保障战略储备不选此项。"
+        },
+        {
+          "id": "ENTERPRISE",
+          "name": "企业年金",
+          "parentId": "",
+          "code": "ENTERPRISE",
+          "linkedTypeRef": "Pension",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "planRef"
+            }
+          ]
+        },
+        {
+          "id": "OCC",
+          "name": "职业年金",
+          "parentId": "",
+          "code": "OCC",
+          "linkedTypeRef": "Pension",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "planRef"
+            }
+          ]
+        },
+        {
+          "id": "SUPP",
+          "name": "其他补充养老计划",
+          "parentId": "",
+          "code": "SUPP",
+          "linkedTypeRef": "Pension"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_PLAN_KIND",
+      "objectTypeRef": "ManagedPlan",
+      "name": "理财及资管产品类别",
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "BANK",
+          "name": "银行理财产品",
+          "parentId": "",
+          "code": "BANK",
+          "linkedTypeRef": "ManagedPlan",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "registrationNo"
+            },
+            {
+              "kind": "attribute",
+              "ref": "segregation"
+            }
+          ]
+        },
+        {
+          "id": "AM",
+          "name": "资产管理计划",
+          "parentId": "",
+          "code": "AM",
+          "linkedTypeRef": "ManagedPlan"
+        },
+        {
+          "id": "SEC",
+          "name": "券商资管计划",
+          "parentId": "AM",
+          "code": "SEC",
+          "linkedTypeRef": "ManagedPlan",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "investmentScope"
+            }
+          ]
+        },
+        {
+          "id": "FUND",
+          "name": "基金管理公司资管计划",
+          "parentId": "AM",
+          "code": "FUND",
+          "linkedTypeRef": "ManagedPlan"
+        },
+        {
+          "id": "FUT",
+          "name": "期货资管计划",
+          "parentId": "AM",
+          "code": "FUT",
+          "linkedTypeRef": "ManagedPlan"
+        },
+        {
+          "id": "INS",
+          "name": "保险资产管理产品",
+          "parentId": "AM",
+          "code": "INS",
+          "linkedTypeRef": "ManagedPlan",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "investmentScope"
+            }
+          ]
+        },
+        {
+          "id": "OTHER",
+          "name": "其他独立资管计划",
+          "parentId": "AM",
+          "code": "OTHER",
+          "linkedTypeRef": "ManagedPlan"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_PLAN_GROUP",
+      "objectTypeRef": "ManagedPlan",
+      "name": "资管委托方式",
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "SINGLE",
+          "name": "单一资产管理计划",
+          "parentId": "",
+          "code": "SINGLE",
+          "description": "按产品合同核对，单一账户委托不因此自动生成独立产品。"
+        },
+        {
+          "id": "COLLECTIVE",
+          "name": "集合资产管理计划",
+          "parentId": "",
+          "code": "COLLECTIVE",
+          "description": "按产品合同核对，单一账户委托不因此自动生成独立产品。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_RESERVE_USE",
+      "objectTypeRef": "ReserveFund",
+      "name": "公共储备用途",
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "SOCIAL",
+          "name": "社会保障战略储备",
+          "parentId": "",
+          "code": "SOCIAL",
+          "linkedTypeRef": "ReserveFund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "fundingRule"
+            }
+          ],
+          "description": "依法独立核算的社会保障储备。运营机构与其管理的财产分开。"
+        },
+        {
+          "id": "SOVEREIGN",
+          "name": "主权财富储备",
+          "parentId": "",
+          "code": "SOVEREIGN",
+          "linkedTypeRef": "ReserveFund",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "fundingRule"
+            }
+          ]
+        },
+        {
+          "id": "STABILITY",
+          "name": "财政稳定储备",
+          "parentId": "",
+          "code": "STABILITY",
+          "linkedTypeRef": "ReserveFund"
+        },
+        {
+          "id": "FUTURE",
+          "name": "跨代储备",
+          "parentId": "",
+          "code": "FUTURE",
+          "linkedTypeRef": "ReserveFund"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_CAPITAL_SOURCE",
+      "objectTypeRef": "Fund",
+      "name": "资金来源",
+      "objectTypeRefs": [
+        "Fund",
+        "Pension",
+        "ManagedPlan",
+        "Trust",
+        "ReserveFund",
+        "Company"
+      ],
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "BUDGET",
+          "name": "财政资金",
+          "parentId": "",
+          "code": "BUDGET"
+        },
+        {
+          "id": "STATE",
+          "name": "国有资本",
+          "parentId": "",
+          "code": "STATE"
+        },
+        {
+          "id": "IND",
+          "name": "产业资本",
+          "parentId": "",
+          "code": "IND"
+        },
+        {
+          "id": "PRIVATE",
+          "name": "民营资本",
+          "parentId": "",
+          "code": "PRIVATE"
+        },
+        {
+          "id": "FAMILY",
+          "name": "家族资本",
+          "parentId": "",
+          "code": "FAMILY"
+        },
+        {
+          "id": "INSURANCE",
+          "name": "保险资金",
+          "parentId": "",
+          "code": "INSURANCE"
+        },
+        {
+          "id": "BANK",
+          "name": "银行自营资金",
+          "parentId": "",
+          "code": "BANK"
+        },
+        {
+          "id": "WEALTH",
+          "name": "银行理财资金",
+          "parentId": "",
+          "code": "WEALTH"
+        },
+        {
+          "id": "SEC",
+          "name": "券商自营资金",
+          "parentId": "",
+          "code": "SEC"
+        },
+        {
+          "id": "PENSION",
+          "name": "养老资金",
+          "parentId": "",
+          "code": "PENSION"
+        },
+        {
+          "id": "SOCIAL",
+          "name": "社会保障储备资金",
+          "parentId": "",
+          "code": "SOCIAL"
+        },
+        {
+          "id": "CROSS",
+          "name": "境外资金",
+          "parentId": "",
+          "code": "CROSS"
+        },
+        {
+          "id": "DONATE",
+          "name": "捐赠资金",
+          "parentId": "",
+          "code": "DONATE"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_STRATEGY",
+      "objectTypeRef": "Fund",
+      "name": "投资管理方式",
+      "objectTypeRefs": [
+        "Fund",
+        "ManagedPlan",
+        "Pension",
+        "Trust",
+        "ReserveFund",
+        "Company"
+      ],
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "ACTIVE",
+          "name": "主动管理",
+          "parentId": "",
+          "code": "ACTIVE"
+        },
+        {
+          "id": "PASSIVE",
+          "name": "被动管理",
+          "parentId": "",
+          "code": "PASSIVE"
+        },
+        {
+          "id": "MIX",
+          "name": "主动与被动结合",
+          "parentId": "",
+          "code": "MIX"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D2_METHOD",
+      "objectTypeRef": "Fund",
+      "name": "投资方法",
+      "objectTypeRefs": [
+        "Fund",
+        "ManagedPlan",
+        "Pension",
+        "Trust",
+        "ReserveFund",
+        "Company"
+      ],
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "QUANT",
+          "name": "量化投资",
+          "parentId": "",
+          "code": "QUANT"
+        },
+        {
+          "id": "FUNDAMENTAL",
+          "name": "基本面投资",
+          "parentId": "",
+          "code": "FUNDAMENTAL"
+        },
+        {
+          "id": "INDEX",
+          "name": "指数跟踪",
+          "parentId": "",
+          "code": "INDEX"
+        },
+        {
+          "id": "ARB",
+          "name": "套利",
+          "parentId": "",
+          "code": "ARB"
+        },
+        {
+          "id": "HEDGE",
+          "name": "套期保值",
+          "parentId": "",
+          "code": "HEDGE"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D4_KIND",
+      "objectTypeRef": "Asset",
+      "name": "标的基本品种",
+      "linked": true,
+      "branchRootsByType": {
+        "Money": [
+          "MO"
+        ],
         "Equity": [
           "EQ"
         ],
@@ -8866,54 +10688,1082 @@
         ],
         "Unit": [
           "UT"
+        ],
+        "Benefit": [
+          "BE"
+        ],
+        "Claim": [
+          "CL"
+        ],
+        "Derivative": [
+          "DV"
+        ],
+        "Physical": [
+          "PH"
+        ],
+        "Intangible": [
+          "IN"
+        ],
+        "Digital": [
+          "DG"
         ]
-      }
+      },
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "MO",
+          "name": "现金及存款",
+          "parentId": "",
+          "code": "MO"
+        },
+        {
+          "id": "MO01",
+          "name": "现钞",
+          "parentId": "MO",
+          "code": "MO01",
+          "description": "按币种识别，账户信息另记。"
+        },
+        {
+          "id": "MO02",
+          "name": "可转账存款",
+          "parentId": "MO",
+          "code": "MO02",
+          "linkedTypeRef": "Money",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T047"
+            }
+          ],
+          "description": "有存款请求权且可直接转账，存款机构见 T047。"
+        },
+        {
+          "id": "MO03",
+          "name": "定期存款",
+          "parentId": "MO",
+          "code": "MO03",
+          "linkedTypeRef": "Money",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T047"
+            },
+            {
+              "kind": "attribute",
+              "ref": "withdrawal"
+            },
+            {
+              "kind": "attribute",
+              "ref": "interest"
+            }
+          ],
+          "description": "按合约约定期限核对，具有流通证券属性的存单另判。"
+        },
+        {
+          "id": "MO04",
+          "name": "其他存款",
+          "parentId": "MO",
+          "code": "MO04",
+          "linkedTypeRef": "Money",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T047"
+            }
+          ],
+          "description": "已确认存款属性且无法归入前项。"
+        },
+        {
+          "id": "EQ",
+          "name": "股票及其他股权",
+          "parentId": "",
+          "code": "EQ"
+        },
+        {
+          "id": "EQ01",
+          "name": "普通股",
+          "parentId": "EQ",
+          "code": "EQ01",
+          "linkedTypeRef": "Equity",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "voting"
+            }
+          ],
+          "description": "按发行人和实际股份类别区分。股类名、投票数另存。"
+        },
+        {
+          "id": "EQ02",
+          "name": "优先股",
+          "parentId": "EQ",
+          "code": "EQ02",
+          "linkedTypeRef": "Equity",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "preference"
+            },
+            {
+              "kind": "attribute",
+              "ref": "voting"
+            }
+          ],
+          "description": "核对分配优先权、清算次序与投票例外。"
+        },
+        {
+          "id": "EQ03",
+          "name": "股权存托凭证",
+          "parentId": "EQ",
+          "code": "EQ03",
+          "linkedTypeRef": "Equity",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "depositTerms"
+            },
+            {
+              "kind": "relation",
+              "ref": "T037"
+            }
+          ],
+          "description": "本档为凭证。原股和换算期间通过代表关系追溯。"
+        },
+        {
+          "id": "EQ04",
+          "name": "非股份制企业出资权益",
+          "parentId": "EQ",
+          "code": "EQ04",
+          "linkedTypeRef": "Equity",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T046"
+            }
+          ],
+          "description": "未拆分为标准股份的出资权，经营合伙权益另列。"
+        },
+        {
+          "id": "EQ05",
+          "name": "经营合伙权益",
+          "parentId": "EQ",
+          "code": "EQ05",
+          "linkedTypeRef": "Equity",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T046"
+            }
+          ],
+          "description": "依合伙协议享有成员权。以产品权益计量的合伙基金份额另判。"
+        },
+        {
+          "id": "EQ06",
+          "name": "其他已确认股权",
+          "parentId": "EQ",
+          "code": "EQ06",
+          "description": "已确认属于所有者权益且不能归入以上类别。不得用于暂缺证据。"
+        },
+        {
+          "id": "DB",
+          "name": "债务证券",
+          "parentId": "",
+          "code": "DB"
+        },
+        {
+          "id": "DB01",
+          "name": "债券",
+          "parentId": "DB",
+          "code": "DB01",
+          "description": "按权利系列识别。政府、企业、金融机构等发行人另查 T034。"
+        },
+        {
+          "id": "DB02",
+          "name": "债务票据",
+          "parentId": "DB",
+          "code": "DB02",
+          "description": "按发行文件确认票据形式，独立挂钩条款见 T045。"
+        },
+        {
+          "id": "DB04",
+          "name": "可转让存单",
+          "parentId": "DB",
+          "code": "DB04",
+          "linkedTypeRef": "DebtSecurity",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "maturity"
+            }
+          ],
+          "description": "确认债务证券性质与市场可流通，保留本地制度名称。"
+        },
+        {
+          "id": "DB05",
+          "name": "其他已确认债务证券",
+          "parentId": "DB",
+          "code": "DB05",
+          "description": "形式已识别且不属于前项的工具，保留原文。"
+        },
+        {
+          "id": "UT",
+          "name": "投资产品份额",
+          "parentId": "",
+          "code": "UT"
+        },
+        {
+          "id": "UT05",
+          "name": "基金份额",
+          "parentId": "UT",
+          "code": "UT05",
+          "description": "按基金文件和计量类别识别，含合伙制基金按产品份额计量的权利。"
+        },
+        {
+          "id": "UT06",
+          "name": "理财及资管计划份额",
+          "parentId": "UT",
+          "code": "UT06",
+          "linkedTypeRef": "Unit",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "feeRule"
+            }
+          ],
+          "description": "以理财及资管计划为归属主体，核对类别和费率。"
+        },
+        {
+          "id": "UT07",
+          "name": "按份信托权益",
+          "parentId": "UT",
+          "code": "UT07",
+          "description": "已按份计量的独立信托权益。信托型基金按基金份额，给付权另判。"
+        },
+        {
+          "id": "UT08",
+          "name": "养老计划份额",
+          "parentId": "UT",
+          "code": "UT08",
+          "description": "独立按份计量的计划权益。领取资格或年金请求权另判。"
+        },
+        {
+          "id": "UT09",
+          "name": "专项计划财产份额",
+          "parentId": "UT",
+          "code": "UT09",
+          "description": "按文件认定为非债务的专项计划份额。先排除明确的债务档。"
+        },
+        {
+          "id": "BE",
+          "name": "其他金融权益",
+          "parentId": "",
+          "code": "BE"
+        },
+        {
+          "id": "BE01",
+          "name": "非份额受益权",
+          "parentId": "BE",
+          "code": "BE01",
+          "linkedTypeRef": "Benefit",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T149"
+            }
+          ],
+          "description": "有具体权利依据并能独立计量，排除已按份建档或已形成单独债权。"
+        },
+        {
+          "id": "BE02",
+          "name": "保单储蓄权益",
+          "parentId": "BE",
+          "code": "BE02",
+          "linkedTypeRef": "Benefit",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T036"
+            }
+          ],
+          "description": "按保单约定识别可计量权益，不能用名义保额替代现值。"
+        },
+        {
+          "id": "BE03",
+          "name": "养老金及年金领取权",
+          "parentId": "BE",
+          "code": "BE03",
+          "linkedTypeRef": "Benefit",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T036"
+            }
+          ],
+          "description": "区分给付权和计划份额。"
+        },
+        {
+          "id": "BE04",
+          "name": "特别提款权",
+          "parentId": "BE",
+          "code": "BE04",
+          "description": "特殊储备权益的研究入口，不假设唯一商业债务人。"
+        },
+        {
+          "id": "CL",
+          "name": "合同债权",
+          "parentId": "",
+          "code": "CL"
+        },
+        {
+          "id": "CL01",
+          "name": "贷款债权",
+          "parentId": "CL",
+          "code": "CL01",
+          "linkedTypeRef": "Claim",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "recourse"
+            }
+          ],
+          "description": "核对提款、余额、期限和追索边界。"
+        },
+        {
+          "id": "CL02",
+          "name": "应收款项",
+          "parentId": "CL",
+          "code": "CL02",
+          "description": "只收录已独立识别的请求权，不重复计入同一笔应收本息。"
+        },
+        {
+          "id": "CL03",
+          "name": "逆回购债权",
+          "parentId": "CL",
+          "code": "CL03",
+          "linkedTypeRef": "Claim",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "maturity"
+            }
+          ],
+          "description": "融资口径的资金返还请求权，质押物另核。"
+        },
+        {
+          "id": "CL04",
+          "name": "实物交付请求权",
+          "parentId": "CL",
+          "code": "CL04",
+          "description": "仅有请求交付的合同权利且可独立持有，排除一般交收待办和已经拥有的实物。"
+        },
+        {
+          "id": "DV",
+          "name": "衍生合约",
+          "parentId": "",
+          "code": "DV"
+        },
+        {
+          "id": "DV01",
+          "name": "远期合约",
+          "parentId": "DV",
+          "code": "DV01",
+          "linkedTypeRef": "Derivative",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T045"
+            },
+            {
+              "kind": "attribute",
+              "ref": "expiry"
+            }
+          ],
+          "description": "按约定价格和交付时点识别。"
+        },
+        {
+          "id": "DV02",
+          "name": "期货合约",
+          "parentId": "DV",
+          "code": "DV02",
+          "linkedTypeRef": "Derivative",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T045"
+            },
+            {
+              "kind": "attribute",
+              "ref": "expiry"
+            },
+            {
+              "kind": "attribute",
+              "ref": "multiplier"
+            }
+          ],
+          "description": "区分到期系列与连续行情。"
+        },
+        {
+          "id": "DV03",
+          "name": "期权合约",
+          "parentId": "DV",
+          "code": "DV03",
+          "linkedTypeRef": "Derivative",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T045"
+            },
+            {
+              "kind": "attribute",
+              "ref": "expiry"
+            },
+            {
+              "kind": "attribute",
+              "ref": "strike"
+            }
+          ],
+          "description": "同一标的、到期日与行权价仍须区分认购认沽。"
+        },
+        {
+          "id": "DV04",
+          "name": "互换合约",
+          "parentId": "DV",
+          "code": "DV04",
+          "linkedTypeRef": "Derivative",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T045"
+            },
+            {
+              "kind": "relation",
+              "ref": "T144"
+            }
+          ],
+          "description": "交易对手与合同参考对象分开，逐腿核对。"
+        },
+        {
+          "id": "DV05",
+          "name": "独立权证",
+          "parentId": "DV",
+          "code": "DV05",
+          "linkedTypeRef": "Derivative",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T045"
+            },
+            {
+              "kind": "attribute",
+              "ref": "expiry"
+            }
+          ],
+          "description": "单独流转的权证优先按凭证条款识别，嵌入选择权不另建。"
+        },
+        {
+          "id": "DV06",
+          "name": "其他已确认衍生合约",
+          "parentId": "DV",
+          "code": "DV06",
+          "linkedTypeRef": "Derivative",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T045"
+            }
+          ],
+          "description": "结构已有文件依据且不属于前述五类。"
+        },
+        {
+          "id": "PH",
+          "name": "实物资产",
+          "parentId": "",
+          "code": "PH"
+        },
+        {
+          "id": "PH01",
+          "name": "不动产",
+          "parentId": "PH",
+          "code": "PH01",
+          "linkedTypeRef": "Physical",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "regions"
+            }
+          ],
+          "description": "对已识别物业实际享有物权，区分项目公司股权和使用权。"
+        },
+        {
+          "id": "PH02",
+          "name": "设备与设施",
+          "parentId": "PH",
+          "code": "PH02",
+          "linkedTypeRef": "Physical",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "spec"
+            }
+          ],
+          "description": "按权属、资产号和独立设施识别。"
+        },
+        {
+          "id": "PH03",
+          "name": "实物贵金属",
+          "parentId": "PH",
+          "code": "PH03",
+          "linkedTypeRef": "Physical",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "spec"
+            }
+          ],
+          "description": "核对特定金属的权属和成色，储备资格在持仓。"
+        },
+        {
+          "id": "PH04",
+          "name": "大宗商品现货",
+          "parentId": "PH",
+          "code": "PH04",
+          "linkedTypeRef": "Physical",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "spec"
+            }
+          ],
+          "description": "按质量、批次和交付地点识别。"
+        },
+        {
+          "id": "PH05",
+          "name": "生物资产及实物资源",
+          "parentId": "PH",
+          "code": "PH05",
+          "description": "只含能够直接识别的实物本身，开采许可另记。"
+        },
+        {
+          "id": "PH06",
+          "name": "收藏品和贵重物品",
+          "parentId": "PH",
+          "code": "PH06",
+          "description": "依单件鉴定及权属证据确认。"
+        },
+        {
+          "id": "IN",
+          "name": "无形资产",
+          "parentId": "",
+          "code": "IN"
+        },
+        {
+          "id": "IN01",
+          "name": "资源使用权",
+          "parentId": "IN",
+          "code": "IN01",
+          "linkedTypeRef": "Intangible",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "transfer"
+            }
+          ],
+          "description": "核对许可范围、地域与使用期限。"
+        },
+        {
+          "id": "IN02",
+          "name": "特许经营权",
+          "parentId": "IN",
+          "code": "IN02",
+          "linkedTypeRef": "Intangible",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "transfer"
+            },
+            {
+              "kind": "attribute",
+              "ref": "expiry"
+            }
+          ],
+          "description": "可识别的经营授权，已形成的独立金钱请求权另判。"
+        },
+        {
+          "id": "IN03",
+          "name": "知识产权",
+          "parentId": "IN",
+          "code": "IN03",
+          "linkedTypeRef": "Intangible",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "transfer"
+            }
+          ],
+          "description": "权利本身由本档表示，对外许可按实际范围另判。"
+        },
+        {
+          "id": "IN04",
+          "name": "许可使用权",
+          "parentId": "IN",
+          "code": "IN04",
+          "linkedTypeRef": "Intangible",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "licenseRegions"
+            }
+          ],
+          "description": "使用人取得的限定许可，核对地域、排他范围和期限。"
+        },
+        {
+          "id": "IN05",
+          "name": "环境权益凭证",
+          "parentId": "IN",
+          "code": "IN05",
+          "linkedTypeRef": "Intangible",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "transfer"
+            }
+          ],
+          "description": "区分登记体系、权利批次、使用和注销。"
+        },
+        {
+          "id": "DG",
+          "name": "数字资产",
+          "parentId": "",
+          "code": "DG"
+        },
+        {
+          "id": "DG01",
+          "name": "原生加密资产",
+          "parentId": "DG",
+          "code": "DG01",
+          "description": "网络自身原生资产。代币化传统证券保留原权利类别。"
+        },
+        {
+          "id": "DG02",
+          "name": "独立稳定币权益",
+          "parentId": "DG",
+          "code": "DG02",
+          "linkedTypeRef": "Digital",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "redemption"
+            }
+          ],
+          "description": "仅在未被存款或既有权利覆盖时使用，区分稳定机制与兑付承诺。"
+        },
+        {
+          "id": "DG03",
+          "name": "非同质化代币",
+          "parentId": "DG",
+          "code": "DG03",
+          "description": "核对网络、合约和代币标识，不能从持有代币推定版权。"
+        }
+      ],
+      "links": {},
+      "inheritedTypeRefs": [
+        "Money",
+        "Equity",
+        "DebtSecurity",
+        "Unit",
+        "Benefit",
+        "Claim",
+        "Derivative",
+        "Physical",
+        "Intangible",
+        "Digital"
+      ]
     },
     {
-      "id": "DEBT_FEATURE",
+      "id": "D4_CONVERT",
       "objectTypeRef": "DebtSecurity",
-      "name": "债务特征",
+      "name": "转股与换股",
       "linked": true,
       "multi": true,
       "leaf": true,
       "filter": true,
-      "summary": false,
+      "summary": true,
       "terms": [
         {
           "id": "DF01",
           "name": "可转股",
           "parentId": "",
-          "code": "DF01"
+          "code": "DF01",
+          "linkedTypeRef": "DebtSecurity",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T148"
+            }
+          ],
+          "description": "转换为按文件指定的本公司股权。"
         },
         {
           "id": "DF02",
           "name": "可交换",
           "parentId": "",
-          "code": "DF02"
-        },
-        {
-          "id": "DF03",
-          "name": "收益挂钩",
-          "parentId": "",
-          "code": "DF03"
-        },
+          "code": "DF02",
+          "linkedTypeRef": "DebtSecurity",
+          "requirements": [
+            {
+              "kind": "relation",
+              "ref": "T148"
+            }
+          ],
+          "description": "交换为文件指定的其他股权。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D4_CALL",
+      "objectTypeRef": "DebtSecurity",
+      "name": "发行人赎回权",
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
         {
           "id": "DF04",
           "name": "发行人可赎回",
           "parentId": "",
-          "code": "DF04"
+          "code": "DF04",
+          "description": "合同赋予发行人赎回权，不代表今日已满足条件。"
         },
+        {
+          "id": "CALL_NO",
+          "name": "明确无发行人赎回权",
+          "parentId": "",
+          "code": "CALL_NO",
+          "description": "仅有明确依据时填写，缺资料不选。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D4_PUT",
+      "objectTypeRef": "DebtSecurity",
+      "name": "持有人回售权",
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
         {
           "id": "DF05",
           "name": "持有人可回售",
           "parentId": "",
-          "code": "DF05"
+          "code": "DF05",
+          "description": "按文件判断，实际执行另查。"
         },
         {
-          "id": "DF06",
-          "name": "永续",
+          "id": "PUT_NO",
+          "name": "明确无持有人回售权",
           "parentId": "",
-          "code": "DF06"
+          "code": "PUT_NO",
+          "description": "仅有明确依据时填写，缺资料不选。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D4_INTEREST",
+      "objectTypeRef": "Money",
+      "name": "计息机制",
+      "objectTypeRefs": [
+        "Money",
+        "DebtSecurity",
+        "Claim"
+      ],
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "FIXED",
+          "name": "固定利率",
+          "parentId": "",
+          "code": "FIXED",
+          "description": "约定固定票息或存贷利率。数值、计息基础另存。"
+        },
+        {
+          "id": "FLOAT",
+          "name": "浮动利率",
+          "parentId": "",
+          "code": "FLOAT",
+          "description": "基准、利差、重置和上下限另查。"
+        },
+        {
+          "id": "ZERO",
+          "name": "贴现或零息",
+          "parentId": "",
+          "code": "ZERO",
+          "description": "持有期回报与名义票息区分。"
+        },
+        {
+          "id": "NONE",
+          "name": "明确不计息",
+          "parentId": "",
+          "code": "NONE",
+          "description": "限合约明确无利息，现钞无需分类。"
+        },
+        {
+          "id": "COMBO",
+          "name": "分段或复合计息",
+          "parentId": "",
+          "code": "COMBO",
+          "description": "分期条款变换或复合公式，单独保存有效期间。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D4_DEAL",
+      "objectTypeRef": "Unit",
+      "name": "份额交易与退出机制",
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "ETF",
+          "name": "ETF 份额",
+          "parentId": "",
+          "code": "ETF",
+          "description": "适用 ETF 申赎及交易文件。产品结构另查主体。"
+        },
+        {
+          "id": "LOF",
+          "name": "LOF 份额",
+          "parentId": "",
+          "code": "LOF",
+          "description": "适用上市开放式基金的场内外机制。"
+        },
+        {
+          "id": "REGULAR",
+          "name": "常规申赎",
+          "parentId": "",
+          "code": "REGULAR",
+          "description": "常规开放申购赎回，具体窗口见文件。"
+        },
+        {
+          "id": "PERIODIC",
+          "name": "定期开放",
+          "parentId": "",
+          "code": "PERIODIC",
+          "description": "仅在约定窗口开放。"
+        },
+        {
+          "id": "RESTRICT",
+          "name": "转让受限",
+          "parentId": "",
+          "code": "RESTRICT",
+          "description": "对该类别普遍生效的转让限制，不指单个持有人被冻结。"
+        },
+        {
+          "id": "EXIT",
+          "name": "到期或清算退出",
+          "parentId": "",
+          "code": "EXIT",
+          "description": "按合同约定到期或清算，另核是否可转让。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D4_DISTRIBUTION",
+      "objectTypeRef": "Unit",
+      "name": "份额分配方式",
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "ACC",
+          "name": "累积型",
+          "parentId": "",
+          "code": "ACC",
+          "linkedTypeRef": "Unit",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "distribution"
+            }
+          ],
+          "description": "按文件确定收益留存的类别。"
+        },
+        {
+          "id": "DIST",
+          "name": "分派型",
+          "parentId": "",
+          "code": "DIST",
+          "linkedTypeRef": "Unit",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "distribution"
+            }
+          ],
+          "description": "按文件确定分派类别，实际派发另查。"
+        },
+        {
+          "id": "ELECT",
+          "name": "持有人可选",
+          "parentId": "",
+          "code": "ELECT",
+          "linkedTypeRef": "Unit",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "distribution"
+            }
+          ],
+          "description": "按份额条款允许持有人选择分派方式。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D4_REFERENCE",
+      "objectTypeRef": "DebtSecurity",
+      "name": "合同挂钩风险",
+      "objectTypeRefs": [
+        "DebtSecurity",
+        "Derivative"
+      ],
+      "linked": true,
+      "multi": true,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "EQUITY",
+          "name": "权益",
+          "parentId": "",
+          "code": "EQUITY",
+          "description": "股票、股权或相关指数。"
+        },
+        {
+          "id": "RATE",
+          "name": "利率",
+          "parentId": "",
+          "code": "RATE",
+          "description": "合同明确挂钩利率基准或利率指标。一般市场利率风险不自动纳入。"
+        },
+        {
+          "id": "FX",
+          "name": "汇率",
+          "parentId": "",
+          "code": "FX",
+          "description": "合约挂钩汇率。仅有外币计价不适用。"
+        },
+        {
+          "id": "CREDIT",
+          "name": "信用",
+          "parentId": "",
+          "code": "CREDIT",
+          "description": "合同挂钩信用事件或利差。债券自身发行人违约风险不自动纳入。"
+        },
+        {
+          "id": "COMMODITY",
+          "name": "商品",
+          "parentId": "",
+          "code": "COMMODITY",
+          "description": "商品、商品价格或商品指数。"
+        },
+        {
+          "id": "VOL",
+          "name": "波动率",
+          "parentId": "",
+          "code": "VOL",
+          "description": "合约明确以波动率为参考，不能因具有波动风险就选。"
+        },
+        {
+          "id": "CPI",
+          "name": "通胀",
+          "parentId": "",
+          "code": "CPI",
+          "description": "合约明确以物价指数或相关指标为参考。"
+        },
+        {
+          "id": "EVENT",
+          "name": "其他事件",
+          "parentId": "",
+          "code": "EVENT",
+          "description": "合同以其他确定事件为结算条件。"
+        }
+      ],
+      "links": {}
+    },
+    {
+      "id": "D4_VOTING",
+      "objectTypeRef": "Equity",
+      "name": "股权表决安排",
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [
+        {
+          "id": "ORD",
+          "name": "通常表决",
+          "parentId": "",
+          "code": "ORD",
+          "description": "按相同权利单位享有普通表决权。"
+        },
+        {
+          "id": "SPECIAL",
+          "name": "差异表决",
+          "parentId": "",
+          "code": "SPECIAL",
+          "linkedTypeRef": "Equity",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "voting"
+            }
+          ],
+          "description": "保留每单位票数及适用事项。"
+        },
+        {
+          "id": "NOVOTE",
+          "name": "无表决权",
+          "parentId": "",
+          "code": "NOVOTE",
+          "description": "合同明确无表决权。"
+        },
+        {
+          "id": "RESTORE",
+          "name": "附条件表决",
+          "parentId": "",
+          "code": "RESTORE",
+          "linkedTypeRef": "Equity",
+          "requirements": [
+            {
+              "kind": "attribute",
+              "ref": "voting"
+            }
+          ],
+          "description": "含出现特定事项时恢复或取得表决权。"
         }
       ],
       "links": {}

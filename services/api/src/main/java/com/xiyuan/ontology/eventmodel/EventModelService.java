@@ -61,6 +61,16 @@ public class EventModelService {
 			audit(state, actor, "SAVE_DRAFT", key); return decorate(resource, catalog);
 		});
 	}
+	public ObjectNode check(String key, String etag) {
+		var catalog = catalog();
+		return referenceRead(state -> {
+			var resource = find(state, key);
+			revision(etag, resource.path("revision").asLong());
+			var report = object().put("at", Instant.now().toString()).put("reportId", UUID.randomUUID().toString());
+			report.set("issues", validate(resource, catalog, state));
+			return report;
+		});
+	}
 	public ObjectNode review(String key, String etag, ObjectNode body, EventIdentity.Actor actor) {
 		var catalog = catalog();
 		return referenceWrite(state -> {

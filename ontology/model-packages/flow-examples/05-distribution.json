@@ -1,0 +1,22 @@
+{
+  "name":"权益分配与派发","code":"DISTRIBUTION","scope":"单个方案版本下的一项受益权","owner":"权益核对岗","unit":"元",
+  "goal":"分开记录公告、确权与派发。按同一税费口径的应享金额核对实际派发，不把应付计入实付。",
+  "states":[{"code":"NOTICE","label":"已公告","initial":true},{"code":"ENTITLED","label":"已确权"},{"code":"PART","label":"部分派发"},{"code":"DONE","label":"已派完","final":true}],
+  "triggers":[
+    {"code":"CONFIRM","name":"登记确权","kind":"EVENT","source":"权益登记簿","fields":[]},
+    {"code":"PAY","name":"实际派发","kind":"EVENT","source":"派发回单","quantityField":"paid","fields":[{"name":"paid","type":"Number","required":true,"label":"实付金额（元）"}]}
+  ],
+  "transitions":[
+    {"from":"NOTICE","trigger":"CONFIRM","guard":"NONE","to":"ENTITLED","effect":"锁定受益范围"},
+    {"from":"ENTITLED","trigger":"PAY","guard":"BELOW_TARGET","to":"PART","effect":"保留尚未派发额"},
+    {"from":"ENTITLED","trigger":"PAY","guard":"TARGET_REACHED","to":"DONE","effect":"全额派发"},
+    {"from":"PART","trigger":"PAY","guard":"BELOW_TARGET","to":"PART","effect":"按回单继续累计"},
+    {"from":"PART","trigger":"PAY","guard":"TARGET_REACHED","to":"DONE","effect":"完成派发"}
+  ],
+  "cases":[{"name":"应享 50 元，先付 30 元","target":50,"steps":[
+    {"trigger":"PAY","eventId":"P0","occurredAt":"2026-03-01T10:00:00+08:00","evidence":"待核单","payload":{"paid":50},"expected":"PATH","state":"NOTICE","completed":0},
+    {"trigger":"CONFIRM","eventId":"E1","occurredAt":"2026-03-02T10:00:00+08:00","evidence":"登记日清单","payload":{},"expected":"APPLIED","state":"ENTITLED","completed":0},
+    {"trigger":"PAY","eventId":"P1","occurredAt":"2026-03-03T10:00:00+08:00","evidence":"首期回单","payload":{"paid":30},"expected":"APPLIED","state":"PART","completed":30},
+    {"trigger":"PAY","eventId":"P2","occurredAt":"2026-03-04T10:00:00+08:00","evidence":"次期回单","payload":{"paid":20},"expected":"APPLIED","state":"DONE","completed":50}
+  ]}]
+}

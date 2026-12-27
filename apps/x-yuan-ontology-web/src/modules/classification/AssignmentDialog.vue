@@ -3,7 +3,7 @@
 		v-model="open"
 		class="classification-dialog"
 		align-center
-		:title="preview ? '确认归属变更' : adding ? '新增关联' : fixed ? '调整归属' : '批量调整归属'"
+		:title="preview ? '确认归属变更' : adding ? (business ? '添加已有实例 · '+anchor?.name : '新增关联') : fixed ? '调整归属' : '批量调整归属'"
 		width="min(720px,94vw)"
 		append-to-body
 		destroy-on-close
@@ -23,7 +23,7 @@
 					:model-value="targets[0]"
 					filterable
 					aria-label="目标分类"
-					:placeholder="anchor ? '选择末级分类' : '选择分类项'"
+					:placeholder="business ? '选择该业务类型下的分类' : anchor ? '选择末级分类' : '选择分类项'"
 					@update:model-value="pick"
 				>
 					<ElOption v-for="t in linkOptions" :key="t.id" :label="t.path + (t.code ? ' · ' + t.code : '')" :value="t.id" />
@@ -102,7 +102,7 @@ import { Right } from "@element-plus/icons-vue";
 import { matchesNode } from "../object-fact/network";
 import type { FactSummary } from "../object-fact/types";
 import { choices, missing, type Change, type Directory, type TypeNode } from "./model";
-const props = defineProps<{ dir: Directory; types: TypeNode[]; nodes: FactSummary[]; saving: boolean; commit: (op: Change) => Promise<boolean> }>();
+const props = defineProps<{ business?:boolean; dir: Directory; types: TypeNode[]; nodes: FactSummary[]; saving: boolean; commit: (op: Change) => Promise<boolean> }>();
 const emit = defineEmits<{ linked: [term: string]; browse: [] }>();
 const open = ref(false),
 	preview = ref(false),
@@ -124,8 +124,8 @@ const options = computed(() => {
 	return props.dir.rows.filter(row => sets.length ? sets.every(set => set.has(row.id)) : available.some(set => set.has(row.id)));
 });
 const anchor = computed(() => props.dir.byId.get(source.value));
-const locked = computed(() => anchor.value && options.value.some(row => row.id === source.value));
-const linkOptions = computed(() => options.value.filter(t => !anchor.value || t.ancestors.includes(source.value)));
+const locked = computed(() => anchor.value && !(props.business && anchor.value.branch) && options.value.some(row => row.id === source.value));
+const linkOptions = computed(() => options.value.filter(t => !anchor.value || (props.business&&t.id===source.value) || t.ancestors.includes(source.value)));
 const multiple = computed(() => props.dir.dim.multi || op.value === "remove");
 watch(op, value => {
 	if (value === "clear") targets.value = [];

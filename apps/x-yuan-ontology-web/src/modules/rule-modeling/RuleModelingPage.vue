@@ -1,7 +1,11 @@
 <template>
 	<section class="rule-page ctff-content-page" aria-label="规则建模工作台">
 		<div class="rule-toolbar ctff-page-heading">
-			<h1>规则建模</h1><ElButton :loading="loading" @click="refresh">刷新</ElButton>
+			<div>
+				<h1>规则建模</h1>
+				<p>定义约束、判定与证据，按版本进行静态检查和签认</p>
+			</div>
+			<ElButton :loading="loading" @click="refresh">刷新</ElButton>
 		</div>
 		<ElAlert v-if="fatalError" :title="fatalError" type="error" :closable="false" />
 		<ElAlert
@@ -545,7 +549,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
-import { onBeforeRouteLeave } from "vue-router";
+import { onBeforeRouteLeave, useRoute } from "vue-router";
 import { ArrowLeft, ArrowRight, Plus, Search } from "@element-plus/icons-vue";
 import {
 	ElAlert,
@@ -1214,8 +1218,11 @@ watch(
 );
 watch(offset, () => scheduleList(), { flush: "sync" });
 onBeforeRouteLeave(async () => await allowedToLeave());
+const reportLink = useRoute();
 onMounted(async () => {
+	if (reportLink?.query?.kind === "RULESET") kind.value = "RULESET";
 	await refresh();
+	if (typeof reportLink?.query?.resource === "string" && !fatalError.value) await selectResource(reportLink.query.resource);
 	window.addEventListener("beforeunload", beforeUnload);
 });
 onBeforeUnmount(() => {

@@ -26,6 +26,25 @@ public class RuleService {
 
 	public RuleService(RuleStorage storage, ModelingReadFacade models, TerminologyReadFacade terminology) { this.storage = storage; this.models = models; this.terminology = terminology; }
 	public String storageProblem() { return storage.unavailableReason(); }
+	/** Read-only release contracts for independent flow decisions. No drafts, audit or editable state. */
+	public ArrayNode publishedDecisions() {
+		if (storage.unavailableReason()!=null) return array();
+		return storage.read(root -> {
+			var snapshot=array();
+			for (var resource:root.path("resources")) {
+				if(resource.path("deleted").asBoolean()) continue;
+				for (var release:resource.path("publications")) {
+					var payload=release.path("sourcePayload");
+					if(!"Decision".equals(payload.path("category").asText(""))) continue;
+					var row=snapshot.addObject().put("resourceKey",resource.path("resourceKey").asText(""))
+							.put("releaseRevision",release.path("releaseRevision").asInt());
+					row.set("sourcePayload",payload.deepCopy());
+				}
+			}
+			return snapshot;
+		});
+	}
+
 	public ObjectNode catalog() {
 		ObjectNode catalog = models.ruleCatalog();
 		try {

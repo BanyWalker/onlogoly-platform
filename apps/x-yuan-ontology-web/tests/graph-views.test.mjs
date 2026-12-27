@@ -677,7 +677,10 @@ test("classification nodes reserve space without adding type or business edges",
 	const dim = fixture.classificationDimensions[0];
 	const child = objects.find(o => o.parentTypeId);
 	const stats = dim.terms.map(t => ({ dimensionId: dim.id, owner: child.id, termId: t.id, examples: [], count: 0, total: 0 }));
+	dim.objectTypeRefs = [child.id];
+	for (const t of dim.terms) t.linkedTypeRef = child.id;
 	const stacks = classStacks([dim], objects, stats);
+	assert.equal(stacks.get(child.id).height, classStacks([dim], objects, stats.slice(0, 1)).get(child.id).height);
 	assert.equal(stacks.get(child.id).items.length, dim.terms.length);
 	assert.equal(classStacks([dim], objects, []).size, 0);
 	const heights = new Map([...stacks].map(([key, s]) => [key, s.height]));
@@ -717,6 +720,7 @@ test("standalone owners and their selected classifications appear without synthe
 	const [first, second] = types;
 	const dim = structuredClone(classificationDimensions[0]);
 	dim.objectTypeRefs = [first.id, second.id];
+	dim.terms[0].name = first.name;
 	dim.terms[0].linkedTypeRef = first.id;
 	dim.terms[2].linkedTypeRef = second.id;
 	const stats = dim.terms.map(t => ({
@@ -759,4 +763,205 @@ test("standalone owners and their selected classifications appear without synthe
 	assert.equal(mixed.cards.length, 3);
 	assert.equal(mixed.links.length, 1);
 	assert.equal(new Set(mixed.cards.map(card => card.id)).size, 3);
+});
+
+test("重复的领域颜色使用空闲色，保留其他配置和模型原值", async () => {
+	const { domainColors, domainFills, palette } = await server.ssrLoadModule("/src/modules/object-model/graph-colors.ts");
+	const { model } = await sample("with-views");
+	const domains = model.domains.map(({ id }) => ({ id, domainId: id }));
+	const ids = domains.map(d => d.id);
+	const domainDefaults = domains.map(({ id }, i) => ({ id, colorKey: i < 2 ? "violet" : "blue" }));
+	const packages = [{ domains, appearance: { domainDefaults } }];
+	const before = structuredClone(packages);
+	const tones = domainColors(packages, ids);
+	assert.equal(tones.get(ids[0]), palette.get("violet"));
+	assert.notEqual(tones.get(ids[1]), tones.get(ids[0]));
+	if (ids.length > 2) assert.equal(tones.get(ids[2]), palette.get("blue"));
+	assert.equal(new Set([...tones.values()].map(tone => domainFills.get(tone))).size, Math.min(ids.length, palette.size));
+	assert.deepEqual(domainColors(packages, [...ids].reverse()), tones);
+	assert.deepEqual(packages, before);
+});
+
+test("全量拓扑默认居中并保留可读字号，手动适应窗口才缩小到整图", async () => {
+	const { compactFrame } = await server.ssrLoadModule("/src/modules/object-model/classification-layout.ts");
+	for (const w of [390, 910, 1056, 1538]) {
+		const { pan, zoom } = compactFrame(w, 600, 1872, 880, false);
+		assert.ok(zoom >= 0.76);
+		if (w < 1100) assert.equal(zoom, 0.82);
+		assert.ok(Math.abs(w - 1872 * zoom - 2 * pan.x) < 0.001);
+		assert.deepEqual(compactFrame(w, 600, 1872, 6000, false), { pan, zoom });
+		const fit = compactFrame(w, 600, 1872, 1560, true);
+		assert.ok(fit.zoom < zoom && fit.pan.x >= 12 && fit.pan.y >= 20 && fit.pan.y + 1560 * fit.zoom < 600);
+	}
+});
+
+test("分类分组增加时只向下换行，领域宽高和默认缩放由对象决定", async () => {
+	const { objects } = await sample("with-views");
+	const { branchLayout, compactFrame } = await server.ssrLoadModule("/src/modules/object-model/classification-layout.ts");
+	const { classificationDimensions } = JSON.parse(
+		await readFile(new URL("../../../services/api/src/test/resources/fix-classification.json", import.meta.url), "utf8")
+	);
+	const dim = classificationDimensions[0];
+	const seed = objects[0];
+	const counts = [12, 6, 2, 16, 7, 11, 2];
+	const nodes = counts.flatMap((n, i) =>
+		Array.from({ length: n }, (_, j) => ({
+			...seed,
+			id: JSON.stringify([seed.id, i, j]),
+			domainId: JSON.stringify([seed.domainId, i])
+		}))
+	);
+	const stacks = new Map(
+		nodes.map(({ id, name }) => [
+			id,
+			{
+				id,
+				items: dim.terms.map(t => ({
+					...t,
+					termId: t.id,
+					owner: id,
+					ownerName: name,
+					dimension: dim.name,
+					dimensionId: dim.id
+				}))
+			}
+		])
+	);
+	const open = { dynamic: new Set(), full: new Set() };
+	const marked = new Set([nodes[12].id, nodes[20].id]);
+	for (const { w, h } of [
+		{ w: 1056, h: 595 },
+		{ w: 1142, h: 563 },
+		{ w: 1542, h: 783 },
+		{ w: 2048, h: 960 }
+	]) {
+		const single = branchLayout(nodes, new Map([stacks.entries().next().value]), marked, false, open, { w, h });
+		const all = branchLayout(nodes, stacks, marked, false, open, { w, h });
+		assert.deepEqual(all.regions, single.regions);
+		assert.equal(all.width, single.width);
+		assert.equal(all.deck, single.deck);
+		assert.ok(all.height > single.height);
+		assert.equal(all.forest.length, nodes.length);
+		assert.ok(all.forest.filter(g => g.firstRow).length <= 4);
+		assert.ok(all.forest.every(g => g.x >= 0 && g.x + g.w <= all.width && g.y >= all.deck && g.y + g.h < all.height));
+		const { pan, zoom } = compactFrame(w, h, all.width, all.height, false);
+		assert.ok(zoom >= (w >= 1500 ? 0.99 : w >= 1142 ? 0.82 : 0.76));
+		assert.ok(pan.x >= 12 && pan.y + all.deck * zoom < h);
+		const largest = all.regions.find(r => r.items.length === Math.max(...counts));
+		assert.ok(Math.abs(largest.x + largest.width / 2 - all.width / 2) < 1);
+		for (const [i, r] of all.regions.entries()) {
+			assert.ok(r.width <= 4 * 195 && r.y + r.height < all.deck);
+			for (const s of all.regions.slice(i + 1)) {
+				assert.ok(r.x + r.width <= s.x || s.x + s.width <= r.x || r.y + r.height <= s.y || s.y + s.height <= r.y);
+			}
+			for (const o of r.items) {
+				const p = all.positions.get(o.id);
+				assert.ok(p.x - graph.nodeWidth / 2 >= r.x && p.x + graph.nodeWidth / 2 <= r.x + r.width);
+				assert.ok(p.y - graph.nodeHeight / 2 >= r.y && p.y + graph.nodeHeight / 2 <= r.y + r.height);
+			}
+		}
+	}
+});
+
+test("全量拓扑按所属对象分组，切换密度、展开和收起保持对象位置及单继承关系", async () => {
+	const { objects } = await sample("with-views");
+	const { classStacks } = await server.ssrLoadModule("/src/modules/object-model/classification-nodes.ts");
+	const { branchLayout, compactFrame, classNodeHeight } = await server.ssrLoadModule(
+		"/src/modules/object-model/classification-layout.ts"
+	);
+	const { classificationDimensions } = JSON.parse(
+		await readFile(new URL("../../../services/api/src/test/resources/fix-classification.json", import.meta.url), "utf8")
+	);
+	const source = classificationDimensions[0];
+	const before = structuredClone(objects);
+	const same = objects.filter(o => o.domainId === objects[0].domainId);
+	const owners = [...same, objects.find(o => o.domainId !== same[0].domainId)];
+	// Copy the fixture across dimensions to exercise repeated term IDs and the preview limit.
+	const dimensions = owners.flatMap(owner =>
+		Array.from({ length: 5 }, (_, i) => ({
+			...source,
+			id: [owner.id, source.id, i].join("/"),
+			objectTypeRefs: [owner.id],
+			terms: source.terms.map((t, j) => ({ ...t, linkedTypeRef: j < 2 ? owner.id : undefined }))
+		}))
+	);
+	const stats = dimensions.flatMap(d =>
+		d.terms.map(t => ({ owner: d.objectTypeRefs[0], dimensionId: d.id, termId: t.id, count: 0, total: 0, examples: [] }))
+	);
+	const stacks = classStacks(dimensions, objects, stats);
+	const open = { dynamic: new Set(), full: new Set() };
+	const draw = (full = false, w = 1400, h = 320) => branchLayout(objects, stacks, new Set(), full, open, { w, h });
+	const preview = draw();
+	assert.equal(preview.positions.size, objects.length);
+	assert.equal(preview.forest.length, owners.length);
+	assert.equal(
+		branchLayout(
+			objects.filter(o => !stacks.has(o.id)),
+			stacks,
+			new Set(),
+			false,
+			open,
+			{ w: 1400, h: 800 }
+		),
+		undefined
+	);
+	const frame = plan => plan.forest.map(g => [g.id, g.x, g.y, g.w, g.h, g.route, g.nodes.map(n => n.key)]);
+	assert.deepEqual(frame(draw(true)), frame(preview));
+	assert.ok(draw(true, 390).forest.every(g => g.nodes.length <= 2));
+	const tall = draw(false, 1400, 1000);
+	assert.deepEqual(frame(draw(true, 1400, 1000)), frame(tall));
+	assert.ok(preview.deck < tall.deck);
+	assert.ok(draw(false, 390, 1000).forest.every(g => g.nodes.length <= 2));
+	assert.ok(tall.forest.some(g => g.groups.length > 1));
+	for (const g of tall.forest) {
+		assert.ok(g.groups.every(group => group.nodes.length && group.nodes.every(n => n.y + classNodeHeight < g.h)));
+		assert.equal(g.overflow, g.nodes.length < g.items.length);
+	}
+	for (const entire of [false, true]) {
+		const { pan, zoom } = compactFrame(1400, 1000, tall.width, tall.height, entire);
+		assert.ok(pan.x >= 12 && Math.abs(1400 - tall.width * zoom - 2 * pan.x) < 0.001);
+		assert.ok(pan.y > 0 && pan.y + tall.height * zoom <= 1000);
+	}
+	for (const g of preview.forest) {
+		assert.equal(g.items.length, 10);
+		// Never fill a short preview with terms from the next dimension.
+		assert.equal(g.nodes.length, 2);
+		assert.equal(g.groups.length, 1);
+		assert.equal(g.h, 82);
+		assert.ok(g.overflow && !g.expanded);
+		assert.equal(new Set(g.nodes.map(n => n.y)).size, 1);
+		assert.deepEqual(g.anchor, preview.positions.get(g.id));
+		assert.ok(g.route.startsWith("M" + g.anchor.x + " " + (g.anchor.y + graph.nodeHeight / 2)));
+		assert.ok(g.route.endsWith("L" + (g.x + g.port) + " " + g.y));
+	}
+	// Exercise a dimension with more terms than either viewport can show.
+	const owner = owners[0].id;
+	const stack = stacks.get(owner),
+		original = stack.items;
+	stack.items = original.map(item => ({
+		...item,
+		dimensionId: original[0].dimensionId,
+		termId: JSON.stringify([item.dimensionId, item.termId])
+	}));
+	assert.equal(draw().forest.find(g => g.id === owner).nodes.length, 3);
+	assert.equal(draw(true, 390).forest.find(g => g.id === owner).nodes.length, 2);
+	stack.items = original;
+	for (const { id } of owners) open.full.add(id);
+	const tallExpanded = draw(true, 1400, 1000);
+	assert.deepEqual(tallExpanded.positions, tall.positions);
+	assert.ok(tallExpanded.forest.every(g => g.expanded && g.items.length === g.nodes.length));
+	const expanded = draw(true);
+	assert.deepEqual(expanded.positions, preview.positions);
+	assert.deepEqual(expanded.regions, preview.regions);
+	assert.deepEqual(frame(draw()), frame(preview));
+	assert.equal(new Set(expanded.forest.flatMap(g => g.nodes.map(n => n.key))).size, owners.length * 10);
+	for (const [i, a] of expanded.classificationBoxes.entries()) {
+		assert.ok(a.top >= expanded.deck && a.bottom <= expanded.height && a.left >= 0 && a.right <= expanded.width);
+		for (const b of expanded.classificationBoxes.slice(i + 1))
+			assert.ok(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+	}
+	open.full.clear();
+	assert.deepEqual(frame(draw(true)), frame(preview));
+	assert.deepEqual(objects, before);
+	assert.deepEqual(graph.branches(objects, [], true), graph.branches(before, [], true));
 });

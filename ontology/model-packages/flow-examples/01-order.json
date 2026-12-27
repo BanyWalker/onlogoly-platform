@@ -1,0 +1,46 @@
+{
+  "name":"委托成交与撤余","code":"ORDER_PROGRESS","scope":"每笔委托独立跟踪，按委托号区分","owner":"交易复核岗","unit":"股",
+  "goal":"核对分批成交量与剩余量。撤余须有确认回报，成交不自动生成持仓或资金分录。",
+  "states":[
+    {"code":"OPEN","label":"已提交","initial":true},
+    {"code":"PART","label":"部分成交"},
+    {"code":"FILLED","label":"全部成交","final":true},
+    {"code":"CANCELLED","label":"已撤余","final":true}
+  ],
+  "triggers":[
+    {"code":"FILL","name":"成交回报","kind":"EVENT","source":"成交回报系统","quantityField":"qty",
+      "fields":[{"name":"qty","label":"本次成交量（股）","type":"Number","required":true},{"name":"price","label":"成交价（元）","type":"Number","required":false}]},
+    {"code":"CANCEL","name":"撤余确认","kind":"EVENT","source":"委托回报系统","fields":[{"name":"accepted","label":"撤余已受理","type":"Boolean","required":true,"equals":"true"}]}
+  ],
+  "transitions":[
+    {"from":"OPEN","trigger":"FILL","guard":"BELOW_TARGET","to":"PART","effect":"记录首笔成交，保留剩余量"},
+    {"from":"PART","trigger":"FILL","guard":"BELOW_TARGET","to":"PART","effect":"继续累计本次成交量"},
+    {"from":"PART","trigger":"FILL","guard":"TARGET_REACHED","to":"FILLED","effect":"剩余量归零，结束委托"},
+    {"from":"OPEN","trigger":"FILL","guard":"TARGET_REACHED","to":"FILLED","effect":"一次足额成交"},
+    {"from":"OPEN","trigger":"CANCEL","guard":"NONE","to":"CANCELLED","effect":"未成交，全量撤销"},
+    {"from":"PART","trigger":"CANCEL","guard":"NONE","to":"CANCELLED","effect":"撤销余量，保留已成交量"}
+  ],
+  "cases":[
+    {"name":"分批成交与原报文重发","target":100,"steps":[
+      {"trigger":"FILL","eventId":"E1","occurredAt":"2026-01-06T09:31:00+08:00","evidence":"成交单 01","payload":{"qty":40},"expected":"APPLIED","state":"PART","completed":40},
+      {"trigger":"FILL","eventId":"E1","occurredAt":"2026-01-06T09:31:00+08:00","evidence":"成交单 01","payload":{"qty":40},"expected":"DUPLICATE","state":"PART","completed":40},
+      {"trigger":"FILL","eventId":"E2","occurredAt":"2026-01-06T09:35:00+08:00","evidence":"成交单 02","payload":{"qty":60},"expected":"APPLIED","state":"FILLED","completed":100}
+    ]},
+    {"name":"撤余拒绝、受理与终态保护","target":100,"steps":[
+      {"trigger":"FILL","eventId":"F1","occurredAt":"2026-01-06T09:31:00+08:00","evidence":"成交单 03","payload":{"qty":40},"expected":"APPLIED","state":"PART","completed":40},
+      {"trigger":"CANCEL","eventId":"C1","occurredAt":"2026-01-06T09:33:00+08:00","evidence":"撤单驳回","payload":{"accepted":false},"expected":"FIELD","state":"PART","completed":40},
+      {"trigger":"CANCEL","eventId":"C2","occurredAt":"2026-01-06T09:34:00+08:00","evidence":"撤单确认","payload":{"accepted":true},"expected":"APPLIED","state":"CANCELLED","completed":40},
+      {"trigger":"FILL","eventId":"F2","occurredAt":"2026-01-06T09:35:00+08:00","evidence":"异常回报","payload":{"qty":60},"expected":"TERMINAL","state":"CANCELLED","completed":40}
+    ]},
+    {"name":"同号改值、迟到、超量与自环","target":100,"steps":[
+      {"trigger":"FILL","eventId":"A1","occurredAt":"2026-01-06T09:35:00+08:00","evidence":"成交单 04","payload":{"qty":40},"expected":"APPLIED","state":"PART","completed":40},
+      {"trigger":"FILL","eventId":"A1","occurredAt":"2026-01-06T09:35:00+08:00","evidence":"成交单 04","payload":{"qty":45},"expected":"CONFLICT","state":"PART","completed":40},
+      {"trigger":"FILL","eventId":"A2","occurredAt":"2026-01-06T09:32:00+08:00","knownAt":"2026-01-06T09:37:00+08:00","evidence":"补送 05","payload":{"qty":20},"expected":"LATE","state":"PART","completed":40},
+      {"trigger":"FILL","eventId":"A3","occurredAt":"2026-01-06T09:38:00+08:00","evidence":"异常 06","payload":{"qty":61},"expected":"EXCESS","state":"PART","completed":40},
+      {"trigger":"FILL","eventId":"A4","occurredAt":"2026-01-06T09:39:00+08:00","evidence":"成交单 07","payload":{"qty":40},"expected":"APPLIED","state":"PART","completed":80}
+    ]},
+    {"name":"一笔完成","target":100,"steps":[
+      {"trigger":"FILL","eventId":"B1","occurredAt":"2026-01-06T09:35:00+08:00","evidence":"成交单 08","payload":{"qty":100},"expected":"APPLIED","state":"FILLED","completed":100}
+    ]}
+  ]
+}

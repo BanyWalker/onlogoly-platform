@@ -66,6 +66,8 @@ export interface ScenarioDefinition {
 	schemaVersion: "sc-draft/1";
 	goal: string;
 	completionCriteria: string;
+	failureHandling?: string;
+	manualReview?: string;
 	ownerRoles: string[];
 	domainRef: string;
 	inputs: ScenarioInput[];

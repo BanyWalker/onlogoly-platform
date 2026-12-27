@@ -1,5 +1,6 @@
 <template>
 	<section v-loading="loading" class="ctff-content-page class-page" aria-label="多维分类">
+		<BusinessInstances ref="business" :state="dimensionState" />
 		<ElAlert v-if="error" :title="error" type="error" show-icon :closable="false">
 			<ElButton link type="primary" @click="load">重新加载</ElButton>
 		</ElAlert>
@@ -57,8 +58,8 @@
 									<small
 										v-if="linkedCounts.get(item.id)"
 										class="dim-links"
-										:title="linkedCounts.get(item.id) + ' 个关联类型'"
-										:aria-label="linkedCounts.get(item.id) + ' 个关联类型'"
+										:title="linkedCounts.get(item.id) + ' 个关联对象类型'"
+										:aria-label="linkedCounts.get(item.id) + ' 个关联对象类型'"
 									>
 										<ElIcon><Link /></ElIcon>{{ linkedCounts.get(item.id) }}
 									</small>
@@ -198,7 +199,7 @@
 									><ElIcon><PriceTag /></ElIcon>仅分类</small
 								>
 								<small class="line"
-									><ElIcon color="var(--el-color-success)"><Link /></ElIcon>关联已有类型</small
+									><ElIcon color="var(--el-color-success)"><Link /></ElIcon>业务类型</small
 								>
 								<small class="line" title="拟按分类归属、属性和关系组合条件识别类型"
 									><ElIcon><Box /></ElIcon>条件定义类型<span class="design-badge">设计中</span></small
@@ -248,7 +249,7 @@
 									<div class="arrow"></div>
 									<button class="stage destination" @click="openGraph">
 										<small class="line"
-											>图谱节点<ElIcon class="end"><TopRight /></ElIcon
+											>业务类型<ElIcon class="end"><TopRight /></ElIcon
 										></small>
 										<strong>{{ nodeLabel }}</strong>
 										<small>{{ stat.count }} 个实例 · {{ rules.length }} 条规则</small>
@@ -258,11 +259,22 @@
 									<ElIcon><PriceTag /></ElIcon><b>仅分类</b
 									><small>{{ bound.length > 1 ? "共用目录，各对象类型分别维护实例归属。" : "用于筛选与汇总" }}</small>
 									<ElButton v-if="canConfigure(dim)" link type="primary" class="end" @click="settings?.show(true)"
-										>关联对象类型<ElIcon><ArrowRight /></ElIcon
+										>设为业务类型<ElIcon><ArrowRight /></ElIcon
 									></ElButton>
 								</div>
+								<div v-if="term && stat" class="business-actions">
+									<ElButton @click="business?.open('list', stat.owner, dim.id, term.id)"
+										>查看业务类型实例 ({{ stat.count }})</ElButton
+									>
+									<template v-if="facts.writable">
+										<ElButton @click="business?.open('add', stat.owner, dim.id, term.id)">添加已有实例</ElButton>
+										<ElButton type="primary" :icon="Plus" @click="business?.open('create', stat.owner, dim.id, term.id)"
+											>新建{{ term.name }}</ElButton
+										>
+									</template>
+								</div>
 								<p v-if="term?.linkedTypeRef && !stat" class="term-description">
-									与「{{ typeNames.get(term.linkedTypeRef) }}」的类型关联已暂停。重新纳入适用范围后可恢复。
+									与「{{ typeNames.get(term.linkedTypeRef) }}」的类型关联已暂停。请检查适用对象、维度继承和可选分支。
 								</p>
 							</div>
 							<div v-if="!dim.linked" class="free-scope">
@@ -300,7 +312,7 @@
 											}}{{ dim.summary ? " · 摘要优先" : "" }}
 										</dd>
 										<dt>建模方式</dt>
-										<dd>{{ stat ? (term?.linkedTypeRef ? "关联已有类型" : "随同名上级分类展示") : "仅分类" }}</dd>
+										<dd>{{ stat ? "动态业务类型" : "仅分类" }}</dd>
 										<dt>成员认定</dt>
 										<dd>
 											{{
@@ -314,7 +326,7 @@
 										<dt>分类实例</dt>
 										<dd>
 											{{ members.length }} 个<template v-if="stat"
-												>，其中 {{ stat.count }} 个计入图谱节点，{{ stat.total - stat.count }} 个仅分类</template
+												>，其中 {{ stat.count }} 个符合此业务类型，{{ stat.total - stat.count }} 个仅分类</template
 											>
 										</dd>
 										<template v-if="stat"
@@ -421,7 +433,7 @@
 												:icon="Plus"
 												:disabled="!dir.rows.length || !!nodeError || nodesLoading"
 												@click="assignDialog?.link(selected)"
-												>新增关联</ElButton
+												>{{ stat ? "按目录归类" : "新增关联" }}</ElButton
 											>
 										</template>
 									</div>
@@ -441,7 +453,7 @@
 													</th>
 													<th>建档类型</th>
 													<th>分类归属</th>
-													<th v-if="stat">{{ rules.length ? "规则校验" : "节点归属" }}</th>
+													<th v-if="stat">{{ rules.length ? "规则校验" : "业务类型" }}</th>
 													<th>操作</th>
 												</tr>
 											</thead>
@@ -475,7 +487,7 @@
 																>待补充 {{ stat.missingRules[n.instanceId]?.length }}</ElButton
 															>
 														</ElTooltip>
-														<span v-else class="pass">{{ rules.length ? "通过" : "计入节点" }}</span>
+														<span v-else class="pass">{{ rules.length ? "通过" : "符合" }}</span>
 													</td>
 													<td>
 														<ElButton link type="primary" @click="browse(n.instanceId)">查看实例</ElButton>
@@ -677,7 +689,7 @@ import {
 	dimensionLabel,
 	groupDimensionsByScope,
 	missing,
-	projectsTerm,
+	activeBusinessTerm,
 	tree,
 	type Dimension,
 	type Directory,
@@ -685,6 +697,7 @@ import {
 	type Facets,
 	type Requirement
 } from "./model";
+import BusinessInstances from "./BusinessInstances.vue";
 import { useDimensions } from "./useDimensions";
 import DimensionDialog from "./DimensionDialog.vue";
 import NodeActions from "./NodeActions.vue";
@@ -697,7 +710,9 @@ import BranchRangeDialog from "./BranchRangeDialog.vue";
 
 const router = useRouter(),
 	route = useRoute();
-const { catalog, loading, error, load, commit, saving, facts, reloadKey } = useDimensions();
+const dimensionState = useDimensions();
+const business = ref<InstanceType<typeof BusinessInstances>>();
+const { catalog, loading, error, load, commit, saving, facts, reloadKey } = dimensionState;
 const editor = ref<InstanceType<typeof DimensionDialog>>(),
 	termDialog = ref<InstanceType<typeof TermDialog>>(),
 	assignDialog = ref<InstanceType<typeof AssignmentDialog>>();
@@ -819,7 +834,7 @@ const stats = computed(
 					row =>
 						row.dimensionId === dim.value?.id &&
 						dir.value &&
-						projectsTerm(dir.value, row.termId, typeNames.value.get(row.owner) ?? "")
+						activeBusinessTerm(dir.value, catalog.value!.types, row.owner, row.termId)
 				)
 				.map(row => [row.termId, row])
 		)
@@ -839,7 +854,12 @@ function openGraph() {
 	const owner = stat.value?.owner ?? stats.value.values().next().value?.owner;
 	void router.push({
 		name: "object-model",
-		query: { classificationType: owner ?? typeId.value, classificationView: owner ? "hierarchy" : "all" }
+		query: {
+			classificationType: owner ?? typeId.value,
+			classificationView: owner ? "business" : "all",
+			dimension: dim.value?.id,
+			term: stat.value?.termId
+		}
 	});
 }
 const ruleDialog = ref(false),
@@ -1231,6 +1251,21 @@ function browse(id?: string) {
 	});
 }
 </script>
+<style scoped>
+.business-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.business-actions .el-button {
+	height: auto;
+	min-height: 32px;
+	margin: 0;
+	white-space: normal;
+}
+</style>
 <style scoped src="./classification.css"></style>
 <style>
 .el-dialog.classification-dialog {

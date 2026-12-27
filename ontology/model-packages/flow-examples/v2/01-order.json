@@ -1,0 +1,881 @@
+{
+  "name": "委托成交与撤余",
+  "code": "ORDER_PROGRESS",
+  "scope": "每笔委托独立跟踪，按委托号区分",
+  "owner": "交易复核岗",
+  "goal": "以最终撤销回报确认撤余。仅确认收到申请时不能结束委托。成交、撤余和交收分别留证。",
+  "states": [
+    {
+      "code": "OPEN",
+      "label": "已提交",
+      "initial": true
+    },
+    {
+      "code": "PART",
+      "label": "部分成交"
+    },
+    {
+      "code": "FILLED",
+      "label": "全部成交",
+      "final": true
+    },
+    {
+      "code": "CANCELLED",
+      "label": "已撤余",
+      "final": true
+    }
+  ],
+  "triggers": [
+    {
+      "code": "FILL",
+      "name": "成交回报",
+      "kind": "EVENT",
+      "source": "成交回报系统",
+      "fields": [
+        {
+          "name": "qty",
+          "label": "本次成交量（股）",
+          "type": "Number",
+          "required": true,
+          "unit": "股"
+        },
+        {
+          "name": "price",
+          "label": "成交价（元）",
+          "type": "Number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "CANCEL",
+      "name": "撤余结果",
+      "kind": "EVENT",
+      "source": "委托回报系统",
+      "fields": [
+        {
+          "name": "accepted",
+          "label": "已最终确认撤销",
+          "type": "Boolean",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from": "OPEN",
+      "trigger": "FILL",
+      "to": "PART",
+      "effect": "记录首笔成交，保留剩余量",
+      "id": "P1",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.qty"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "股"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "LT",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "PART",
+      "trigger": "FILL",
+      "to": "PART",
+      "effect": "继续累计本次成交量",
+      "id": "P2",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.qty"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "股"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "LT",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "PART",
+      "trigger": "FILL",
+      "to": "FILLED",
+      "effect": "剩余量归零，结束委托",
+      "id": "P3",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.qty"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "股"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "EQ",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "OPEN",
+      "trigger": "FILL",
+      "to": "FILLED",
+      "effect": "一次足额成交",
+      "id": "P4",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.qty"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "股"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "EQ",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "OPEN",
+      "trigger": "CANCEL",
+      "to": "CANCELLED",
+      "effect": "未成交，全量撤销",
+      "id": "P5",
+      "assign": [
+        {
+          "field": "cancelled",
+          "value": {
+            "kind": "ADD",
+            "left": {
+              "kind": "VAR",
+              "binding": "activity.cancelled"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "calc.remaining"
+            }
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.accepted"
+            },
+            "op": "EQ",
+            "right": {
+              "kind": "LITERAL",
+              "dataType": "Boolean",
+              "value": true,
+              "unit": ""
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.remaining"
+            },
+            "op": "GT",
+            "right": {
+              "kind": "LITERAL",
+              "dataType": "Number",
+              "value": 0,
+              "unit": "股"
+            }
+          }
+        ]
+      },
+      "emit": "撤余已确认"
+    },
+    {
+      "from": "PART",
+      "trigger": "CANCEL",
+      "to": "CANCELLED",
+      "effect": "撤销余量，保留已成交量",
+      "id": "P6",
+      "assign": [
+        {
+          "field": "cancelled",
+          "value": {
+            "kind": "ADD",
+            "left": {
+              "kind": "VAR",
+              "binding": "activity.cancelled"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "calc.remaining"
+            }
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.accepted"
+            },
+            "op": "EQ",
+            "right": {
+              "kind": "LITERAL",
+              "dataType": "Boolean",
+              "value": true,
+              "unit": ""
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.remaining"
+            },
+            "op": "GT",
+            "right": {
+              "kind": "LITERAL",
+              "dataType": "Number",
+              "value": 0,
+              "unit": "股"
+            }
+          }
+        ]
+      },
+      "emit": "撤余已确认"
+    },
+    {
+      "id": "P7",
+      "from": "OPEN",
+      "to": "OPEN",
+      "trigger": "CANCEL",
+      "when": {
+        "kind": "COMPARE",
+        "left": {
+          "kind": "VAR",
+          "binding": "event.accepted"
+        },
+        "op": "EQ",
+        "right": {
+          "kind": "LITERAL",
+          "dataType": "Boolean",
+          "value": false,
+          "unit": ""
+        }
+      },
+      "effect": "保留未确认撤销的回报，委托继续有效",
+      "assign": [],
+      "result": "RECORDED"
+    },
+    {
+      "id": "P9",
+      "from": "OPEN",
+      "to": "OPEN",
+      "trigger": "FILL",
+      "when": {
+        "kind": "ELSE"
+      },
+      "effect": "数量不在可成交范围，保留原进度",
+      "assign": [],
+      "result": "REVIEW"
+    },
+    {
+      "id": "P8",
+      "from": "PART",
+      "to": "PART",
+      "trigger": "CANCEL",
+      "when": {
+        "kind": "COMPARE",
+        "left": {
+          "kind": "VAR",
+          "binding": "event.accepted"
+        },
+        "op": "EQ",
+        "right": {
+          "kind": "LITERAL",
+          "dataType": "Boolean",
+          "value": false,
+          "unit": ""
+        }
+      },
+      "effect": "保留未确认撤销的回报，委托继续有效",
+      "assign": [],
+      "result": "RECORDED"
+    },
+    {
+      "id": "P10",
+      "from": "PART",
+      "to": "PART",
+      "trigger": "FILL",
+      "when": {
+        "kind": "ELSE"
+      },
+      "effect": "数量不在可成交范围，保留原进度",
+      "assign": [],
+      "result": "REVIEW"
+    },
+    {
+      "id": "P11",
+      "from": "OPEN",
+      "to": "OPEN",
+      "trigger": "CANCEL",
+      "when": {
+        "kind": "ELSE"
+      },
+      "effect": "已确认撤销但无可撤量，核对原委托和已有回报",
+      "assign": [],
+      "result": "REVIEW"
+    }
+  ],
+  "cases": [
+    {
+      "name": "分批成交与原报文重发",
+      "steps": [
+        {
+          "trigger": "FILL",
+          "eventId": "E1",
+          "occurredAt": "2026-01-06T09:31:00+08:00",
+          "evidence": "成交单 01",
+          "payload": {
+            "qty": 40
+          },
+          "expected": "APPLIED",
+          "state": "PART",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 40
+          }
+        },
+        {
+          "trigger": "FILL",
+          "eventId": "E1",
+          "occurredAt": "2026-01-06T09:31:00+08:00",
+          "evidence": "成交单 01",
+          "payload": {
+            "qty": 40
+          },
+          "expected": "DUPLICATE",
+          "state": "PART",
+          "expectedValues": {
+            "completed": 40
+          }
+        },
+        {
+          "trigger": "FILL",
+          "eventId": "E2",
+          "occurredAt": "2026-01-06T09:35:00+08:00",
+          "evidence": "成交单 02",
+          "payload": {
+            "qty": 60
+          },
+          "expected": "APPLIED",
+          "state": "FILLED",
+          "pathId": "P3",
+          "expectedValues": {
+            "completed": 100
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    },
+    {
+      "name": "未撤销、最终撤销与终态保护",
+      "steps": [
+        {
+          "trigger": "FILL",
+          "eventId": "F1",
+          "occurredAt": "2026-01-06T09:31:00+08:00",
+          "evidence": "成交单 03",
+          "payload": {
+            "qty": 40
+          },
+          "expected": "APPLIED",
+          "state": "PART",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 40
+          }
+        },
+        {
+          "trigger": "CANCEL",
+          "eventId": "C1",
+          "occurredAt": "2026-01-06T09:33:00+08:00",
+          "evidence": "撤单驳回",
+          "payload": {
+            "accepted": false
+          },
+          "expected": "RECORDED",
+          "state": "PART",
+          "expectedValues": {
+            "completed": 40
+          },
+          "pathId": "P8"
+        },
+        {
+          "trigger": "CANCEL",
+          "eventId": "C2",
+          "occurredAt": "2026-01-06T09:34:00+08:00",
+          "evidence": "撤单确认",
+          "payload": {
+            "accepted": true
+          },
+          "expected": "APPLIED",
+          "state": "CANCELLED",
+          "pathId": "P6",
+          "expectedValues": {
+            "completed": 40,
+            "cancelled": 60
+          }
+        },
+        {
+          "trigger": "FILL",
+          "eventId": "F2",
+          "occurredAt": "2026-01-06T09:35:00+08:00",
+          "evidence": "异常回报",
+          "payload": {
+            "qty": 60
+          },
+          "expected": "TERMINAL",
+          "state": "CANCELLED",
+          "expectedValues": {
+            "completed": 40
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    },
+    {
+      "name": "同号改值、迟到、超量与自环",
+      "steps": [
+        {
+          "trigger": "FILL",
+          "eventId": "A1",
+          "occurredAt": "2026-01-06T09:35:00+08:00",
+          "evidence": "成交单 04",
+          "payload": {
+            "qty": 40
+          },
+          "expected": "APPLIED",
+          "state": "PART",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 40
+          }
+        },
+        {
+          "trigger": "FILL",
+          "eventId": "A1",
+          "occurredAt": "2026-01-06T09:35:00+08:00",
+          "evidence": "成交单 04",
+          "payload": {
+            "qty": 45
+          },
+          "expected": "CONFLICT",
+          "state": "PART",
+          "expectedValues": {
+            "completed": 40
+          }
+        },
+        {
+          "trigger": "FILL",
+          "eventId": "A2",
+          "occurredAt": "2026-01-06T09:32:00+08:00",
+          "knownAt": "2026-01-06T09:37:00+08:00",
+          "evidence": "补送 05",
+          "payload": {
+            "qty": 20
+          },
+          "expected": "LATE",
+          "state": "PART",
+          "expectedValues": {
+            "completed": 40
+          }
+        },
+        {
+          "trigger": "FILL",
+          "eventId": "A3",
+          "occurredAt": "2026-01-06T09:38:00+08:00",
+          "evidence": "异常 06",
+          "payload": {
+            "qty": 61
+          },
+          "expected": "REVIEW",
+          "state": "PART",
+          "expectedValues": {
+            "completed": 40
+          },
+          "pathId": "P10"
+        },
+        {
+          "trigger": "FILL",
+          "eventId": "A4",
+          "occurredAt": "2026-01-06T09:39:00+08:00",
+          "evidence": "成交单 07",
+          "payload": {
+            "qty": 40
+          },
+          "expected": "APPLIED",
+          "state": "PART",
+          "pathId": "P2",
+          "expectedValues": {
+            "completed": 80
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    },
+    {
+      "name": "一笔完成",
+      "steps": [
+        {
+          "trigger": "FILL",
+          "eventId": "B1",
+          "occurredAt": "2026-01-06T09:35:00+08:00",
+          "evidence": "成交单 08",
+          "payload": {
+            "qty": 100
+          },
+          "expected": "APPLIED",
+          "state": "FILLED",
+          "pathId": "P4",
+          "expectedValues": {
+            "completed": 100
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    },
+    {
+      "name": "未成交时确认全量撤销",
+      "steps": [
+        {
+          "trigger": "CANCEL",
+          "eventId": "AUDIT-1",
+          "occurredAt": "2026-12-20T10:01:00+08:00",
+          "evidence": "模拟凭据 1",
+          "payload": {
+            "accepted": true
+          },
+          "expected": "APPLIED",
+          "state": "CANCELLED",
+          "pathId": "P5",
+          "expectedValues": {
+            "completed": 0,
+            "cancelled": 100
+          }
+        }
+      ],
+      "values": {
+        "target": 100
+      }
+    },
+    {
+      "name": "未确认、超量与全撤",
+      "values": {
+        "target": 100
+      },
+      "steps": [
+        {
+          "eventId": "A01",
+          "trigger": "CANCEL",
+          "payload": {
+            "accepted": false
+          },
+          "pathId": "P7",
+          "state": "OPEN",
+          "expected": "RECORDED",
+          "expectedValues": {
+            "completed": 0,
+            "cancelled": 0
+          },
+          "evidence": "测试凭据 A01",
+          "occurredAt": "2026-02-01T09:00:00+08:00"
+        },
+        {
+          "eventId": "A02",
+          "trigger": "FILL",
+          "payload": {
+            "qty": 101
+          },
+          "pathId": "P9",
+          "state": "OPEN",
+          "expected": "REVIEW",
+          "expectedValues": {
+            "completed": 0
+          },
+          "evidence": "测试凭据 A02",
+          "occurredAt": "2026-02-02T09:00:00+08:00"
+        },
+        {
+          "eventId": "A03",
+          "trigger": "CANCEL",
+          "payload": {
+            "accepted": true
+          },
+          "pathId": "P5",
+          "state": "CANCELLED",
+          "expected": "APPLIED",
+          "expectedValues": {
+            "completed": 0,
+            "cancelled": 100
+          },
+          "evidence": "测试凭据 A03",
+          "occurredAt": "2026-02-03T09:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "name": "已无余量时核对回报和凭据",
+      "values": {
+        "target": 100,
+        "completed": 0,
+        "cancelled": 100
+      },
+      "steps": [
+        {
+          "eventId": "V01",
+          "trigger": "CANCEL",
+          "payload": {},
+          "state": "OPEN",
+          "expected": "FIELD",
+          "expectedValues": {
+            "completed": 0,
+            "cancelled": 100
+          },
+          "evidence": "缺少最终确认字段",
+          "occurredAt": "2026-02-02T09:00:00+08:00"
+        },
+        {
+          "eventId": "V02",
+          "trigger": "CANCEL",
+          "payload": {
+            "accepted": true
+          },
+          "state": "OPEN",
+          "expected": "REVIEW",
+          "pathId": "P11",
+          "expectedValues": {
+            "completed": 0,
+            "cancelled": 100
+          },
+          "evidence": "已有撤销量与新回报重复，核对凭据",
+          "occurredAt": "2026-02-03T09:00:00+08:00"
+        }
+      ]
+    }
+  ],
+  "formatVersion": 2,
+  "dimension": "委托执行状态",
+  "variables": [
+    {
+      "name": "target",
+      "label": "委托量",
+      "type": "Number",
+      "unit": "股",
+      "required": true,
+      "locked": true
+    },
+    {
+      "name": "completed",
+      "label": "已成交量",
+      "type": "Number",
+      "unit": "股",
+      "required": true,
+      "initial": 0
+    },
+    {
+      "name": "cancelled",
+      "label": "已撤量",
+      "type": "Number",
+      "unit": "股",
+      "initial": 0,
+      "required": true
+    }
+  ],
+  "calculations": [
+    {
+      "name": "after",
+      "label": "本次后累计量",
+      "type": "Number",
+      "unit": "股",
+      "trigger": "FILL",
+      "value": {
+        "kind": "ADD",
+        "left": {
+          "kind": "VAR",
+          "binding": "activity.completed"
+        },
+        "right": {
+          "kind": "VAR",
+          "binding": "event.qty"
+        }
+      }
+    },
+    {
+      "name": "remaining",
+      "label": "可撤量",
+      "trigger": "",
+      "type": "Number",
+      "unit": "股",
+      "value": {
+        "kind": "SUBTRACT",
+        "left": {
+          "kind": "SUBTRACT",
+          "left": {
+            "kind": "VAR",
+            "binding": "activity.target"
+          },
+          "right": {
+            "kind": "VAR",
+            "binding": "activity.completed"
+          }
+        },
+        "right": {
+          "kind": "VAR",
+          "binding": "activity.cancelled"
+        }
+      }
+    }
+  ]
+}

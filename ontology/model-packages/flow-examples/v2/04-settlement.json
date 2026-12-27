@@ -1,0 +1,245 @@
+{
+  "name": "交收与补交",
+  "code": "DELIVERY_RECOVERY",
+  "scope": "按单个交收批次跟踪",
+  "owner": "交收岗",
+  "goal": "核对交付失败、补交申请与实际交收确认。按交收凭证追溯，持仓变化另核。",
+  "states": [
+    {
+      "code": "OPEN",
+      "label": "待交收",
+      "initial": true
+    },
+    {
+      "code": "FAILED",
+      "label": "交付失败"
+    },
+    {
+      "code": "RETRY",
+      "label": "待补交确认"
+    },
+    {
+      "code": "DONE",
+      "label": "已交收",
+      "final": true
+    }
+  ],
+  "triggers": [
+    {
+      "code": "FAIL",
+      "kind": "EVENT",
+      "source": "交收回报",
+      "name": "交付失败",
+      "fields": [
+        {
+          "name": "reason",
+          "type": "String",
+          "required": true,
+          "label": "失败原因"
+        }
+      ]
+    },
+    {
+      "code": "RETRY",
+      "kind": "REQUEST",
+      "source": "交收岗",
+      "name": "申请补交",
+      "fields": []
+    },
+    {
+      "code": "OK",
+      "kind": "EVENT",
+      "source": "交收回报",
+      "name": "交收确认",
+      "fields": []
+    }
+  ],
+  "transitions": [
+    {
+      "from": "OPEN",
+      "trigger": "FAIL",
+      "to": "FAILED",
+      "effect": "保留失败原因",
+      "id": "P1",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "FAILED",
+      "trigger": "RETRY",
+      "to": "RETRY",
+      "effect": "等待补交回报",
+      "id": "P2",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "RETRY",
+      "trigger": "FAIL",
+      "to": "FAILED",
+      "effect": "再次交付失败",
+      "id": "P3",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "RETRY",
+      "trigger": "OK",
+      "to": "DONE",
+      "effect": "确认补交完成",
+      "id": "P4",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "OPEN",
+      "trigger": "OK",
+      "to": "DONE",
+      "effect": "确认本批交收",
+      "id": "P5",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "失败后重新申请和确认",
+      "steps": [
+        {
+          "trigger": "RETRY",
+          "eventId": "R1",
+          "occurredAt": "2026-02-06T09:00:00Z",
+          "evidence": "申请 01",
+          "payload": {},
+          "expected": "PATH",
+          "state": "OPEN"
+        },
+        {
+          "trigger": "FAIL",
+          "eventId": "E1",
+          "occurredAt": "2026-02-06T09:10:00Z",
+          "evidence": "回报 01",
+          "payload": {
+            "reason": "资料缺失"
+          },
+          "expected": "APPLIED",
+          "state": "FAILED",
+          "pathId": "P1"
+        },
+        {
+          "trigger": "RETRY",
+          "eventId": "R2",
+          "occurredAt": "2026-02-06T09:20:00Z",
+          "evidence": "申请 02",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "RETRY",
+          "pathId": "P2"
+        },
+        {
+          "trigger": "OK",
+          "eventId": "E2",
+          "occurredAt": "2026-02-06T09:30:00Z",
+          "evidence": "回报 02",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "DONE",
+          "pathId": "P4"
+        }
+      ]
+    },
+    {
+      "name": "直接交收",
+      "steps": [
+        {
+          "trigger": "OK",
+          "eventId": "AUDIT-15",
+          "occurredAt": "2026-12-20T10:15:00+08:00",
+          "evidence": "模拟凭据 15",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "DONE",
+          "pathId": "P5"
+        }
+      ]
+    },
+    {
+      "name": "补交后再失败并恢复",
+      "steps": [
+        {
+          "trigger": "FAIL",
+          "eventId": "AUDIT-16",
+          "occurredAt": "2026-12-20T10:16:00+08:00",
+          "evidence": "模拟凭据 16",
+          "payload": {
+            "reason": "缺附件"
+          },
+          "expected": "APPLIED",
+          "state": "FAILED",
+          "pathId": "P1"
+        },
+        {
+          "trigger": "RETRY",
+          "eventId": "AUDIT-17",
+          "occurredAt": "2026-12-20T10:17:00+08:00",
+          "evidence": "模拟凭据 17",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "RETRY",
+          "pathId": "P2"
+        },
+        {
+          "trigger": "FAIL",
+          "eventId": "AUDIT-18",
+          "occurredAt": "2026-12-20T10:18:00+08:00",
+          "evidence": "模拟凭据 18",
+          "payload": {
+            "reason": "附件未通过核实"
+          },
+          "expected": "APPLIED",
+          "state": "FAILED",
+          "pathId": "P3"
+        },
+        {
+          "trigger": "RETRY",
+          "eventId": "AUDIT-19",
+          "occurredAt": "2026-12-20T10:19:00+08:00",
+          "evidence": "模拟凭据 19",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "RETRY",
+          "pathId": "P2"
+        },
+        {
+          "trigger": "OK",
+          "eventId": "AUDIT-20",
+          "occurredAt": "2026-12-20T10:20:00+08:00",
+          "evidence": "模拟凭据 20",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "DONE",
+          "pathId": "P4"
+        }
+      ]
+    }
+  ],
+  "formatVersion": 2,
+  "dimension": "交收状态",
+  "variables": [],
+  "calculations": []
+}

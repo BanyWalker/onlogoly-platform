@@ -2707,6 +2707,168 @@
           "definition": "业务变化事件"
         }
       },
+      "FlowSimulation": {
+        "type": "object",
+        "properties": {
+          "model": {"type":"object"},
+          "state": {"type":"string"},
+          "values": {"type":"object"},
+          "input": {"type":"object"}
+        }
+      },
+      "FlowDraft": {
+        "type": "object",
+        "description": "通用方案 formatVersion 为 2，使用 variables、calculations 和 transitions 中的 when、assign。示例见目录 examples。",
+        "required": [
+          "name",
+          "states",
+          "triggers",
+          "transitions",
+          "cases"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "formatVersion": { "type": "integer", "description": "通用流转填 2，旧定义省略" },
+          "dimension": { "type": "string", "description": "本活动的状态维度" },
+          "variables": { "type": "array", "items": { "type": "object" }, "description": "活动字段、类型、单位、初始值和写入约束" },
+          "calculations": { "type": "array", "items": { "type": "object" }, "description": "命名计算值，可选绑定某个触发" },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "code、label、initial、final"
+          },
+          "triggers": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "code、kind（EVENT 或 REQUEST）、name、source、fields 和可选 recordOnly。quantityField 仅用于旧定义"
+          },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "id、from、to、trigger、when、result、assign、effect、emit。guard 仅用于旧定义"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "name、values 与 steps。每步含触发报文、预期结果、状态、路径和字段值"
+          }
+        }
+      },
+      "FlowStart": {
+        "type": "object",
+        "required": [
+          "id",
+          "flowId",
+          "version",
+          "subject",
+          "goal",
+          "startedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "flowId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "participants": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "values": { "type": "object", "description": "按方案声明提供活动字段的初始值" },
+          "target": {
+            "type": "number",
+            "description": "仅旧方案按量累计时必填"
+          }
+        }
+      },
+      "FlowInput": {
+        "type": "object",
+        "required": [
+          "trigger",
+          "source",
+          "eventId",
+          "occurredAt",
+          "evidence",
+          "payload"
+        ],
+        "properties": {
+          "trigger": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "knownAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "previewToken": { "type": "string", "description": "通用流转确认登记时须携带本次预演凭据" },
+          "intakeOnly": { "type": "boolean", "description": "只收件，暂不参与状态流转" },
+          "receiptSeq": { "type": "integer", "description": "应用本活动已收件的原报文时指定其序号" },
+          "payload": {
+            "type": "object"
+          }
+        }
+      },
+      "FlowResolution": {
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "properties": {
+          "note": {
+            "type": "string"
+          }
+        }
+      },
       "EventCreate": {
         "type": "object",
         "description": "创建事件类型或状态机草稿；资源标识由服务端生成。",
@@ -6340,6 +6502,210 @@
           "description": "EVENT_TYPE或STATE_MACHINE；留空查询全部。"
         }
       }
+    },
+    "EventModelController.check.GET": {
+      "tag": "03 事件与状态",
+      "summary": "检查已保存的事件或状态机",
+      "description": "只读检查当前草稿与依赖，返回 issues，不发布或签认。",
+      "ifMatch": "必填，使用事件资源当前 revision。",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.catalog.GET": {
+      "tag": "03 事件与状态",
+      "summary": "查询独立流转工作区",
+      "description": "返回工作空间方案 flows、独立活动 runs 和外部示例 examples。示例未经保存不会进入提交链。",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.check.POST": {
+      "tag": "03 事件与状态",
+      "summary": "检查流转并执行案例",
+      "description": "只读验证状态、路径、类型、依赖和案例。通用方案逐步核对路径、状态和活动值，返回条件明细与路径覆盖情况。",
+      "requestSchema": "FlowDraft",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.simulate.POST": {
+      "tag": "03 事件与状态",
+      "summary": "试算草稿的指定状态与触发",
+      "description": "提供 model、state、values 和 input。按实际定义只读求值，返回各分支及拟变更。",
+      "requestSchema": "FlowSimulation",
+      "errors": ["400","401","403","404","409","412","422","428","503"]
+    },
+    "FlowController.preview.POST": {
+      "tag": "03 事件与状态",
+      "summary": "预演活动登记",
+      "ifMatch": "必填，使用独立活动当前 revision。",
+      "description": "携带活动 If-Match。只读返回拟变更与 previewToken，确认登记时附带该令牌。",
+      "requestSchema": "FlowInput",
+      "errors": ["400","401","403","404","409","412","422","428","503"]
+    },
+    "FlowController.create.POST": {
+      "tag": "03 事件与状态",
+      "summary": "保存独立流转方案",
+      "description": "MODELER 创建草稿。代码在工作空间内唯一。",
+      "requestSchema": "FlowDraft",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.save.PUT": {
+      "tag": "03 事件与状态",
+      "summary": "更新流转草稿",
+      "description": "MODELER 修改后须重新签认。首次发布后代码固定。",
+      "requestSchema": "FlowDraft",
+      "ifMatch": "必填，使用流转方案当前 revision。",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.remove.DELETE": {
+      "tag": "03 事件与状态",
+      "summary": "删除流转草稿",
+      "description": "MODELER 仅可删除未发布的草稿。",
+      "ifMatch": "必填，使用流转方案当前 revision。",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.review.POST": {
+      "tag": "03 事件与状态",
+      "summary": "签认流转与验收结果",
+      "description": "DOMAIN_EXPERT 签认前由服务端重新执行案例。",
+      "ifMatch": "必填，使用流转方案当前 revision。",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.publish.POST": {
+      "tag": "03 事件与状态",
+      "summary": "发布独立流转修订",
+      "description": "MODELER 固定已签认的方案、触发定义和案例报告，既有活动沿用旧修订。",
+      "ifMatch": "必填，使用流转方案当前 revision。",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.start.POST": {
+      "tag": "03 事件与状态",
+      "summary": "发起独立活动",
+      "description": "MODELER 使用指定发布修订创建独立活动，不写入主体实例。",
+      "requestSchema": "FlowStart",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.register.POST": {
+      "tag": "03 事件与状态",
+      "summary": "登记事件或操作请求",
+      "description": "MODELER 登记。独立台账按 source 和 eventId 去重，outcome 为 APPLIED 时推进，DUPLICATE 时不写入，其他业务拒绝保留原报文供复核。",
+      "requestSchema": "FlowInput",
+      "ifMatch": "必填，使用独立活动当前 revision。",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
+    },
+    "FlowController.resolve.POST": {
+      "tag": "03 事件与状态",
+      "summary": "追加异常复核依据",
+      "description": "DOMAIN_EXPERT 对指定序号的异常报文追加复核结论，不重算状态。",
+      "requestSchema": "FlowResolution",
+      "ifMatch": "必填，使用独立活动当前 revision。",
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "412",
+        "422",
+        "428",
+        "503"
+      ]
     },
     "EventModelController.bundle.GET": {
       "tag": "03 事件与状态",

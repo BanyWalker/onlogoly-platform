@@ -1,0 +1,23 @@
+{
+  "name":"资金收付核验","code":"CASH_VERIFICATION","scope":"同一收付业务号、期次和凭证版本","owner":"资金复核岗",
+  "goal":"区分预计、应付、实付与撤销。分摊只解释用途，退款另起反向业务，保留原付款定位。",
+  "states":[{"code":"PLAN","label":"预计","initial":true},{"code":"DUE","label":"应付"},{"code":"PAID","label":"实付","final":true},{"code":"VOID","label":"已撤销","final":true}],
+  "triggers":[
+    {"code":"DUE","name":"确认应付","kind":"EVENT","source":"应付台账","fields":[]},
+    {"code":"PAID","name":"银行付款确认","kind":"EVENT","source":"银行流水","quantityField":"cash","fields":[{"name":"cash","label":"本次实付（元）","type":"Number","required":true}]},
+    {"code":"VOID","name":"撤销应付","kind":"EVENT","source":"应付台账","fields":[]}
+  ],
+  "unit":"元",
+  "transitions":[
+    {"from":"PLAN","trigger":"DUE","guard":"NONE","to":"DUE","effect":"仅确认应付"},
+    {"from":"DUE","trigger":"PAID","guard":"BELOW_TARGET","to":"DUE","effect":"部分支付，保留未付款项"},
+    {"from":"DUE","trigger":"PAID","guard":"TARGET_REACHED","to":"PAID","effect":"核对实付总额"},
+    {"from":"PLAN","trigger":"VOID","guard":"NONE","to":"VOID","effect":"结束预计付款"}
+  ],
+  "cases":[{"name":"同一流水只计算一次","target":100,"steps":[
+    {"trigger":"DUE","eventId":"D1","occurredAt":"2026-01-04T08:00:00Z","evidence":"计划单","payload":{},"expected":"APPLIED","state":"DUE","completed":0},
+    {"trigger":"PAID","eventId":"P0","occurredAt":"2026-01-05T08:00:00Z","evidence":"分配差错","payload":{"cash":105},"expected":"EXCESS","state":"DUE","completed":0},
+    {"trigger":"PAID","eventId":"P1","occurredAt":"2026-01-05T08:00:00Z","evidence":"合付流水","payload":{"cash":100},"expected":"APPLIED","state":"PAID","completed":100},
+    {"trigger":"PAID","eventId":"P1","occurredAt":"2026-01-05T08:00:00Z","evidence":"合付流水","payload":{"cash":100},"expected":"DUPLICATE","state":"PAID","completed":100}
+  ]}]
+}

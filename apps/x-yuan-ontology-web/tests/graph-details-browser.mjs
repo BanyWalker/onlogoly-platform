@@ -47,6 +47,15 @@ try {
 		assert.equal(await page.locator(".edges.diagonal").count(), 1);
 	};
 	await checkDefaultRouting();
+	// Check unscaled CSS dimensions so camera changes cannot mask oversized labels.
+	const sizes = await vertices.evaluateAll(items =>
+		items.map(el => [el.offsetWidth, el.offsetHeight, getComputedStyle(el.querySelector("span")).fontSize])
+	);
+	for (const size of sizes) assert.deepEqual(size, [110, 32, "14px"]);
+	const types = await page
+		.locator(".leaf-group .classification-node")
+		.evaluateAll(items => items.map(el => [el.offsetHeight, getComputedStyle(el.querySelector("span")).fontSize]));
+	for (const size of types) assert.deepEqual(size, [26, "14px"]);
 	const canvas = page.locator(".workbench .scene");
 	const camera = () => canvas.evaluate(el => el.style.transform);
 	const initial = await wires();
@@ -244,10 +253,11 @@ try {
 			assert.deepEqual(await inheritancePaths(), preview);
 			if (preview.length) {
 				const tag = page.locator(".edge-label.inherited-preview").first();
-				await tag.hover();
-				const tip = page.locator(".wire-tip");
-				await tip.waitFor();
-				assert.ok((await tip.innerText()).includes(await tag.getAttribute("aria-label")));
+				// The SVG group can include a long leader. Hover the actual relation name.
+				await tag.locator("text").first().hover();
+				assert.equal(await page.locator(".wire-tip").count(), 0);
+				assert.ok(await tag.isVisible());
+				assert.ok(await tag.getAttribute("aria-label"));
 				await clearHover();
 			}
 			await panel.getByRole("tab").nth(1).click();
@@ -422,14 +432,13 @@ try {
 		});
 		assert.ok(point);
 		await page.mouse.move(...point);
-		const tip = page.locator(".wire-tip");
-		await tip.waitFor();
+		await page.locator(".edge-label.hover-label").first().waitFor();
 		const hot = page.locator(".edges g.lit[data-from]");
 		const endpoints = await hot.evaluateAll(items => items.map(g => [g.dataset.from, g.dataset.to]));
 		assert.ok(endpoints.length >= 2);
 		assert.ok([0, 1].some(index => endpoints.every(pair => pair[index] === endpoints[0][index])));
-		assert.ok((await tip.innerText()).includes(endpoints.length + " 条连线"));
-		assert.equal(await tip.locator("div").count(), endpoints.length);
+		assert.equal(await page.locator(".wire-tip").count(), 0);
+		assert.equal(await page.locator(".edge-label.hover-label").count(), endpoints.length);
 		await checkLabels();
 		await page.mouse.click(...point);
 		await clearHover();
@@ -515,6 +524,7 @@ try {
 		const hit = page.locator(`.edges g[data-from="${a}"][data-to="${b}"] .branch-hit`);
 		await hit.dispatchEvent("mouseenter");
 		await checkLabels();
+		assert.equal(await page.locator(".stage [role=tooltip]").count(), 0);
 		await hit.dispatchEvent("click");
 		await panel.locator(".relation-endpoints").waitFor();
 		await checkEdgeSelection(a, b);
@@ -700,8 +710,33 @@ try {
 		const descendants = new Set([root]);
 		for (const parent of descendants) for (const [child, owner] of familyLinks) if (owner === parent) descendants.add(child);
 		await checkTree(familyLinks.filter(([, parent]) => descendants.has(parent)));
+		// A branch with linked types fits the cards and their extra row to the stage.
+		// Check that fit first, then exercise the fixed-scale hierarchy without the extra row.
+		const grouped = page.locator(".stage .classification-node");
+		let baseline = overview;
+		if (await grouped.count()) {
+			await treeView();
+			const outside = await page.locator(".workbench .stage").evaluate(stage => {
+				const b = stage.getBoundingClientRect();
+				return Array.from(stage.querySelectorAll(".classification-node,.paper"))
+					.filter(el => {
+						const r = el.getBoundingClientRect();
+						return r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1;
+					})
+					.map(el => el.textContent);
+			});
+			assert.deepEqual(outside, []);
+			await page.getByRole("button", { name: "查看全部继承" }).click();
+			await checkTree(familyLinks);
+			await page.locator(".subtools .show-classes").click();
+			assert.equal(await grouped.count(), 0);
+			baseline = await treeView();
+			await page.locator(`.paper[data-id="${root}"]`).click();
+			await panel.getByText("查看分支 →").click();
+			await checkTree(familyLinks.filter(([, parent]) => descendants.has(parent)));
+		}
 		const branch = await treeView();
-		checkStable({ ...overview, levels: overview.levels.slice(0, branch.levels.length) }, branch);
+		checkStable({ ...baseline, levels: baseline.levels.slice(0, branch.levels.length) }, branch);
 		await page.locator('.workbench .zoom [title="缩小"]').click();
 		const manual = await treeView();
 		assert.notEqual(manual.zoom, branch.zoom);

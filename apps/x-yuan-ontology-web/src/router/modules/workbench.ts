@@ -10,9 +10,10 @@ export const workbenchRoutes: RouteRecordRaw[] = [
 			{ path: "/object-model", name: "object-model", component: () => import("@/modules/object-model/ObjectModelPage.vue"), meta: { title: "对象建模", icon: "objectModel", menu: true, order: 1 } },
 			{ path: "/classifications", name: "classifications", component: () => import("@/modules/classification/ClassificationPage.vue"), meta: { title: "多维分类", icon: "terminology", menu: true, order: 1.5 } },
 			{ path: "/rule-modeling", name: "rule-modeling", component: () => import("@/modules/rule-modeling/RuleModelingPage.vue"), meta: { title: "规则建模", icon: "ruleModel", menu: true, order: 2 } },
+			{ path: "/state-transitions", name: "state-transitions", component: () => import("@/modules/state-flow/StateFlowPage.vue"), meta: { title: "状态流转", icon: "scenario", menu: true, order: 2.4 } },
 			{ path: "/event-modeling", name: "event-modeling", component: () => import("@/modules/event-modeling/EventModelingPage.vue"), meta: { title: "事件与状态建模", icon: "ticket", menu: true, order: 2.5 } },
 			{ path: "/terminology", name: "terminology", component: () => import("@/modules/terminology/TerminologyPage.vue"), meta: { title: "术语管理", icon: "terminology", menu: true, order: 3 } },
-			{ path: "/inspection-report", name: "inspection-report", component: () => import("@/pages/placeholder/ComingSoonPage.vue"), meta: { title: "检查报告", icon: "inspectionReport", menu: true, order: 4, disabled: true, badge: "后续版本" } }
+			{ path: "/inspection-report", name: "inspection-report", component: () => import("@/modules/state-flow/InspectionPage.vue"), meta: { title: "检查报告", icon: "inspectionReport", menu: true, order: 4 } }
 		]
 	},
 	{

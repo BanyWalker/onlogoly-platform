@@ -146,8 +146,8 @@ export interface Region extends Point {
 	height: number;
 }
 
-export const nodeWidth = 120;
-export const nodeHeight = 36;
+export const nodeWidth = 110;
+export const nodeHeight = 32;
 const pitchX = 156;
 const mainPitch = 228;
 const pitchY = 72;

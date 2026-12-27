@@ -4,7 +4,7 @@
 			<div>
 				<div class="scenario-eyebrow">业务场景</div>
 				<h1>场景管理</h1>
-				<p>按业务目标管理可独立发布、运行和追溯的场景定义。</p>
+				<p>设计输入、处理步骤和输出，检查定义并只读试运行。独立业务流转可在「状态流转」中验收。</p>
 			</div>
 			<div class="scenario-actions">
 				<ElButton :loading="loading" @click="load">刷新</ElButton>

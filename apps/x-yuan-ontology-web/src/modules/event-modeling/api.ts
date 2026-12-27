@@ -19,7 +19,7 @@ export class EventApiError extends Error {
 		super(message);
 	}
 }
-async function request<T>(call: () => Promise<{ data: { data: T } }>): Promise<T> {
+export async function request<T>(call: () => Promise<{ data: { data: T } }>): Promise<T> {
 	try {
 		return (await call()).data.data;
 	} catch (error) {
@@ -37,6 +37,10 @@ export const eventApi = {
 	capabilities: () => request<Capabilities>(() => http.get("/capabilities")),
 	catalog: () => request<{ objects: ModelObject[] }>(() => http.get("/catalog")),
 	list: () => request<{ items: EventResource[] }>(() => http.get("/resources")),
+	check: (resource: EventResource) =>
+		request<Report>(() =>
+			http.get(resourcePath(resource.resourceKey) + "/check", { headers: { "If-Match": resource.revision } })
+		),
 	bundle: (key: string) => request<EventResource>(() => http.get(resourcePath(key))),
 	create: (kind: string, payload: Definition, key: string) =>
 		request<EventResource>(() => http.post("/resources", { kind, payload }, { headers: { "Idempotency-Key": key } })),

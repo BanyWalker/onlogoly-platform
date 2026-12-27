@@ -60,7 +60,19 @@ export interface Step {
 	resultRef: string;
 }
 export interface RulePayload {
-	meta: { id: string; name: string; domainId: string; description: string; [key: string]: unknown };
+	meta: {
+		id: string;
+		name: string;
+		domainId: string;
+		description: string;
+		owner?: string;
+		checkStage?: string;
+		severity?: string;
+		executionSite?: string;
+		conflictHandling?: string;
+		exceptionHandling?: string;
+		[key: string]: unknown;
+	};
 	category: string;
 	common: {
 		inputs: InputDefinition[];

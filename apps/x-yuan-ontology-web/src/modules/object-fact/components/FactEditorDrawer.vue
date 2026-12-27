@@ -1,8 +1,8 @@
 <template>
 	<ElDrawer
-		:model-value="modelValue"
+		:model-value="modelValue" :append-to-body="!!business"
 		:append-to="overlayTarget"
-		:title="creating ? '新建对象实例' : (detail?.displayName ?? '实例详情')"
+		:title="creating ? (business ? '新建'+business.name : '新建对象实例') : (detail?.displayName ?? '实例详情')"
 		size="520px"
 		class="fact-editor-drawer"
 		:before-close="close"
@@ -12,7 +12,7 @@
 			<div>
 				<div class="fact-drawer-heading">
 					<i v-if="typeId" :style="{ background: headerColor }" aria-hidden="true" />
-					<strong :title="detail?.fullName">{{ creating ? "新建对象实例" : (detail?.displayName ?? "实例详情") }}</strong>
+					<strong :title="detail?.fullName">{{ creating ? (business ? "新建"+business.name : "新建对象实例") : (detail?.displayName ?? "实例详情") }}</strong>
 					<ElTag v-if="editing" size="small" type="warning">{{ creating ? "新建" : "编辑模式" }}</ElTag>
 					<ElTag v-if="dirty" size="small" type="warning" effect="plain">有未保存修改</ElTag>
 				</div>
@@ -48,7 +48,8 @@
 			/>
 			<ElForm v-if="creating || editing" label-position="top">
 				<p v-if="catalog.constraintMode === 'EXPLORE'" class="fact-help">探索模式下可暂缺非标识必填属性。展示名称和业务标识仍须填写。</p>
-				<ElFormItem v-if="creating" label="对象类型" required>
+				<p v-if="business" class="fact-help">按下方对象类型建档，保存时同时登记「{{business.name}}」的分类归属。若仅允许末级分类，请选择具体分支。</p>
+				<ElFormItem v-if="creating" label="建档对象类型" required>
 					<ElSelect
 						v-model="typeId"
 						:append-to="overlayTarget"
@@ -67,11 +68,11 @@
 				<ElFormItem label="展示名称" required :error="displayNameError">
 					<ElInput v-model="displayName" maxlength="80" show-word-limit placeholder="填写简称或约定俗称，短名称可与全称一致" aria-label="展示名称" />
 				</ElFormItem>
-				<ElFormItem v-for="dir in directories" :key="dir.dim.id" :label="dir.label" class="fact-classification">
+				<ElFormItem v-for="dir in directories" :key="dir.dim.id" :label="dir.label" :required="dir.dim.id===business?.dimensionId" class="fact-classification">
 					<ElSelect
 						:aria-label="dir.label"
 						:model-value="dir.dim.multi ? selections[dir.dim.id] : selections[dir.dim.id]?.[0]"
-						:multiple="dir.dim.multi" :append-to="overlayTarget" clearable filterable
+						:multiple="dir.dim.multi" :append-to="overlayTarget" :clearable="dir.dim.id!==business?.dimensionId" :disabled="dir.dim.id===business?.dimensionId && dir.rows.length===1" filterable
 						:placeholder="dir.dim.multi ? '选择分类（可多选）' : '选择分类'"
 						@update:model-value="chooseTerms(dir.dim.id, $event)">
 						<ElOption
@@ -264,7 +265,7 @@ import { computed, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { isInstanceReference, relationTargetIds } from "@/modules/object-model/types";
 import { isSubtype } from "@/modules/object-model/type-hierarchy";
-import { applies, choices, dimensionLabel, tree } from "../../classification/model";
+import { applies, businessChoices, choices, dimensionLabel, tree } from "../../classification/model";
 import ClassificationTags from "../../classification/ClassificationTags.vue";
 import { factApi } from "../api";
 import FactRelationPicker from "./FactRelationPicker.vue";
@@ -280,6 +281,7 @@ const props = defineProps<{
 	modelValue: boolean;
 	creating: boolean;
 	workbench?: boolean;
+	business?: {owner:string;dimensionId:string;termId:string;name:string};
 	detail: FactDetail | null;
 	catalog: FactCatalog;
 	writable: boolean;
@@ -318,7 +320,13 @@ const type = computed(() => props.catalog.types.find(value => value.id === typeI
 const typeGraph = computed(() => props.catalog.types.map(value => ({ ...value, identityAttrNames: [], layout: { x: 0, y: 0 } })));
 watch(newRelationType, () => { newTarget.value = ""; targetOptions.value = []; targetRequest++; targetsLoading.value = false; });
 const headerColor = computed(() => factTypeColor(typeId.value));
-const availableTypes = computed(() => props.catalog.types.filter(value => value.status !== "deprecated" && !value.isAbstract && value.lifecycle !== "RETIRED"));
+const availableTypes = computed(() => {
+	const b=props.business;
+	const dim=props.catalog.classificationDimensions?.find(d=>d.id===b?.dimensionId);
+	const dir=dim && tree(dim);
+	return props.catalog.types.filter(value=>value.status!=="deprecated"&&!value.isAbstract&&value.lifecycle!=="RETIRED"&&
+		(!b || (dir && businessChoices(dir,props.catalog.types,value.id,b.owner,b.termId).length)));
+});
 const scalarAttributes = computed(() => type.value?.attributes.filter(value => !isInstanceReference(value)) ?? []);
 const referenceAttributes = computed(() => type.value?.attributes.filter(isInstanceReference) ?? []);
 const outgoingTypes = computed(() =>
@@ -338,14 +346,24 @@ const overviewReferences = computed(() => referenceAttributes.value.filter(attri
 const overviewUnknownFields = computed(() => unknownFields.value.filter(name => !removedProperties.value.has(name) && hasOverviewValue(fields.value[name])));
 const directories = computed(() => {
 	const effective = (props.catalog.classificationDimensions ?? []).filter(d => applies(d, typeId.value));
-	return effective.map(dim => ({ dim, rows: choices(tree(dim), props.catalog.types, typeId.value), label: dimensionLabel(dim, effective) }));
+	const b=props.business;
+	if(b) effective.sort((a,d)=>Number(d.id===b.dimensionId)-Number(a.id===b.dimensionId));
+	return effective.map(dim => ({dim,rows:b?.dimensionId===dim.id?businessChoices(tree(dim),props.catalog.types,typeId.value,b.owner,b.termId):choices(tree(dim),props.catalog.types,typeId.value),label:dimensionLabel(dim,effective)}));
 });
 const selections = ref<Record<string, string[]>>({});
 function assigned(id: string) {
 	return props.creating || !props.detail ? [] : props.catalog.classificationDimensions?.find(d=>d.id===id)?.links[props.detail.instanceId] ?? [];
 }
+const presetTerms=ref("");
 function resetSelections() {
 	selections.value = Object.fromEntries(directories.value.map(({dim}) => [dim.id, [...assigned(dim.id)]]));
+	const b=props.business;
+	if (b) {
+		const rows=directories.value.find(d=>d.dim.id===b.dimensionId)?.rows??[];
+		const target=rows.find(t=>t.id===b.termId)??(rows.length===1?rows[0]:undefined);
+		if(target) selections.value[b.dimensionId]=[target.id];
+	}
+	presetTerms.value=JSON.stringify(selections.value);
 }
 function chooseTerms(id: string, value?: string | string[]) {
 	selections.value[id] = Array.isArray(value) ? value : value ? [value] : [];
@@ -356,7 +374,7 @@ const changedTerms = computed(() => Object.fromEntries(Object.entries(selections
 })));
 const dirty = computed(
 	() =>
-		Object.keys(changedTerms.value).length > 0 ||
+		(props.business?JSON.stringify(selections.value)!==presetTerms.value:Object.keys(changedTerms.value).length > 0) ||
 		JSON.stringify(fields.value) !== baseline.value ||
 		displayName.value !== nameBaseline.value ||
 		removed.value.size > 0 ||
@@ -374,7 +392,7 @@ function fieldError(name: string) {
 		.join("；");
 }
 function reset() {
-	typeId.value = props.creating ? (availableTypes.value[0]?.id ?? "") : (props.detail?.objectTypeRef ?? "");
+	typeId.value = props.creating ? (availableTypes.value.find(t=>t.id===props.business?.owner)?.id ?? availableTypes.value[0]?.id ?? "") : (props.detail?.objectTypeRef ?? "");
 	resetSelections();
 	fields.value = initialFields(type.value, props.creating ? undefined : props.detail?.propertyValues);
 	baseline.value = JSON.stringify(fields.value);
@@ -518,6 +536,15 @@ function save() {
 	if (!props.writable || props.saving) return;
 	nameError.value = !displayName.value.trim() ? "请填写展示名称" : [...displayName.value.trim()].length > 80 ? "展示名称最多80个字符" : "";
 	if (nameError.value) return;
+	const b=props.business;
+	if(b){
+		const values=selections.value[b.dimensionId]??[];
+		const rows=directories.value.find(d=>d.dim.id===b.dimensionId)?.rows??[];
+		if(!values.length||!values.every(id=>rows.some(row=>row.id===id))) {
+			ElMessage.warning("请选择「"+b.name+"」范围内的有效分类");
+			return;
+		}
+	}
 	try {
 		const values = propertyValues(type.value, fields.value);
 		const classificationPatch = Object.keys(changedTerms.value).length ? { classifications: changedTerms.value } : {};
@@ -658,8 +685,8 @@ p.fact-help {
 	font-size: 13px;
 	line-height: 1.7;
 	color: var(--el-text-color-primary);
-	white-space: pre-wrap;
 	overflow-wrap: anywhere;
+	white-space: pre-wrap;
 }
 
 .overview-links {
@@ -672,9 +699,9 @@ p.fact-help {
 	height: auto;
 	padding: 0;
 	margin: 0;
-	white-space: normal;
-	overflow-wrap: anywhere;
 	text-align: left;
+	overflow-wrap: anywhere;
+	white-space: normal;
 }
 
 .relation-section-heading {

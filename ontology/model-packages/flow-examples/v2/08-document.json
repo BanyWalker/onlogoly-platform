@@ -1,0 +1,202 @@
+{
+  "name": "文稿审核",
+  "code": "DOCUMENT_REVIEW",
+  "scope": "单篇文稿的一个审核批次",
+  "dimension": "审核状态",
+  "owner": "编辑部",
+  "goal": "按审稿结论选择去向，补件后重新送审。",
+  "formatVersion": 2,
+  "variables": [],
+  "calculations": [],
+  "states": [
+    {
+      "code": "WAIT",
+      "label": "待审",
+      "initial": true
+    },
+    {
+      "code": "PASS",
+      "label": "已通过",
+      "final": true
+    },
+    {
+      "code": "RETURN",
+      "label": "待补件",
+      "final": false
+    },
+    {
+      "code": "STOP",
+      "label": "已终止",
+      "final": true
+    }
+  ],
+  "triggers": [
+    {
+      "code": "REVIEW",
+      "kind": "EVENT",
+      "source": "审稿单",
+      "name": "审核结果",
+      "fields": [
+        {
+          "name": "decision",
+          "type": "String",
+          "label": "结论",
+          "required": true,
+          "options": [
+            "通过",
+            "退回",
+            "终止"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "SEND",
+      "kind": "REQUEST",
+      "source": "稿件管理",
+      "name": "重新提交",
+      "fields": []
+    }
+  ],
+  "transitions": [
+    {
+      "id": "R0",
+      "from": "WAIT",
+      "trigger": "REVIEW",
+      "to": "PASS",
+      "when": {
+        "kind": "COMPARE",
+        "left": {
+          "kind": "VAR",
+          "binding": "event.decision"
+        },
+        "op": "EQ",
+        "right": {
+          "kind": "LITERAL",
+          "dataType": "String",
+          "value": "通过",
+          "unit": ""
+        }
+      },
+      "effect": "已通过",
+      "assign": [],
+      "result": "APPLIED"
+    },
+    {
+      "id": "R1",
+      "from": "WAIT",
+      "trigger": "REVIEW",
+      "to": "RETURN",
+      "when": {
+        "kind": "COMPARE",
+        "left": {
+          "kind": "VAR",
+          "binding": "event.decision"
+        },
+        "op": "EQ",
+        "right": {
+          "kind": "LITERAL",
+          "dataType": "String",
+          "value": "退回",
+          "unit": ""
+        }
+      },
+      "effect": "待补件",
+      "assign": [],
+      "result": "APPLIED"
+    },
+    {
+      "id": "R2",
+      "from": "WAIT",
+      "trigger": "REVIEW",
+      "to": "STOP",
+      "when": {
+        "kind": "COMPARE",
+        "left": {
+          "kind": "VAR",
+          "binding": "event.decision"
+        },
+        "op": "EQ",
+        "right": {
+          "kind": "LITERAL",
+          "dataType": "String",
+          "value": "终止",
+          "unit": ""
+        }
+      },
+      "effect": "已终止",
+      "assign": [],
+      "result": "APPLIED"
+    },
+    {
+      "id": "RESEND",
+      "from": "RETURN",
+      "to": "WAIT",
+      "when": {
+        "kind": "ALWAYS"
+      },
+      "assign": [],
+      "trigger": "SEND",
+      "result": "APPLIED",
+      "effect": "再次送审"
+    }
+  ],
+  "cases": [
+    {
+      "name": "补件后送审通过",
+      "steps": [
+        {
+          "eventId": "R1",
+          "trigger": "REVIEW",
+          "payload": {
+            "decision": "退回"
+          },
+          "pathId": "R1",
+          "state": "RETURN",
+          "expected": "APPLIED",
+          "evidence": "测试凭据 R1",
+          "occurredAt": "2026-02-01T09:00:00+08:00"
+        },
+        {
+          "eventId": "S1",
+          "trigger": "SEND",
+          "payload": {},
+          "pathId": "RESEND",
+          "state": "WAIT",
+          "expected": "APPLIED",
+          "evidence": "测试凭据 S1",
+          "occurredAt": "2026-02-02T09:00:00+08:00"
+        },
+        {
+          "eventId": "R2",
+          "trigger": "REVIEW",
+          "payload": {
+            "decision": "通过"
+          },
+          "pathId": "R0",
+          "state": "PASS",
+          "expected": "APPLIED",
+          "evidence": "测试凭据 R2",
+          "occurredAt": "2026-02-03T09:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "name": "终止审核",
+      "steps": [
+        {
+          "eventId": "S2",
+          "trigger": "REVIEW",
+          "payload": {
+            "decision": "终止"
+          },
+          "pathId": "R2",
+          "state": "STOP",
+          "expected": "APPLIED",
+          "evidence": "测试凭据 S2",
+          "occurredAt": "2026-02-01T09:00:00+08:00"
+        }
+      ]
+    }
+  ]
+}

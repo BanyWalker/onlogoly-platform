@@ -1,0 +1,409 @@
+{
+  "name": "融资批次到账",
+  "code": "FINANCING_RECEIPT",
+  "scope": "单次融资批次与同币种收款",
+  "owner": "融资核对岗",
+  "goal": "分别跟踪申请、批准和实际到账。按本批次预计到账金额核对，授信额度单独记录。",
+  "states": [
+    {
+      "code": "PLAN",
+      "label": "拟议",
+      "initial": true
+    },
+    {
+      "code": "REVIEW",
+      "label": "待审批"
+    },
+    {
+      "code": "ACTIVE",
+      "label": "执行中"
+    },
+    {
+      "code": "DONE",
+      "label": "已到账",
+      "final": true
+    },
+    {
+      "code": "STOP",
+      "label": "未获批",
+      "final": true
+    }
+  ],
+  "triggers": [
+    {
+      "code": "SUBMIT",
+      "name": "提请审批",
+      "kind": "REQUEST",
+      "source": "内部经办",
+      "fields": []
+    },
+    {
+      "code": "APPROVE",
+      "name": "审批通过",
+      "kind": "EVENT",
+      "source": "审批记录",
+      "fields": []
+    },
+    {
+      "code": "DENY",
+      "name": "审批驳回",
+      "kind": "EVENT",
+      "source": "审批记录",
+      "fields": []
+    },
+    {
+      "code": "RECEIVE",
+      "name": "到账确认",
+      "kind": "EVENT",
+      "source": "银行回单",
+      "fields": [
+        {
+          "name": "amount",
+          "label": "到账金额（万元）",
+          "type": "Number",
+          "required": true,
+          "unit": "万元"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from": "PLAN",
+      "trigger": "SUBMIT",
+      "to": "REVIEW",
+      "effect": "记录申请，等待审批结果",
+      "id": "P1",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "REVIEW",
+      "trigger": "APPROVE",
+      "to": "ACTIVE",
+      "effect": "记录批准，尚未到账",
+      "id": "P2",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "REVIEW",
+      "trigger": "DENY",
+      "to": "STOP",
+      "effect": "终止本次申请",
+      "id": "P3",
+      "assign": [],
+      "result": "APPLIED",
+      "when": {
+        "kind": "ALWAYS"
+      }
+    },
+    {
+      "from": "ACTIVE",
+      "trigger": "RECEIVE",
+      "to": "ACTIVE",
+      "effect": "累计本次到账金额",
+      "id": "P4",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.amount"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "万元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "LT",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "from": "ACTIVE",
+      "trigger": "RECEIVE",
+      "to": "DONE",
+      "effect": "完成到账核对",
+      "id": "P5",
+      "assign": [
+        {
+          "field": "completed",
+          "value": {
+            "kind": "VAR",
+            "binding": "calc.after"
+          }
+        }
+      ],
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "op": "GT",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.amount"
+            },
+            "right": {
+              "kind": "LITERAL",
+              "value": 0,
+              "dataType": "Number",
+              "unit": "万元"
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "op": "EQ",
+            "left": {
+              "kind": "VAR",
+              "binding": "calc.after"
+            },
+            "right": {
+              "kind": "VAR",
+              "binding": "activity.target"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "获批与到账分开",
+      "steps": [
+        {
+          "trigger": "SUBMIT",
+          "eventId": "R1",
+          "occurredAt": "2026-01-05T09:00:00+08:00",
+          "evidence": "申请单",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "REVIEW",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 0
+          }
+        },
+        {
+          "trigger": "RECEIVE",
+          "eventId": "A1",
+          "occurredAt": "2026-01-05T10:00:00+08:00",
+          "evidence": "待核回单",
+          "payload": {
+            "amount": 40
+          },
+          "expected": "PATH",
+          "state": "REVIEW",
+          "expectedValues": {
+            "completed": 0
+          }
+        },
+        {
+          "trigger": "APPROVE",
+          "eventId": "P1",
+          "occurredAt": "2026-01-05T12:00:00+08:00",
+          "evidence": "批复",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "ACTIVE",
+          "pathId": "P2",
+          "expectedValues": {
+            "completed": 0
+          }
+        },
+        {
+          "trigger": "RECEIVE",
+          "eventId": "A2",
+          "occurredAt": "2026-01-06T10:00:00+08:00",
+          "evidence": "到账回单",
+          "payload": {
+            "amount": 40
+          },
+          "expected": "APPLIED",
+          "state": "DONE",
+          "pathId": "P5",
+          "expectedValues": {
+            "completed": 40
+          }
+        }
+      ],
+      "values": {
+        "target": 40
+      }
+    },
+    {
+      "name": "审批驳回",
+      "steps": [
+        {
+          "trigger": "SUBMIT",
+          "eventId": "AUDIT-9",
+          "occurredAt": "2026-12-20T10:09:00+08:00",
+          "evidence": "模拟凭据 9",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "REVIEW",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 0
+          }
+        },
+        {
+          "trigger": "DENY",
+          "eventId": "AUDIT-10",
+          "occurredAt": "2026-12-20T10:10:00+08:00",
+          "evidence": "模拟凭据 10",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "STOP",
+          "pathId": "P3",
+          "expectedValues": {
+            "completed": 0
+          }
+        }
+      ],
+      "values": {
+        "target": 40
+      }
+    },
+    {
+      "name": "分两次到账",
+      "steps": [
+        {
+          "trigger": "SUBMIT",
+          "eventId": "AUDIT-11",
+          "occurredAt": "2026-12-20T10:11:00+08:00",
+          "evidence": "模拟凭据 11",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "REVIEW",
+          "pathId": "P1",
+          "expectedValues": {
+            "completed": 0
+          }
+        },
+        {
+          "trigger": "APPROVE",
+          "eventId": "AUDIT-12",
+          "occurredAt": "2026-12-20T10:12:00+08:00",
+          "evidence": "模拟凭据 12",
+          "payload": {},
+          "expected": "APPLIED",
+          "state": "ACTIVE",
+          "pathId": "P2",
+          "expectedValues": {
+            "completed": 0
+          }
+        },
+        {
+          "trigger": "RECEIVE",
+          "eventId": "AUDIT-13",
+          "occurredAt": "2026-12-20T10:13:00+08:00",
+          "evidence": "模拟凭据 13",
+          "payload": {
+            "amount": 15
+          },
+          "expected": "APPLIED",
+          "state": "ACTIVE",
+          "pathId": "P4",
+          "expectedValues": {
+            "completed": 15
+          }
+        },
+        {
+          "trigger": "RECEIVE",
+          "eventId": "AUDIT-14",
+          "occurredAt": "2026-12-20T10:14:00+08:00",
+          "evidence": "模拟凭据 14",
+          "payload": {
+            "amount": 25
+          },
+          "expected": "APPLIED",
+          "state": "DONE",
+          "pathId": "P5",
+          "expectedValues": {
+            "completed": 40
+          }
+        }
+      ],
+      "values": {
+        "target": 40
+      }
+    }
+  ],
+  "formatVersion": 2,
+  "dimension": "批次收款状态",
+  "variables": [
+    {
+      "name": "target",
+      "label": "目标量",
+      "type": "Number",
+      "unit": "万元",
+      "required": true,
+      "locked": true
+    },
+    {
+      "name": "completed",
+      "label": "已完成量",
+      "type": "Number",
+      "unit": "万元",
+      "required": true,
+      "initial": 0
+    }
+  ],
+  "calculations": [
+    {
+      "name": "after",
+      "label": "本次后累计量",
+      "type": "Number",
+      "unit": "万元",
+      "trigger": "RECEIVE",
+      "value": {
+        "kind": "ADD",
+        "left": {
+          "kind": "VAR",
+          "binding": "activity.completed"
+        },
+        "right": {
+          "kind": "VAR",
+          "binding": "event.amount"
+        }
+      }
+    }
+  ]
+}

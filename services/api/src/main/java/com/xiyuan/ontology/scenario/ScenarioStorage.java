@@ -108,11 +108,66 @@ public class ScenarioStorage {
 		}
 		if (starts != 1) issue(issues, "SC_START_COUNT", "ERROR", "场景必须且只能有一个开始节点", null, "/nodes");
 		if (!output) issue(issues, "SC_OUTPUT_MISSING", "ERROR", "场景至少需要一个输出节点", null, "/nodes");
+		validatePlan(definition, nodes, issues);
 		ObjectNode report = JsonNodeFactory.instance.objectNode().put("reportId", "REPORT-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT)).put("draftRevision", scenario.path("draftRevision").asInt(1)).put("definitionHash", hash(definition)).put("passed", issues.isEmpty()).put("checkedAt", now());
 		report.set("issues", issues);
 		scenario.withArray("validationReports").add(report);
 		persist();
 		return report;
+	}
+
+	private static void validatePlan(JsonNode definition, ArrayNode nodes, ArrayNode issues) {
+		var ids = new java.util.HashSet<String>();
+		var reachable = new java.util.HashSet<String>();
+		var canFinish = new java.util.HashSet<String>();
+		for (var node : nodes) {
+			String id = node.path("id").asText("");
+			var config = node.path("config");
+			if (id.isBlank() || !ids.add(id)) issue(issues, "SC_NODE_ID", "ERROR", "节点标识须唯一且非空", id, "/id");
+			switch (node.path("type").asText("")) {
+				case "START" -> reachable.add(id);
+				case "OUTPUT" -> canFinish.add(id);
+				case "RULE_CALL" -> {
+					if (!config.path("releaseRevision").isIntegralNumber() || config.path("releaseRevision").asInt() < 1)
+						issue(issues, "SC_RULE_VERSION", "ERROR", "请指定规则发布修订", id, "/config/releaseRevision");
+					if (!config.path("inputBindings").isObject() || config.path("inputBindings").isEmpty())
+						issue(issues, "SC_RULE_INPUT", "ERROR", "请填写规则输入映射", id, "/config/inputBindings");
+				}
+				case "ROUTE" -> {
+					if (config.path("routeField").asText("").isBlank() || config.path("fallback").asText("").isBlank())
+						issue(issues, "SC_ROUTE", "ERROR", "请填写判断字段和兜底分支", id, "/config/routeField");
+				}
+				case "FACT_READ" -> {
+					if (config.path("factPlan").asText("").isBlank()) issue(issues, "SC_READ", "ERROR", "请指定读取计划", id, "/config/factPlan");
+				}
+				case "FOR_EACH" -> { /* collection binding checked above */ }
+				default -> issue(issues, "SC_NODE_TYPE", "ERROR", "节点类型无效", id, "/type");
+			}
+		}
+		var edges = definition.path("controlEdges");
+		var pending = new java.util.HashSet<>(ids);
+		for (var edge : edges) if (!ids.contains(edge.path("from").asText("")) || !ids.contains(edge.path("to").asText("")))
+			issue(issues, "SC_EDGE", "ERROR", "控制线引用了不存在的节点", null, "/controlEdges");
+		for (int i = 0; i < ids.size(); i++) {
+			var roots = new java.util.HashSet<>(pending);
+			for (var edge : edges) {
+				String from = edge.path("from").asText(""), to = edge.path("to").asText("");
+				if (reachable.contains(from)) reachable.add(to);
+				if (canFinish.contains(to)) canFinish.add(from);
+				if (pending.contains(from)) roots.remove(to);
+			}
+			pending.removeAll(roots);
+		}
+		if (!pending.isEmpty()) issue(issues, "SC_CYCLE", "ERROR", "控制线存在环路，请调整连接", null, "/controlEdges");
+		for (String id : ids) if (!reachable.contains(id) || !canFinish.contains(id))
+			issue(issues, "SC_DISCONNECTED", "ERROR", "节点未接入从开始到输出的路径，请检查控制线", id, "/controlEdges");
+		for (String key : List.of("inputs", "outputs")) {
+			var names = new java.util.HashSet<String>();
+			for (var field : definition.path(key)) {
+				String name = field.path("key").asText("").strip();
+				if (name.isEmpty() || !names.add(name)) issue(issues, "SC_FIELD_KEY", "ERROR", "输入或输出键为空或重复", null, "/" + key);
+			}
+		}
 	}
 
 	public synchronized ObjectNode publish(String scenarioId, String etag, String reportId) {
@@ -125,6 +180,7 @@ public class ScenarioStorage {
 		int revision = scenario.path("releases").size() + 1;
 		ObjectNode release = JsonNodeFactory.instance.objectNode().put("releaseRevision", revision).put("draftRevision", scenario.path("draftRevision").asInt(1)).put("definitionHash", report.path("definitionHash").asText()).put("publishedAt", now()).put("publishedBy", "scenario-local-modeler");
 		release.set("definition", scenario.path("definition").deepCopy());
+		release.set("validationReport", report.deepCopy());
 		scenario.withArray("releases").add(release);
 		scenario.put("generation", scenario.path("generation").asLong(1) + 1).put("updatedAt", now());
 		persist();
@@ -146,20 +202,65 @@ public class ScenarioStorage {
 			}
 		}
 		String runId = "RUN-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(Locale.ROOT);
-		ObjectNode run = JsonNodeFactory.instance.objectNode().put("runId", runId).put("scenarioId", scenarioId).put("mode", "TRIAL").put("status", "COMPLETED").put("acceptedAt", now()).put("finishedAt", now()).put("message", "试运行已完成，结果为演示级只读计算");
+		ObjectNode run = JsonNodeFactory.instance.objectNode().put("runId", runId).put("scenarioId", scenarioId).put("mode", "TRIAL").put("status", "COMPLETED").put("acceptedAt", now()).put("finishedAt", now()).put("message", "只读输入检查结束，未执行规则或外部动作");
+		var problems = run.putArray("inputIssues");
+		var definition = scenario.path("definition");
+		run.put("definitionHash", hash(definition));
+		for (var field : definition.path("inputs")) {
+			String key = field.path("key").asText("");
+			var value = safeInput.path(key);
+			if (value.isMissingNode() && "VALUE".equals(field.path("kind").asText())) {
+				var subjects = definition.path("inputs").valueStream().filter(f -> "OBJECT".equals(f.path("kind").asText())).findFirst();
+				if (subjects.isPresent()) {
+					var rows = safeInput.path(subjects.get().path("key").asText());
+					if (rows.isArray()) {
+						for (int i=0; i<rows.size(); i++) checkInput(field, rows.get(i).path(key), problems, key+" 第 "+(i+1)+" 项");
+					} else if (rows.isObject()) checkInput(field, rows.path(key), problems, key);
+					continue;
+				}
+			}
+			checkInput(field, value, problems, key);
+		}
 		if (operationKey != null && !operationKey.isBlank()) run.put("operationKey", operationKey);
 		run.put("inputHash", inputHash);
 		ObjectNode result = JsonNodeFactory.instance.objectNode().put("inputCount", safeInput.size()).put("definitionRevision", scenario.path("draftRevision").asInt(1)).put("deliveryStatus", "OBSERVED");
+		result.put("inputCheckPassed", problems.isEmpty()).put("rulesExecuted", false).put("actionsExecuted", false);
 		run.set("result", result);
 		scenario.withArray("runs").add(run);
 		persist();
 		return trialResponse(run);
 	}
 
+	private static void checkInput(JsonNode field, JsonNode value, ArrayNode issues, String label) {
+		if (value.isMissingNode() || value.isNull() || "NOT_PROVIDED".equals(value.asText("")) || value.isArray() && value.isEmpty()) {
+			if (field.path("required").asBoolean()) issues.add(label + " 缺少必填输入");
+			return;
+		}
+		if ("UNKNOWN".equals(value.asText(""))) {
+			if (!field.path("unknownAllowed").asBoolean()) issues.add(label + " 不允许未知值");
+			return;
+		}
+		boolean many = "MANY".equals(field.path("shape").asText());
+		if (many != value.isArray()) { issues.add(label + " 单值或集合形态不符"); return; }
+		for (var item : many ? value.valueStream().toList() : List.of(value)) {
+			boolean valid = "OBJECT".equals(field.path("kind").asText())
+				? item.isObject() && !item.path("objectRef").asText("").isBlank()
+				: switch (field.path("dataType").asText("").toLowerCase(Locale.ROOT)) {
+					case "integer", "int" -> item.isIntegralNumber();
+					case "number", "decimal" -> item.isNumber();
+					case "boolean" -> item.isBoolean();
+					case "string" -> item.isString();
+					default -> true;
+				};
+			if (!valid) issues.add(label + " 输入类型或对象标识不符");
+		}
+	}
+
 	private ObjectNode trialResponse(ObjectNode run) {
 		ObjectNode response = JsonNodeFactory.instance.objectNode();
 		response.set("run", run.deepCopy());
 		response.set("outputs", run.path("result").deepCopy()).putArray("inputIssues");
+		if (run.has("inputIssues")) response.set("inputIssues", run.path("inputIssues").deepCopy());
 		return response;
 	}
 

@@ -1,10 +1,39 @@
-# 事件与状态：原型落地首个增量
+# 事件与状态
+
+## 独立状态流转
+
+在 `/state-transitions` 中创建方案或从[示例目录](../../ontology/model-packages/flow-examples/)预览。选择「检查并试跑」会校验结构并逐步比较结果、状态、路径和更新字段。保存后在「签认与版本」签认、发布。进入 `/state-transitions?view=ledger` 启动独立活动。活动号独立，参与方和主体为文字，方案版本固定，整个流程不读写实例状态。预览或导入只加载编辑器中的定义，保存才提交。
+
+通用方案使用 `formatVersion: 2`。先声明活动字段与计算、事件或请求，再为每种前态和触发配置路径。同组分支需可证明互斥，无附加条件只可单独使用。其余已知情况仅在所有条件均为假时命中。依据不足或求值失败不应用变更。可引用规则模块已发布、输入为标量且能在本地求值的 Decision 修订。发布快照包含实际采用的规则内容。旧方案可查看、试跑和手动转换，原活动继续按原版本执行。
+
+在 `/inspection-report` 中，工作空间与示例分别展示。已保存的独立方案会重新试跑，正式事件和对象状态机检查草稿结构。规则、函数和场景显示当前版本可用的报告或试运行输入检查结果。未检查项和读取失败的模块单独提示。
+
+下列路径以 `/api/v1/event-model` 为前缀。签认和异常复核使用审阅权限，其他写入使用建模权限。修改已有方案和活动时，`If-Match` 传对应记录最新的 `revision`，活动的 `version` 指启动时选用的发布修订。保存草稿清除签认，发布时重新检查并验证签认摘要。发布快照保留定义、报告、签认和发布人。
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `GET /flows` | 返回工作空间方案、独立活动和示例，以及示例加载警告。目前一次返回整个目录和台账 |
+| `POST /flows/check` | 传完整定义，只读检查和试跑。通用方案检查逐路径命中、各条件为假和变更断言 |
+| `POST /flows/simulate` | 传 `model, state, values, input` 只读试算。返回各分支判定、判定依据、目标状态及拟变更 |
+| `POST /flows`、`PUT /flows/{id}`、`DELETE /flows/{id}` | 新建、保存、删除草稿。已有发布记录后禁止删除或改代码 |
+| `POST /flows/{id}/reviews`、`POST /flows/{id}/publications` | 签认或发布当前草稿 |
+| `POST /flows/runs` | 提交 `id, flowId, version, subject, goal, startedAt`。用 `values` 填写活动初值，旧版按量方案使用 `target` |
+| `POST /flows/runs/{id}/preview` | 提交 `trigger, source, eventId, occurredAt, evidence, payload` 和可选的 `knownAt`。用 `intakeOnly: true` 只收件。后续应用时重传原文并附 `receiptSeq`，省略 `intakeOnly` |
+| `POST /flows/runs/{id}/entries` | 通用方案原样提交预演输入并带上 `previewToken`。两步均携带当前 If-Match。RECEIVED 保存原文，APPLIED 才推进，应用尝试的 appliesTo 指向原始收件 |
+| `POST /flows/runs/{id}/entries/{seq}/resolution` | 提交 `note`，对待复核项追加审阅人、处理时间和依据，原事件与进度保留 |
+| `GET /resources/{key}/check` | 提交当前草稿的 `If-Match`，只读检查正式事件或对象状态机的结构 |
+
+工作空间的 `.event-model-store` 使用 `flows` 和 `flowRuns` 保存独立方案与活动。相同来源、相同事件号、相同活动的原报文重发返回 `DUPLICATE`，不追加记录。同号改值、跨活动冲突、迟到等保留原输入供复核。拒绝请求和仅登记均为明确的处理结论。更正另用新号并附原号。时间筛选只影响明细，当前进度不随筛选回退。
+
+示例路径通过 `xiyuan.flow.examples` 配置。只读示例与工作空间的提交相互独立，替换 JSON 后重新打开目录即可。定义导出用于交换，迁移活动及其历史需备份完整存储。
+
+## 既有正式事件与沙盘
 
 依据 `事件与状态_交互原型.html` v0.3，实现已有工程中的 Vue 页面与 Java API；未升级依赖。此版本用于建模和前后端联调，不代表 SRS-EVT-001 全量 M1/R1 验收。
 
 2026-10-27 按现有系统统一界面：页面接入 `ctff-content-page` / `ctff-page-heading`，页签、表单、按钮、状态标签与反馈改用 Element Plus，移除原型独立绿色主题与重复留白。状态图使用系统主题变量，随亮色/暗色主题切换。组件替换后的浏览器检查共11组，包含与术语页的页头/主题对照和取消离开时保留草稿及当前页签。
 
-## 页面
+### 正式建模和运行页面
 
 | 入口 | 功能 |
 | --- | --- |
@@ -35,7 +64,7 @@ pnpm dev
 
 默认开发模式沿用平台免登录约定，由服务端记为 `modeler-local`，界面明确标记。本模块不接受正文或 `X-Xiyuan-Actor` 伪造审阅主体。启用 `oidc` 后，建模写入要求 `MODELER`，签认要求 `DOMAIN_EXPERT`；此增量未实现生产环境的资源级授权。
 
-## API
+## 正式事件与沙盘 API
 
 统一前缀 `/api/v1/event-model`，成功响应为 `{requestId,data}`，失败为 `{requestId,code,message,details,retryable}`。
 

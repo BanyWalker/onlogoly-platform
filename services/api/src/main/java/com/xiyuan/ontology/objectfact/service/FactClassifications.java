@@ -364,10 +364,14 @@ final class FactClassifications {
 			&& !(value.isContainer() && value.isEmpty());
 	}
 
+	private record Check(String instance, String kind, String ref) {}
+
 	/** Read-only projection. No derived nodes or counts enter the persisted directory. */
 	static ArrayNode nodeStats(JsonNode dimensions, FactCatalog catalog, Function<String,String> typeOf,
 			Function<String,JsonNode> instanceOf, Supplier<Iterable<JsonNode>> relations) {
 		Map<String,Set<String>> outgoing = null;
+		// Share checks within this snapshot only. Each node still uses its own rule indices.
+		Map<Check,Boolean> checks = new HashMap<>();
 		ArrayNode result = JsonNodeFactory.instance.arrayNode();
 		for (JsonNode dim : dimensions) {
 			Set<String> direct = references(dim, DIRECT);
@@ -407,12 +411,16 @@ final class FactClassifications {
 								outgoing.computeIfAbsent(edge.path("sourceInstanceId").asString(), key -> new HashSet<>())
 									.add(edge.path("relationTypeRef").asString());
 						}
-						JsonNode record = instanceOf.apply(instance);
 						for (int i = 0; i < rules.size(); i++) {
 							JsonNode rule = rules.get(i);
-							JsonNode field = ruleField(catalog, row.path("owner").asString(), rule.path("kind").asString(), rule.path("ref").asString());
-							if (!present(rule, field, record, outgoing.getOrDefault(instance, Set.of())))
-								row.withObject("missingRules").withArray(instance).add(i);
+							var key = new Check(instance, rule.path("kind").asString(), rule.path("ref").asString());
+							Boolean valid = checks.get(key);
+							if (valid == null) {
+								JsonNode field = ruleField(catalog, row.path("owner").asString(), key.kind(), key.ref());
+								valid = present(rule, field, instanceOf.apply(instance), outgoing.getOrDefault(instance, Set.of()));
+								checks.put(key, valid);
+							}
+							if (!valid) row.withObject("missingRules").withArray(instance).add(i);
 						}
 					}
 				}

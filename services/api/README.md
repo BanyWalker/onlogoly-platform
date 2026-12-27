@@ -1,5 +1,9 @@
 # 本体平台 Java 后端基础工程
 
+## 独立状态流转
+
+`/api/v1/event-model/flows` 提供方案目录、只读试跑、修订发布和独立活动登记。方案与台账随当前工作空间的 `.event-model-store` 提交，独立活动没有对象或事实写入。示例默认读取仓库的 [flow-examples](../../ontology/model-packages/flow-examples/)，部署时可用 `XIYUAN_FLOW_EXAMPLES` 指定目录。接口、版本控制和复核方式见[事件与状态说明](../../tools/event-modeling/README.md)。
+
 ## 模型包与图谱
 
 创建独立的空白 JSON 工作空间时，将 `XIYUAN_WORKSPACE_DIR` 指向新的目录，并设 `XIYUAN_WORKSPACE_EMPTY=true`。该选项只在目录尚未初始化时生效。已有提交链照常加载。未开启时保留原有的示例初始化行为。
@@ -33,6 +37,8 @@
 `GET /api/v1/facts/object-types` 与分类写入结果返回 `classificationNodeStats`。每项按 `dimensionId`、`termId` 定位，`owner` 取本项或最近上级的已有类型关联。`total` 汇总生效范围内的归属，`count` 只计入建档类型为目标或其下级的实例，`examples` 最多包含四个匹配的实例标识。多选分支按实例去重，不统计已解绑类型。该结果不写入模型或交换文件。
 
 关联项可通过 `terms[].requirements` 提交专属规则数组，每条为 `{"kind":"attribute","ref":"属性标识"}` 或 `{"kind":"relation","ref":"出向关系标识"}`。标识必须在所属类型上有效，重复项、无效引用和未关联分类项的规则会被拒绝。规则随目录导入导出，校验结果按当前事实重算。`classificationNodeStats[].missingRules` 将缺项实例标识映射到规则数组的零基下标。规则只提示缺项，不改变建档类型、分类归属或写入约束。
+
+同一请求内，相同实例的同一种属性或出向关系只检查一次，命中的分类项分别复用结果。结果不跨请求保存，补齐资料后会重新判断。
 
 分类目录、适用类型和实例归属使用事实集合的版本。写入 `POST /api/v1/facts/classifications` 时携带建模角色和当前事实 `If-Match`。建模包中的 `categoryIds` 独立管理。
 
@@ -120,6 +126,8 @@ String属性支持`textFormat=singleline/multiline`和`displayAsName`。文本�
 文档由当前服务提供，相对服务地址 `/` 同时支持后端直连和前端同源代理。部署前端时，除 `/api` 外须转发 `/swagger-ui*` 与 `/v3/api-docs*` 至后端。可通过 Spring 配置 `springdoc.swagger-ui.enabled=false`、`springdoc.api-docs.enabled=false` 关闭文档。
 
 `eventmodel` 提供定义草稿、案例签认、发布快照和独立联调沙盘，接口前缀 `/api/v1/event-model`。正式活动通过对象事实接口运行，沙盘不写入对象事实。详见[事件与状态说明](../../tools/event-modeling/README.md)。
+
+独立活动通过 `/api/v1/event-model/flows` 管理。通用定义支持活动字段、声明式计算、组合条件和固定修订的决策规则。试算、预演、登记共享判定逻辑。提交前校验版本和预演凭据。可先收件再按原文处理。格式与覆盖要求见[通用流转示例](../../ontology/model-packages/flow-examples/README.md)。
 
 当前对象建模使用可替换的存储接口与 JSON 适配器，实际数据位于后端平级的 [workspace-data](../workspace-data/README.md)。存储契约、配置、事务恢复和迁移步骤见 [STORAGE.md](./STORAGE.md)。
 

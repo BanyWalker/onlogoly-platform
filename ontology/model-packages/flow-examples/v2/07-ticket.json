@@ -1,0 +1,172 @@
+{
+  "name": "工单验收与关闭",
+  "code": "TICKET_CHECK",
+  "dimension": "工单状态",
+  "scope": "每张检修工单单独判定",
+  "owner": "质量复核岗",
+  "goal": "现场验收通过且复核资格有效方可关闭。缺失资格待补证，补充材料可以单独登记。",
+  "formatVersion": 2,
+  "variables": [
+    {
+      "name": "accepted",
+      "type": "Boolean",
+      "required": true,
+      "label": "现场验收通过"
+    }
+  ],
+  "calculations": [],
+  "states": [
+    {
+      "code": "WAIT",
+      "label": "待验收",
+      "initial": true
+    },
+    {
+      "code": "CLOSED",
+      "label": "已关闭",
+      "final": true
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "REQUEST",
+      "name": "申请关闭",
+      "code": "CLOSE",
+      "source": "工单受理台",
+      "fields": [
+        {
+          "name": "eligible",
+          "label": "复核资格有效",
+          "type": "Boolean",
+          "required": false
+        }
+      ]
+    },
+    {
+      "kind": "EVENT",
+      "name": "补充材料",
+      "code": "NOTE",
+      "source": "现场记录",
+      "recordOnly": true,
+      "fields": []
+    }
+  ],
+  "transitions": [
+    {
+      "id": "C1",
+      "from": "WAIT",
+      "to": "CLOSED",
+      "trigger": "CLOSE",
+      "result": "APPLIED",
+      "when": {
+        "kind": "LOGICAL",
+        "op": "AND",
+        "args": [
+          {
+            "kind": "COMPARE",
+            "left": {
+              "kind": "VAR",
+              "binding": "activity.accepted"
+            },
+            "op": "EQ",
+            "right": {
+              "kind": "LITERAL",
+              "dataType": "Boolean",
+              "value": true,
+              "unit": ""
+            }
+          },
+          {
+            "kind": "COMPARE",
+            "left": {
+              "kind": "VAR",
+              "binding": "event.eligible"
+            },
+            "op": "EQ",
+            "right": {
+              "kind": "LITERAL",
+              "dataType": "Boolean",
+              "value": true,
+              "unit": ""
+            }
+          }
+        ]
+      },
+      "assign": [],
+      "effect": "完成验收并关闭工单",
+      "emit": "工单已关闭"
+    },
+    {
+      "id": "C2",
+      "from": "WAIT",
+      "to": "WAIT",
+      "trigger": "CLOSE",
+      "result": "DENIED",
+      "when": {
+        "kind": "ELSE"
+      },
+      "assign": [],
+      "effect": "未通过验收或复核资格不足"
+    }
+  ],
+  "cases": [
+    {
+      "name": "资格未知、补件、复核通过",
+      "values": {
+        "accepted": true
+      },
+      "steps": [
+        {
+          "eventId": "A",
+          "trigger": "CLOSE",
+          "payload": {},
+          "state": "WAIT",
+          "expected": "UNKNOWN",
+          "evidence": "测试凭据 A",
+          "occurredAt": "2026-02-01T09:00:00+08:00"
+        },
+        {
+          "eventId": "B",
+          "trigger": "NOTE",
+          "payload": {},
+          "state": "WAIT",
+          "expected": "RECORDED",
+          "evidence": "测试凭据 B",
+          "occurredAt": "2026-02-02T09:00:00+08:00"
+        },
+        {
+          "eventId": "C",
+          "trigger": "CLOSE",
+          "payload": {
+            "eligible": true
+          },
+          "pathId": "C1",
+          "state": "CLOSED",
+          "expected": "APPLIED",
+          "evidence": "测试凭据 C",
+          "occurredAt": "2026-02-03T09:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "name": "验收未通过",
+      "values": {
+        "accepted": false
+      },
+      "steps": [
+        {
+          "eventId": "E",
+          "trigger": "CLOSE",
+          "payload": {
+            "eligible": true
+          },
+          "pathId": "C2",
+          "state": "WAIT",
+          "expected": "DENIED",
+          "evidence": "测试凭据 E",
+          "occurredAt": "2026-02-01T09:00:00+08:00"
+        }
+      ]
+    }
+  ]
+}

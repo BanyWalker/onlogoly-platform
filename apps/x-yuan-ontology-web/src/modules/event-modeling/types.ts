@@ -2,6 +2,7 @@ import type { AllowedValue } from "../object-model/types";
 
 export interface EventField {
 	name: string;
+	label?: string;
 	type: string;
 	required: boolean;
 }
@@ -30,6 +31,7 @@ export interface Definition {
 	owner: string;
 	objectTypeRef: string;
 	source?: string;
+	evidencePolicy?: string;
 	fields?: EventField[];
 	mode?: string;
 	attributeId?: string;

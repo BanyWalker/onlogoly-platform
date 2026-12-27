@@ -4,12 +4,12 @@
 			<div class="scenario-panel-heading">
 				<div>
 					<div class="scenario-heading-with-tag">
-						<h2>选择输入并发起研判</h2>
+						<h2>核对输入契约</h2>
 						<ElTag size="small" effect="plain">试运行</ElTag>
 					</div>
-					<p>每个对象使用自己的上下文。合法未知、未提供和非法值分别处理。</p>
+					<p>按草稿检查输入类型、必填与未知值，不读取真实实例或执行规则。</p>
 				</div>
-				<ElButton size="small" @click="loadBoundary">载入 79 / 80 边界示例</ElButton>
+				<ElButton v-if="hasBoundary" size="small" @click="loadBoundary">载入 79 / 80 边界示例</ElButton>
 			</div>
 			<div class="scenario-trial-settings">
 				<div class="scenario-trial-setting">
@@ -30,9 +30,7 @@
 				</div>
 			</div>
 			<div class="scenario-field-help scenario-trial-key-help">
-				同键同请求返回原运行；有意发起新判断请生成新键。重放使用原运行的事实观测。{{
-					trialMode !== "TRIAL" ? "正式运行请从已启用入口受理，当前页只支持草稿试运行。" : ""
-				}}
+				同键同输入返回原检查记录，修改草稿或重新试验时请使用新键。这里只能检查草稿。
 			</div>
 
 			<div v-if="objectInput" class="scenario-object-input-block">
@@ -43,20 +41,21 @@
 							>{{ objectInput.key }} · {{ objectInput.shape === "MANY" ? "可选择多个对象" : "选择一个对象" }}</span
 						>
 					</div>
-					<ElTag size="small" effect="plain">对象输入</ElTag>
+					<ElButton v-if="objectInput.shape === 'MANY'" size="small" @click="objectSamples.push(makeObject('', ''))"
+						>新增输入行</ElButton
+					>
 				</div>
 				<div class="scenario-object-cards">
 					<article
-						v-for="object in objectSamples"
-						:key="object.ref"
+						v-for="(object, i) in objectSamples"
+						:key="i"
 						class="scenario-object-card"
 						:class="{ selected: object.selected }"
 					>
 						<div class="scenario-object-card-head">
 							<label class="scenario-object-select"><input v-model="object.selected" type="checkbox" /><span></span></label>
 							<div>
-								<strong>{{ object.ref }}</strong
-								><small>{{ object.name }}</small>
+								<ElInput v-model.trim="object.ref" size="small" placeholder="填写业务标识" /><small>{{ object.name }}</small>
 							</div>
 							<ElTag v-if="object.selected" size="small" type="success" effect="plain">已选</ElTag>
 						</div>
@@ -68,7 +67,7 @@
 									v-model="object.values[input.key]"
 									size="small"
 									:placeholder="input.unknownAllowed ? '可填 UNKNOWN' : `填写${input.dataType || '值'}`"
-								/><small>支持 UNKNOWN、未提供；输入 abc 可验证类型非法</small>
+								/><small>可留空核对缺失项，集合使用 JSON 数组</small>
 							</div>
 						</div>
 						<div v-else class="scenario-field-help">当前输入契约没有逐对象上下文，可直接选择对象运行。</div>
@@ -76,6 +75,12 @@
 				</div>
 			</div>
 
+			<div v-if="additionalObjects.length" class="scenario-trial-value-fields">
+				<label v-for="item in additionalObjects" :key="item.key"
+					>{{ item.name }} · {{ item.key }}
+					<ElInput v-model="extraRefs[item.key]" :placeholder="item.shape === 'ONE' ? '业务标识' : '多个业务标识，用逗号分隔'" />
+				</label>
+			</div>
 			<div v-if="valueInputs.length && !objectInput" class="scenario-trial-value-fields">
 				<div v-for="input in valueInputs" :key="input.key" class="scenario-trial-value-field">
 					<label
@@ -83,7 +88,7 @@
 					><ElInput
 						v-model="scalarValues[input.key]"
 						:placeholder="input.unknownAllowed ? '可填 UNKNOWN；未提供请留空' : `填写${input.dataType || '值'}`"
-					/><small>合法未知、未提供和非法值会分别记录。</small>
+					/><small>集合使用 JSON 数组，未提供请留空。</small>
 				</div>
 			</div>
 			<ElEmpty v-if="definition && !definition.inputs.length" description="请先在编排设计中添加输入契约" />
@@ -102,7 +107,7 @@
 			<div class="scenario-panel-heading">
 				<div>
 					<h2>试运行结果</h2>
-					<p>结果包含受理运行、输入问题和交付输出。</p>
+					<p>运行完成只表示输入检查结束。没有调用外部服务或写入业务结果。</p>
 				</div>
 				<ElTag v-if="trialResult" :type="trialResult.run.status === 'COMPLETED' ? 'success' : 'danger'" effect="plain">{{
 					trialResult.run.status
@@ -117,6 +122,7 @@
 					issue
 				}}</ElTag>
 			</div>
+			<ElAlert v-if="trialResult?.outputs?.inputCheckPassed === true" title="输入检查通过" type="success" :closable="false" />
 			<pre v-if="trialResult" class="scenario-json">{{ JSON.stringify(trialResult, null, 2) }}</pre>
 			<ElEmpty v-else description="尚未执行试运行" />
 		</section>
@@ -155,9 +161,14 @@ const operationKey = ref(`trial-${Date.now()}`);
 const scalarValues = reactive<Record<string, string>>({});
 const objectSamples = ref<TrialObject[]>([]);
 const objectInput = computed(() => props.definition.inputs.find(item => item.kind === "OBJECT"));
+const additionalObjects = computed(() => props.definition.inputs.filter(i => i.kind === "OBJECT").slice(1));
+const extraRefs = reactive<Record<string, string>>({});
 const valueInputs = computed(() => props.definition.inputs.filter(item => item.kind === "VALUE"));
 const runDisabled = computed(
 	() => props.dirty || !props.bundle || props.trialing || trialMode.value !== "TRIAL" || !props.definition.inputs.length
+);
+const hasBoundary = computed(
+	() => props.definition.inputs.some(i => i.key === "maintenance") && props.definition.inputs.some(i => i.key === "severity")
 );
 const referenceText = computed(() => {
 	const keys = props.definition.inputs.map(item => item.key);
@@ -166,13 +177,13 @@ const referenceText = computed(() => {
 		: "按当前场景输入契约填写独立参考预期；预期不会参与规则求值。";
 });
 
-watch(() => props.definition.inputs.map(item => item.key).join("|"), initialize, { immediate: true });
+watch(() => JSON.stringify(props.definition.inputs), initialize, { immediate: true });
 
 function initialize() {
-	for (const input of valueInputs.value) if (!(input.key in scalarValues)) scalarValues[input.key] = defaultValue(input);
+	for (const input of valueInputs.value) if (!(input.key in scalarValues)) scalarValues[input.key] = "";
 	const currentKeys = new Set(valueInputs.value.map(item => item.key));
 	for (const key of Object.keys(scalarValues)) if (!currentKeys.has(key)) delete scalarValues[key];
-	objectSamples.value = [makeObject("OBS-A", "支付服务告警"), makeObject("OBS-B", "订单服务告警")];
+	objectSamples.value = [makeObject("", "")];
 }
 function defaultValue(input: ScenarioInput) {
 	const key = input.key.toLowerCase();
@@ -184,7 +195,7 @@ function defaultValue(input: ScenarioInput) {
 }
 function makeObject(ref: string, name: string): TrialObject {
 	const values: Record<string, string> = {};
-	for (const input of valueInputs.value) values[input.key] = defaultValue(input);
+	for (const input of valueInputs.value) values[input.key] = "";
 	return { ref, name, selected: true, values };
 }
 function loadBoundary() {
@@ -195,7 +206,7 @@ function loadBoundary() {
 		else if (key.includes("environment")) scalarValues[input.key] = "production";
 		else if (key.includes("critical")) scalarValues[input.key] = "true";
 	}
-	objectSamples.value = objectSamples.value.map((object, index) => ({
+	objectSamples.value = [makeObject("OBS-A", "样例 A"), makeObject("OBS-B", "样例 B")].map((object, index) => ({
 		...object,
 		selected: true,
 		values: Object.fromEntries(
@@ -212,21 +223,39 @@ function newOperationKey() {
 }
 function typedValue(input: ScenarioInput, value: string): unknown {
 	if (!value) return "NOT_PROVIDED";
+	if (input.shape === "MANY") {
+		try {
+			return JSON.parse(value);
+		} catch {
+			return value;
+		}
+	}
+	if (input.dataType?.toLowerCase() === "boolean" && ["true", "false"].includes(value.toLowerCase()))
+		return value.toLowerCase() === "true";
 	if (value === "UNKNOWN") return "UNKNOWN";
 	if ((input.dataType || "").toLowerCase().includes("int") && /^-?\d+$/.test(value)) return Number(value);
-	if ((input.dataType || "").toLowerCase().includes("number") && /^-?\d+(\.\d+)?$/.test(value)) return Number(value);
+	if (["number", "decimal"].includes((input.dataType || "").toLowerCase()) && /^-?\d+(\.\d+)?$/.test(value)) return Number(value);
 	return value;
 }
 function executeTrial() {
 	if (runDisabled.value) return;
 	const input: Record<string, unknown> = {};
 	if (objectInput.value) {
-		const selected = objectSamples.value.filter(item => item.selected).map(item => item.ref);
+		const selected = objectSamples.value
+			.filter(item => item.selected)
+			.map(item => ({
+				...Object.fromEntries(valueInputs.value.map(v => [v.key, typedValue(v, item.values[v.key] || "")])),
+				objectRef: item.ref
+			}));
 		input[objectInput.value.key] = objectInput.value.shape === "ONE" ? selected[0] || "NOT_PROVIDED" : selected;
-		for (const item of valueInputs.value)
-			input[item.key] = objectSamples.value
-				.filter(object => object.selected)
-				.map(object => ({ objectRef: object.ref, value: typedValue(item, object.values[item.key] || "") }));
+		for (const item of additionalObjects.value) {
+			const values = (extraRefs[item.key] ?? "")
+				.split(/[,，]/)
+				.map(x => x.trim())
+				.filter(Boolean)
+				.map(objectRef => ({ objectRef }));
+			input[item.key] = item.shape === "MANY" ? values : (values[0] ?? "NOT_PROVIDED");
+		}
 	} else for (const item of valueInputs.value) input[item.key] = typedValue(item, scalarValues[item.key] || "");
 	emit("run", { input, operationKey: operationKey.value, mode: trialMode.value });
 }

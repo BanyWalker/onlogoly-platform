@@ -1,5 +1,38 @@
 <template>
-	<section ref="root" class="workbench" :class="{ expanded }">
+	<section ref="root" class="workbench" :class="{ expanded, 'with-classes': mode === 'all' && !!diagram.deck }">
+		<BusinessInstances ref="businessInstances" :state="dimensionState" />
+		<BusinessTypeMap
+			v-if="businessOwner && businessGroups.length"
+			:initial-owner="businessOwner"
+			:groups="businessGroups"
+			:initial-dim="businessDim"
+			:initial-term="businessTerm"
+			:writable="dimensionState.facts.writable"
+			:back="mode === 'hierarchy' ? '类型继承' : '全量拓扑'"
+			@close="businessOwner = ''"
+			@action="(kind, id, dim, term) => businessInstances?.open(kind, id, dim, term)"
+		>
+			<template #actions="{ item, owner }">
+				<button
+					v-if="filterableDimensions.has(item.dimensionId)"
+					@click="
+						$router.push({
+							name: 'object-instance-modeling',
+							query: {
+								from: 'classifications',
+								type: owner,
+								dim: item.dimensionId,
+								term: item.termId,
+								filter: '1',
+								children: '1'
+							}
+						})
+					"
+				>
+					交叉筛选
+				</button>
+			</template>
+		</BusinessTypeMap>
 		<div v-if="catalogOpen && narrow" class="catalog-backdrop" @click="catalogVisible = false"></div>
 		<GraphCatalog
 			v-if="catalogOpen"
@@ -54,7 +87,7 @@
 					ref="searchBox"
 					:model-value="undefined"
 					class="search"
-					placeholder="搜索对象、关系或属性"
+					:placeholder="mode === 'all' && showClassifications ? '搜索对象、关系、属性或分类' : '搜索对象、关系或属性'"
 					filterable
 					remote
 					:remote-method="searchFor"
@@ -241,7 +274,7 @@
 					<button v-if="filterActive && !filtering" class="action" @click="clearFilters">
 						<ElIcon><Close /></ElIcon>清除筛选
 					</button>
-					<ElCheckbox v-if="hasClassifications" v-model="showClassifications" class="show-classes">显示关联分类</ElCheckbox>
+					<ElCheckbox v-if="hasClassifications" v-model="showClassifications" class="show-classes">显示业务类型</ElCheckbox>
 					<button class="action relation-action" title="关系矩阵" aria-label="关系矩阵" @click="matrix = true">
 						<ElIcon><MatrixIcon /></ElIcon><span>关系矩阵</span>
 					</button>
@@ -312,7 +345,7 @@
 							<ElOption v-for="id in treeRoots" :key="id" :value="id" :label="label(id)" />
 						</ElSelect>
 						<button v-if="parentId" class="action" @click="pivotTree(parentId)">↑ 上一级</button>
-						<ElCheckbox v-if="hasClassifications" v-model="showClassifications" class="show-classes">显示关联分类</ElCheckbox>
+						<ElCheckbox v-if="hasClassifications" v-model="showClassifications" class="show-classes">显示业务类型</ElCheckbox>
 					</template>
 					<template v-else-if="mode === 'path'">
 						<div class="switcher">
@@ -364,6 +397,7 @@
 					<div
 						ref="stage"
 						class="stage"
+						:data-term="markedTerm"
 						@mouseleave="clearWireHover"
 						@wheel="wheel"
 						@pointerdown="down"
@@ -421,14 +455,32 @@
 						<div
 							v-else
 							class="scene"
+							:data-branching="!!diagram.deck"
 							:class="{ dense: zoom < 0.76, dynamic: density === 'dynamic' }"
 							:style="{
 								transform: 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + zoom + ')',
+								'--vertex-width': nodeWidth + 'px',
+								'--vertex-height': nodeHeight + 'px',
 								width: bounds.width + 'px',
 								height: bounds.height + 'px'
 							}"
 						>
-							<ClassificationNodes v-if="visibleClassifications.length" :groups="visibleClassifications" />
+							<ClassBranches
+								v-if="mode === 'all' && diagram.forest"
+								:forest="diagram.forest"
+								:marked="markedTerm"
+								:owner="active"
+								@hover="hovered = $event"
+								@choose="chooseTerm"
+								@expand="expandTree"
+								@locate="locateOwner"
+								@jump="jumpTo"
+							/>
+							<ClassificationNodes
+								v-else-if="visibleClassifications.length"
+								:groups="visibleClassifications"
+								@open="openBusiness"
+							/>
 							<GraphExplorer
 								v-if="exploring"
 								:mode="mode"
@@ -451,7 +503,8 @@
 										top: region.y + 'px',
 										width: region.width + 'px',
 										height: region.height + 'px',
-										'--tone': mode === 'hierarchy' ? '#3665be' : styles.get(region.items[0].id)?.domainColor
+										'--tone': mode === 'hierarchy' ? '#3665be' : styles.get(region.items[0].id)?.domainColor,
+										'--wash': mode === 'all' ? styles.get(region.items[0].id)?.fill : undefined
 									}"
 								>
 									<button
@@ -596,6 +649,8 @@
 									v-for="o in nodes"
 									:key="o.id"
 									class="vertex"
+									:data-linked="markedOwner === o.id"
+									:data-long="o.name.length >= 6"
 									:data-object-id="o.id"
 									:aria-pressed="mode === 'all' ? detailObject === o.id : undefined"
 									:data-mainline="marked.has(o.id)"
@@ -612,7 +667,7 @@
 										'--tone': styles.get(o.id)?.color
 									}"
 									:title="o.name + ' · ' + o.id + ' · ' + (o.attributeCount || 0) + ' 个属性' + mainlineHint(o.id)"
-									@mouseenter="!pinnedTrunk && (hovered = o.id)"
+									@mousemove="!pinnedTrunk && hovered !== o.id && (hovered = o.id)"
 									@mouseleave="hovered = ''"
 									@click="select(o.id)"
 									@dblclick="startFocus(o.id)"
@@ -657,12 +712,6 @@
 							<button title="取消固定 (Esc)" aria-label="取消固定" @click="clearTrace">
 								<ElIcon><Close /></ElIcon>
 							</button>
-						</div>
-						<div v-if="wireTip" ref="tipElement" class="wire-tip" :class="{ many: wireTip.length > 10 }" role="tooltip">
-							<strong v-if="wireTip.length > 1">共用线束 · {{ wireTip.length }} 条连线</strong>
-							<div v-for="e in wireTip" :key="e.id + '/' + e.target">
-								{{ label(e.source) }} → {{ e.members.map(m => m.name).join("、") }} → {{ label(e.target) }}
-							</div>
 						</div>
 					</div>
 					<aside
@@ -957,7 +1006,9 @@
 					<div v-else-if="mode === 'hierarchy'" class="legend tree-legend">
 						<span>父类型<i></i>直接子类型</span
 						><span>{{ explorer.cards.length }} 个类型 · {{ explorer.links.length }} 条继承关系</span>
-						<span v-if="classificationCount" class="class-key"><b></b>{{ classificationCount }} 个关联分类</span>
+						<button v-if="classificationCount" class="class-key" @click="openBusiness(visibleClassifications[0]!.id)">
+							<b></b>业务类型 {{ classificationCount }} 种 ›
+						</button>
 					</div>
 					<div v-else class="summary">
 						对象 <b>{{ nodes.length }} / {{ available.length }}</b> <span class="sep"></span>
@@ -981,12 +1032,16 @@
 					<button v-if="inspection?.kind === 'cross' && !detail" class="action" @click="detail = true">跨域明细</button>
 					<button v-if="mode === 'all' && beforeExpansion" class="action on" @click="closeLocalView()">返回全图</button>
 					<div v-if="mode === 'all' && !inspection" class="legend topology-legend">
-						<span v-if="highlighted && emphasized.size" :title="emphasizedTitle"><i class="blue"></i>{{ emphasizedTitle }}</span>
+						<span v-if="highlighted && emphasized.size" :title="emphasizedTitle"
+							><i class="active-edge"></i>{{ emphasizedTitle }}</span
+						>
 						<span v-if="density !== 'story'"
 							><i></i>{{ range === "in" ? "域内关系" : highlighted && emphasized.size ? "其他业务关系" : "业务关系" }}</span
 						>
 						<span v-if="density !== 'story'"><i class="dashed"></i>继承关系</span>
-						<span v-if="classificationCount" class="class-key"><b></b>关联分类 {{ classificationCount }}</span>
+						<button v-if="classificationCount" class="class-key" title="定位分类区或返回对象区" @click="toggleDeck()">
+							<b></b>业务类型
+						</button>
 					</div>
 					<div class="spacer"></div>
 					<div class="zoom">
@@ -1113,8 +1168,14 @@ import {
 	StarFilled
 } from "@element-plus/icons-vue";
 import { useRoute } from "vue-router";
+import BusinessInstances from "../../classification/BusinessInstances.vue";
+import BusinessTypeMap from "../../classification/BusinessTypeMap.vue";
 import ClassificationNodes from "./ClassificationNodes.vue";
-import { classStacks, classBoxes, placeClassStacks } from "../classification-nodes";
+import ClassBranches from "./ClassBranches.vue";
+import { branchLayout, compactFrame, minOverviewZoom, type Expansion } from "../classification-layout";
+import { domainColors, domainFills, palette } from "../graph-colors";
+import { useClassificationCanvas } from "../use-classification-canvas";
+import { classStacks, placeClassStacks } from "../classification-nodes";
 import { exportView, serializeModel } from "../graph-export";
 import { objectModelApi } from "../api";
 import { useObjectModelStore } from "../store";
@@ -1162,6 +1223,8 @@ import {
 	inheritedBranches,
 	type InheritedBranch,
 	layout,
+	nodeWidth,
+	nodeHeight,
 	relationDegrees,
 	neighborhood,
 	shortestPath,
@@ -1182,6 +1245,21 @@ const classificationStacks = computed(() => {
 	const data = classificationCatalog.value;
 	return classStacks(data?.classificationDimensions ?? [], data?.types ?? [], data?.classificationNodeStats ?? []);
 });
+const filterableDimensions = computed(
+	() => new Set(classificationCatalog.value?.classificationDimensions?.filter(d => d.filter).map(d => d.id))
+);
+const businessInstances = ref<InstanceType<typeof BusinessInstances>>();
+const businessOwner = ref(""),
+	businessDim = ref(""),
+	businessTerm = ref("");
+const businessGroups = computed(() =>
+	[...classificationStacks.value.values()].map(g => ({ id: g.id, name: g.items[0]!.ownerName, items: g.items }))
+);
+function openBusiness(id: string, dim = "", term = "") {
+	businessOwner.value = id;
+	businessDim.value = dim;
+	businessTerm.value = term;
+}
 const classificationHeights = computed(
 	() => new Map(showClassifications.value ? [...classificationStacks.value].map(([id, g]) => [id, g.height] as const) : [])
 );
@@ -1198,21 +1276,9 @@ const tabs = [
 ];
 const arrowStyles = {
 	soft: { size: 7, color: "#829bbb" },
-	strong: { size: 10, color: "#2463e9" },
-	inherited: { size: 8, color: "#3772cb" }
+	strong: { size: 10, color: "var(--edge-active)" },
+	inherited: { size: 8, color: "var(--edge-inherited)" }
 };
-const palette = new Map(
-	Object.entries({
-		blue: "#2764e8",
-		teal: "#008f92",
-		violet: "#8051dc",
-		amber: "#ba7807",
-		rose: "#d65272",
-		green: "#168767",
-		slate: "#55728f",
-		cyan: "#2089c4"
-	})
-);
 const editing = ref(false),
 	mode = ref("all"),
 	viewId = ref("all"),
@@ -1273,7 +1339,7 @@ const mainlineTitle = computed(
 const emphasizedTitle = computed(() => {
 	if (detailEdges.value || wireFocus.value) return "当前查看的关系";
 	if (active.value) return label(active.value) + " 的关联关系" + mainlineHint(active.value);
-	return allSelected.value && !mainlines.value.length ? "重点关系" : mainlineTitle.value;
+	return allSelected.value ? (mainlines.value.length ? "全部主线" : "重点关系") : mainlineTitle.value;
 });
 const modelTitle = computed(() => presentation.value?.name || "对象图谱");
 const versionLabel = computed(() => presentation.value?.version.replace(/^v?/i, "v"));
@@ -1318,18 +1384,22 @@ const linkTarget = computed(() => {
 function label(id: string) {
 	return allObjects.value.get(id)?.name ?? id;
 }
-const colors = Array.from(palette.values());
-const domainColors = computed(() => new Map(store.domains.map((d, i) => [d.domainId, colors[i % colors.length]])));
+const domainTones = computed(() =>
+	domainColors(
+		store.packages,
+		store.domains.map(d => d.domainId)
+	)
+);
 function domainStyle(id: string, owner?: GraphPackage) {
 	const key = owner?.domains.find(d => d.domainId === id)?.id;
 	const defaults = owner?.appearance?.domainDefaults?.find(s => s.id === key);
 	return {
-		domainColor: palette.get(defaults?.colorKey ?? "") ?? domainColors.value.get(id) ?? colors[0],
+		domainColor: domainTones.value.get(id) ?? palette.get("blue")!,
 		domainIcon: icons.get(defaults?.iconKey ?? "") ?? Box
 	};
 }
 const styles = computed(() => {
-	const map = new Map<string, { color: string; icon: Component; domainColor: string; domainIcon: Component }>();
+	const map = new Map<string, { color: string; icon: Component; domainColor: string; domainIcon: Component; fill?: string }>();
 	const packages = new Map(store.packages.map(p => [p.id, p]));
 	for (const item of store.visibleObjects) {
 		const p = packages.get(item.packageId ?? "");
@@ -1337,7 +1407,7 @@ const styles = computed(() => {
 		const override = (p ?? store.workspacePresentation).appearance?.objectOverrides?.find(s => s.id === item.id);
 		const color = palette.get(override?.colorKey ?? "") ?? domainColor;
 		const icon = icons.get(override?.iconKey ?? "") ?? domainIcon;
-		map.set(item.id, { color, icon, domainColor, domainIcon });
+		map.set(item.id, { color, icon, domainColor, domainIcon, fill: domainFills.get(domainColor) });
 	}
 	return map;
 });
@@ -1443,8 +1513,8 @@ function mainlineHint(id: string) {
 }
 const spine = computed(() => edges.value.filter(e => selection.value.has(e)));
 const densities = [
-	{ id: "dynamic", title: "动态", hint: "按局部拥挤程度收起连线，保留各对象与领域之间的连接方向" },
-	{ id: "full", title: "完整", hint: "展开当前范围的全部连线，合并同向同端点的连线" }
+	{ id: "dynamic", title: "动态", hint: "按拥挤程度收起连线，分类块仅预览部分节点，可按需展开" },
+	{ id: "full", title: "完整", hint: "显示当前范围的全部连线，保留所有关联类型，分类块可按需展开或收起" }
 ] as const;
 type PreferredDensity = Exclude<Density, "story">;
 const preferredDensity = ref<PreferredDensity>("dynamic");
@@ -1501,6 +1571,11 @@ function chooseDensity(choice: PreferredDensity) {
 	if (beforeExpansion.value) closeLocalView();
 	hovered.value = "";
 	preferredDensity.value = choice;
+	clearTerm();
+	nextTick(() => {
+		const d = diagram.value;
+		if (d.forest && (zoom.value < 0.5 || pan.value.y + d.height * zoom.value < viewport.value.h * 0.45)) fit();
+	});
 }
 function enterStory() {
 	if (!canFocus.value || storyFrame.value) return;
@@ -1966,6 +2041,7 @@ function returnToDetails() {
 	});
 }
 function select(id: string) {
+	clearTerm();
 	clearTrace();
 	if (beforeExpansion.value && !inspection.value && inspected.value !== id) closeLocalView();
 	linesCollapsed.value = false;
@@ -2103,9 +2179,24 @@ const found = computed(() => {
 		if ([r.id, r.name, ...(r.attributeNames ?? [])].some(t => t.toLowerCase().includes(search.value)))
 			result.push({ value: "r" + r.id, name: r.name, type: "关系 · " + r.id });
 	}
+	if (mode.value === "all" && showClassifications.value)
+		for (const g of visibleClassifications.value)
+			for (const t of g.items)
+				if ((t.name + " " + t.dimension + " " + t.code).toLowerCase().includes(search.value))
+					result.push({
+						name: t.name,
+						type: t.ownerName + " · " + t.dimension,
+						value: "c" + JSON.stringify([g.id, t.dimensionId, t.termId])
+					});
 	return result.slice(0, 80);
 });
 function locate(result: string) {
+	if (result.startsWith("c")) {
+		search.value = "";
+		const [o, d, t] = JSON.parse(result.slice(1));
+		locateTerm(o, d, t);
+		return;
+	}
 	if (mode.value !== "all" && !(mode.value === "hierarchy" && result[0] === "o")) clearFilters();
 	search.value = "";
 	const id = result.slice(1);
@@ -2116,32 +2207,54 @@ function locate(result: string) {
 		catalogSelect(id);
 	}
 }
-const viewport = ref({ w: 1100, h: 700 }),
+const viewport = ref({ w: 1100, h: 700, paneWidth: 1100 }),
 	zoom = ref(1),
 	pan = ref({ x: 0, y: 0 });
 const layoutRatio = ref(1.6);
 const treeWidth = ref(viewport.value.w);
 let moved = false;
+const openTrees = ref<Expansion>({ dynamic: new Set(), full: new Set() });
 const diagram = computed(() => {
-	const all = mode.value === "all";
+	if (mode.value === "all" && classificationStacks.value.size) {
+		const branch = branchLayout(
+			nodes.value,
+			classificationStacks.value,
+			marked.value,
+			density.value === "full",
+			openTrees.value,
+			viewport.value
+		);
+		if (branch) {
+			if (showClassifications.value) return branch;
+			// Toggling the type groups should not rearrange the objects.
+			return { ...branch, height: branch.deck, forest: undefined, classificationBoxes: [] };
+		}
+	}
 	const plan = layout(
 		nodes.value,
 		edges.value,
 		layoutRatio.value,
 		mode.value,
 		singleMainline.value ? spine.value : [],
-		marked.value,
-		all ? classificationHeights.value : undefined
+		marked.value
 	);
-	const stacks =
-		all && showClassifications.value
-			? placeClassStacks(
-					classificationStacks.value,
-					Array.from(plan.positions, ([id, pos]) => ({ id, ...pos }))
-				)
-			: [];
-	return { ...plan, stacks, classificationBoxes: classBoxes(stacks) };
+	return { ...plan, forest: undefined, deck: 0, classificationBoxes: [] };
 });
+const { locateTerm, chooseTerm, markedTerm, clearTerm, expandTree, locateOwner, jumpTo, toggleDeck } = useClassificationCanvas({
+	stage,
+	pan,
+	zoom,
+	openTrees,
+	diagram: () => diagram.value,
+	moved: () => {
+		moved = true;
+	},
+	fit: () => fit()
+});
+const markedOwner = computed(
+	() => markedTerm.value && diagram.value.forest?.find(g => g.nodes.some(n => n.key === markedTerm.value))?.id
+);
+
 const mainlineBand = computed(() => {
 	if (
 		mode.value !== "all" ||
@@ -2252,7 +2365,7 @@ const hasClassifications = computed(() =>
 );
 const visibleClassifications = computed(() => {
 	if (!showClassifications.value) return [];
-	if (mode.value === "all") return diagram.value.stacks;
+	if (mode.value === "all") return diagram.value.forest ?? [];
 	return mode.value === "hierarchy" ? placeClassStacks(classificationStacks.value, explorer.value.cards) : [];
 });
 const classificationCount = computed(() => visibleClassifications.value.reduce((n, g) => n + g.items.length, 0));
@@ -2465,40 +2578,16 @@ const inheritedRoutes = computed(() => {
 const inheritedTrunks = computed(() => (bundled.value ? groupWires(inheritedRoutes.value).trunks : []));
 const rowPreview = shallowRef<Branch>();
 const pinnedTrunk = shallowRef<BranchBundle[]>();
-const wireTip = shallowRef<BranchBundle[]>();
-const tipFromLabel = ref(false);
-const tipElement = ref<HTMLElement>();
-async function traceWires(event: MouseEvent, edges: BranchBundle[]) {
+const hoveredWires = shallowRef<BranchBundle[]>();
+const hoveringLabel = ref(false);
+function traceWires(event: MouseEvent, edges: BranchBundle[]) {
 	if (!stage.value || drag) return;
-	// Keep an existing label still under the pointer while showing its tooltip.
-	tipFromLabel.value = (event.currentTarget as Element).classList.contains("edge-label");
-	wireTip.value = edges;
-	await nextTick();
-	const tip = tipElement.value;
-	if (!stage.value || !tip || wireTip.value !== edges) return;
-	// Keep the popup clear of highlighted endpoints and relation names.
-	const box = stage.value.getBoundingClientRect();
-	const { width, height } = tip.getBoundingClientRect();
-	const obstacles = Array.from(stage.value.querySelectorAll(".vertex.important, .classification-node, .edge-label rect"), el =>
-		el.getBoundingClientRect()
-	);
-	let best = Infinity;
-	for (const x of [event.clientX + 14, event.clientX - 14 - width]) {
-		for (const y of [event.clientY + 14, event.clientY - 14 - height]) {
-			const left = Math.max(box.left + 4, Math.min(x, box.right - width - 4));
-			const top = Math.max(box.top + 4, Math.min(y, box.bottom - height - 4));
-			const hits = obstacles.filter(n => n.right > left && n.left < left + width && n.bottom > top && n.top < top + height);
-			const score = hits.length * (width + height) + Math.abs(left - x) + Math.abs(top - y);
-			if (score >= best) continue;
-			best = score;
-			tip.style.left = left - box.left + "px";
-			tip.style.top = top - box.top + "px";
-			if (!score) return;
-		}
-	}
+	// Keep the existing inline label still while the pointer is over it.
+	hoveringLabel.value = (event.currentTarget as Element).classList.contains("edge-label");
+	hoveredWires.value = edges;
 }
 function clearWireHover() {
-	wireTip.value = undefined;
+	hoveredWires.value = undefined;
 }
 function clearTrace() {
 	clearWireHover();
@@ -2576,12 +2665,12 @@ const painted = computed(() => {
 		.sort((a, b) => Number(a.hot) - Number(b.hot));
 });
 const wireGroups = computed(() => groupWires(bundled.value ? painted.value : []));
-// Hovering a node can temporarily reveal extra routes. Drop their tip if
+// Hovering a node can temporarily reveal extra routes. Reset the highlight if
 // the pointer moves onto a route that is removed on leaving that node.
 watch(() => (mode.value === "all" ? painted.value : undefined), clearWireHover);
-const traceMembers = computed(() => (pinnedTrunk.value ?? wireTip.value)?.flatMap(edge => edge.members));
+const traceMembers = computed(() => (pinnedTrunk.value ?? hoveredWires.value)?.flatMap(edge => edge.members));
 const wireFocus = computed(() => {
-	if (mode.value !== "all" && !detailEdges.value && !wireTip.value) return;
+	if (mode.value !== "all" && !detailEdges.value && !hoveredWires.value) return;
 	const row = rowPreview.value,
 		selection = detailEdges.value;
 	// Trace the projected endpoints, not the parent's original branch. Use
@@ -2664,7 +2753,7 @@ const crossBadges = computed(() => {
 const labels = computed(() => {
 	// Only focus lifts the overview's label limits. Use every directed pair,
 	// including repeated targets, multiple definitions and inherited routes.
-	const pointing = tipFromLabel.value ? undefined : wireTip.value;
+	const pointing = hoveringLabel.value ? undefined : hoveredWires.value;
 	const selection = pinnedTrunk.value || rowPreview.value || detailEdges.value;
 	if (active.value || selection || pointing || previewEdge.value) {
 		const focused = painted.value.filter(
@@ -2778,9 +2867,10 @@ function fitTree(explicit = false) {
 }
 function fitWindow() {
 	if (mode.value === "hierarchy") fitTree(true);
-	else fit();
+	else fit(true);
 }
-function fit() {
+function fit(entire = false) {
+	clearTerm();
 	moved = false;
 	if (mode.value === "hierarchy") return fitTree();
 	treeZoom = undefined;
@@ -2789,7 +2879,14 @@ function fit() {
 		(mode.value === "all" ? stage.value?.parentElement?.clientWidth || viewport.value.w : viewport.value.w) / viewport.value.h;
 	const { width, height } = bounds.value;
 	const { w, h } = viewport.value;
-	zoom.value = Math.max(0.03, Math.min((w - 42) / width, (h - 40) / height, 1.25));
+	const fitScale = Math.min((w - 42) / width, (h - 40) / height, 1.25);
+	if (mode.value === "all" && (diagram.value.deck || (!entire && fitScale < minOverviewZoom))) {
+		const frame = compactFrame(w, h, width, height, entire === true);
+		zoom.value = frame.zoom;
+		pan.value = frame.pan;
+		return;
+	}
+	zoom.value = Math.max(0.03, fitScale);
 	pan.value = { x: (w - width * zoom.value) / 2, y: (h - height * zoom.value) / 2 };
 }
 function scale(factor: number, x = viewport.value.w / 2, y = viewport.value.h / 2) {
@@ -2817,6 +2914,7 @@ function down(e: PointerEvent) {
 let pointerOrigin: { x: number; y: number } | undefined;
 function release(e: PointerEvent) {
 	if (drag && pointerOrigin && Math.hypot(pointerOrigin.x - e.clientX, pointerOrigin.y - e.clientY) < 4) {
+		clearTerm();
 		if (pinnedTrunk.value) clearTrace();
 		else closeLocalView();
 	}
@@ -2849,6 +2947,10 @@ watch(
 		}
 		if (typeof id !== "string" || !catalog || !objects.has(id) || openedType === id) return;
 		openedType = id;
+		if (graphRoute.query.classificationView === "business" && classificationStacks.value.has(id)) {
+			openBusiness(id, String(graphRoute.query.dimension ?? ""), String(graphRoute.query.term ?? ""));
+			return;
+		}
 		const parent = objects.get(id)?.parentTypeId;
 		if (graphRoute.query.classificationView === "hierarchy" && classificationStacks.value.has(id))
 			showClassifications.value = true;
@@ -2873,7 +2975,7 @@ onMounted(() => {
 		const { width: w, height: h } = entries[0].contentRect;
 		if (!w || !h) return;
 		const previous = viewport.value;
-		viewport.value = { w, h };
+		viewport.value = { w, h, paneWidth: stage.value?.parentElement?.clientWidth || w };
 		if (mode.value === "hierarchy") {
 			if (treeWidth.value !== stage.value?.parentElement?.clientWidth || previous.h !== h) fitTree();
 			else if (treeRoot.value && classificationCount.value && previous.w !== w) fitTree();
@@ -2886,7 +2988,7 @@ onMounted(() => {
 	});
 	observer.observe(stage.value!);
 	rootObserver = new ResizeObserver(([entry]) => {
-		const next = entry.contentRect.width < 1030;
+		const next = entry.contentRect.width < 1330;
 		if (next !== narrow.value) catalogVisible.value = undefined;
 		narrow.value = next;
 	});
@@ -2996,6 +3098,11 @@ function escapeInspector(event: KeyboardEvent) {
 	closeLocalView();
 }
 function escape(event: KeyboardEvent) {
+	if (businessOwner.value) return;
+	if (event.key === "Escape" && markedTerm.value) {
+		clearTerm();
+		return;
+	}
 	if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
 		event.preventDefault();
 		searchBox.value?.focus();
@@ -3003,7 +3110,7 @@ function escape(event: KeyboardEvent) {
 	if (event.key === "Escape" && !document.querySelector(".el-overlay:not([style*='display: none'])")) {
 		if (pinnedTrunk.value) clearTrace();
 		else if (detail.value || beforeExpansion.value) closeLocalView();
-		else if (wireTip.value) clearWireHover();
+		else if (hoveredWires.value) clearWireHover();
 		else if (hovered.value && condensed.value) hovered.value = "";
 		else if (storyFrame.value) leaveStory();
 		else expanded.value = false;
@@ -3026,12 +3133,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", escape));
 	display: inline-flex;
 	gap: 6px;
 	align-items: center;
-	color: #087767;
+	font: inherit;
+	color: #53657f;
+	cursor: pointer;
+	background: none;
+	border: none;
 }
 
 .class-key b {
 	width: 18px;
-	border-top: 2px dashed #259e85;
+	border-top: 2px dashed #8294ae;
 }
 
 .node-mainline {
@@ -3067,7 +3178,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", escape));
 	border: 1.5px solid #90aada;
 	border-radius: 6px;
 	box-shadow: 0 1px 4px #22346b1a;
-	transform: translate(47px, -26px);
+	transform: translate(calc(var(--vertex-width) / 2 - 13px), calc(var(--vertex-height) / -2 - 8px));
 }
 
 .scene .main-flag:hover,
@@ -3093,6 +3204,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", escape));
 .workbench {
 	--blue: #2463e9;
 	--border: #dbe4f1;
+	--edge-active: #5f809b;
+	--edge-inherited: #93a7b8;
 
 	position: relative;
 	display: flex;
@@ -3121,7 +3234,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", escape));
 	background: #172d5422;
 }
 
-@container (max-width:1029px) {
+@container (max-width:1329px) {
 	.catalog {
 		position: absolute;
 		inset: 0 auto 0 0;
@@ -3559,13 +3672,17 @@ footer {
 	color: var(--blue);
 }
 
+.legend i.active-edge {
+	color: var(--edge-active);
+}
+
 .tree-legend i {
 	width: 15px;
 	transform: rotate(90deg);
 }
 
 .legend i.dashed {
-	color: #3772cb;
+	color: var(--edge-inherited);
 	background: repeating-linear-gradient(to right, currentColor 0 5px, transparent 5px 8px);
 }
 
@@ -3719,8 +3836,8 @@ small,
 
 .region {
 	position: absolute;
-	background: color-mix(in srgb, var(--tone) 5%, #fff9);
-	border: 1.2px solid color-mix(in srgb, var(--tone) 35%, transparent);
+	background: var(--wash, color-mix(in srgb, var(--tone) 9%, white));
+	border: 1.2px solid color-mix(in srgb, var(--tone) 46%, white);
 	border-radius: 17px;
 }
 
@@ -3779,7 +3896,7 @@ small,
 	z-index: 2;
 	max-width: calc(100% - 25px);
 	color: var(--tone);
-	background: color-mix(in srgb, var(--tone) 5%, white);
+	background: var(--wash, white);
 	border-radius: 5px;
 }
 
@@ -3793,14 +3910,15 @@ small,
 .region-header span {
 	font-size: 16px;
 	font-weight: 650;
-	color: #193453;
+	color: color-mix(in srgb, var(--tone) 62%, #132039);
 }
 
 .region-header b {
 	min-width: 26px;
 	padding: 3px 6px;
 	font-size: 13px;
-	background: color-mix(in srgb, var(--tone) 11%, white);
+	color: color-mix(in srgb, var(--tone) 76%, #132039);
+	background: color-mix(in srgb, var(--tone) 19%, white);
 	border-radius: 6px;
 }
 
@@ -3813,6 +3931,11 @@ small,
 	inset: 0;
 	overflow: visible;
 	pointer-events: none;
+}
+
+/* Keep the classification connectors behind the relation labels while inspecting a node. */
+.scene:has(.vertex:hover, .vertex[aria-pressed="true"]) :deep(.class-stack.links) {
+	z-index: 0;
 }
 
 .wire {
@@ -3835,7 +3958,7 @@ small,
 
 .lit .wire {
 	opacity: 1;
-	stroke: var(--blue);
+	stroke: var(--edge-active);
 	stroke-width: 2.9;
 }
 
@@ -3848,7 +3971,8 @@ small,
 }
 
 .edges:not(.bundled) .branch-hit:hover {
-	stroke: #3978ec30;
+	stroke: var(--edge-active);
+	stroke-opacity: 0.16;
 }
 
 .bundled .branch-hit {
@@ -3881,7 +4005,7 @@ small,
 }
 
 .wire-group.highlight .ink {
-	stroke: #2866e9;
+	stroke: var(--edge-active);
 	stroke-width: 2.55;
 }
 
@@ -3890,41 +4014,6 @@ small,
 	right: 18px;
 	bottom: 10px;
 	z-index: 3;
-}
-
-.wire-tip {
-	position: absolute;
-	z-index: 8;
-	width: max-content;
-	max-width: min(390px, 46%);
-	padding: 8px 12px;
-	font-size: 13px;
-	line-height: 1.7;
-	color: #244267;
-	pointer-events: none;
-	background: white;
-	border: 1px solid #d2e0f7;
-	border-radius: 8px;
-	box-shadow: 0 5px 18px #2e539426;
-}
-
-.wire-tip strong {
-	color: var(--blue);
-}
-
-.wire-tip div {
-	overflow-wrap: anywhere;
-	break-inside: avoid;
-}
-
-.wire-tip.many {
-	column-gap: 20px;
-	max-width: min(730px, 80%);
-	column-count: 2;
-}
-
-.wire-tip.many strong {
-	column-span: all;
 }
 
 .edge-label {
@@ -3939,7 +4028,7 @@ small,
 
 .edge-label line {
 	pointer-events: none;
-	stroke: #6894de;
+	stroke: var(--edge-inherited);
 	stroke-width: 1.25;
 }
 
@@ -3949,21 +4038,21 @@ small,
 }
 
 .edge-label.strong rect {
-	stroke: #c1d6ff;
+	stroke: #cddae4;
 }
 
 .edge-label.strong text {
 	font-weight: 600;
-	fill: #1a5ad6;
+	fill: #4f687e;
 }
 
 .edge-label:hover rect {
-	fill: #edf4ff;
+	fill: #f1f5f8;
 }
 
 .inherited-wire {
 	fill: none;
-	stroke: #3772cb;
+	stroke: var(--edge-inherited);
 	stroke-width: 1.6;
 	stroke-linecap: round;
 	stroke-dasharray: 6 4;
@@ -3975,7 +4064,7 @@ small,
 
 .edges .inherited-hit,
 .edge-label.inherited-preview {
-	cursor: help;
+	cursor: default;
 }
 
 .edge-label.hover-label {
@@ -3986,39 +4075,49 @@ small,
 	stroke-dasharray: 4 3;
 }
 
+.edge-label.inherited-preview text {
+	fill: #617589;
+}
+
 .vertex .dot {
 	flex: none;
-	width: 7px;
-	height: 7px;
+	width: 6px;
+	height: 6px;
 	background: var(--tone);
 	border-radius: 50%;
 }
 
-.vertex {
+.workbench .vertex {
 	position: absolute;
 	z-index: 2;
-	width: 120px;
-	height: 36px;
-	padding: 0 7px;
-	font-size: 15px !important;
+	gap: 4px;
+	width: var(--vertex-width);
+	height: var(--vertex-height);
+	padding: 0 5px;
+	font-size: 14px;
+	line-height: 1;
 	color: #1a3359;
 	background: white;
 	border: 1.25px solid color-mix(in srgb, var(--tone) 56%, white);
-	border-radius: 10px;
+	border-radius: 8px;
 	box-shadow: 0 2px 3px #28477f06;
 	transform: translate(-50%, -50%);
 }
 
 .vertex .el-icon {
 	flex-shrink: 0;
-	font-size: 16px;
+	font-size: 14px;
 	color: var(--tone);
 }
 
-.vertex.classified span {
-	max-height: 30px;
-	font-size: 13px;
-	line-height: 15px;
+.vertex span {
+	max-height: var(--vertex-height);
+	padding-block: 2px;
+}
+
+.vertex.classified span,
+.vertex[data-long="true"] span {
+	text-wrap: balance;
 	overflow-wrap: anywhere;
 	white-space: normal;
 }
@@ -4061,21 +4160,9 @@ small,
 	opacity: 0.55;
 }
 
-.scene.dense .vertex {
-	padding-inline: 5px;
-	font-size: 16px !important;
-}
-
-.vertex.important,
-.scene.dense .vertex.important {
-	gap: 4px;
-	padding-inline: 4px;
-	font-size: 14px !important;
+.vertex.important {
+	padding-inline: 3px;
 	font-weight: 600;
-}
-
-.scene.dense .vertex .el-icon {
-	font-size: 13px;
 }
 
 .scene.dense .region-header span {
@@ -4563,5 +4650,149 @@ footer {
 		gap: 5px;
 		padding: 0 10px 10px;
 	}
+}
+
+.scene[data-branching="true"] {
+	font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+}
+
+.scene[data-branching="true"] .vertex[data-linked="true"] {
+	color: white;
+	background: #546987;
+	border-color: #546987;
+	box-shadow: 0 0 0 4px #6e82a038;
+}
+
+.scene[data-branching="true"] .vertex[data-linked="true"] i {
+	color: white;
+	background: transparent;
+}
+
+.scene[data-branching="true"] .vertex[data-linked="true"] .dot {
+	background: white;
+}
+
+@container (max-width:420px) {
+	.with-classes .summary .branch-total {
+		display: inline-block;
+		white-space: nowrap;
+	}
+}
+
+@container (min-width:961px) and (max-width:1150px) {
+	.with-classes .options .relation-action span {
+		display: none;
+	}
+}
+
+@container (min-width:1050px) and (max-width:1370px) {
+	.with-classes .options:not(.subtools) {
+		gap: 7px;
+		padding-inline: 11px;
+	}
+
+	.with-classes .options .action {
+		padding-inline: 8px;
+	}
+
+	.with-classes .options .switcher button {
+		padding-inline: 6px;
+	}
+
+	.with-classes footer {
+		gap: 8px;
+		padding-inline: 10px;
+	}
+
+	.with-classes footer .legend {
+		gap: 8px;
+	}
+
+	.with-classes footer .legend i {
+		width: 19px;
+	}
+
+	.with-classes .legend span {
+		gap: 5px;
+	}
+
+	.with-classes footer .zoom button {
+		padding-inline: 5px;
+	}
+}
+
+@container (min-width:261px) and (max-width:300px) {
+	.scene[data-branching="true"] .region:has(.cross-badge) .region-header {
+		left: 10px;
+		gap: 5px;
+		max-width: calc(100% - 122px);
+	}
+
+	.scene[data-branching="true"] .region .cross-badge {
+		right: 7px;
+		padding: 0 6px;
+		font-size: 12px;
+	}
+}
+
+/* Emphasize the object graph. Keep ordinary links traceable behind the primary path. */
+.workbench.with-classes {
+	--edge-active: #4577a6;
+}
+
+.workbench.with-classes .scene .edge-label.strong text {
+	fill: #365f85;
+}
+
+.scene[data-branching="true"] .region {
+	border-radius: 13px;
+}
+
+.scene[data-branching="true"] .region-header {
+	top: 6px;
+	left: 12px;
+}
+
+.scene[data-branching="true"] .cross-badge {
+	top: 6px;
+}
+
+.workbench.with-classes .scene .region-header span {
+	font-size: 17.5px;
+}
+
+.workbench.with-classes .scene .vertex {
+	font-weight: 500;
+	color: #163459;
+	box-shadow: 0 2px 4px #2344710a;
+}
+
+.workbench.with-classes .scene .vertex.important,
+.workbench.with-classes .scene .vertex:hover,
+.workbench.with-classes .scene .vertex[data-linked="true"] {
+	color: white;
+}
+
+.workbench.with-classes .scene .vertex.important {
+	box-shadow: 0 3px 8px #255fe830;
+}
+
+.workbench.with-classes .scene .edges:not(.bundled) g:not(.lit, .dim) .wire {
+	opacity: 0.52;
+	stroke: #7b98bc;
+	stroke-width: 1.4;
+}
+
+.workbench.with-classes .scene .edges:not(.bundled) g.cross:not(.lit, .dim) .wire {
+	opacity: 0.33;
+	stroke-width: 1.28;
+}
+
+.workbench.with-classes .scene:not(.dynamic) .edges:not(.bundled) g.cross:not(.lit, .dim) .wire {
+	opacity: 0.26;
+}
+
+.workbench.with-classes .scene .edges g.lit .wire {
+	stroke-width: 3;
 }
 </style>

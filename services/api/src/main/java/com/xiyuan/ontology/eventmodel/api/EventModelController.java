@@ -21,6 +21,7 @@ public class EventModelController {
 	@GetMapping("/capabilities") Object capabilities() { var actor = identity.actor(); return envelope(Map.of("subject", actor.subject(), "canModel", actor.canModel(), "canReview", actor.canReview(), "localMode", actor.localMode(), "storageAvailable", service.problem() == null, "storageMessage", service.problem() == null ? "" : service.problem(), "liveRuntimeAvailable", service.problem() == null && facts.isAvailable(), "sandboxAvailable", true)); }
 	@GetMapping("/catalog") Object catalog() { return envelope(service.catalog()); }
 	@GetMapping("/resources") Object list(@RequestParam(defaultValue = "") String kind, @RequestParam(defaultValue = "") String q) { return envelope(service.list(kind, q)); }
+	@GetMapping("/resources/{key}/check") Object check(@PathVariable String key, @RequestHeader(value = "If-Match", required = false) String etag) { return envelope(service.check(key, etag)); }
 	@GetMapping("/resources/{key}") Object bundle(@PathVariable String key) { return entity(service.bundle(key), 200); }
 	@PostMapping("/resources") Object create(@RequestHeader("Idempotency-Key") String key, @RequestBody ObjectNode body) { return entity(service.create(body, key, identity.require(false)), 201); }
 	@PutMapping("/resources/{key}/draft") Object save(@PathVariable String key, @RequestHeader(value = "If-Match", required = false) String etag, @RequestBody ObjectNode body) { return entity(service.save(key, etag, body, identity.require(false)), 200); }

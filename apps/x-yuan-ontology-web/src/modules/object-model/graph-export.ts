@@ -124,6 +124,7 @@ export function exportView(scene: HTMLElement, title: string, zoom: number, leve
 		copy.querySelectorAll(".branch-hit,.hit,.inherited-preview").forEach(el => el.remove());
 		svg.appendChild(copy);
 	}
+	for (const el of scene.querySelectorAll(".leaf-group")) rectangle(el, 15);
 	for (const connectors of scene.querySelectorAll(".class-stack>svg")) {
 		const copy = connectors.cloneNode(true) as SVGSVGElement;
 		for (const [k, v] of Object.entries(box(connectors))) copy.setAttribute(k, String(v));
@@ -137,7 +138,7 @@ export function exportView(scene: HTMLElement, title: string, zoom: number, leve
 	))
 		rectangle(el, 9);
 	for (const el of scene.querySelectorAll(
-		".classification-node>span span,.classification-node small,.vertex span,.region-header span,.region-header b,.cross-badge,.node-text strong,.node-text small,.more,.loops"
+		".class-label,.classification-node>span span,.classification-node small,.vertex span,.region-header span,.region-header b,.cross-badge,.node-text strong,.node-text small,.more,.loops"
 	))
 		label(el);
 	for (const icon of scene.querySelectorAll(".el-icon svg")) {

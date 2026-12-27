@@ -1,92 +1,59 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { useRouter } from "vue-router";
-const router = useRouter();
-const selected = ref(0);
-const steps = [
-	{
-		title: "收到触发",
-		tag: "请求 / 事件",
-		description: "操作者提交关闭告警请求，或来源系统登记一次已发生的恢复事实。",
-		example: "关闭请求 CLOSE_ALERT"
-	},
-	{
-		title: "匹配转换",
-		tag: "当前状态 → 目标状态",
-		description: "状态机根据当前状态和本次触发，找到唯一的合法转换路径。",
-		example: "已确认 → 已关闭"
-	},
-	{
-		title: "检查条件",
-		tag: "规则 + 可信依据",
-		description: "检查异常是否已恢复、来源是否有效、观测是否仍在时效内，以及操作者权限。",
-		example: "异常已恢复，观测依据有效"
-	},
-	{
-		title: "提交状态",
-		tag: "原子提交",
-		description: "状态、转换记录和结果事件在同一次受控提交中保存；拒绝时保留原状态。",
-		example: "协作状态更新为已关闭"
-	},
-	{
-		title: "记录结果",
-		tag: "结果事件 / 处理记录",
-		description: "记录本次操作结果和判断依据，供查询与追踪。后续外部动作需要独立的执行契约。",
-		example: "转换完成及业务结果"
-	}
-];
+import { computed } from "vue";
+import type { EventResource } from "./types";
+const props = defineProps<{ resources: EventResource[]; available?: boolean }>();
+defineEmits<{ open: [target: string] }>();
+const events = computed(() => props.resources.filter(r => r.kind === "EVENT_TYPE"));
+const machines = computed(() => props.resources.filter(r => r.kind === "STATE_MACHINE"));
+const released = (items: EventResource[]) => items.filter(r => r.publications.length).length;
 </script>
-
 <template>
 	<div class="ev-flow">
-		<div class="ev-concepts">
-			<article
-				v-for="concept in [
-					{ title: '事件', subtitle: '发生了什么', text: '一次已发生事实的记录，例如告警异常恢复。' },
-					{ title: '状态', subtitle: '现在是什么', text: '对象某个维度的当前值，例如协作已确认。' },
-					{ title: '条件', subtitle: '这次能不能做', text: '规则、证据和权限共同决定本次能否转换。' },
-					{ title: '结果', subtitle: '成功后留下什么', text: '状态变更及其记录，形成可以追踪的结果。' }
-				]"
-				:key="concept.title"
-				class="ev-card"
-			>
-				<span class="ev-overline">{{ concept.subtitle }}</span>
-				<h2>{{ concept.title }}</h2>
-				<p>{{ concept.text }}</p>
-			</article>
-		</div>
-		<section class="ev-card ev-chain">
-			<div class="ev-section-head">
-				<div>
-					<span class="ev-overline">从意图到结果</span>
-					<h2>一条完整的业务链路</h2>
+		<section class="ev-card ev-chain" style="margin-top: 20px">
+			<div class="ev-section-head"><h2>选择业务记录方式</h2></div>
+			<div class="ev-notice">
+				<div class="ev-section-head">
+					<div>
+						<h2>独立状态流转</h2>
+						<p>按业务编号跟踪进度。可从示例开始，定义状态、事件与动作，先运行案例，再按发布修订发起活动。独立台账不写入实例。</p>
+					</div>
+					<RouterLink to="/state-transitions"><ElButton type="primary">进入状态流转</ElButton></RouterLink>
 				</div>
-				<ElTag class="ev-badge" size="small" effect="plain" type="info">关闭告警</ElTag>
-			</div>
-			<div class="ev-steps">
-				<button
-					v-for="(step, index) in steps"
-					:key="step.title"
-					:class="{ active: selected === index }"
-					@click="selected = index"
-				>
-					<span class="ev-step-number">0{{ index + 1 }}</span
-					><strong>{{ step.title }}</strong
-					><small>{{ step.tag }}</small>
-				</button>
-			</div>
-			<div class="ev-chain-detail">
-				<span class="ev-step-number">{{ selected + 1 }}</span>
-				<div>
-					<strong>{{ steps[selected]?.example }}</strong>
-					<p>{{ steps[selected]?.description }}</p>
-				</div>
+				<RouterLink to="/state-transitions?view=ledger">打开活动台账，核对来源、发生时间、可知时间和待复核记录 →</RouterLink>
 			</div>
 		</section>
-		<div class="ev-notice">条件满足后，仍需收到明确触发。登记事件与申请应用是两个步骤；异常恢复与协作确认分别维护。</div>
-		<div class="ev-next-actions">
-			<ElButton class="ev-button" type="primary" @click="router.push('/fact-events')">进入状态与事件</ElButton
-			><span>使用已发布的定义发起正式活动，或切换到联调沙盘演练。</span>
-		</div>
+		<section class="ev-card ev-chain">
+			<div class="ev-section-head">
+				<h2>已绑定对象的事件与状态机</h2>
+				<ElTag :type="available ? 'success' : 'info'">{{ available ? "正式活动服务可用" : "正式活动服务不可用" }}</ElTag>
+			</div>
+			<div class="ev-steps" style="grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr))">
+				<button @click="$emit('open', 'events')">
+					<span class="ev-step-number">01</span><strong>定义事件 · {{ released(events) }} / {{ events.length }} 已发布</strong
+					><small>指定主体类型、固定来源和载荷，核对正常与拒绝案例。</small>
+				</button>
+				<button @click="$emit('open', 'machines')">
+					<span class="ev-step-number">02</span
+					><strong>配置状态机 · {{ released(machines) }} / {{ machines.length }} 已发布</strong
+					><small>选择单值枚举，固定事件修订，检查初态、终态、自环和累计条件。</small>
+				</button>
+				<button @click="$router.push('/fact-events')">
+					<span class="ev-step-number">03</span><strong>登记正式活动</strong
+					><small>选择主体实例、参与方与进度目标。按来源和标识去重，查看每次状态变化。</small>
+				</button>
+			</div>
+			<div class="ev-notice">
+				一项正式活动独占一个实例状态属性，结束后仍保留绑定。发布定义不会启动活动。登记步骤通过后，平台同时更新活动和实例状态，外部执行结果需另行核对。
+			</div>
+		</section>
+		<section class="ev-card ev-chain">
+			<h2>规则与场景</h2>
+			<p>
+				复杂判断可在<RouterLink to="/rule-modeling">规则建模</RouterLink>中描述依据、适用范围与处置方法。多步任务可在<RouterLink
+					to="/scenarios"
+					>场景管理</RouterLink
+				>中配置输入、分支与人工处理。规则发布和场景只读试运行都不会自动改变业务状态。
+			</p>
+		</section>
 	</div>
 </template>

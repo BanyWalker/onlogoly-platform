@@ -49,6 +49,8 @@ public class EventModelStore {
 	@SuppressWarnings("unchecked")
 	public synchronized <T> T write(Function<ObjectNode, T> action) {
 		ready(); ObjectNode next = state.deepCopy(); T result = action.apply(next);
+		// Idempotent retries return their original receipt without advancing the commit pointer.
+		if (next.equals(state)) return result;
 		next.put("commitVersion", state.path("commitVersion").asLong() + 1);
 		try { persist(next); }
 		catch (IOException error) {
@@ -61,7 +63,9 @@ public class EventModelStore {
 	private void ready() { expect(problem == null, 503, "EVT_STORAGE_UNAVAILABLE", problem == null ? "" : problem); }
 	private void persist(ObjectNode value) throws IOException {
 		String digest = hash(value); Path commit = directory.resolve("commits").resolve(digest + ".json");
-		if (!Files.exists(commit)) atomic(commit, value.toString());
+		String serialized = value.toString();
+		expect(hash(JSON.readTree(serialized)).equals(digest), 422, "EVT_ENCODING", "数据序列化后无法稳定回读，未提交");
+		if (!Files.exists(commit)) atomic(commit, serialized);
 		atomic(directory.resolve("current.json"), object().put("hash", digest).put("schemaVersion", 1).toString());
 	}
 	private void atomic(Path target, String value) throws IOException {

@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
 	tree,
+	activeBusinessTerm,
+	businessChoices,
 	choices,
 	effectiveRoots,
 	missing,
@@ -21,6 +23,33 @@ import {
 	typePath
 } from "../src/modules/classification/model.ts";
 import { indexFacts, neighborhood, pathSteps } from "../src/modules/object-fact/network.ts";
+
+test("only explicit business types in scope project, while leaf membership rolls up", async () => {
+	const { readFile } = await import("node:fs/promises");
+	const { types, classificationDimensions } = JSON.parse(
+		await readFile(new URL("../../../services/api/src/test/resources/fix-classification.json", import.meta.url), "utf8")
+	);
+	const [root, child, other] = types;
+	const dim = classificationDimensions[0];
+	const [term, left, right] = dim.terms;
+	term.linkedTypeRef = root.id;
+	term.name = root.name;
+	dim.inheritedTypeRefs = [child.id];
+	dim.branchRootsByType = { [child.id]: [right.id] };
+	dim.links = { a: [right.id] };
+	const dir = tree(dim);
+	assert.ok(activeBusinessTerm(dir, types, root.id, term.id));
+	assert.ok(!activeBusinessTerm(dir, types, root.id, left.id));
+	assert.ok(!activeBusinessTerm(dir, types, child.id, term.id));
+	assert.ok(dir.matches("a", [term.id]));
+	assert.deepEqual(
+		businessChoices(dir, types, child.id, root.id, term.id).map(t => t.id),
+		[right.id]
+	);
+	assert.deepEqual(businessChoices(dir, types, other.id, root.id, term.id), []);
+	dim.linked = false;
+	assert.ok(!activeBusinessTerm(dir, types, root.id, term.id));
+});
 
 test("scope headings combine equivalent direct sets in first appearance order without changing saved bindings", async () => {
 	const { readFile } = await import("node:fs/promises");
@@ -212,15 +241,15 @@ test("cross filters retain valid terms, AND dimensions and exclude non-applicabl
 	const terms = fromLines("A\nB");
 	const [a, b] = terms.map(t => t.id);
 	const dirs = [
-		tree({ id: "d", objectTypeRefs: ["t","u"], terms, links: {one:[a],two:[b],three:[a]} }),
-		tree({ id: "e", objectTypeRef: "t", terms, links: {one:[a]} })
+		tree({ id: "d", objectTypeRefs: ["t", "u"], terms, links: { one: [a], two: [b], three: [a] } }),
+		tree({ id: "e", objectTypeRef: "t", terms, links: { one: [a] } })
 	];
-	const selection = restoreFacets(JSON.stringify({d:[a,b,a,"unknown"],e:[missing],gone:[a]}),dirs);
-	assert.deepEqual(selection,{d:[a,b],e:[missing]});
-	assert.deepEqual(restoreFacets("?",dirs),{});
-	assert.deepEqual(restoreFacets("null",dirs),{});
-	const matches = predicate(dirs,selection);
-	assert.equal(matches({instanceId:"one",objectTypeRef:"t"}),false);
-	assert.equal(matches({instanceId:"two",objectTypeRef:"t"}),true);
-	assert.equal(matches({instanceId:"three",objectTypeRef:"u"}),false);
+	const selection = restoreFacets(JSON.stringify({ d: [a, b, a, "unknown"], e: [missing], gone: [a] }), dirs);
+	assert.deepEqual(selection, { d: [a, b], e: [missing] });
+	assert.deepEqual(restoreFacets("?", dirs), {});
+	assert.deepEqual(restoreFacets("null", dirs), {});
+	const matches = predicate(dirs, selection);
+	assert.equal(matches({ instanceId: "one", objectTypeRef: "t" }), false);
+	assert.equal(matches({ instanceId: "two", objectTypeRef: "t" }), true);
+	assert.equal(matches({ instanceId: "three", objectTypeRef: "u" }), false);
 });

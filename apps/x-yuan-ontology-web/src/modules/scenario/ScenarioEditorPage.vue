@@ -63,6 +63,22 @@
 								@input="markDirty" /></ElFormItem
 						><ElFormItem label="所属领域"
 							><DomainSelect v-model="definition.domainRef" aria-label="所属领域" @change="markDirty" /></ElFormItem
+						><ElFormItem label="失败处理约定">
+							<ElInput
+								v-model="definition.failureHandling"
+								type="textarea"
+								:rows="2"
+								placeholder="说明失败后如何停止、重试或恢复"
+								@input="markDirty"
+							/> </ElFormItem
+						><ElFormItem label="人工复核约定">
+							<ElInput
+								v-model="definition.manualReview"
+								type="textarea"
+								:rows="2"
+								placeholder="记录介入条件、责任岗位及验收依据"
+								@input="markDirty"
+							/> </ElFormItem
 					></ElForm>
 				</div>
 				<div v-if="definition" class="scenario-design-grid">
@@ -95,7 +111,7 @@
 						<div class="scenario-panel-heading">
 							<div>
 								<h2>场景流程</h2>
-								<span class="scenario-muted">有界 DAG · 节点按顺序执行</span>
+								<span class="scenario-muted">控制线表示预定顺序，试运行只检查输入</span>
 							</div>
 							<ElButton size="small" text @click="autoConnect">按当前顺序连接</ElButton>
 						</div>
@@ -185,7 +201,15 @@
 										:rows="5"
 										@change="setNodeArray('resultBindings', $event)"
 								/></ElFormItem>
-								<div class="scenario-field-help">输出只组装求值结果和证据引用，不在输出节点追加业务判断。</div></template
+								<ElFormItem label="证据绑定（每行一项）">
+									<ElInput
+										:model-value="arrayText(selectedNode.config.evidenceBindings)"
+										type="textarea"
+										:rows="3"
+										@change="setNodeArray('evidenceBindings', $event)"
+									/>
+								</ElFormItem>
+								<div class="scenario-field-help">输出节点记录预期结果和证据来源，试运行不生成业务结论。</div></template
 							>
 							<div class="scenario-inspector-actions">
 								<ElButton size="small" :disabled="selectedNode.type === 'START'" @click="removeSelectedNode">删除节点</ElButton>
@@ -215,7 +239,21 @@
 										><ElOption label="对象" value="OBJECT" /><ElOption
 											label="值"
 											value="VALUE" /></ElSelect></template></ElTableColumn
-							><ElTableColumn label="形态" width="100"
+							><ElTableColumn label="数据类型" min-width="130">
+								<template #default="{ row }">
+									<ElSelect v-if="row.kind === 'VALUE'" v-model="row.dataType" size="small" @change="markDirty">
+										<ElOption v-for="type in ['String', 'Number', 'Integer', 'Boolean']" :key="type" :value="type" />
+									</ElSelect>
+									<span v-else>对象标识</span>
+								</template>
+							</ElTableColumn>
+							<ElTableColumn label="必填" width="68">
+								<template #default="{ row }"><ElSwitch v-model="row.required" size="small" @change="markDirty" /></template>
+							</ElTableColumn>
+							<ElTableColumn label="允许未知" width="90">
+								<template #default="{ row }"><ElSwitch v-model="row.unknownAllowed" size="small" @change="markDirty" /></template>
+							</ElTableColumn>
+							<ElTableColumn label="形态" width="100"
 								><template #default="{ row }"
 									><ElSelect v-model="row.shape" size="small" @change="markDirty"
 										><ElOption label="单个" value="ONE" /><ElOption
@@ -474,6 +512,7 @@ async function load() {
 function markDirty() {
 	dirty.value = true;
 	report.value = undefined;
+	trialResult.value = undefined;
 }
 function addNode(type: ScenarioNodeType) {
 	if (!definition.value || definition.value.nodes.length >= 20) return;

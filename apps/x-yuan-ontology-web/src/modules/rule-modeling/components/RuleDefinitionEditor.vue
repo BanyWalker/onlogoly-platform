@@ -9,12 +9,37 @@
 						><ElOption v-for="(label, key) in categories" :key="key" :label="label" :value="key" /></ElSelect
 				></ElFormItem>
 				<ElFormItem label="所属领域"
-					><DomainSelect v-model="model.meta.domainId" :bindings="catalog.domains" clearable aria-label="所属领域" /></ElFormItem>
+					><DomainSelect v-model="model.meta.domainId" :bindings="catalog.domains" clearable aria-label="所属领域"
+				/></ElFormItem>
 			</div>
 			<p v-if="kind === 'RULE'" class="muted">{{ categoryHelp[model.category] }}</p>
 			<ElFormItem label="业务说明"
 				><ElInput v-model="model.meta.description" type="textarea" :rows="4" placeholder="说明这条规则解决的业务问题"
 			/></ElFormItem>
+			<div class="section-heading"><h3>执行与复核约定</h3></div>
+			<p class="muted">以下约定随定义保存。发布只固定版本，静态检查不会求值或阻断实际操作。</p>
+			<div class="form-grid">
+				<ElFormItem label="维护责任人"><ElInput v-model="model.meta.owner" placeholder="团队或责任人" /></ElFormItem>
+				<ElFormItem label="检查阶段">
+					<ElSelect v-model="model.meta.checkStage" clearable>
+						<ElOption v-for="stage in ['创建', '补全', '分析', '发布', '动作前', '状态转换前']" :key="stage" :value="stage" />
+					</ElSelect>
+				</ElFormItem>
+				<ElFormItem label="执行位置"
+					><ElInput v-model="model.meta.executionSite" placeholder="服务、流程节点或人工复核岗位"
+				/></ElFormItem>
+				<ElFormItem label="违反时的处理">
+					<ElSelect v-model="model.meta.severity" clearable>
+						<ElOption v-for="level in ['阻断', '警告', '提示']" :key="level" :value="level" />
+					</ElSelect>
+				</ElFormItem>
+				<ElFormItem label="信息缺失或冲突"
+					><ElInput v-model="model.meta.conflictHandling" type="textarea" placeholder="未知、矛盾证据与待补材料如何处理"
+				/></ElFormItem>
+				<ElFormItem label="例外与复核"
+					><ElInput v-model="model.meta.exceptionHandling" type="textarea" placeholder="谁可批准例外，如何留证与重新检查"
+				/></ElFormItem>
+			</div>
 		</template>
 		<template v-if="tab === 'inputs'">
 			<div class="section-heading">

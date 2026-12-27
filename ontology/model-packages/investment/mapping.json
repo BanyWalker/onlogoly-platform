@@ -152,7 +152,15 @@
       "objectTypeRef": "Company",
       "selection": "多选",
       "rule": "以实际经营和授权范围为准。",
-      "version": "1.0"
+      "version": "1.0",
+      "linkedTypeRefsByTerm": {
+        "ENT-16": "Company",
+        "ENT-17": "Company",
+        "ENT-18-1": "Company",
+        "ENT-18-2": "Company",
+        "ENT-19-1": "Company",
+        "ENT-19-2": "Company"
+      }
     },
     {
       "id": "L019",
@@ -523,24 +531,770 @@
       "version": "1.0"
     },
     {
-      "id": "SEC_KIND",
-      "platformId": "SEC_KIND",
-      "name": "证券品种",
-      "objectTypeRef": "Asset",
-      "inheritedTypeRefs": [
-        "Equity",
-        "DebtSecurity",
-        "Unit"
-      ],
-      "termCount": 13,
+      "id": "DEBT_FEATURE",
+      "objectTypeRef": "DebtSecurity",
+      "name": "债务结构特征",
+      "platformId": "DEBT_FEATURE",
+      "termCount": 5,
       "group": "投资标的",
-      "table": "securities",
-      "sourceCodes": [],
-      "sourceRows": 13,
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 5,
+      "sourceCodes": [
+        "DF03",
+        "DF06",
+        "DF07",
+        "DF08",
+        "DF09"
+      ],
+      "rule": "按适用范围与分类项说明确认，具体权利、依据和时点另行查证。",
+      "linkedTypeRefsByTerm": {
+        "DF03": "DebtSecurity",
+        "DF07": "DebtSecurity",
+        "DF08": "DebtSecurity"
+      }
+    },
+    {
+      "id": "D2_PUBLIC_KIND",
+      "name": "公共机构类别",
+      "objectTypeRef": "PublicBody",
+      "platformId": "D2_PUBLIC_KIND",
+      "termCount": 14,
+      "group": "投资主体",
+      "table": "classificationDimensions",
       "selection": "单选",
-      "rule": "平台已限定每个具体类型的可选分支。仅选一个末级，按所持权利核实，未核实或不适用时留空。",
-      "version": "1.7",
+      "version": "1.8",
+      "sourceRows": 14,
+      "sourceCodes": [
+        "DEPARTMENT",
+        "FISCAL",
+        "STATEASSET",
+        "INDUSTRY",
+        "TAX",
+        "STAT",
+        "ADMIN",
+        "MONETARY",
+        "FX",
+        "REGULATOR",
+        "INSURER",
+        "LEGIS",
+        "COURT",
+        "PUBLICUNIT"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "DEPARTMENT": "PublicBody",
+        "FISCAL": "PublicBody",
+        "STATEASSET": "PublicBody",
+        "INDUSTRY": "PublicBody",
+        "TAX": "PublicBody",
+        "STAT": "PublicBody",
+        "ADMIN": "PublicBody",
+        "MONETARY": "PublicBody",
+        "FX": "PublicBody",
+        "REGULATOR": "PublicBody",
+        "INSURER": "PublicBody",
+        "LEGIS": "PublicBody",
+        "COURT": "PublicBody",
+        "PUBLICUNIT": "PublicBody"
+      }
+    },
+    {
+      "id": "D2_PUBLIC_DUTY",
+      "name": "公共职能",
+      "objectTypeRef": "PublicBody",
+      "inheritedTypeRefs": [
+        "Government"
+      ],
+      "objectTypeRefs": [
+        "PublicBody",
+        "Institution",
+        "OrgUnit"
+      ],
+      "platformId": "D2_PUBLIC_DUTY",
+      "termCount": 28,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 28,
+      "sourceCodes": [
+        "MON",
+        "FIN",
+        "FIS",
+        "FOREX",
+        "CENS",
+        "TAX",
+        "INV",
+        "CAP",
+        "LEG",
+        "LAW",
+        "OVERSIGHT",
+        "PRU",
+        "BANK",
+        "SEC",
+        "DER",
+        "INS",
+        "PEN",
+        "MKT",
+        "INFRA",
+        "DISP",
+        "AML",
+        "SAN",
+        "FDI",
+        "COMP",
+        "INTL",
+        "STD",
+        "SRO",
+        "MDB"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。"
+    },
+    {
+      "id": "D2_INST_KIND",
+      "name": "机构性质与设立形式",
+      "objectTypeRef": "Institution",
+      "objectTypeRefs": [
+        "Institution",
+        "PublicBody"
+      ],
+      "platformId": "D2_INST_KIND",
+      "termCount": 13,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 13,
+      "sourceCodes": [
+        "GOV",
+        "INT",
+        "MULTI",
+        "COORD",
+        "STAND",
+        "NONPROFIT",
+        "ASSOC",
+        "SRO",
+        "FOUND",
+        "CHARITY",
+        "EDU",
+        "MED",
+        "RES"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "GOV": "PublicBody",
+        "INT": "Institution",
+        "MULTI": "Institution",
+        "COORD": "Institution",
+        "STAND": "Institution",
+        "NONPROFIT": "Institution",
+        "ASSOC": "Institution",
+        "SRO": "Institution",
+        "FOUND": "Institution",
+        "CHARITY": "Institution",
+        "EDU": "Institution",
+        "MED": "Institution",
+        "RES": "Institution"
+      }
+    },
+    {
+      "id": "D2_FIN_BUSINESS",
+      "name": "金融机构业务类别",
+      "objectTypeRef": "Company",
+      "objectTypeRefs": [
+        "Company",
+        "Institution"
+      ],
+      "platformId": "D2_FIN_BUSINESS",
+      "termCount": 28,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 28,
+      "sourceCodes": [
+        "BANK",
+        "COMM",
+        "POL",
+        "DEV",
+        "DEPO",
+        "SAV",
+        "CREDIT",
+        "CF",
+        "FIN",
+        "LEASE",
+        "CONS",
+        "SEC",
+        "BROKER",
+        "FUT",
+        "IB",
+        "INS",
+        "DIRECT",
+        "REINS",
+        "AM",
+        "FUNDCO",
+        "PUB",
+        "PRI",
+        "BANKAM",
+        "INSAM",
+        "TRUST",
+        "ADVISER",
+        "FAMILY",
+        "SAFE"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "BANK": "Company",
+        "COMM": "Company",
+        "POL": "Company",
+        "DEV": "Company",
+        "DEPO": "Company",
+        "SAV": "Company",
+        "CREDIT": "Company",
+        "CF": "Company",
+        "FIN": "Company",
+        "LEASE": "Company",
+        "CONS": "Company",
+        "SEC": "Company",
+        "BROKER": "Company",
+        "FUT": "Company",
+        "IB": "Company",
+        "INS": "Company",
+        "DIRECT": "Company",
+        "REINS": "Company",
+        "AM": "Company",
+        "FUNDCO": "Company",
+        "PUB": "Company",
+        "PRI": "Company",
+        "BANKAM": "Company",
+        "INSAM": "Company",
+        "TRUST": "Company",
+        "ADVISER": "Company",
+        "FAMILY": "Company",
+        "SAFE": "Company"
+      }
+    },
+    {
+      "id": "D2_SERVICE",
+      "name": "市场及专业服务",
+      "objectTypeRef": "Company",
+      "objectTypeRefs": [
+        "Company",
+        "Institution"
+      ],
+      "platformId": "D2_SERVICE",
+      "termCount": 17,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 17,
+      "sourceCodes": [
+        "EX",
+        "SECEX",
+        "FUTEX",
+        "OTC",
+        "INF",
+        "CLR",
+        "CSD",
+        "PAY",
+        "INFO",
+        "RATE",
+        "IDX",
+        "DATA",
+        "PRO",
+        "CPA",
+        "LAW",
+        "VAL",
+        "AUD"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "EX": "Company",
+        "SECEX": "Company",
+        "FUTEX": "Company",
+        "OTC": "Company",
+        "INF": "Company",
+        "CLR": "Company",
+        "CSD": "Company",
+        "PAY": "Company",
+        "INFO": "Company",
+        "RATE": "Company",
+        "IDX": "Company",
+        "DATA": "Company",
+        "PRO": "Company",
+        "CPA": "Company",
+        "LAW": "Company",
+        "VAL": "Company",
+        "AUD": "Company"
+      }
+    },
+    {
+      "id": "D2_STATE_CAPITAL",
+      "name": "国资经营定位",
+      "objectTypeRef": "Company",
+      "platformId": "D2_STATE_CAPITAL",
+      "termCount": 5,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 5,
+      "sourceCodes": [
+        "CENTRAL",
+        "LOCAL",
+        "INV",
+        "OP",
+        "PLAT"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "CENTRAL": "Company",
+        "LOCAL": "Company",
+        "INV": "Company",
+        "OP": "Company",
+        "PLAT": "Company"
+      }
+    },
+    {
+      "id": "D2_FUND_OFFER",
+      "name": "基金募集方式",
+      "objectTypeRef": "Fund",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
+      ],
+      "platformId": "D2_FUND_OFFER",
+      "termCount": 2,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 2,
+      "sourceCodes": [
+        "PUBLIC",
+        "PRIVATE"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "PUBLIC": "Fund",
+        "PRIVATE": "Fund"
+      }
+    },
+    {
+      "id": "D2_FUND_ASSETS",
+      "name": "基金投资方向",
+      "objectTypeRef": "Fund",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
+      ],
+      "platformId": "D2_FUND_ASSETS",
+      "termCount": 12,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 12,
+      "sourceCodes": [
+        "SEC",
+        "STOCK",
+        "BOND",
+        "MONEY",
+        "MIX",
+        "PE",
+        "VC",
+        "IND",
+        "FOF",
+        "REAL",
+        "COM",
+        "OTHER"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "SEC": "Fund",
+        "STOCK": "Fund",
+        "BOND": "Fund",
+        "MONEY": "Fund",
+        "MIX": "Fund",
+        "PE": "Fund",
+        "VC": "Fund",
+        "IND": "Fund",
+        "FOF": "Fund",
+        "REAL": "Fund",
+        "COM": "Fund",
+        "OTHER": "Fund"
+      }
+    },
+    {
+      "id": "D2_FUND_FORM",
+      "name": "基金组织形式",
+      "objectTypeRef": "Fund",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
+      ],
       "branchRootsByType": {
+        "Fund": [
+          "CONTRACT",
+          "TRUST",
+          "CORP",
+          "LP"
+        ],
+        "Company": [
+          "CORP",
+          "LP"
+        ]
+      },
+      "platformId": "D2_FUND_FORM",
+      "termCount": 4,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 4,
+      "sourceCodes": [
+        "CONTRACT",
+        "TRUST",
+        "CORP",
+        "LP"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "CONTRACT": "Fund",
+        "TRUST": "Fund",
+        "CORP": "Company",
+        "LP": "Company"
+      }
+    },
+    {
+      "id": "D2_FUND_POLICY",
+      "name": "基金出资背景及政策目标",
+      "objectTypeRef": "Fund",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
+      ],
+      "platformId": "D2_FUND_POLICY",
+      "termCount": 10,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 10,
+      "sourceCodes": [
+        "GOV",
+        "DIRECT",
+        "GUIDE",
+        "IND",
+        "VENTURE",
+        "OTHER",
+        "SWF",
+        "GIFT",
+        "PENSION",
+        "PRIVATE"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "GOV": "Fund",
+        "DIRECT": "Fund",
+        "GUIDE": "Fund",
+        "IND": "Fund",
+        "VENTURE": "Fund",
+        "OTHER": "Fund",
+        "SWF": "Fund",
+        "GIFT": "Fund",
+        "PENSION": "Fund",
+        "PRIVATE": "Fund"
+      }
+    },
+    {
+      "id": "D2_FUND_STRUCTURE",
+      "name": "基金运作结构",
+      "objectTypeRef": "Fund",
+      "objectTypeRefs": [
+        "Fund",
+        "Company"
+      ],
+      "platformId": "D2_FUND_STRUCTURE",
+      "termCount": 7,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 7,
+      "sourceCodes": [
+        "ETF",
+        "LINK",
+        "UMBRELLA",
+        "SUB",
+        "PARENT",
+        "HEDGE",
+        "LOF"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "ETF": "Fund",
+        "LINK": "Fund",
+        "UMBRELLA": "Fund",
+        "SUB": "Fund",
+        "PARENT": "Fund",
+        "HEDGE": "Fund",
+        "LOF": "Fund"
+      }
+    },
+    {
+      "id": "D2_FUND_ACCESS",
+      "name": "产品开放方式",
+      "objectTypeRef": "Fund",
+      "objectTypeRefs": [
+        "Fund",
+        "ManagedPlan",
+        "Company"
+      ],
+      "platformId": "D2_FUND_ACCESS",
+      "termCount": 3,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 3,
+      "sourceCodes": [
+        "OPEN",
+        "FIXED",
+        "CLOSED"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "OPEN": "Fund",
+        "FIXED": "Fund",
+        "CLOSED": "Fund"
+      }
+    },
+    {
+      "id": "D2_TRUST_USE",
+      "name": "信托用途",
+      "objectTypeRef": "Trust",
+      "platformId": "D2_TRUST_USE",
+      "termCount": 5,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 5,
+      "sourceCodes": [
+        "FAMILY",
+        "SEC",
+        "CHARITY",
+        "INV",
+        "SERVICE"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "FAMILY": "Trust",
+        "SEC": "Trust",
+        "CHARITY": "Trust",
+        "INV": "Trust",
+        "SERVICE": "Trust"
+      }
+    },
+    {
+      "id": "D2_PENSION_PLAN",
+      "name": "养老保障计划类别",
+      "objectTypeRef": "Pension",
+      "platformId": "D2_PENSION_PLAN",
+      "termCount": 4,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 4,
+      "sourceCodes": [
+        "BASIC",
+        "ENTERPRISE",
+        "OCC",
+        "SUPP"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "BASIC": "Pension",
+        "ENTERPRISE": "Pension",
+        "OCC": "Pension",
+        "SUPP": "Pension"
+      }
+    },
+    {
+      "id": "D2_PLAN_KIND",
+      "name": "理财及资管产品类别",
+      "objectTypeRef": "ManagedPlan",
+      "platformId": "D2_PLAN_KIND",
+      "termCount": 7,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 7,
+      "sourceCodes": [
+        "BANK",
+        "AM",
+        "SEC",
+        "FUND",
+        "FUT",
+        "INS",
+        "OTHER"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "BANK": "ManagedPlan",
+        "AM": "ManagedPlan",
+        "SEC": "ManagedPlan",
+        "FUND": "ManagedPlan",
+        "FUT": "ManagedPlan",
+        "INS": "ManagedPlan",
+        "OTHER": "ManagedPlan"
+      }
+    },
+    {
+      "id": "D2_PLAN_GROUP",
+      "name": "资管委托方式",
+      "objectTypeRef": "ManagedPlan",
+      "platformId": "D2_PLAN_GROUP",
+      "termCount": 2,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 2,
+      "sourceCodes": [
+        "SINGLE",
+        "COLLECTIVE"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。"
+    },
+    {
+      "id": "D2_RESERVE_USE",
+      "name": "公共储备用途",
+      "objectTypeRef": "ReserveFund",
+      "platformId": "D2_RESERVE_USE",
+      "termCount": 4,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 4,
+      "sourceCodes": [
+        "SOCIAL",
+        "SOVEREIGN",
+        "STABILITY",
+        "FUTURE"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。",
+      "linkedTypeRefsByTerm": {
+        "SOCIAL": "ReserveFund",
+        "SOVEREIGN": "ReserveFund",
+        "STABILITY": "ReserveFund",
+        "FUTURE": "ReserveFund"
+      }
+    },
+    {
+      "id": "D2_CAPITAL_SOURCE",
+      "name": "资金来源",
+      "objectTypeRef": "Fund",
+      "objectTypeRefs": [
+        "Fund",
+        "Pension",
+        "ManagedPlan",
+        "Trust",
+        "ReserveFund",
+        "Company"
+      ],
+      "platformId": "D2_CAPITAL_SOURCE",
+      "termCount": 13,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 13,
+      "sourceCodes": [
+        "BUDGET",
+        "STATE",
+        "IND",
+        "PRIVATE",
+        "FAMILY",
+        "INSURANCE",
+        "BANK",
+        "WEALTH",
+        "SEC",
+        "PENSION",
+        "SOCIAL",
+        "CROSS",
+        "DONATE"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。"
+    },
+    {
+      "id": "D2_STRATEGY",
+      "name": "投资管理方式",
+      "objectTypeRef": "Fund",
+      "objectTypeRefs": [
+        "Fund",
+        "ManagedPlan",
+        "Pension",
+        "Trust",
+        "ReserveFund",
+        "Company"
+      ],
+      "platformId": "D2_STRATEGY",
+      "termCount": 3,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 3,
+      "sourceCodes": [
+        "ACTIVE",
+        "PASSIVE",
+        "MIX"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。"
+    },
+    {
+      "id": "D2_METHOD",
+      "name": "投资方法",
+      "objectTypeRef": "Fund",
+      "objectTypeRefs": [
+        "Fund",
+        "ManagedPlan",
+        "Pension",
+        "Trust",
+        "ReserveFund",
+        "Company"
+      ],
+      "platformId": "D2_METHOD",
+      "termCount": 5,
+      "group": "投资主体",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 5,
+      "sourceCodes": [
+        "QUANT",
+        "FUNDAMENTAL",
+        "INDEX",
+        "ARB",
+        "HEDGE"
+      ],
+      "rule": "按分类目录的适用类型和可选分支选择归属，节点关联同一档案，具体条件见各分类项说明。"
+    },
+    {
+      "id": "D4_KIND",
+      "objectTypeRef": "Asset",
+      "name": "标的基本品种",
+      "branchRootsByType": {
+        "Money": [
+          "MO"
+        ],
         "Equity": [
           "EQ"
         ],
@@ -549,23 +1303,312 @@
         ],
         "Unit": [
           "UT"
+        ],
+        "Benefit": [
+          "BE"
+        ],
+        "Claim": [
+          "CL"
+        ],
+        "Derivative": [
+          "DV"
+        ],
+        "Physical": [
+          "PH"
+        ],
+        "Intangible": [
+          "IN"
+        ],
+        "Digital": [
+          "DG"
         ]
+      },
+      "inheritedTypeRefs": [
+        "Money",
+        "Equity",
+        "DebtSecurity",
+        "Unit",
+        "Benefit",
+        "Claim",
+        "Derivative",
+        "Physical",
+        "Intangible",
+        "Digital"
+      ],
+      "platformId": "D4_KIND",
+      "termCount": 57,
+      "group": "投资标的",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 57,
+      "sourceCodes": [
+        "MO",
+        "MO01",
+        "MO02",
+        "MO03",
+        "MO04",
+        "EQ",
+        "EQ01",
+        "EQ02",
+        "EQ03",
+        "EQ04",
+        "EQ05",
+        "EQ06",
+        "DB",
+        "DB01",
+        "DB02",
+        "DB04",
+        "DB05",
+        "UT",
+        "UT05",
+        "UT06",
+        "UT07",
+        "UT08",
+        "UT09",
+        "BE",
+        "BE01",
+        "BE02",
+        "BE03",
+        "BE04",
+        "CL",
+        "CL01",
+        "CL02",
+        "CL03",
+        "CL04",
+        "DV",
+        "DV01",
+        "DV02",
+        "DV03",
+        "DV04",
+        "DV05",
+        "DV06",
+        "PH",
+        "PH01",
+        "PH02",
+        "PH03",
+        "PH04",
+        "PH05",
+        "PH06",
+        "IN",
+        "IN01",
+        "IN02",
+        "IN03",
+        "IN04",
+        "IN05",
+        "DG",
+        "DG01",
+        "DG02",
+        "DG03"
+      ],
+      "rule": "基本品种按所属类型限选本分支的一项末级品种。其他特征按维度单独登记。",
+      "linkedTypeRefsByTerm": {
+        "MO02": "Money",
+        "MO03": "Money",
+        "MO04": "Money",
+        "EQ01": "Equity",
+        "EQ02": "Equity",
+        "EQ03": "Equity",
+        "EQ04": "Equity",
+        "EQ05": "Equity",
+        "DB04": "DebtSecurity",
+        "UT06": "Unit",
+        "BE01": "Benefit",
+        "BE02": "Benefit",
+        "BE03": "Benefit",
+        "CL01": "Claim",
+        "CL03": "Claim",
+        "DV01": "Derivative",
+        "DV02": "Derivative",
+        "DV03": "Derivative",
+        "DV04": "Derivative",
+        "DV05": "Derivative",
+        "DV06": "Derivative",
+        "PH01": "Physical",
+        "PH02": "Physical",
+        "PH03": "Physical",
+        "PH04": "Physical",
+        "IN01": "Intangible",
+        "IN02": "Intangible",
+        "IN03": "Intangible",
+        "IN04": "Intangible",
+        "IN05": "Intangible",
+        "DG02": "Digital"
       }
     },
     {
-      "id": "DEBT_FEATURE",
-      "platformId": "DEBT_FEATURE",
-      "name": "债务特征",
+      "id": "D4_CONVERT",
       "objectTypeRef": "DebtSecurity",
-      "inheritedTypeRefs": [],
+      "name": "转股与换股",
+      "platformId": "D4_CONVERT",
+      "termCount": 2,
+      "group": "投资标的",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 2,
+      "sourceCodes": [
+        "DF01",
+        "DF02"
+      ],
+      "rule": "按适用范围与分类项说明确认，具体权利、依据和时点另行查证。",
+      "linkedTypeRefsByTerm": {
+        "DF01": "DebtSecurity",
+        "DF02": "DebtSecurity"
+      }
+    },
+    {
+      "id": "D4_CALL",
+      "objectTypeRef": "DebtSecurity",
+      "name": "发行人赎回权",
+      "platformId": "D4_CALL",
+      "termCount": 2,
+      "group": "投资标的",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 2,
+      "sourceCodes": [
+        "DF04",
+        "CALL_NO"
+      ],
+      "rule": "按适用范围与分类项说明确认，具体权利、依据和时点另行查证。"
+    },
+    {
+      "id": "D4_PUT",
+      "objectTypeRef": "DebtSecurity",
+      "name": "持有人回售权",
+      "platformId": "D4_PUT",
+      "termCount": 2,
+      "group": "投资标的",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 2,
+      "sourceCodes": [
+        "DF05",
+        "PUT_NO"
+      ],
+      "rule": "按适用范围与分类项说明确认，具体权利、依据和时点另行查证。"
+    },
+    {
+      "id": "D4_INTEREST",
+      "objectTypeRef": "Money",
+      "name": "计息机制",
+      "objectTypeRefs": [
+        "Money",
+        "DebtSecurity",
+        "Claim"
+      ],
+      "platformId": "D4_INTEREST",
+      "termCount": 5,
+      "group": "投资标的",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 5,
+      "sourceCodes": [
+        "FIXED",
+        "FLOAT",
+        "ZERO",
+        "NONE",
+        "COMBO"
+      ],
+      "rule": "按适用范围与分类项说明确认，具体权利、依据和时点另行查证。"
+    },
+    {
+      "id": "D4_DEAL",
+      "objectTypeRef": "Unit",
+      "name": "份额交易与退出机制",
+      "platformId": "D4_DEAL",
       "termCount": 6,
       "group": "投资标的",
-      "table": "securities",
-      "sourceCodes": [],
-      "sourceRows": 6,
+      "table": "classificationDimensions",
       "selection": "多选",
-      "rule": "可转股、可交换、收益挂钩、发行人可赎回、持有人可回售、永续可按条款组合。目标股权和适用期查 T148。",
-      "version": "1.7"
+      "version": "1.8",
+      "sourceRows": 6,
+      "sourceCodes": [
+        "ETF",
+        "LOF",
+        "REGULAR",
+        "PERIODIC",
+        "RESTRICT",
+        "EXIT"
+      ],
+      "rule": "按适用范围与分类项说明确认，具体权利、依据和时点另行查证。"
+    },
+    {
+      "id": "D4_DISTRIBUTION",
+      "objectTypeRef": "Unit",
+      "name": "份额分配方式",
+      "platformId": "D4_DISTRIBUTION",
+      "termCount": 3,
+      "group": "投资标的",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 3,
+      "sourceCodes": [
+        "ACC",
+        "DIST",
+        "ELECT"
+      ],
+      "rule": "按适用范围与分类项说明确认，具体权利、依据和时点另行查证。",
+      "linkedTypeRefsByTerm": {
+        "ACC": "Unit",
+        "DIST": "Unit",
+        "ELECT": "Unit"
+      }
+    },
+    {
+      "id": "D4_REFERENCE",
+      "objectTypeRef": "DebtSecurity",
+      "name": "合同挂钩风险",
+      "objectTypeRefs": [
+        "DebtSecurity",
+        "Derivative"
+      ],
+      "platformId": "D4_REFERENCE",
+      "termCount": 8,
+      "group": "投资标的",
+      "table": "classificationDimensions",
+      "selection": "多选",
+      "version": "1.8",
+      "sourceRows": 8,
+      "sourceCodes": [
+        "EQUITY",
+        "RATE",
+        "FX",
+        "CREDIT",
+        "COMMODITY",
+        "VOL",
+        "CPI",
+        "EVENT"
+      ],
+      "rule": "按适用范围与分类项说明确认，具体权利、依据和时点另行查证。"
+    },
+    {
+      "id": "D4_VOTING",
+      "objectTypeRef": "Equity",
+      "name": "股权表决安排",
+      "platformId": "D4_VOTING",
+      "termCount": 4,
+      "group": "投资标的",
+      "table": "classificationDimensions",
+      "selection": "单选",
+      "version": "1.8",
+      "sourceRows": 4,
+      "sourceCodes": [
+        "ORD",
+        "SPECIAL",
+        "NOVOTE",
+        "RESTORE"
+      ],
+      "rule": "按适用范围与分类项说明确认，具体权利、依据和时点另行查证。",
+      "linkedTypeRefsByTerm": {
+        "SPECIAL": "Equity",
+        "RESTORE": "Equity"
+      }
     }
   ],
   "otherConcepts": [
@@ -3020,7 +4063,7 @@
       "oldName": "监管案件"
     }
   ],
-  "version": "1.7",
+  "version": "1.8",
   "historyReview": [
     {
       "previous": "Security",
@@ -3619,120 +4662,192 @@
   "releaseChanges": [
     {
       "id": "Party",
-      "change": "调整",
       "name": "参与方",
-      "definition": "可参与投资业务的个人、组织，或可单独识别和核算的基金、信托、专项计划。具体签约、发行、支付和担保资格按凭证核实。"
+      "change": "调整",
+      "definition": "可参与投资业务的个人、组织，或按文件独立识别和核算的基金、信托、资产支持专项计划、理财及资管计划、公共储备基金。签约、发行、支付和担保按实际资格核实。"
+    },
+    {
+      "id": "Person",
+      "name": "个人",
+      "change": "调整",
+      "definition": "可识别的自然人，包括投资人、实际控制人、经营管理人员、投资决策和执行人员。任职或职责变动不另建个人档案。"
+    },
+    {
+      "id": "Company",
+      "name": "企业",
+      "change": "调整",
+      "definition": "有独立登记依据的经营主体，含公司、合伙企业等形式。机构业务通过分类表达，投资角色按关系记录。自身即基金的企业按同一财产边界保留一份档案。"
+    },
+    {
+      "id": "PublicBody",
+      "name": "公共机构",
+      "change": "调整",
+      "definition": "依法设立的政府本级、政府部门、货币当局、监管机关及其他具备明确公共职责的机构。政府本级用政府子类型。国有企业及受托管理的资金分开建档。"
+    },
+    {
+      "id": "OrgUnit",
+      "name": "组织单元",
+      "change": "调整",
+      "definition": "需持续识别和引用的分支机构、内设部门或委员会。用隶属关系确认上级，授权范围以文件为准。"
     },
     {
       "id": "Fund",
-      "change": "调整",
       "name": "投资基金",
-      "definition": "依基金文件设立并单独核算的投资基金，按明确目标运作。信托型基金在本档记录信托依据。若公司或合伙企业本身即基金且财产范围相同，沿用公司档案。"
-    },
-    {
-      "id": "Trust",
       "change": "调整",
-      "name": "信托",
-      "definition": "依信托文件独立识别的一项信托。委托人、受托人、受益人按关系登记。基金仅采用信托形式时沿用基金档案。"
-    },
-    {
-      "id": "Pension",
-      "change": "调整",
-      "name": "养老基金",
-      "definition": "为支付养老待遇独立核算的基金。按计划核实缴费来源、给付条件及运行方式。仅有养老计划不建基金，养老目标投资产品归入投资基金。"
+      "definition": "依基金文件设立并单独核算的投资基金。募集方式、投向、组织形式和政策目标分维度选择。同一财产不因信托形式重复建档，企业自身即基金时使用企业档案。"
     },
     {
       "id": "PoolVehicle",
+      "name": "资产支持专项计划",
       "change": "调整",
-      "name": "专项计划",
       "definition": "按设立文件独立核算的资产支持专项计划。计划、证券分档和偿付资产池分别识别。特殊目的公司沿用公司，证券化信托沿用信托，筹资意向归融资安排。"
     },
     {
-      "id": "T011",
+      "id": "Government",
+      "name": "政府",
+      "change": "新增",
+      "definition": "在确定辖区依法承担政府本级职责的中央或地方政府。财政部门、国资机构和地方融资平台分别建档。"
+    },
+    {
+      "id": "ManagedPlan",
+      "name": "理财及资管计划",
+      "change": "新增",
+      "definition": "独立核算、可以被持仓、投资份额或管理关系引用的银行理财产品及资产管理计划。已有基金、信托、养老基金和资产支持专项计划定义适用时优先沿用。纯账户委托不建产品档案。"
+    },
+    {
+      "id": "ReserveFund",
+      "name": "公共储备基金",
+      "change": "新增",
+      "definition": "依公共授权设立、独立核算且有明确补充来源和动用条件的储备财产。与管理机构、普通财政预算、投资组合以及直接承担待遇支付的养老基金分别识别。"
+    },
+    {
+      "id": "T010",
+      "name": "担任角色",
       "change": "调整",
+      "definition": "限定实际业务对象和职责范围。专门关系优先，参与事项用 T018。"
+    },
+    {
+      "id": "T011",
       "name": "设立",
+      "change": "调整",
       "definition": "区分发起和实际管理。"
     },
     {
       "id": "T012",
-      "change": "调整",
       "name": "委托",
-      "definition": "委托方指向受托管理方，按授权书核对委托对象。公司仅限有文件证明企业自身即基金的情形。"
+      "change": "调整",
+      "definition": "实际签署委托的参与方指向受托管理方。委托对象指向被管理的财产、组合或账户，企业仅限自身即基金的情形。额度、资产比例及计算基数以当期授权文件为准。"
     },
     {
       "id": "T013",
-      "change": "调整",
       "name": "管理",
+      "change": "调整",
       "definition": "按受托权限管理。引用公司须确认登记公司或合伙企业本身即基金。"
     },
     {
       "id": "T014",
-      "change": "调整",
       "name": "托管",
+      "change": "调整",
       "definition": "按托管协议核对财产范围。公司仅限已核实的公司制或合伙制基金，不能推定覆盖一般企业资产。"
     },
     {
       "id": "T015",
-      "change": "调整",
       "name": "享有受益权",
+      "change": "调整",
       "definition": "登记所有人与实际受益人分开。"
     },
     {
-      "id": "T021",
+      "id": "T018",
+      "name": "参与事项",
       "change": "调整",
+      "definition": "记录出资人、承销商、代理人、经纪人等其他身份。融资人、主要交易方、分派责任人及申赎人走专门关系。"
+    },
+    {
+      "id": "T021",
       "name": "承接或代表",
-      "definition": "组织按文件担任基金、信托或专项计划的法律承接主体或代表。按身份和授权期间记录，不由管理、托管关系推定。"
+      "change": "调整",
+      "definition": "组织依文件承接或代表指定基金、信托、专项计划、理财及资管计划或公共储备基金。管理和托管身份不直接证明法律代表资格。"
     },
     {
       "id": "T035",
-      "change": "调整",
       "name": "份额归属",
+      "change": "调整",
       "definition": "每类份额归属一个产品主体。登记公司或合伙企业本身即基金时直接引用公司，附基金文件。管理人、销售机构不因此取得产品身份。"
     },
     {
-      "id": "T043",
-      "change": "调整",
-      "name": "偿付来源",
-      "definition": "按基准日、分层和分配顺序连接债务证券及实际偿付资产池。计划或证券化主体的归属另查 T150。"
-    },
-    {
       "id": "T108",
-      "change": "调整",
       "name": "采用方",
+      "change": "调整",
       "definition": "从投资策略查实际采用该策略的主体或投资组合。公司仅限登记组织自身即基金的公司制或合伙制基金。"
     },
     {
       "id": "T149",
-      "change": "调整",
       "name": "权益来源",
-      "definition": "已单独确认的非份额权益源自哪项信托、基金或专项计划。按权利文件核实，责任方另见 T036。"
+      "change": "调整",
+      "definition": "已确认的非份额权益对应的基金、信托、资产支持专项计划或理财及资管计划。责任方另查 T036。"
     },
     {
-      "id": "T150",
+      "id": "T151",
+      "name": "任职于",
       "change": "新增",
-      "name": "证券化归属",
-      "definition": "每档资产支持债务证券直接指向所属专项计划、证券化信托或特殊目的公司。尚未披露资产池时仍可登记。"
+      "definition": "按任命文件记录个人在一家公司、公共机构或组织单元内的一段职务。任职本身不产生交易授权。"
     },
     {
-      "id": "Vehicle",
-      "name": "基金、信托及专项计划",
-      "change": "移除",
-      "definition": "四个具体类型直接继承参与方。"
+      "id": "T152",
+      "name": "参与一致行动",
+      "change": "新增",
+      "definition": "成员指向同一目标企业。相同目标、组号、适用事项和期间界定同一组，不重复登记合计持股。"
     },
     {
-      "id": "T075",
-      "name": "采用策略",
-      "change": "移除",
-      "definition": "反转方向后合入 T108 采用方。"
+      "id": "T153",
+      "name": "委托表决权",
+      "change": "新增",
+      "definition": "委托人指向受托投票人，按目标企业及议题区分期间。委托不改变经济持股。"
     },
     {
-      "id": "T135",
-      "name": "公司或合伙制基金采用策略",
-      "change": "移除",
-      "definition": "反转方向后合入 T108 采用方。"
+      "id": "T154",
+      "name": "代为持有",
+      "change": "新增",
+      "definition": "名义持有人指向实际权益方，按标的和期间区分。登记口径和穿透口径分开汇总。"
+    },
+    {
+      "id": "T155",
+      "name": "代表履行出资人职责",
+      "change": "新增",
+      "definition": "履职机构指向具体企业，引用实际授权政府。代表履职与持股、控制、担保分开认定。"
+    },
+    {
+      "id": "T156",
+      "name": "创立企业",
+      "change": "新增",
+      "definition": "按设立文书记录企业创立人及其创立身份，区别于当前股东。"
+    },
+    {
+      "id": "T157",
+      "name": "负责投资",
+      "change": "新增",
+      "definition": "个人在特定组合或产品中的投资职责。企业仅限自身即基金。与机构管理合同及任职关系分别核实。"
+    },
+    {
+      "id": "T158",
+      "name": "以其为目标基金",
+      "change": "新增",
+      "definition": "仅用于联接基金依文件指定的目标基金。两端均须为投资基金或本身即基金的企业，实际持有情况另查份额与持仓。"
+    },
+    {
+      "id": "T159",
+      "name": "归属伞型基金",
+      "change": "新增",
+      "definition": "仅限独立核算的子基金指向伞型基金，企业限自身即基金。不得以此表达母基金对子基金的投资。"
+    },
+    {
+      "id": "T160",
+      "name": "授予资格",
+      "change": "新增",
+      "definition": "许可机关或授权组织指向获准的参与方。仅用于明确的资格和有效范围，已有监管决定优先复用并核对。"
     }
   ],
-  "historyNote": "objectReview、implementation、guideReview、historyReview 和 boundaryChecks 为先前版本的历史评审。现行定义以 v1.7 平台模型包为准。",
+  "historyNote": "除 published、releaseChanges 外的早期评审、参与方、角色及关系对照保留供追溯。现行类型、关系和分类以 v1.8 模型包、分类目录和平台发布记录为准。证券品种的三项离线映射沿用旧交换包。",
   "roleBindings": [
     {
       "code": "R01",
@@ -4803,5 +5918,6 @@
       "check": "方向、目标市场、交易日、账户",
       "location": "查交易通道及方向。成交场所用 T102，实际账户用 T018。"
     }
-  ]
+  ],
+  "classificationRevision": 31
 }

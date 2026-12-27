@@ -26,6 +26,44 @@ class RuleModelIntegrationTests {
 	@DynamicPropertySource static void workspace(DynamicPropertyRegistry r) { r.add("xiyuan.workspace.dir", WORKSPACE::toString); }
 	@Autowired MockMvc http;
 
+	@Test void lifecyclePinsThePublishedDecisionAndDistinguishesMissingInputs() throws Exception {
+		String key=create(validDefinition());
+		addEvidenceAndCases(key);
+		assertEquals("PUBLISHED",publish(key).path("state").asText());
+		String base="/api/v1/event-model/flows";
+		var model=(ObjectNode)MAPPER.readTree(java.nio.file.Files.readString(Path.of("../../ontology/model-packages/flow-examples/v2/07-ticket.json")));
+		model.put("code","F"+UUID.randomUUID());
+		var rule=object().put("kind","RULE").put("ref",key+"@1").put("result","yes");
+		rule.putObject("inputs").putObject("flag").put("kind","VAR").put("binding","event.eligible");
+		((tools.jackson.databind.node.ArrayNode)model.path("transitions").path(0).path("when").path("args")).set(1,rule);
+		var result=data(post(base+"/check"),model,200);
+		assertTrue(result.path("passed").asBoolean(),result.toString());
+		assertEquals("UNKNOWN",result.path("results").path(0).path("checks").path(0).path("outcome").asText());
+		var flow=data(post(base),model,200);
+		String url=base+"/"+flow.path("id").asText();
+		data(post(url+"/reviews").header("If-Match",1),object(),200);
+		var frozen=data(post(url+"/publications").header("If-Match",2),object(),200);
+		assertTrue(frozen.path("publications").path(0).path("rules").has(key+"@1"));
+		rule.put("ref",key+"@2");
+		assertFalse(data(post(base+"/check"),model,200).path("passed").asBoolean());
+		var current=bundle(key);
+		ObjectNode next=(ObjectNode)current.path("payload").deepCopy();
+		((ObjectNode)next.path("meta")).put("name","revised decision");
+		data(put(path(key)+"/draft").header("If-Match",current.path("generation").asLong()),object().set("payload",next),200);
+		assertEquals("PUBLISHED",publish(key).path("state").asText());
+		assertTrue(data(post(base+"/check"),model,200).path("passed").asBoolean());
+		var start=object().put("flowId",flow.path("id").asText()).put("id","pinned").put("version",1)
+			.put("subject","test").put("goal","verify").put("startedAt","2026-01-01T00:00:00Z");
+		start.set("values",model.path("cases").path(0).path("values"));
+		data(post(base+"/runs"),start,200);
+		var input=(ObjectNode)model.path("cases").path(0).path("steps").path(2).deepCopy();
+		input.remove(java.util.List.of("expected","state","pathId"));
+		input.set("source",model.path("triggers").path(0).path("source"));
+		var preview=data(post(base+"/runs/pinned/preview").header("If-Match",1),input,200);
+		assertEquals("APPLIED",preview.path("outcome").asText());
+		assertTrue(preview.path("branches").toString().contains(key+"@1"));
+	}
+
 	@Test void arbitraryDraftsAreLosslessAndStaleWritesDoNotOverwrite() throws Exception {
 		String requestKey = UUID.randomUUID().toString();
 		ObjectNode body = object().put("resourceKind", "RULE"); body.set("payload", MAPPER.nullNode());
