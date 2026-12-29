@@ -160,24 +160,48 @@ final class GraphPackage {
 		}
 	}
 
-	private static void checkViews(JsonNode data, Map<String, JsonNode> objects, Map<String, JsonNode> relations) {
+	// Mirror the inspector's projection onto one child. An explicit reference
+	// to that child takes precedence, and a parent self-loop stays a self-loop.
+	private static boolean projected(String source, String target, JsonNode relation,
+			Map<String, JsonNode> objects, java.util.function.Function<JsonNode, String> parent) {
+		String origin = text(relation, "sourceId");
+		JsonNode targets = relation.path("targetIds");
+		for (String child : List.of(source, target)) {
+			if (child.equals(origin) || targets.valueStream().anyMatch(t -> child.equals(t.asString()))) continue;
+			Set<String> ancestors = new HashSet<>();
+			String id = parent.apply(objects.get(child));
+			while (objects.containsKey(id) && ancestors.add(id)) id = parent.apply(objects.get(id));
+			if (!source.equals(ancestors.contains(origin) ? child : origin)) continue;
+			for (JsonNode end : targets) {
+				if (!ancestors.contains(origin) && !ancestors.contains(end.asString())) continue;
+				if (target.equals(ancestors.contains(end.asString()) ? child : end.asString())) return true;
+			}
+		}
+		return false;
+	}
+
+	private static void checkViews(JsonNode data, Map<String, JsonNode> objects, Map<String, JsonNode> relations,
+			java.util.function.Function<JsonNode, String> parent) {
 		for (JsonNode view : index(data, "views", false, true).values()) {
 			JsonNode emphasis = view.path("emphasis");
 			require(!view.has("emphasis") || emphasis.isObject(), "emphasis 必须为对象");
 			Set<String> marked = refs(emphasis, "objectIds", objects, false);
 			refs(emphasis, "relationIds", relations, false);
-			if (emphasis.has("branches")) {
-				JsonNode branches = emphasis.path("branches");
-				require(branches.isArray(), "主线关系 branches 必须为数组");
-				Set<String> seen = new HashSet<>();
+			Set<String> seen = new HashSet<>();
+			for (String field : List.of("branches", "inheritedBranches")) {
+				if (!emphasis.has(field)) continue;
+				JsonNode branches = emphasis.path(field);
+				require(branches.isArray(), "主线关系 " + field + " 必须为数组");
 				for (JsonNode branch : branches) {
 					String source = ref(branch, "sourceId", objects), target = ref(branch, "targetId", objects);
 					JsonNode relation = relations.get(ref(branch, "relationId", relations));
 					String key = branchId(branch);
 					require(marked.contains(source) && marked.contains(target), "请先选择主线关系的两端节点：" + key);
-					require(source.equals(relation.path("sourceId").asString())
-							&& relation.path("targetIds").valueStream().anyMatch(t -> target.equals(t.asString())),
-							"主线关系与实际方向或目标不符：" + key);
+					if ("inheritedBranches".equals(field))
+						require(projected(source, target, relation, objects, parent), "主线关系与实际继承路径不符：" + key);
+					else require(source.equals(relation.path("sourceId").asString())
+								&& relation.path("targetIds").valueStream().anyMatch(t -> target.equals(t.asString())),
+								"主线关系与实际方向或目标不符：" + key);
 					require(seen.add(key), "主线关系重复：" + key);
 				}
 			}
@@ -224,7 +248,7 @@ final class GraphPackage {
 		require(!meta.has("appearance") || styles.isObject(), "appearance 必须为对象");
 		checkStyles(styles, "domainDefaults", domains);
 		checkStyles(styles, "objectOverrides", objects);
-		checkViews(meta, objects, relations);
+		checkViews(meta, objects, relations, node -> node.path("parentId").asString(""));
 		report.put("viewCount", meta.path("views").size()).put("styleCount", styles.path("domainDefaults").size() + styles.path("objectOverrides").size());
 		compareMetadata(old, meta);
 		report.put("metadataChanged", !meta.equals(old));
@@ -243,7 +267,7 @@ final class GraphPackage {
 	}
 
 	private static String memberId(String kind, JsonNode node) {
-		if ("branches".equals(kind)) return branchId(node);
+		if ("branches".equals(kind) || "inheritedBranches".equals(kind)) return branchId(node);
 		return node.isString() ? node.asString() : node.path("id").asString();
 	}
 
@@ -268,7 +292,7 @@ final class GraphPackage {
 			if (updated == null) continue;
 			for (String section : List.of("groups","paths"))
 				compareMembers(section, key, view.path(section), updated.path(section));
-			for (String section : List.of("objectIds","relationIds","branches"))
+			for (String section : List.of("objectIds","relationIds","branches","inheritedBranches"))
 				compareMembers(section, key, view.path("emphasis").path(section), updated.path("emphasis").path(section));
 		}
 	}
@@ -444,9 +468,10 @@ final class GraphPackage {
 				if (oldId.equals(style.path("id").asString())) ((ObjectNode)style).put("id", newId);
 			for (JsonNode view : meta.path("views")) {
 				rename(view.path("emphasis").path("objectIds"), oldId, newId);
-				for (JsonNode branch : view.path("emphasis").path("branches"))
-					for (String endpoint : List.of("sourceId", "targetId"))
-						if (oldId.equals(branch.path(endpoint).asString())) ((ObjectNode)branch).put(endpoint, newId);
+				for (String field : List.of("branches","inheritedBranches"))
+					for (JsonNode branch : view.path("emphasis").path(field))
+						for (String endpoint : List.of("sourceId", "targetId"))
+							if (oldId.equals(branch.path(endpoint).asString())) ((ObjectNode)branch).put(endpoint, newId);
 				for (JsonNode group : view.path("groups")) rename(group.path("objectIds"), oldId, newId);
 				for (JsonNode path : view.path("paths")) for (JsonNode step : path.path("steps"))
 					if (oldId.equals(step.path("targetId").asString())) ((ObjectNode)step).put("targetId", newId);
@@ -471,7 +496,7 @@ final class GraphPackage {
 		}
 		for (JsonNode style : index(meta.path("appearance"), "objectOverrides", false, false).values())
 			require(objects.containsKey(text(style,"id")), "对象仍有显示配置，请先清除图标和颜色：" + style.path("id"));
-		checkViews(meta, objects, relations);
+		checkViews(meta, objects, relations, new TypeSchema(doc.schemaSnapshot())::parent);
 	}
 
 	static ObjectNode updatePresentation(ModelDocument doc, ObjectNode properties, ObjectNode input) {

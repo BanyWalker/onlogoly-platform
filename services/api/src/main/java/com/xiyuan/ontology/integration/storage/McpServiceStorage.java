@@ -294,7 +294,7 @@ public class McpServiceStorage {
 		ObjectNode request = JsonNodeFactory.instance.objectNode().put("jsonrpc", "2.0").put("id", UUID.randomUUID().toString()).put("method", "initialize");
 		ObjectNode params = request.putObject("params").put("protocolVersion", PROTOCOL_VERSION);
 		params.putObject("capabilities");
-		params.putObject("clientInfo").put("name", "ontology-platform").put("version", "0.1.0");
+		params.putObject("clientInfo").put("name", "yuan-ontology").put("version", "0.1.0");
 		ObjectNode response = send(server, request);
 		ObjectNode responseFailure = validateRemoteResponse(response, "initialize", started);
 		if (responseFailure != null) return responseFailure;

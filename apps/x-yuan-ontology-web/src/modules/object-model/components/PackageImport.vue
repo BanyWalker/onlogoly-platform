@@ -89,6 +89,7 @@ const removalNames = new Map(
 		objectIds: "重点对象",
 		relationIds: "重点关系",
 		branches: "主线关系",
+		inheritedBranches: "主线继承关系",
 		domainDefaults: "领域样式",
 		objectOverrides: "对象样式"
 	})
@@ -165,6 +166,7 @@ defineExpose({ open });
 	overflow: auto;
 	color: #334864;
 }
+
 .removals {
 	padding: 12px 14px;
 	color: #8b4d0a;
@@ -172,54 +174,63 @@ defineExpose({ open });
 	border: 1px solid #f3d5a5;
 	border-radius: 8px;
 }
+
 .removals p {
 	margin: 6px 0;
 	font-size: 13px;
 }
+
 .removals ul {
 	max-height: 122px;
-	overflow: auto;
 	padding: 0;
+	overflow: auto;
 	line-height: 1.8;
 	overflow-wrap: anywhere;
 }
+
 .removals b {
 	margin-right: 6px;
 }
+
 .review small {
 	font-weight: 400;
 	color: #6b7c95;
 }
+
 .metrics {
 	display: grid;
 	grid-template-columns: repeat(7, 1fr);
-	border-radius: 10px;
-	background: #f3f7fe;
 	padding: 14px 4px;
-	text-align: center;
 	font-size: 12px;
+	text-align: center;
+	background: #f3f7fe;
+	border-radius: 10px;
 }
+
 .metrics b {
 	display: block;
 	font-size: 20px;
 	color: #225ecd;
 }
+
 .changes p {
 	margin-top: 5px;
 	font-size: 13px;
 	overflow-wrap: anywhere;
 }
+
 .changes,
 .bindings {
 	max-height: 130px;
 	overflow: auto;
 }
+
 .bindings div {
 	display: grid;
 	grid-template-columns: 1fr 3fr auto;
 	gap: 10px;
 	padding: 6px 0;
-	border-bottom: 1px solid #eef2f8;
 	overflow-wrap: anywhere;
+	border-bottom: 1px solid #eef2f8;
 }
 </style>

@@ -7,7 +7,7 @@
 		<aside v-if="navigationMode === 'side'" id="ctff-primary-sidebar" class="ctff-shell-sidebar">
 			<div class="ctff-sidebar-brand">
 				<img class="ctff-brand-mark" :src="brandLogoUrl" alt="" width="30" height="30" />
-				<strong>{{ appConfig.brandName }}</strong>
+				<strong>{{ t("common.title") }}</strong>
 			</div>
 			<div class="ctff-sidebar-menu">
 				<AppNavigation
@@ -23,7 +23,7 @@
 			<header class="ctff-shell-topbar" :class="{ 'has-sidebar-toggle': showTopbarSidebarToggle }">
 				<div v-if="navigationMode !== 'side'" class="ctff-topbar-brand">
 					<img class="ctff-brand-mark" :src="brandLogoUrl" alt="" width="30" height="30" />
-					<strong>{{ appConfig.brandName }}</strong>
+					<strong>{{ t("common.title") }}</strong>
 				</div>
 
 				<div v-if="showTopbarSidebarToggle" class="ctff-sidebar-toggle-slot ctff-sidebar-toggle-slot--topbar">
@@ -106,6 +106,7 @@ import { Bell, Moon, Search, Sunny } from "@element-plus/icons-vue";
 
 import { appConfig } from "@/config/appConfig";
 import { useCtffTheme } from "@/hooks/useCtffTheme";
+import { useI18n } from "@/hooks/useI18n";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import AppNavigation from "@/layouts/components/AppNavigation.vue";
 import AppRouteTabs from "@/layouts/components/AppRouteTabs.vue";
@@ -114,6 +115,7 @@ import { resolveActiveMenu } from "@/navigation/navigation";
 import { appNavigation } from "@/router/routes";
 import { useAppTabsStore } from "@/stores/appTabs";
 
+const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const brandLogoUrl = `${import.meta.env.BASE_URL}ontology-logo.svg`;

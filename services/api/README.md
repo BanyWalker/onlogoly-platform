@@ -1,12 +1,14 @@
-# 本体平台 Java 后端基础工程
+# 硕元本体平台 API
+
+Spring Boot 服务和 Maven 构件均为 `yuan-ontology-api`。部署时使用 `YUAN_ONTOLOGY_*` 环境变量，原有 `XIYUAN_*` 配置仍可使用。
 
 ## 独立状态流转
 
-`/api/v1/event-model/flows` 提供方案目录、只读试跑、修订发布和独立活动登记。方案与台账随当前工作空间的 `.event-model-store` 提交，独立活动没有对象或事实写入。示例默认读取仓库的 [flow-examples](../../ontology/model-packages/flow-examples/)，部署时可用 `XIYUAN_FLOW_EXAMPLES` 指定目录。接口、版本控制和复核方式见[事件与状态说明](../../tools/event-modeling/README.md)。
+`/api/v1/event-model/flows` 提供方案目录、只读试跑、修订发布和独立活动登记。方案与台账随当前工作空间的 `.event-model-store` 提交，独立活动没有对象或事实写入。示例默认读取仓库的 [flow-examples](../../ontology/model-packages/flow-examples/)，部署时可用 `YUAN_ONTOLOGY_FLOW_EXAMPLES` 指定目录。接口、版本控制和复核方式见[事件与状态说明](../../tools/event-modeling/README.md)。
 
 ## 模型包与图谱
 
-创建独立的空白 JSON 工作空间时，将 `XIYUAN_WORKSPACE_DIR` 指向新的目录，并设 `XIYUAN_WORKSPACE_EMPTY=true`。该选项只在目录尚未初始化时生效。已有提交链照常加载。未开启时保留原有的示例初始化行为。
+创建独立的空白 JSON 工作空间时，将 `YUAN_ONTOLOGY_WORKSPACE_DIR` 指向新的目录，并设 `YUAN_ONTOLOGY_WORKSPACE_EMPTY=true`。该选项只在目录尚未初始化时生效。已有提交链照常加载。未开启时保留原有的示例初始化行为。
 
 | 接口 | 用途 |
 | --- | --- |
@@ -15,6 +17,8 @@
 | `PUT /api/v1/object-model/package` | 原样提交预览的模型包，使用 `If-Match` 传入预览令牌。有移除项且已核准时传入 `X-Confirm-Removals: true`。版本冲突时重新预览 |
 | `GET /api/v1/object-model/package?id=…` | 导出单个包。省略 id 时仅导出工作空间直属定义 |
 | `PUT /api/v1/object-model/presentation` | 传入 `packageId`、`views` 和 `objectOverrides`，使用 `If-Match` 传入图谱的 `modelVersion`。图谱刷新后读取新版本 |
+
+视图的 `emphasis.branches` 保存直接关系，`emphasis.inheritedBranches` 保存按子类型展示的继承关系。两者均使用 `sourceId`、`relationId`、`targetId`，显示的两端都须在 `objectIds` 中。继承关系沿用原关系标识，只替换继承到当前子类型的端点。保存主线不会创建关系定义。
 
 模型包只包含类型及其显示信息。发布时按包标识隔离更新，定义在工作空间内共享标识空间，属性标识按所属元素检查。领域绑定到术语目录。模型由工作空间提交链持久化，术语目录另行存储。运行期发布失败会回滚本次目录新增，两个文件存储之间没有跨进程崩溃事务。
 
@@ -270,7 +274,7 @@ api/
 
 ```powershell
 .\mvnw.cmd -B -ntp verify
-java -jar .\target\ontology-api-0.0.1-SNAPSHOT.jar
+java -jar .\target\yuan-ontology-api-0.0.1-SNAPSHOT.jar
 ```
 
 基础验证检查无数据库模式的健康状态、MVP API 的匿名访问、未知 API 路径的 404 响应、非公开路径的拒绝行为，以及 Spring Modulith 模块边界。服务接入访问回归可单独运行 `./mvnw.cmd -B -ntp -Dtest=IntegrationAccessTests test`。数据库连通性、真实 OIDC 集成、业务授权和业务场景验收应在后续环境与需求就绪后单独验证。

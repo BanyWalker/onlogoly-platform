@@ -41,6 +41,7 @@ class ApiDocumentationTests {
 		});
 		assertEquals(live, new HashSet<>(documentation.catalog().path("operations").propertyNames()));
 		JsonNode spec = get("/v3/api-docs/00-all");
+		assertEquals("硕元本体平台 API", spec.path("info").path("title").asText());
 		Set<String> described = new HashSet<>();
 		spec.path("paths").properties().forEach(path -> path.getValue().properties().forEach(method -> {
 			var operation = method.getValue();

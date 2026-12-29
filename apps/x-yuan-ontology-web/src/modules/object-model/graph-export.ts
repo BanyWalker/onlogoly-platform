@@ -108,6 +108,7 @@ export function exportView(scene: HTMLElement, title: string, zoom: number, leve
 				"fill",
 				"stroke",
 				"stroke-width",
+				"stroke-dasharray",
 				"opacity",
 				"font-size",
 				"font-weight",

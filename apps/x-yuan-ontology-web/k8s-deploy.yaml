@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: x-admin-element-vue3-web
+  name: yuan-ontology-web
   namespace: cbbg-xws-prod
 spec:
   selector:
     matchLabels:
-      name: x-admin-element-vue3-web
+      name: yuan-ontology-web
   template:
     metadata:
       labels:
-        name: x-admin-element-vue3-web
+        name: yuan-ontology-web
     spec:
       imagePullSecrets:
         - name: pingtai-harbor-secret
       containers:
-        - name: x-admin-element-vue3-web
-          image: gz02-artifact.srdcloud.cn/mspc-xws-release-docker-local/x-admin-element-vue3-web:{{.Tag}}
+        - name: yuan-ontology-web
+          image: gz02-artifact.srdcloud.cn/mspc-xws-release-docker-local/yuan-ontology-web:{{.Tag}}
           imagePullPolicy: 'Always'
           resources:
             requests:
@@ -30,16 +30,16 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: x-admin-element-vue3-web
+  name: yuan-ontology-web
   namespace: cbbg-xws-prod
   labels:
     workloadKind: Deployment
-    workloadName: x-admin-element-vue3-web
+    workloadName: yuan-ontology-web
 spec:
   selector:
-    name: x-admin-element-vue3-web
+    name: yuan-ontology-web
   ports:
-    - name: x-admin-element-vue3-web
+    - name: http
       port: 80
       targetPort: 80
       nodePort: 31256

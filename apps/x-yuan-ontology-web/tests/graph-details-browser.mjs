@@ -7,12 +7,33 @@ try {
 	const page = await browser.newPage({ viewport: { width: 1680, height: 960 } });
 	const errors = [];
 	page.on("pageerror", error => errors.push(error.message));
-	await page.route("**/api/**", route => (route.request().method() === "GET" ? route.continue() : route.abort()));
+	// Hold the classification request until the graph and domain directory
+	// have arrived. No provisional layout or empty state should be painted.
+	let releaseCatalog;
+	const catalogGate = new Promise(resolve => {
+		releaseCatalog = resolve;
+	});
+	await page.route("**/api/**", async route => {
+		if (route.request().method() !== "GET") return route.abort();
+		if (new URL(route.request().url()).pathname === "/api/v1/facts/object-types") await catalogGate;
+		return route.continue();
+	});
 	const response = page.waitForResponse(r => new URL(r.url()).pathname === "/api/v1/object-model/graph");
+	const directory = page.waitForResponse(r => new URL(r.url()).pathname === "/api/v1/terminology/domains");
 	await page.goto((process.env.GRAPH_TEST_URL || "http://127.0.0.1:5174") + "/object-model");
 	const { objects, relations, domains } = (await (await response).json()).data;
+	await (await directory).finished();
+	await page.locator(".workbench .stage").waitFor();
+	await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+	assert.equal(await page.locator(".workbench .stage .scene, .workbench .stage .empty").count(), 0);
+	assert.ok(await page.locator(".workbench .surface > .el-loading-mask").isVisible());
+	releaseCatalog();
 	const vertices = page.locator(".workbench .vertex");
 	await vertices.first().waitFor();
+	const catalog = page.locator("#graph-catalog");
+	const openCatalog = page.getByRole("button", { name: "展开对象目录" });
+	assert.ok(await catalog.isHidden());
+	assert.ok(await openCatalog.isVisible());
 	const ids = new Set(objects.filter(o => o.status !== "deprecated").map(o => o.id));
 	const edges = relations
 		.filter(r => r.status !== "deprecated" && ids.has(r.sourceType))
@@ -564,6 +585,7 @@ try {
 	console.log("对象、单条及合并连线选中状态、关系详情与返回核对通过");
 	const empty = domains.find(d => d.objectCount === 0);
 	if (empty) {
+		await openCatalog.click();
 		const folders = page.locator(".catalog .folder");
 		assert.equal(await folders.count(), domains.length);
 		const folder = folders.filter({ has: page.getByText(empty.name, { exact: true }) });
@@ -761,6 +783,56 @@ try {
 	await page.reload();
 	await vertices.first().waitFor();
 	await checkDefaultRouting();
+	const views = page.getByRole("navigation", { name: "对象建模视图" });
+	const topology = views.getByRole("button", { name: "全量拓扑" });
+	assert.ok(await catalog.isHidden());
+	await openCatalog.click();
+	const folder = catalog.locator(".folder[aria-expanded]").first();
+	if (await folder.count()) await folder.click();
+	await catalog.getByRole("button", { name: "收起对象目录" }).click();
+	for (const name of ["领域总览", "对象聚焦", "路径探索", "类型继承"]) {
+		await views.getByRole("button", { name }).click();
+		assert.ok(await catalog.isVisible(), name);
+		if (await folder.count()) assert.equal(await folder.getAttribute("aria-expanded"), "true");
+		await topology.click();
+		assert.ok(await catalog.isHidden());
+		assert.ok(await openCatalog.isVisible());
+	}
+	console.log("全量拓扑自动收起目录、其他视图恢复目录及领域展开状态核对通过");
+	// Near a footer wrap boundary a hover used to move the zoom buttons to another row.
+	// A manual zoom makes any resulting stage resize shift the node under the pointer.
+	const stage = page.locator(".workbench .stage");
+	const sideWidth = page.viewportSize().width - (await stage.boundingBox()).width;
+	const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+	for (const width of [905, 1140]) {
+		await page.setViewportSize({ width: Math.round(sideWidth + width), height: 944 });
+		await settle();
+		await page.locator('.workbench .zoom [title="缩小"]').click();
+		await settle();
+		const index = await vertices.evaluateAll(items =>
+			items.findIndex(el => {
+				const r = el.getBoundingClientRect();
+				return (
+					!el.classList.contains("important") && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+				);
+			})
+		);
+		assert.ok(index >= 0, "需要一个可悬停的普通节点");
+		const node = vertices.nth(index);
+		const bounds = async () => [await stage.boundingBox(), await camera(), await node.boundingBox()];
+		const before = await bounds();
+		const { x, y, width: w, height: h } = before[2];
+		for (const dx of [0, 1, 0]) {
+			await page.mouse.move(x + w / 2 + dx, y + h / 2);
+			await settle();
+			assert.deepEqual(await bounds(), before, "悬停时画布和节点应保持原位");
+			assert.ok(await node.evaluate(el => el.matches(".important:hover")));
+		}
+		await clearHover();
+		await settle();
+		assert.deepEqual(await bounds(), before, "移出后应保持手动视角");
+	}
+	console.log("全量拓扑窄屏悬停、连续微移与移出位置核对通过");
 	assert.deepEqual(errors, []);
 } finally {
 	await browser.close();

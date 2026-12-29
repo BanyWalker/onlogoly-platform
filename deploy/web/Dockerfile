@@ -1,4 +1,4 @@
-# 本体平台前端镜像
+# 硕元本体平台前端镜像
 # 构建上下文为仓库根目录：docker build -f deploy/web/Dockerfile .
 
 FROM node:22-alpine AS build

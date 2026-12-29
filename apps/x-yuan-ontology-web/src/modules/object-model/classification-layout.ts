@@ -44,10 +44,11 @@ const sideInset = (w: number) => Math.min(24, Math.max(12, w * 0.015));
 // The initial view prioritizes readable objects. Only an explicit fit includes
 // every row of classifications, even when this requires a much smaller scale.
 export const minOverviewZoom = 0.76;
+export const maxOverviewZoom = 1;
 function compactScale(w: number, width: number) {
 	const fit = Math.round((100 * (w - 2 * sideInset(w))) / width) / 100;
 	// When the overview would be too small, center the graph and allow panning.
-	return fit < minOverviewZoom ? 0.82 : Math.min(1.08, fit);
+	return fit < minOverviewZoom ? 0.82 : Math.min(maxOverviewZoom, fit);
 }
 
 export function compactFrame(w: number, h: number, width: number, height: number, entire: boolean) {

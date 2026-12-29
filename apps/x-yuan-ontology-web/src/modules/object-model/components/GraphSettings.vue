@@ -20,16 +20,16 @@
 					collapse-tags-tooltip
 					:max-collapse-tags="3"
 					placeholder="选择主线节点"
-					@change="selection = mainlineNodes($event, selection.branches)"
+					@change="selection = mainlineNodes($event, selection.branches, selection.inheritedBranches)"
 				>
 					<ElOption v-for="item in objects" :key="item.id" :label="item.name" :value="item.id"
 						>{{ item.name }} {{ item.id }}</ElOption
 					>
 				</ElSelect>
 			</ElFormItem>
-			<ElFormItem :label="'主线关系 · ' + selection.branches.length">
+			<ElFormItem :label="'主线关系 · ' + selectedBranches.length">
 				<ElSelect
-					:model-value="selection.branches.map(branchKey)"
+					:model-value="selectedBranches.map(branchKey)"
 					multiple
 					filterable
 					clearable
@@ -76,8 +76,8 @@
 import { computed, ref, type Component } from "vue";
 import { ElMessage } from "element-plus";
 import { objectModelApi } from "../api";
-import { mainlineNodes, mainlineSelection } from "../graph-density";
-import { branches, branchKey, branchRef } from "../topology";
+import { inheritedBetween, mainlineNodes, mainlineSelection } from "../graph-density";
+import { branches, branchKey, branchRef, declaringTypes } from "../topology";
 import type { GraphStyle, GraphView } from "../types";
 import { useObjectModelStore } from "../store";
 defineProps<{ icons: Map<string, Component>; palette: Map<string, string> }>();
@@ -123,13 +123,25 @@ const colorNames = new Map(
 );
 const objects = computed(() => store.visibleObjects.filter(o => (o.packageId ?? "") === owner.value));
 const edges = computed(() => branches(objects.value, store.visibleRelations));
+const selectedBranches = computed(() => [...selection.value.branches, ...(selection.value.inheritedBranches ?? [])]);
 const branchOptions = computed(() => {
 	const names = new Map(objects.value.map(o => [o.id, o.name]));
 	const ids = new Set(selection.value.objectIds);
 	const candidates = edges.value.filter(e => ids.has(e.source) && ids.has(e.target));
+	const projected = inheritedBetween(objects.value, edges.value, ids);
+	const origins = new Map(
+		projected.map(e => [
+			branchKey(e),
+			declaringTypes(e)
+				.map(id => names.get(id) ?? id)
+				.join("、")
+		])
+	);
+	const saved = new Set(selection.value.inheritedBranches?.map(branchKey));
+	candidates.push(...projected);
 	const options = new Map(candidates.map(e => [branchKey(e), branchRef(e)]));
 	// Keep existing, no-longer-visible branches removable without dropping them during other edits.
-	for (const branch of selection.value.branches) options.set(branchKey(branch), branch);
+	for (const branch of selectedBranches.value) options.set(branchKey(branch), branch);
 	const relations = new Map(store.visibleRelations.map(r => [r.id, r.name]));
 	return Array.from(options, ([key, branch]) => {
 		const { sourceId, relationId, targetId } = branch;
@@ -139,12 +151,19 @@ const branchOptions = computed(() => {
 			relations.get(relationId) ?? relationId,
 			names.get(targetId) ?? targetId
 		].join(" → ");
-		return { key, branch, title, label: label + " · " + relationId };
+		const inherited = origins.has(key) || saved.has(key);
+		const origin = inherited ? " · 继承自" + (origins.get(key) ?? "原定义") : "";
+		return { key, branch, inherited, title, label: label + " · " + relationId + origin };
 	});
 });
 function chooseBranches(keys: string[]) {
 	const chosen = new Set(keys);
-	selection.value.branches = branchOptions.value.filter(item => chosen.has(item.key)).map(item => item.branch);
+	const items = branchOptions.value.filter(item => chosen.has(item.key));
+	selection.value = mainlineNodes(
+		selection.value.objectIds,
+		items.filter(item => !item.inherited).map(item => item.branch),
+		items.filter(item => item.inherited).map(item => item.branch)
+	);
 }
 const style = computed(() => overrides.value.find(o => o.id === objectId.value));
 let version = 0;
@@ -204,10 +223,11 @@ defineExpose({ open });
 </script>
 <style scoped>
 .hint {
+	margin: -5px 0 15px;
 	font-size: 12px;
 	color: var(--el-text-color-secondary);
-	margin: -5px 0 15px;
 }
+
 .appearance {
 	display: flex;
 	gap: 12px;

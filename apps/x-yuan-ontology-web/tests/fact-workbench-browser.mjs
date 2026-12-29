@@ -95,6 +95,22 @@ try {
 		assert.equal(await page.locator(".inventory-head .fw-badge").innerText(), String(nodes.length));
 		const origin = (await page.locator(".fw-bar nav").boundingBox()).x;
 		await button("全部连通").click();
+		const board = page.locator(".net-board");
+		const title = await page.locator(".net-title").innerText();
+		assert.equal(await board.locator(".node.hub strong").innerText(), title);
+		assert.equal(await board.locator(".node button").count(), 0);
+		const group = board.locator(".node:has(.node-title b)").first();
+		const members = Number(await group.locator(".node-title b").innerText());
+		assert.equal(await group.locator(":scope > .fw-cut").count(), 2);
+		// The preview rows now open real instance relationships. The header opens the group.
+		await group.locator(".node-title").click();
+		await page.locator(".side-tools button").click();
+		assert.equal(await board.locator(".node.item").count(), members);
+		await board.locator(".branch button").click();
+		assert.equal(await board.locator(".node.item").count(), 0);
+		await board.locator(".wire").first().press("Enter");
+		await page.locator(".net-pair").first().waitFor();
+		await button("关闭明细").click();
 		await button("全部展开").click();
 		const count = await page.locator(".net-board .node").count();
 		assert.ok(count > 1 && count <= sample.instances.length);
@@ -110,6 +126,31 @@ try {
 		await button("实例全景").click();
 	}
 	assert.equal(fallbacks, 1);
+	// Use a member preview, not the group header, to open a named card.
+	const preview = page.locator(".node .previewName").first();
+	await preview.click();
+	await page.locator(".rvCard.center").waitFor();
+	await button("两跳").click();
+	await button("全部").click();
+	await page.locator(".depth-list button").first().click();
+	await page.locator(".net-board canvas").waitFor();
+	const dock = await button("实例关系").boundingBox();
+	const countText = await page.locator(".net-counts button").first().innerText();
+	await button("放大").click();
+	const zoom = await page.locator(".percent").innerText();
+	await button("分组概览").click();
+	assert.equal(await page.locator(".net-counts button").first().innerText(), countText);
+	await button("实例分布").click();
+	await page.locator(".progress").waitFor();
+	await button("实例关系").click();
+	assert.deepEqual(await button("实例关系").boundingBox(), dock);
+	assert.equal(await page.locator(".percent").innerText(), zoom);
+	await button("直接").click();
+	await page.locator(".rvCard.center").waitFor();
+	await button("全库总览").click();
+	assert.equal(await page.locator(".net-counts button").first().innerText(), nodes.length.toLocaleString() + " 个实例");
+	await page.locator(".inv-foot").getByText("加载全部").click();
+	assert.equal(await page.locator(".instance-list button").count(), nodes.length);
 	mode = "empty";
 	await button("数据管理").click();
 	const manual = page.getByRole("menuitem", { name: "手动画布" });
@@ -120,7 +161,7 @@ try {
 	assert.equal(await page.locator(".fact-toolbar").getByRole("button", { name: /约束模式|严格模式|宽松模式|探索模式/ }).count(), 0);
 	assert.deepEqual(writes, []);
 	assert.deepEqual(errors, []);
-	console.log("PASS: empty, import dialog, full and legacy snapshots, connectivity, details and matrix");
+	console.log("PASS: empty, import dialog, full and legacy snapshots, connectivity, details, matrix, relationship views and progressive loading");
 } finally {
 	await browser.close();
 }

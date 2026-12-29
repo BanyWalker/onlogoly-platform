@@ -8,14 +8,14 @@ $ErrorActionPreference = 'Stop'
 $platformDirectory = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $apiDirectory = Join-Path $platformDirectory 'services/api'
 $workspace = Join-Path $platformDirectory 'services/workspace-data/workspaces/ENV-OM-001'
-$jarPath = Join-Path $apiDirectory 'target/ontology-api-0.0.1-SNAPSHOT.jar'
+$jarPath = Join-Path $apiDirectory 'target/yuan-ontology-api-0.0.1-SNAPSHOT.jar'
 if (-not (Test-Path -LiteralPath $jarPath)) { throw '请先在 services/api 执行 .\mvnw.cmd -B -ntp verify 生成后端程序' }
 
 $listener = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
 if (-not $listener -or $listener.OwningProcess -ne $ExpectedProcessId) { throw '端口上的进程已改变，请重新核对，未停止任何服务' }
 $oldProcess = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $ExpectedProcessId)
-if ($oldProcess.Name -ne 'java.exe' -or $oldProcess.CommandLine -notmatch 'com.xiyuan.ontology.OntologyApiApplication|ontology-api-0.0.1-SNAPSHOT.jar') {
-    throw '当前进程不是本体平台 Java 后端，未停止任何服务'
+if ($oldProcess.Name -ne 'java.exe' -or $oldProcess.CommandLine -notmatch 'com\.xiyuan\.ontology\.OntologyApiApplication|(?:^|[\\/\s"])(?:yuan-)?ontology-api-0\.0\.1-SNAPSHOT\.jar(?:["\s]|$)') {
+    throw '当前进程不是硕元本体平台 Java 后端，未停止任何服务'
 }
 
 $taskDirectory = Join-Path $platformDirectory ('.tmp/rule-demo-restart-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))

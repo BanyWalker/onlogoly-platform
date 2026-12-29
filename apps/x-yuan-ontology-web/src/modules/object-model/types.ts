@@ -233,7 +233,12 @@ export interface GraphBranchRef {
 export interface GraphView {
 	id: string;
 	name: string;
-	emphasis?: { objectIds?: string[]; branches?: GraphBranchRef[]; relationIds?: string[] };
+	emphasis?: {
+		objectIds?: string[];
+		branches?: GraphBranchRef[];
+		inheritedBranches?: GraphBranchRef[];
+		relationIds?: string[];
+	};
 	groups?: { id: string; name: string; objectIds: string[] }[];
 	paths?: { id: string; name: string; steps: { relationId: string; targetId: string }[] }[];
 }

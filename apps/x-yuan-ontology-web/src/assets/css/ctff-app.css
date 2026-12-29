@@ -338,6 +338,12 @@ html[data-ctff-theme="dark"] .ctff-element-plus-theme {
 	letter-spacing: 0.02em;
 }
 
+.ctff-sidebar-brand strong:lang(en),
+.ctff-topbar-brand strong:lang(en) {
+	font-size: 18px;
+	white-space: nowrap;
+}
+
 .ctff-topbar-actions {
 	display: flex;
 	flex: 0 0 auto;

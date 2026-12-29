@@ -1,7 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { groupGraph, indexFacts, layoutNetwork, neighborhood, typeKey, wirePath } from "../src/modules/object-fact/network.ts";
+import {
+	groupGraph,
+	indexFacts,
+	initialFocus,
+	layoutNetwork,
+	neighborhood,
+	typeKey,
+	wirePath
+} from "../src/modules/object-fact/network.ts";
+import { captionWidth, overviewPaths, wireCaption } from "../src/modules/object-fact/network-routing.ts";
 
 async function example() {
 	const file = new URL("../../../tools/object-fact/examples/ops-demo-topology.json", import.meta.url);
@@ -52,6 +61,20 @@ test("the connected view equals transitive closure and preserves every directed 
 		assert.equal(view.boundary, 0);
 		for (const open of [false, true]) {
 			const laidOut = layoutNetwork(view, new Set(open ? graph.nodes.map(n => typeKey(n.objectTypeRef)) : []));
+			assert.equal(laidOut.root.title, root.displayName);
+			assert.deepEqual([laidOut.root.x, laidOut.root.y], [0, 0]);
+			for (const card of laidOut.cards) {
+				if (card.branch) {
+					assert.equal(card.title, card.members[0].displayName);
+					const block = laidOut.blocks.find(b => b.key === card.branch);
+					assert.ok(Math.abs(card.x - block.x) * 2 + card.w <= block.w);
+					assert.ok(Math.abs(card.y - block.y) * 2 + card.h <= block.h);
+				}
+				for (const other of laidOut.cards) {
+					if (card === other) continue;
+					assert.ok(Math.abs(card.x - other.x) * 2 >= card.w + other.w || Math.abs(card.y - other.y) * 2 >= card.h + other.h);
+				}
+			}
 			if (open) assert.equal(laidOut.cards.length, ids.size);
 			assert.equal(laidOut.owners.size, ids.size);
 			assert.equal(laidOut.links.flatMap(l => l.groups).length, expected.length);
@@ -68,6 +91,51 @@ test("the connected view equals transitive closure and preserves every directed 
 				}
 			}
 		}
+	}
+});
+test("a shared node two steps from both peers is included but does not absorb the other peer's branch", async () => {
+	const { nodes, edges } = await example();
+	const [first, second] = nodes.filter(n => n.objectTypeRef === nodes[0].objectTypeRef);
+	const [left, shared, right] = nodes.filter(n => n.objectTypeRef !== first.objectTypeRef);
+	const chain = [first, left, shared, right, second];
+	const index = indexFacts({
+		nodes: chain,
+		edges: chain.slice(1).map((n, i) => ({
+			...edges[i],
+			sourceInstanceId: n.instanceId,
+			targetInstanceId: chain[i].instanceId,
+			recordCount: i + 1
+		}))
+	});
+	const local = neighborhood(index, first.instanceId, "local");
+	assert.deepEqual(local.nodes, [first, left, shared]);
+	assert.equal(local.boundary, 3);
+	assert.equal(local.records, 3);
+	const all = neighborhood(index, first.instanceId, "connected");
+	assert.deepEqual(all.nodes, chain);
+	assert.equal(all.records, 10);
+});
+test("overview routes have distinct endpoints, readable captions and no synthetic members", async () => {
+	const sample = await example();
+	const index = indexFacts(sample);
+	const start = initialFocus(index);
+	const diversity = id => new Set(index.adjacent.get(id)?.map(e => e.relationTypeRef)).size;
+	assert.equal(diversity(start), Math.max(...sample.nodes.map(n => diversity(n.instanceId))));
+	const net = neighborhood(index, start, "connected");
+	const { cards, links } = layoutNetwork(net, new Set());
+	const routes = overviewPaths(cards, links);
+	assert.equal(routes.size, links.length);
+	assert.ok([...routes.values()].some(p => p.visible));
+	assert.equal(cards.flatMap(c => c.members).length, net.nodes.length);
+	const labels = [];
+	for (const [link, p] of routes) {
+		assert.doesNotMatch(p.d, /NaN|Infinity/);
+		if (!p.visible) continue;
+		const width = captionWidth(wireCaption(link.name));
+		for (const obj of [...cards, ...labels]) {
+			assert.ok(Math.abs(p.x - obj.x) * 2 >= width + obj.w || Math.abs(p.y - obj.y) * 2 >= 22 + obj.h);
+		}
+		labels.push({ x: p.x, y: p.y, w: width, h: 22 });
 	}
 });
 test("local exploration retains direct edges and tallies external records separately", async () => {

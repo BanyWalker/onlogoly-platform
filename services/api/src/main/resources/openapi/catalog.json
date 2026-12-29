@@ -1,6 +1,6 @@
 {
   "info": {
-    "title": "本体平台 API",
+    "title": "硕元本体平台 API",
     "version": "1.0",
     "description": "按当前业务模块分组的实时接口文档。\n\n本地开发模式沿用平台免登录约定；oidc模式请先通过Authorize填写Bearer访问令牌。工作空间默认ENV-OM-001，以实际部署为准。\n\n推荐调用顺序：创建领域 → 创建对象及属性 → 定义关系 → 创建或导入实例 → 建模规则/事件 → 签认与发布。示例中的标识和令牌需替换为当前查询结果。\n\n并发控制：If-Match使用相应资源的版本，不能跨模块混用；幂等操作每次新业务请求使用新的Idempotency-Key，同一次请求的重试复用原键。\n\n所有成功响应包含requestId与data；发布、导入、调试的业务拒绝可能仍返回2xx，请检查data中的result、state或outcome。函数执行/发布暂未实现，事件沙盘仅使用合成数据。"
   },
@@ -5389,7 +5389,7 @@
     "ObjectModelController.presentation.PUT": {
       "tag": "01 对象建模 · 模型与画布",
       "summary": "更新模型显示配置",
-      "description": "按 If-Match 指定的版本保存图谱显示配置。每个视图用 emphasis.objectIds 保存主线节点，用 emphasis.branches 数组指定主线关系。每项的 sourceId、relationId、targetId 必须匹配实际有向分支，两端都须在 objectIds 中。空数组表示不选任何关系。",
+      "description": "按 If-Match 指定的版本保存图谱显示配置。emphasis.objectIds 保存主线节点，emphasis.branches 保存直接关系，emphasis.inheritedBranches 可选，保存按子类型展示的继承关系。每项的 sourceId、relationId、targetId 必须匹配相应的有向分支，两端都须在 objectIds 中。",
       "errors": ["400", "409", "503"]
     },
     "ObjectModelController.exportPackage.GET": {

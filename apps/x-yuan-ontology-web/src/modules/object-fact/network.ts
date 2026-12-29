@@ -26,34 +26,64 @@ export function indexFacts(graph: FactGraph) {
 }
 export type FactIndex = ReturnType<typeof indexFacts>;
 
+// Prefer a well-connected starting point when there is no explicit focus or history.
+export function initialFocus({ nodes, adjacent }: FactIndex) {
+	let id = "",
+		diversity = -1,
+		degree = -1;
+	for (const key of nodes.keys()) {
+		const edges = adjacent.get(key) ?? [];
+		const kinds = new Set(edges.map(e => e.relationTypeRef || e.relationName)).size;
+		if (kinds > diversity || (kinds === diversity && edges.length > degree)) {
+			id = key;
+			diversity = kinds;
+			degree = edges.length;
+		}
+	}
+	return id;
+}
+
+// A shared node may be several hops from both the focus and a peer. Measure
+// distance from all peers in one traversal, never passing through the focus.
+function peerDistances({ nodes, adjacent }: FactIndex, root: FactSummary) {
+	const queue: string[] = [];
+	const distances = new Map<string, number>();
+	for (const n of nodes.values()) {
+		if (n.objectTypeRef !== root.objectTypeRef || n.instanceId === root.instanceId) continue;
+		distances.set(n.instanceId, 0);
+		queue.push(n.instanceId);
+	}
+	for (const id of queue) {
+		for (const edge of adjacent.get(id) ?? []) {
+			const next = otherEnd(edge, id);
+			if (next === root.instanceId || distances.has(next) || !nodes.has(next)) continue;
+			distances.set(next, distances.get(id)! + 1);
+			queue.push(next);
+		}
+	}
+	return distances;
+}
+
 // Use both directions for reachability. Always return the induced graph, including
 // cross-links, asymmetric pairs, loops and every observation of a grouped edge.
 export function neighborhood(index: FactIndex, focus: string, scope: Scope) {
 	const { nodes, adjacent } = index;
 	const root = nodes.get(focus);
 	const queue: FactSummary[] = root ? [root] : [];
-	const seen = new Set(queue.map(n => n.instanceId));
+	const seen = new Map(queue.map(n => [n.instanceId, 0]));
+	const peers = root && scope === "local" ? peerDistances(index, root) : undefined;
 	const via = new Map<string, FactRelationGroup>();
 	for (const node of queue) {
 		const id = node.instanceId,
 			edges = adjacent.get(id) ?? [];
-		if (scope === "local" && id !== focus && root) {
-			// Other entities of the same type, and neighbors shared with them, are boundaries.
-			if (
-				node.objectTypeRef === root.objectTypeRef ||
-				edges.some(e => {
-					const peer = otherEnd(e, id);
-					return peer !== focus && nodes.get(peer)?.objectTypeRef === root.objectTypeRef;
-				})
-			)
-				continue;
-		}
+		const depth = seen.get(id)!;
+		if (depth >= (peers?.get(id) ?? Infinity)) continue;
 		for (const edge of edges) {
 			const next = otherEnd(edge, id),
 				other = nodes.get(next);
 			if (!other || seen.has(next)) continue;
 			queue.push(other);
-			seen.add(next);
+			seen.set(next, depth + 1);
 			via.set(next, edge);
 		}
 	}
@@ -82,6 +112,7 @@ export interface Cluster {
 	title: string;
 	members: FactSummary[];
 	center: boolean;
+	branch?: string;
 	x: number;
 	y: number;
 	w: number;
@@ -95,7 +126,7 @@ export interface Wire {
 	count: number;
 }
 export const typeKey = (id: string) => "type:" + id;
-export const MAX_CARDS = 1200;
+export const MAX_CARDS = 2000;
 export function groupGraph(net: Neighborhood, expanded: ReadonlySet<string>) {
 	const clusters = new Map<string, Cluster>(),
 		owners = new Map<string, Cluster>();
@@ -104,10 +135,23 @@ export function groupGraph(net: Neighborhood, expanded: ReadonlySet<string>) {
 		const key = center || expanded.has(typeKey(n.objectTypeRef)) ? "id:" + n.instanceId : typeKey(n.objectTypeRef);
 		let c = clusters.get(key);
 		if (!c) {
-			c = { key, title: n.typeName, members: [], center, x: 0, y: 0, w: center ? 178 : 182, h: center ? 86 : 80 };
+			const item = !center && expanded.has(typeKey(n.objectTypeRef));
+			const title = net.focus && n.objectTypeRef === net.nodes[0]?.objectTypeRef ? "关联" + n.typeName : n.typeName;
+			c = {
+				key,
+				title: center || item ? n.displayName : title,
+				members: [],
+				center,
+				branch: item ? typeKey(n.objectTypeRef) : undefined,
+				x: 0,
+				y: 0,
+				w: item ? 198 : 178,
+				h: center ? 86 : item ? 45 : 70
+			};
 			clusters.set(key, c);
 		}
 		c.members.push(n);
+		if (c.members.length > 1) c.h = 91;
 		owners.set(n.instanceId, c);
 	}
 	const wires = new Map<string, Wire>();
@@ -137,96 +181,105 @@ export function groupGraph(net: Neighborhood, expanded: ReadonlySet<string>) {
 	return { cards, links, owners };
 }
 
-// Keep connected branches together. First-hop groups flank the center. More distant
-// groups align with their nearest branch. Large expansions wrap into more columns.
-export function layoutNetwork(net: Neighborhood, expanded: ReadonlySet<string>) {
-	const graph = groupGraph(net, expanded);
-	const { cards, links } = graph;
-	const root = cards.find(c => c.center);
-	const near = new Set<Cluster>(),
-		neighbors = new Map(cards.map(c => [c, new Set<Cluster>()]));
-	for (const w of links) {
-		const { source: a, target: b } = w;
-		if (a === b) continue;
-		if (a.center || b.center) near.add(a.center ? b : a);
-		else {
-			neighbors.get(a)!.add(b);
-			neighbors.get(b)!.add(a);
+// The prototype uses a grid of branches around a fixed focus. Choose the slots
+// from the relationship graph so the same layout works with other models.
+function placeBranches(parts: Cluster[], links: Wire[]) {
+	const count = parts.length;
+	if (count === 0) return;
+	const cols = count < 3 ? count : count <= 9 ? 3 : Math.min(count, 2 * Math.ceil(Math.sqrt(count / 5)) + 1);
+	const rows = Math.ceil(count / cols);
+	const cx = Math.floor((cols - 1) / 2),
+		cy = Math.floor((rows - 1) / 2);
+	const slots = Array.from({ length: cols * rows }, (_, i) => ({ x: (i % cols) - cx, y: Math.floor(i / cols) - cy }));
+	const length = (p: { x: number; y: number }) => p.x ** 2 + p.y ** 2;
+	slots.sort((a, b) => length(a) - length(b));
+	parts.forEach((p, i) => Object.assign(p, slots[i]));
+	// Keep high-degree neighbours close. Bound the search for large schema inventories.
+	if (count <= 40) {
+		const neighbors = new Map(parts.map(p => [p, new Set<Cluster>()]));
+		for (const { source, target } of links) {
+			if (source === target) continue;
+			neighbors.get(source)!.add(target);
+			neighbors.get(target)!.add(source);
 		}
-	}
-	const parts: Cluster[][] = [],
-		seen = new Set<Cluster>();
-	for (const c of near) {
-		if (seen.has(c)) continue;
-		const part = [c];
-		seen.add(c);
-		for (const v of part)
-			for (const n of neighbors.get(v)!)
-				if (!seen.has(n)) {
-					seen.add(n);
-					part.push(n);
+		function cost() {
+			let sum = 0;
+			for (const [p, peers] of neighbors) {
+				for (const q of peers) {
+					const dx = Math.abs(p.x - q.x),
+						dy = Math.abs(p.y - q.y);
+					sum += (dx * dx + dy * dy + (dx && dy ? 0.7 : 0)) * (p.center || q.center ? 1.65 : 1);
 				}
-		parts.push(part);
-	}
-	parts.sort((a, b) => b.length - a.length);
-	const rows = Math.max(5, Math.ceil(Math.sqrt(cards.length * 1.5)));
-	const sides = [
-		{ sign: -1, inner: [] as Cluster[], outer: [] as Cluster[] },
-		{ sign: 1, inner: [] as Cluster[], outer: [] as Cluster[] }
-	];
-	const lighter = () => (sides[0]!.inner.length <= sides[1]!.inner.length ? sides[0]! : sides[1]!);
-	for (const part of parts) {
-		let side = lighter();
-		for (const c of part.filter(c => near.has(c))) {
-			if (side.inner.length >= Math.ceil(near.size / 2)) side = lighter();
-			side.inner.push(c);
-		}
-		for (const c of part.filter(c => !near.has(c))) {
-			const peers = neighbors.get(c)!;
-			const weight = (s: typeof side) => s.inner.filter(v => peers.has(v)).length;
-			side = weight(sides[0]!) === weight(sides[1]!) ? side : weight(sides[0]!) > weight(sides[1]!) ? sides[0]! : sides[1]!;
-			side.outer.push(c);
-		}
-	}
-	for (const side of sides) {
-		const { inner, outer, sign } = side;
-		const dense = cards.length > 26;
-		const step = dense ? 101 : 117;
-		const place = (col: Cluster[], pos: number) => {
-			col.forEach((c, i) => {
-				c.x = sign * ((dense ? 253 : 288) + pos * (dense ? 208 : 264));
-				c.y = (i - (col.length - 1) / 2) * step;
-			});
-		};
-		const size = dense ? rows : Math.max(7, inner.length);
-		let column = 0;
-		for (let j = 0; j < inner.length; j += size) place(inner.slice(j, j + size), column++);
-		outer.sort((a, b) => inner.findIndex(c => neighbors.get(a)!.has(c)) - inner.findIndex(c => neighbors.get(b)!.has(c)));
-		for (let j = 0; j < outer.length; j += size) {
-			const col = outer.slice(j, j + size);
-			place(col, column++);
-			if (!dense) {
-				let last = -Infinity;
-				col.forEach((c, i) => {
-					const peers = inner.filter(n => neighbors.get(c)!.has(n));
-					const target = peers.length ? peers.reduce((s, n) => s + n.y, 0) / peers.length : c.y;
-					c.y = Math.min(
-						Math.max(last + step, target),
-						((Math.max(inner.length, col.length) - 1) * step) / 2 - (col.length - i - 1) * step
-					);
-					last = c.y;
-				});
 			}
+			return sum;
+		}
+		// Include vacant positions in the search. The first slot belongs to the focus.
+		const positions = [...parts, ...slots.slice(count)];
+		function swap(i: number, j: number) {
+			const a = positions[i]!,
+				b = positions[j]!;
+			[a.x, b.x] = [b.x, a.x];
+			[a.y, b.y] = [b.y, a.y];
+		}
+		let best = cost();
+		for (let pass = 0; pass < 5; pass++) {
+			let improved = false;
+			for (let i = 1; i < count; i++) {
+				for (let j = i + 1; j < positions.length; j++) {
+					swap(i, j);
+					const next = cost();
+					if (next < best - 0.01) {
+						best = next;
+						improved = true;
+					} else swap(i, j);
+				}
+			}
+			if (!improved) break;
 		}
 	}
-	const bend = links.some(e => e.source.x === e.target.x && (e.source === e.target || Math.abs(e.source.y - e.target.y) > 140))
-		? 68
-		: 24;
-	const left = Math.min(0, ...cards.map(c => c.x - c.w / 2)) - bend,
-		right = Math.max(0, ...cards.map(c => c.x + c.w / 2)) + bend;
-	const top = Math.min(0, ...cards.map(c => c.y - c.h / 2)) - 25,
-		bottom = Math.max(0, ...cards.map(c => c.y + c.h / 2)) + 25;
-	return { ...graph, root, left, top, width: right - left, height: bottom - top };
+	// Grow only the lanes occupied by expanded groups.
+	for (const axis of ["x", "y"] as const) {
+		const dimension = axis === "x" ? "w" : "h";
+		const lanes = new Map<number, number>();
+		for (const p of parts) lanes.set(p[axis], Math.max(lanes.get(p[axis]) ?? (axis === "x" ? 178 : 91), p[dimension]));
+		let cursor = 0;
+		for (const key of [...lanes.keys()].sort((a, b) => a - b)) {
+			const size = lanes.get(key)!;
+			lanes.set(key, cursor + size / 2);
+			cursor += size + (axis === "x" ? 88 : rows === 3 ? 122 : 86);
+		}
+		const origin = lanes.get(0) ?? 0;
+		for (const p of parts) p[axis] = lanes.get(p[axis])! - origin;
+	}
+}
+
+export function layoutNetwork(net: Neighborhood, expanded: ReadonlySet<string>) {
+	const base = groupGraph(net, new Set());
+	const parts = base.cards;
+	const blocks = parts.filter(p => p.members.length > 1 && expanded.has(p.key));
+	const graph = blocks.length ? groupGraph(net, new Set(blocks.map(p => p.key))) : base;
+	for (const p of blocks) {
+		const cols = Math.ceil(Math.sqrt(p.members.length / 3.5));
+		p.w = cols * 206 + 12;
+		p.h = Math.ceil(p.members.length / cols) * 52 + 50;
+	}
+	placeBranches(parts, base.links);
+	if (blocks.length) {
+		for (const p of parts) {
+			const rows = (p.h - 50) / 52;
+			p.members.forEach((member, i) => {
+				const card = graph.owners.get(member.instanceId)!;
+				card.x = card.branch ? p.x - p.w / 2 + 109 + Math.floor(i / rows) * 206 : p.x;
+				card.y = card.branch ? p.y - p.h / 2 + 65 + (i % rows) * 52 : p.y;
+			});
+		}
+	}
+	const root = graph.cards.find(c => c.center);
+	const left = Math.min(0, ...parts.map(c => c.x - c.w / 2)) - 24;
+	const right = Math.max(0, ...parts.map(c => c.x + c.w / 2)) + 24;
+	const top = Math.min(0, ...parts.map(c => c.y - c.h / 2)) - 52;
+	const bottom = Math.max(0, ...parts.map(c => c.y + c.h / 2)) + 52;
+	return { ...graph, parts, blocks, root, left, top, width: right - left, height: bottom - top };
 }
 
 export function wirePath({ source: a, target: b }: Wire, reverse: boolean) {

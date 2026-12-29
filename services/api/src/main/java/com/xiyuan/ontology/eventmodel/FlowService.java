@@ -23,7 +23,7 @@ public class FlowService {
 	private final RuleService rules;
 
 	public FlowService(EventModelStore store, RuleService rules,
-			@Value("${xiyuan.flow.examples:${xiyuan.default-data-dir:${user.dir}/../workspace-data}/../../ontology/model-packages/flow-examples}") String examples) {
+			@Value("${xiyuan.flow.examples}") String examples) {
 		this.store = store;
 		this.rules=rules;
 		this.templates = Path.of(examples).normalize();

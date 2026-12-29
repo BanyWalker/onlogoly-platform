@@ -33,9 +33,9 @@
 				</button>
 			</template>
 		</BusinessTypeMap>
-		<div v-if="catalogOpen && narrow" class="catalog-backdrop" @click="catalogVisible = false"></div>
+		<div v-if="catalogOpen && narrow" class="catalog-backdrop" @click="catalogOpen = false"></div>
 		<GraphCatalog
-			v-if="catalogOpen"
+			v-show="catalogOpen"
 			:title="modelTitle"
 			:version="versionLabel"
 			:objects="available"
@@ -56,7 +56,7 @@
 			:active-domain="mode === 'domains' ? centerDomain : domain"
 			@domain="selectCatalogDomain"
 			@select="catalogSelect"
-			@close="catalogVisible = false"
+			@close="catalogOpen = false"
 		/>
 		<section class="pane">
 			<header class="bar">
@@ -68,7 +68,7 @@
 						aria-controls="graph-catalog"
 						title="展开对象目录"
 						aria-label="展开对象目录"
-						@click="catalogVisible = true"
+						@click="catalogOpen = true"
 					>
 						<PanelIcon collapsed />
 					</button>
@@ -155,7 +155,7 @@
 					<ElIcon><EditPen /></ElIcon>编辑模型
 				</button>
 			</header>
-			<section v-loading="store.loading" class="surface">
+			<section v-loading="!firstLayoutReady || store.loading" class="surface">
 				<div v-if="mode === 'all'" class="options">
 					<strong class="model-title" :title="modelTitle">{{ modelTitle }}</strong>
 					<small v-if="versionLabel" class="version">{{ versionLabel }}</small>
@@ -405,7 +405,7 @@
 						@pointerup="release"
 						@lostpointercapture="drag = undefined"
 					>
-						<div v-if="(!nodes.length && !inspectedDomain) || store.loadError || emptyReason" class="empty">
+						<div v-if="firstLayoutReady && ((!nodes.length && !inspectedDomain) || store.loadError || emptyReason)" class="empty">
 							<ElIcon :size="38"><Connection /></ElIcon>
 							<b>{{
 								store.loadError ||
@@ -453,7 +453,7 @@
 							</template>
 						</div>
 						<div
-							v-else
+							v-else-if="firstLayoutReady"
 							class="scene"
 							:data-branching="!!diagram.deck"
 							:class="{ dense: zoom < 0.76, dynamic: density === 'dynamic' }"
@@ -570,6 +570,23 @@
 											@mouseenter="traceWires($event, [l.edge])"
 											@mouseleave="clearWireHover"
 											@click="openBundle(l.edge)"
+										/>
+									</g>
+									<g v-for="line in projectedRoutes" :key="branchKey(line.edge)" class="projected-mainline">
+										<path
+											class="projected-wire"
+											:class="{ faded: wireFocus && !isLit(line) }"
+											:d="line.d"
+											:data-from="line.edge.source"
+											:data-to="line.edge.target"
+											marker-end="url(#arrow-strong)"
+										/>
+										<path
+											class="branch-hit"
+											:d="line.d"
+											@mouseenter="traceWires($event, [line.edge])"
+											@mouseleave="clearWireHover"
+											@click="openBundle(line.edge)"
 										/>
 									</g>
 									<g v-if="inheritedRoutes.length" class="inherited-preview">
@@ -1017,9 +1034,21 @@
 						<span class="branch-total"
 							>分支 <b>{{ shown.length }}</b></span
 						>
-						<span class="branch-total" :title="'同方向同端点合并后，当前绘制 ' + painted.length + ' 条线'"
-							>画布连线 <b>{{ painted.length }} / {{ shownBundles.length }}</b></span
+						<span v-if="density === 'story' && projectedRoutes.length" class="branch-total"
+							>主线连线 <b>{{ painted.length + projectedRoutes.length }}</b> 条，含 {{ projectedRoutes.length }} 条继承关系</span
 						>
+						<span v-else class="branch-total" title="直接关系按方向和端点合并计数，另列继承主线">
+							画布连线
+							<b
+								><span class="route-count" :style="{ minWidth: String(shownBundles.length).length + 'ch' }">{{
+									painted.length
+								}}</span>
+								/ {{ shownBundles.length }}</b
+							>
+							<span v-if="mainlineRoutes.length" :class="{ 'hidden-count': !projectedRoutes.length }">
+								+ {{ mainlineRoutes.length }} 继承</span
+							>
+						</span>
 					</div>
 					<button
 						v-if="mode === 'all' && loopCount"
@@ -1033,7 +1062,7 @@
 					<button v-if="mode === 'all' && beforeExpansion" class="action on" @click="closeLocalView()">返回全图</button>
 					<div v-if="mode === 'all' && !inspection" class="legend topology-legend">
 						<span v-if="highlighted && emphasized.size" :title="emphasizedTitle"
-							><i class="active-edge"></i>{{ emphasizedTitle }}</span
+							><i class="active-edge"></i><span>{{ emphasizedTitle }}</span></span
 						>
 						<span v-if="density !== 'story'"
 							><i></i>{{ range === "in" ? "域内关系" : highlighted && emphasized.size ? "其他业务关系" : "业务关系" }}</span
@@ -1043,7 +1072,7 @@
 							<b></b>业务类型
 						</button>
 					</div>
-					<div class="spacer"></div>
+					<div v-else class="spacer"></div>
 					<div class="zoom">
 						<template v-if="nodes.length"
 							><button title="缩小" @click="scale(1 / 1.2)">
@@ -1172,7 +1201,7 @@ import BusinessInstances from "../../classification/BusinessInstances.vue";
 import BusinessTypeMap from "../../classification/BusinessTypeMap.vue";
 import ClassificationNodes from "./ClassificationNodes.vue";
 import ClassBranches from "./ClassBranches.vue";
-import { branchLayout, compactFrame, minOverviewZoom, type Expansion } from "../classification-layout";
+import { branchLayout, compactFrame, maxOverviewZoom, minOverviewZoom, type Expansion } from "../classification-layout";
 import { domainColors, domainFills, palette } from "../graph-colors";
 import { useClassificationCanvas } from "../use-classification-canvas";
 import { classStacks, placeClassStacks } from "../classification-nodes";
@@ -1206,6 +1235,7 @@ import {
 	inspectBranches,
 	collectMainlines,
 	hasMainline,
+	inheritedBetween,
 	mainlineNodes,
 	mainlineSelection,
 	toggleBranch,
@@ -1267,6 +1297,17 @@ const importer = ref<InstanceType<typeof PackageImport>>();
 const settings = ref<InstanceType<typeof GraphSettings>>();
 const expanded = ref(false),
 	stage = ref<HTMLElement>();
+// The catalog determines which layout to use. Wait for both initial requests
+// and the real stage size once, keeping the graph visible on later refreshes.
+const stageMeasured = ref(false);
+const firstLayoutReady = ref(false);
+watch(
+	() => stageMeasured.value && !store.loading && (!dimensionState.loading.value || !!store.loadError),
+	() => {
+		firstLayoutReady.value = true;
+	},
+	{ once: true }
+);
 const tabs = [
 	{ id: "all", label: "全量拓扑", icon: TopologyIcon },
 	{ id: "domains", label: "领域总览", icon: MatrixIcon },
@@ -1344,9 +1385,12 @@ const emphasizedTitle = computed(() => {
 const modelTitle = computed(() => presentation.value?.name || "对象图谱");
 const versionLabel = computed(() => presentation.value?.version.replace(/^v?/i, "v"));
 const root = ref<HTMLElement>(),
-	catalogVisible = ref<boolean>(),
+	catalogOpen = ref(false),
 	narrow = ref(false);
-const catalogOpen = computed(() => catalogVisible.value ?? !narrow.value);
+// Keep manual toggles within a view. A narrow catalog overlays the canvas.
+watch([() => mode.value === "all", narrow], ([topology, overlay]) => {
+	catalogOpen.value = !topology && !overlay;
+});
 const searchBox = ref<{ focus: () => void }>();
 const matrixPair = ref<string[]>([]);
 const domainDrawer = ref(false),
@@ -1372,7 +1416,8 @@ function showSettings(owner: string, id: string) {
 	chooseView(viewKey(owner, id));
 }
 const domainName = (id: string) => store.domainNameMap.get(id) ?? id;
-const allObjects = computed(() => new Map(store.visibleObjects.map(o => [o.id, o])));
+const available = computed(() => (firstLayoutReady.value ? store.visibleObjects : []));
+const allObjects = computed(() => new Map(available.value.map(o => [o.id, o])));
 const allRelations = computed(() => new Map(store.visibleRelations.map(r => [r.id, r])));
 const selectedLink = computed(() => linkSelection.value && allRelations.value.get(linkSelection.value.id));
 const linkTargets = computed(() => (selectedLink.value ? relationTargetIds(selectedLink.value) : []));
@@ -1411,7 +1456,6 @@ const styles = computed(() => {
 	}
 	return map;
 });
-const available = computed(() => store.visibleObjects);
 const filtered = computed(() => {
 	const categories = new Set([category.value]);
 	for (let n = 0; n < (presentation.value?.categories?.length ?? 0); n++) {
@@ -1448,12 +1492,16 @@ const selectedBranches = computed(() => {
 	return allBranches.value.filter(e => e.id === link.id && (!linkTarget.value || e.target === linkTarget.value));
 });
 const editableLinks = computed(() =>
-	selectedLink.value && !linkSelection.value?.inherited && canMark(selectedLink.value.sourceType) ? selectedBranches.value : []
+	selectedLink.value && canMark(selectedLink.value.sourceType)
+		? linkSelection.value?.inherited
+			? [linkSelection.value.inherited]
+			: selectedBranches.value
+		: []
 );
 const bundleMembers = computed(() => {
 	const endpoints = bundle.value;
 	return endpoints
-		? allBranches.value.filter(
+		? [...allBranches.value, ...projectedMainline.value].filter(
 				e =>
 					e.source === endpoints.source && e.target === endpoints.target && (density.value !== "story" || selection.value.has(e))
 			)
@@ -1507,6 +1555,11 @@ const selection = computed(() =>
 	allSelected.value ? allMainlines.value : collectMainlines(allBranches.value, view.value ? [view.value] : [])
 );
 const marked = computed(() => new Set(selection.value.byObject.keys()));
+const projectedMainline = computed(() => {
+	if (mode.value !== "all" || !selection.value.inherited.size || matrixPair.value.length) return [];
+	const visible = new Set(filtered.value.filter(o => marked.value.has(o.id)).map(o => o.id));
+	return inheritedBetween(available.value, allBranches.value, visible).filter(e => selection.value.has(e) && inRange(e));
+});
 function mainlineHint(id: string) {
 	const names = selection.value.byObject.get(id);
 	return allSelected.value && names?.length ? " · 主线 " + names.join("、") : "";
@@ -1555,7 +1608,9 @@ const retainedMainEdges = computed(() =>
 function hasVisibleNode(ids: Map<string, string[]>) {
 	return range.value === "all" && nodes.value.some(node => ids.has(node.id));
 }
-const hasStory = computed(() => mainEdges.value.size > 0 || hasVisibleNode(selection.value.byObject));
+const hasStory = computed(
+	() => mainEdges.value.size > 0 || projectedMainline.value.length > 0 || hasVisibleNode(selection.value.byObject)
+);
 // With no mainline selected, focus previews all mainlines in the current range.
 const canFocus = computed(() =>
 	view.value || allSelected.value
@@ -1676,7 +1731,7 @@ async function toggleMainline(item: string | Branch) {
 		const ids = new Set(current.objectIds);
 		if (ids.has(item)) ids.delete(item);
 		else ids.add(item);
-		emphasis = mainlineNodes([...ids], current.branches);
+		emphasis = mainlineNodes([...ids], current.branches, current.inheritedBranches);
 	} else emphasis = toggleBranch(current, item);
 	const next = views.value
 		.filter(v => v.owner === owner)
@@ -1771,7 +1826,7 @@ const emphasized = computed(() => {
 		for (const id of marked.value) ids.add(id);
 		if (density.value !== "story") for (const [id, on] of localObjects.value) if (on) ids.add(id);
 	}
-	for (const e of keyEdges.value) {
+	for (const e of [...keyEdges.value, ...projectedMainline.value]) {
 		ids.add(e.source);
 		ids.add(e.target);
 	}
@@ -1860,9 +1915,7 @@ function sourcesFor(edge: InheritedBranch) {
 	return typeLineage.value.filter(owner => ids.has(owner.id));
 }
 function sourceNames(edge: InheritedBranch) {
-	return sourcesFor(edge)
-		.map(o => o.name)
-		.join("、");
+	return declaringTypes(edge).map(label).join("、");
 }
 const inheritedConnections = computed(() => (current.value ? inheritedFor(current.value.id) : []));
 const connected = computed(() => {
@@ -2127,7 +2180,7 @@ function isEmptyDomain(id: string) {
 }
 function selectCatalogDomain(id: string) {
 	if (mode.value !== "domains" && !isEmptyDomain(id)) return;
-	if (narrow.value && isEmptyDomain(id)) catalogVisible.value = false;
+	if (narrow.value && isEmptyDomain(id)) catalogOpen.value = false;
 	if (mode.value !== "domains") switchTab("domains");
 	pivotDomain(id);
 }
@@ -2152,7 +2205,7 @@ function chooseView(key?: string) {
 	} else if (mode.value === "all") dismiss();
 }
 function catalogSelect(id: string) {
-	if (narrow.value) catalogVisible.value = false;
+	if (narrow.value) catalogOpen.value = false;
 	if (mode.value === "hierarchy" && edges.value.some(e => e.source === id || e.target === id)) {
 		if (!explorer.value.cards.some(card => card.id === id)) pivotTree("");
 		inspectCard(id);
@@ -2563,6 +2616,17 @@ const overviewEdges = computed(() =>
 );
 const bundledLines = computed(() => routeTopology(diagram.value, routeEdges.value, spine.value, new Set(dynamicEdges.value)));
 const diagonalLines = computed(() => routeTopology(diagram.value, routeEdges.value, spine.value, "diagonal"));
+// Saved inheritance is a presentation layer. Keep the underlying branch
+// counts and routes intact, and yield to the inspector's own previews.
+const mainlineRoutes = computed(() => {
+	const projected = projectedMainline.value;
+	if (!projected.length) return [];
+	const style = diagonal.value ? "diagonal" : bundled.value ? new Set(projected) : undefined;
+	return routeTopology(diagram.value, bundleBranches(projected), projected, style).map(line => ({ ...line, hot: true }));
+});
+const projectedRoutes = computed(() =>
+	inspection.value || previewEdge.value || (active.value && density.value !== "story") ? [] : mainlineRoutes.value
+);
 // The transient layer has its own routes. It never changes the layout, the
 // density calculation, the declared edges, or any relationship counts.
 const inheritedRoutes = computed(() => {
@@ -2678,7 +2742,7 @@ const wireFocus = computed(() => {
 	const inherited = isInherited(row) ? row : linkSelection.value?.inherited;
 	if (inherited && !pinnedTrunk.value) {
 		const { id, source, target } = inherited;
-		const members = inheritedRoutes.value
+		const members = [...inheritedRoutes.value, ...projectedRoutes.value]
 			.find(line => line.edge.source === source && line.edge.target === target)
 			?.edge.members.filter(e => e.id === id);
 		if (!members?.length) return;
@@ -2751,12 +2815,13 @@ const crossBadges = computed(() => {
 	return badges;
 });
 const labels = computed(() => {
+	const routesInView = projectedRoutes.value.length ? [...painted.value, ...projectedRoutes.value] : painted.value;
 	// Only focus lifts the overview's label limits. Use every directed pair,
 	// including repeated targets, multiple definitions and inherited routes.
 	const pointing = hoveringLabel.value ? undefined : hoveredWires.value;
 	const selection = pinnedTrunk.value || rowPreview.value || detailEdges.value;
 	if (active.value || selection || pointing || previewEdge.value) {
-		const focused = painted.value.filter(
+		const focused = routesInView.filter(
 			line => ((active.value || previewEdge.value) && line.hot) || (selection && isLit(line)) || pointing?.includes(line.edge)
 		);
 		const routes = [
@@ -2778,7 +2843,7 @@ const labels = computed(() => {
 	const labeled = new Set<string>();
 	// The unfocused overview keeps its existing density rules.
 	const showNames = painted.value.filter(l => l.hot).length < 15;
-	const candidates = painted.value
+	const candidates = routesInView
 		.filter(l => (l.hot && (showNames || l.edge.members.some(keyBranch))) || painted.value.length <= 6)
 		.reverse()
 		.map(l => {
@@ -2870,6 +2935,7 @@ function fitWindow() {
 	else fit(true);
 }
 function fit(entire = false) {
+	if (!firstLayoutReady.value) return;
 	clearTerm();
 	moved = false;
 	if (mode.value === "hierarchy") return fitTree();
@@ -2879,7 +2945,8 @@ function fit(entire = false) {
 		(mode.value === "all" ? stage.value?.parentElement?.clientWidth || viewport.value.w : viewport.value.w) / viewport.value.h;
 	const { width, height } = bounds.value;
 	const { w, h } = viewport.value;
-	const fitScale = Math.min((w - 42) / width, (h - 40) / height, 1.25);
+	const maxZoom = mode.value === "all" && !entire ? maxOverviewZoom : 1.25;
+	const fitScale = Math.min((w - 42) / width, (h - 40) / height, maxZoom);
 	if (mode.value === "all" && (diagram.value.deck || (!entire && fitScale < minOverviewZoom))) {
 		const frame = compactFrame(w, h, width, height, entire === true);
 		zoom.value = frame.zoom;
@@ -2937,6 +3004,24 @@ watch(
 	},
 	{ flush: "post" }
 );
+// A shared link opens the selected story once the graph is available.
+// Do not pick an arbitrary package if view IDs collide.
+watch(
+	() => {
+		const id = graphRoute?.query.mainline;
+		if (!firstLayoutReady.value || typeof id !== "string" || graphRoute.query.classificationType) return;
+		const matches = mainlines.value.filter(v => v.view.id === id);
+		return matches.length === 1 ? matches[0].key : undefined;
+	},
+	async key => {
+		if (!key) return;
+		switchTab("all");
+		chooseView(key);
+		await nextTick();
+		if (viewId.value === key) enterStory();
+	},
+	{ immediate: true, flush: "post" }
+);
 let openedType = "";
 watch(
 	[() => graphRoute?.query.classificationType, allObjects, classificationCatalog],
@@ -2976,6 +3061,7 @@ onMounted(() => {
 		if (!w || !h) return;
 		const previous = viewport.value;
 		viewport.value = { w, h, paneWidth: stage.value?.parentElement?.clientWidth || w };
+		stageMeasured.value = true;
 		if (mode.value === "hierarchy") {
 			if (treeWidth.value !== stage.value?.parentElement?.clientWidth || previous.h !== h) fitTree();
 			else if (treeRoot.value && classificationCount.value && previous.w !== w) fitTree();
@@ -2988,9 +3074,7 @@ onMounted(() => {
 	});
 	observer.observe(stage.value!);
 	rootObserver = new ResizeObserver(([entry]) => {
-		const next = entry.contentRect.width < 1330;
-		if (next !== narrow.value) catalogVisible.value = undefined;
-		narrow.value = next;
+		narrow.value = entry.contentRect.width < 1330;
 	});
 	rootObserver.observe(root.value!);
 });
@@ -4058,6 +4142,15 @@ small,
 	stroke-dasharray: 6 4;
 }
 
+.projected-wire {
+	fill: none;
+	stroke: var(--edge-active);
+	stroke-width: 2.9;
+	stroke-linecap: round;
+	stroke-dasharray: 8 3;
+}
+
+.projected-wire.faded,
 .inherited-wire.faded {
 	opacity: 0.15;
 }
@@ -4415,6 +4508,34 @@ footer {
 
 .branch-total {
 	margin-left: 8px;
+}
+
+/* Hover previews must not rewrap the footer and resize the stage under the pointer. */
+.route-count {
+	display: inline-block;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.hidden-count {
+	visibility: hidden;
+}
+
+.topology-legend {
+	flex: 1 0 0;
+}
+
+.topology-legend > span[title] {
+	display: grid;
+	grid-template-columns: auto minmax(4em, max-content);
+}
+
+.topology-legend > span[title] span {
+	display: block;
+}
+
+.topology-legend > span:not([title]) {
+	flex-shrink: 0;
 }
 
 @container (min-width:821px) and (max-width:975px) {

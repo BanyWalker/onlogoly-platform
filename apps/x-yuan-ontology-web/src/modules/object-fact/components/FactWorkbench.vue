@@ -21,10 +21,10 @@
 				remote
 				:remote-method="search"
 				:model-value="undefined"
-				:prefix-icon="Search"
 				@change="jump"
 				@visible-change="(v: boolean) => v && search('')"
 			>
+				<template #prefix><ElIcon><Search /></ElIcon></template>
 				<ElOption v-for="n in found" :key="n.instanceId" :label="n.displayName" :value="n.instanceId"
 					>{{ n.displayName }} <small>{{ n.typeName }} · {{ n.businessIdentityText || n.instanceId }}</small></ElOption
 				>
@@ -110,7 +110,15 @@
 							<div class="fw-row">
 								<h3>实例列表</h3>
 								<span class="fw-badge">{{ results.length.toLocaleString() }}</span>
-								<button class="fw-icon fw-end" title="收起列表" aria-label="收起列表" @click="collapsed = true">
+								<div class="fw-row fw-end history-modes">
+									<button class="fw-button" aria-label="收藏" title="收藏" :aria-pressed="mode === 'stars'" @click="toggleMode('stars')">
+										<ElIcon><Star /></ElIcon><span>收藏</span>
+									</button>
+									<button class="fw-button" aria-label="最近" title="最近" :aria-pressed="mode === 'recent'" @click="toggleMode('recent')">
+										<ElIcon><Clock /></ElIcon><span>最近</span>
+									</button>
+								</div>
+								<button class="fw-icon" title="收起列表" aria-label="收起列表" @click="collapsed = true">
 									<ElIcon><Fold /></ElIcon>
 								</button>
 							</div>
@@ -141,16 +149,34 @@
 								<button class="fw-text" @click="crossId = '';applyFilters(type, {})">清除</button>
 							</div>
 						</div>
-						<div ref="list" class="instance-list">
+						<template v-if="tab === 'net'">
 							<button
-								v-for="n in results.slice((page - 1) * size, page * size)"
+								class="fw-row library-link"
+								:class="{ on: network?.globalView }"
+								@click="
+									inGraph = false;
+									network?.home();
+								"
+							>
+								<ElIcon><Share /></ElIcon>全库总览<ElIcon class="fw-end"><ArrowRight /></ElIcon>
+							</button>
+							<div class="inventory-scope fw-row">
+								<button :class="{ on: !inGraph }" @click="inGraph = false">全部实例</button
+								><button :class="{ on: inGraph }" @click="inGraph = true">
+									图内实例 {{ network?.net.nodes.length.toLocaleString() }}
+								</button>
+							</div>
+						</template>
+						<div ref="list" class="instance-list" @scroll="loadOnScroll">
+							<button
+								v-for="n in shown"
 								:key="n.instanceId"
 								:title="n.displayName + ' · ' + n.instanceId"
-								:class="{ selected: n.instanceId === current.instanceId }"
+								:class="{ selected: n.instanceId === highlighted }"
 								@click="choose(n.instanceId)"
 							>
-								<span class="entry-icon" :style="{ '--c': factTypeColor(n.objectTypeRef) }"
-									><ElIcon><Box /></ElIcon
+								<span class="entry-icon" :style="{ '--c': appearance(n).color }"
+									><ElIcon><component :is="appearance(n).icon" /></ElIcon
 								></span>
 								<span class="fw-fill"
 									><b>{{ n.displayName }}</b
@@ -158,15 +184,26 @@
 								>
 								<ElIcon v-if="stars.has(n.instanceId)" color="#ebad26" aria-label="已收藏"><StarFilled /></ElIcon>
 								<ElIcon v-if="n.marks?.length" color="#c5680a" aria-label="需核对"><Warning /></ElIcon>
-								<ElIcon v-if="n.instanceId === current.instanceId"><ArrowRight /></ElIcon>
+								<ElIcon v-if="n.instanceId === highlighted"><ArrowRight /></ElIcon>
 							</button>
 							<div v-if="!results.length" class="fw-message">
 								没有匹配的实例<br /><button class="fw-text" @click="clearFilters">清除条件</button>
 							</div>
 						</div>
-						<div class="fw-row inv-foot">
-							<small>{{ page }} / {{ last }} 页</small>
-							<button class="fw-icon fw-end" :disabled="page === 1" aria-label="上一页" @click="page--">
+						<div v-if="tab === 'net'" class="fw-row inv-foot">
+							<small>已加载 {{ shown.length.toLocaleString() }} / {{ results.length.toLocaleString() }}</small>
+							<template v-if="shown.length < results.length"
+								><button class="fw-text fw-end" @click="limit += 40">加载更多</button
+								><button class="fw-text" @click="limit = results.length">加载全部</button></template
+							>
+						</div>
+						<div v-else class="fw-row inv-foot">
+							<small
+								>{{ results.length ? (page - 1) * size + 1 : 0 }}–{{ Math.min(page * size, results.length) }} /
+								{{ results.length.toLocaleString() }}</small
+							>
+							<small class="fw-end">{{ page }} / {{ last }} 页</small>
+							<button class="fw-icon" :disabled="page === 1" aria-label="上一页" @click="page--">
 								<ElIcon><ArrowLeft /></ElIcon>
 							</button>
 							<button class="fw-icon" :disabled="page >= last" aria-label="下一页" @click="page++">
@@ -180,11 +217,11 @@
 							<button v-if="collapsed" class="fw-icon" title="打开实例列表" aria-label="打开实例列表" @click="collapsed = false">
 								<ElIcon><Expand /></ElIcon>
 							</button>
-							<button v-if="previous.length" class="fw-icon" title="返回上一个实例" aria-label="返回上一个实例" @click="back">
+							<button v-if="previous.length&&!network?.globalView" class="fw-icon" title="返回上一个实例" aria-label="返回上一个实例" @click="back">
 								<ElIcon><Back /></ElIcon>
 							</button>
 							<button
-								class="fw-icon"
+								v-if="!network?.globalView" class="fw-icon"
 								:class="{ marked: stars.has(current.instanceId) }"
 								:title="stars.has(current.instanceId) ? '取消收藏' : '收藏此实例'"
 								aria-label="切换收藏"
@@ -198,8 +235,11 @@
 							ref="network"
 							v-model:scope="scope"
 							:index="index"
+							:revision="store.graph.revision"
 							:root="current"
+							:appearance="appearance"
 							:editing="editing"
+							@download="download"
 							@open="open"
 							@center="center"
 							@edit="edit"
@@ -248,6 +288,7 @@ import {
 	ArrowRight,
 	Back,
 	Box,
+	Clock,
 	Check,
 	Filter,
 	DataAnalysis,
@@ -269,7 +310,11 @@ import {
 import { ElMessage } from "element-plus";
 import { factApi } from "../api";
 import { useObjectFactStore } from "../store";
-import { indexFacts, matchesNode } from "../network";
+import { indexFacts, initialFocus, matchesNode } from "../network";
+import { objectModelApi } from "../../object-model/api";
+import { graphIcons } from "../../object-model/graph-icons";
+import { palette } from "../../object-model/graph-colors";
+import type { GraphData } from "../../object-model/types";
 import { factTypeColor } from "../presentation";
 import type { FactSummary, RelationRecordContext } from "../types";
 import { useRoute, useRouter } from "vue-router";
@@ -308,6 +353,44 @@ type Tab = (typeof tabs)[number]["key"];
 const tab = ref<Tab>(route.query.from === "classifications" ? "browse" : "net"),
 	collectionReady = ref(false);
 const index = computed(() => indexFacts(store.graph));
+const start = computed(() => initialFocus(index.value));
+const inventory = computed(() => {
+	const firstType = index.value.nodes.get(start.value)?.objectTypeRef;
+	const primary: FactSummary[] = [], others: FactSummary[] = [];
+	for (const n of store.graph.nodes) (n.objectTypeRef === firstType ? primary : others).push(n);
+	return primary.concat(others);
+});
+// Presentation metadata is optional: the fact index alone is enough to browse.
+const presentation = shallowRef<GraphData>();
+// Keep the topology legend consistent for types which share a domain default.
+// Explicit object presentation settings take precedence.
+const legend = new Map([
+	["building", "#d97918"],
+	["users", "#c87812"],
+	["globe", "#237bc1"],
+	["database", "#267fc8"],
+	["gauge", "#3a68cd"],
+	["file-text", "#00879e"],
+	["clipboard-check", "#8055d1"]
+]);
+const styles = computed(() => {
+	const model = presentation.value;
+	const packages = new Map(model?.packages?.map(p => [p.id, p]));
+	return new Map(store.catalog.types.map(t => {
+		const pkg = packages.get(t.packageId ?? "");
+		const domain = pkg?.domains.find(d => d.domainId === t.domainId);
+		const defaults = pkg?.appearance?.domainDefaults?.find(d => d.id === domain?.id);
+		const override = (pkg ?? model?.workspacePresentation)?.appearance?.objectOverrides?.find(o => o.id === t.id);
+		const key = override?.iconKey ?? defaults?.iconKey ?? "";
+		return [t.id, {
+			icon: graphIcons.get(key) ?? Box,
+			color: palette.get(override?.colorKey ?? "") ?? legend.get(key) ?? palette.get(defaults?.colorKey ?? "") ?? factTypeColor(t.id)
+		}];
+	}));
+});
+function appearance(n: FactSummary) {
+	return styles.value.get(n.objectTypeRef) ?? { color: factTypeColor(n.objectTypeRef), icon: Box };
+}
 const types = computed(() => {
 	const counts = new Map<string, { key: string; title: string; count: number }>();
 	for (const n of store.graph.nodes) {
@@ -398,16 +481,39 @@ const chips = computed(() => directories.value.flatMap(dir => (facets.value[dir.
 	name: id === missing ? dir.dim.name + " · 未归类" : dir.byId.get(id)?.name,
 	title: dir.dim.name + " · " + (dir.byId.get(id)?.path ?? "未归类")
 }))));
+function matchesInventory(n: FactSummary, q: string) {
+	return matchesNode(n, q) || !!network.value?.evidence.terms.get(n.instanceId)?.includes(q);
+}
 const base = computed(() => {
 	const search = q.value.toLowerCase();
-	return store.graph.nodes.filter(n => (!crossDimension.value || applies(crossDimension.value, n.objectTypeRef)) && (mode.value !== "review" || n.marks?.length) && matchesNode(n, search));
+	const nodes = mode.value === "recent"
+		? recent.value.map(k => index.value.nodes.get(k)).filter((n): n is FactSummary => !!n)
+		: inventory.value;
+	return nodes.filter(n => (!crossDimension.value || applies(crossDimension.value, n.objectTypeRef)) &&
+		(mode.value !== "review" || n.marks?.length) && (mode.value !== "stars" || stars.value.has(n.instanceId)) && matchesInventory(n, search));
 });
 const scopeDimension = computed(() => crossId.value || (route.query.from === "classifications" && route.query.type === type.value && typeof route.query.dim === "string" ? route.query.dim : ""));
+const inGraph = ref(false),
+	limit = ref(40);
+const highlighted = computed(() =>
+	tab.value === "net" && network.value?.globalView && network.value.mode !== "rel" ? "" : id.value
+);
+const included = computed(() =>
+	tab.value === "net" && inGraph.value && network.value ? new Set(network.value.net.nodes.map(n => n.instanceId)) : undefined
+);
 const results = computed(() => {
 	const ids = filterScope(directories.value, store.catalog.types, type.value, includeChildren.value, scopeDimension.value);
-	const test = predicate(directories.value,facets.value);
-	return base.value.filter(n => (!type.value || ids.has(n.objectTypeRef)) && test(n))
-		.sort((a,b) => Number(stars.value.has(b.instanceId)) - Number(stars.value.has(a.instanceId)));
+	const test = predicate(directories.value, facets.value);
+	const rows = base.value.filter(
+		n => (!included.value || included.value.has(n.instanceId)) && (!type.value || ids.has(n.objectTypeRef)) && test(n)
+	);
+	if (mode.value === "recent") return rows;
+	const term = q.value.toLowerCase();
+	const rank = (n: FactSummary) =>
+		term && [n.displayName, n.instanceId, n.instanceKey, n.businessIdentityText].some(s => s?.toLowerCase() === term)
+			? 2
+			: Number(stars.value.has(n.instanceId));
+	return rows.sort((a, b) => rank(b) - rank(a));
 });
 watch(type, () => { if (type.value && crossDimension.value && !applies(crossDimension.value,type.value)) crossId.value = ""; facets.value = {}; includeChildren.value = false; }, { flush:"sync" });
 function applyFilters(key:string,selection:Facets, children = false) {
@@ -421,6 +527,23 @@ function applyFilters(key:string,selection:Facets, children = false) {
 function dropChip(dim:string,key:string) {
 	applyFilters(type.value,{...facets.value,[dim]:(facets.value[dim] ?? []).filter(v => v !== key)}, includeChildren.value);
 }
+const shown = computed(() =>
+	tab.value === "net" ? results.value.slice(0, limit.value) : results.value.slice((page.value - 1) * size, page.value * size)
+);
+function loadOnScroll() {
+	const el = list.value;
+	if (
+		el &&
+		tab.value === "net" &&
+		shown.value.length < results.value.length &&
+		el.scrollTop + el.clientHeight >= el.scrollHeight - 65
+	)
+		limit.value += 40;
+}
+watch([q, mode, type, inGraph, facets], () => {
+	limit.value = 40;
+	list.value?.scrollTo(0, 0);
+});
 let entered = false;
 const last = computed(() => Math.max(1, Math.ceil(results.value.length / size)));
 watch([q, mode, type], () => (page.value = 1), { flush: "sync" });
@@ -429,7 +552,8 @@ watch(page, () => list.value?.scrollTo(0, 0));
 function align() {
 	const i = results.value.findIndex(n => n.instanceId === id.value);
 	if (i >= 0) {
-		page.value = Math.floor(i / size) + 1;
+		if (tab.value === "net") limit.value = Math.max(limit.value, Math.ceil((i + 1) / 40) * 40);
+		else page.value = Math.floor(i / size) + 1;
 		nextTick(() => list.value?.querySelector(".selected")?.scrollIntoView({ block: "nearest" }));
 	}
 }
@@ -452,6 +576,10 @@ function visit(k: string, next: Tab, fromList = false) {
 	if (media.matches) collapsed.value = true;
 }
 function choose(k: string) {
+	if (tab.value === "net" && network.value) {
+		network.value.selectFromList(k);
+		return;
+	}
 	visit(k, tab.value, true);
 }
 function open(k: string) {
@@ -461,6 +589,10 @@ function center(k: string) {
 	visit(k, "net");
 }
 function jump(k: string) {
+	if (tab.value === "net" && network.value) {
+		network.value.selectFromList(k);
+		return;
+	}
 	visit(k, tab.value === "collection" ? "browse" : tab.value);
 }
 function back() {
@@ -497,6 +629,10 @@ async function download() {
 	const graph = store.graph,
 		selected = network.value?.net;
 	const ids = new Set(selected ? selected.nodes.map(n => n.instanceId) : [center.instanceId]);
+	const references = network.value?.activeRefs.map(e => ({
+		sourceInstanceId: e.sourceInstanceId,
+		targetInstanceId: e.targetInstanceId
+	}));
 	const groups = selected?.edges ?? index.value.adjacent.get(center.instanceId) ?? [];
 	for (const edge of groups) {
 		ids.add(edge.sourceInstanceId);
@@ -524,7 +660,10 @@ async function download() {
 		}
 		const link = document.createElement("a");
 		link.href = URL.createObjectURL(
-			new Blob([JSON.stringify({ ...data, instances: nodes, relations: edges }, null, 2)], { type: "application/json" })
+			new Blob(
+				[JSON.stringify({ ...data, instances: nodes, relations: edges, ...(references?.length ? { references } : {}) }, null, 2)],
+				{ type: "application/json" }
+			)
 		);
 		link.download = center.displayName + (selected ? "_实例拓扑" : "_直接关系") + ".json";
 		link.click();
@@ -539,10 +678,12 @@ function search(value: string) {
 	const query = value.trim().toLowerCase(),
 		hits: FactSummary[] = [];
 	for (const n of store.graph.nodes) {
-		if (matchesNode(n, query)) hits.push(n);
-		if (hits.length === 50) break;
+		if (!matchesInventory(n, query)) continue;
+		if (query && [n.displayName,n.instanceId,n.instanceKey,n.businessIdentityText].some(s => s?.toLowerCase() === query)) hits.unshift(n);
+		else if (hits.length < 50) hits.push(n);
+		if (!query && hits.length === 50) break;
 	}
-	found.value = hits;
+	found.value = hits.slice(0,50);
 }
 function key(e: KeyboardEvent) {
 	if (
@@ -560,6 +701,7 @@ function responsive() {
 	collapsed.value = media.matches;
 }
 onMounted(() => {
+	void objectModelApi.fetchGraph().then(model => { presentation.value = model; }).catch(() => { /* use type defaults */ });
 	window.addEventListener("keydown", key);
 	media.addEventListener("change", responsive);
 });
@@ -569,7 +711,7 @@ onBeforeUnmount(() => {
 });
 watch(
 	() => store.graph,
-	g => {
+	() => {
 		const keys = index.value.nodes;
 		previous.value = previous.value.filter(e => keys.has(e.id));
 		found.value = [];
@@ -581,7 +723,7 @@ watch(
 		if (!keys.has(id.value)) {
 			clearFilters();
 			const focus = props.focus;
-			id.value = (focus && keys.has(focus) ? focus : recent.value.find(k => keys.has(k))) ?? g.nodes[0]!.instanceId;
+			id.value = (focus && keys.has(focus) ? focus : recent.value.find(k => keys.has(k))) ?? start.value;
 			if (focus && !keys.has(focus)) ElMessage.warning("指定的实例已不存在");
 			note(id.value);
 		}
@@ -865,11 +1007,24 @@ defineExpose({ center, open, afterSave });
 	.desk-search {
 		flex: 1;
 		min-width: 160px;
-		max-width: 245px;
+		max-width: 350px;
+	}
+
+	.desk-search .el-select__wrapper:not(.is-focused)::after {
+		flex: none;
+		padding: 2px 5px;
+		font: 11px "Segoe UI", sans-serif;
+		color: #657e9f;
+		content: "Ctrl K";
+		background: white;
+		border: 1px solid #d9e3f2;
+		border-radius: 4px;
 	}
 
 	.desk-search .el-select__wrapper {
+		min-height: 35px;
 		background: #f6f8fc;
+		border-radius: 7px;
 		box-shadow: 0 0 0 1px #dfe8f4 inset;
 	}
 
@@ -888,18 +1043,68 @@ defineExpose({ center, open, afterSave });
 		display: flex;
 		flex: none;
 		flex-direction: column;
-		width: clamp(230px, 20cqw, 280px);
+		width: clamp(248px, 18.8cqw, 306px);
 		background: #fff;
 		border-right: 1px solid var(--line);
 	}
 
+	.library-link {
+		flex: none;
+		height: 43px;
+		padding: 0 12px;
+		margin: 10px 10px 5px;
+		font-size: 14px;
+		font-weight: 600;
+		color: #355275;
+		border: 1px solid #e0e9f7;
+		border-radius: 8px;
+	}
+
+	.library-link:hover,
+	.library-link.on {
+		color: var(--blue);
+		background: #edf4ff;
+		border-color: #cde0ff;
+	}
+
+	.inventory-scope {
+		margin: 4px 13px 5px;
+		border-bottom: 1px solid #e5ecf6;
+	}
+
+	.inventory-scope button {
+		flex: 1;
+		padding: 5px 0 7px;
+		font-size: 12px;
+		color: #677f9d;
+	}
+
+	.inventory-scope button.on {
+		font-weight: 600;
+		color: var(--blue);
+		box-shadow: inset 0 -2px var(--blue);
+	}
+
 	.inventory-head {
-		padding: 16px 13px 12px;
+		padding: 16px 15px 12px;
 		border-bottom: 1px solid #ebeff7;
 	}
 
 	.inventory-head .fw-row {
 		gap: 5px;
+	}
+
+	.history-modes .fw-button {
+		gap: 3px;
+		height: 30px;
+		padding: 0 2px;
+		font-size: 12px;
+		border: 0;
+	}
+
+	.history-modes [aria-pressed="true"] {
+		color: var(--blue);
+		background: #edf4ff;
 	}
 
 	.facet-button {
@@ -946,9 +1151,9 @@ defineExpose({ center, open, afterSave });
 		gap: 10px;
 		align-items: center;
 		width: 100%;
-		min-height: 63px;
+		min-height: 62px;
 		padding: 9px 8px;
-		margin: 0 0 5px;
+		margin: 0 0 3px;
 		line-height: 1.45;
 		text-align: left;
 		border: 1px solid transparent;
@@ -998,6 +1203,7 @@ defineExpose({ center, open, afterSave });
 	}
 
 	.inv-foot {
+		gap: 5px;
 		padding: 8px 14px;
 		border-top: 1px solid var(--line);
 	}
@@ -1010,7 +1216,9 @@ defineExpose({ center, open, afterSave });
 		--actions: 35px;
 	}
 
-	.stage:has(.stage-buttons button:nth-child(2)) {
+	.stage:has(.stage-buttons:empty) { --actions: 7px; }
+
+ .stage:has(.stage-buttons button:nth-child(2)) {
 		--actions: 66px;
 	}
 
@@ -1020,7 +1228,7 @@ defineExpose({ center, open, afterSave });
 
 	.stage-buttons {
 		position: absolute;
-		top: 18px;
+		top: 21px;
 		left: 10px;
 		z-index: 1;
 		display: flex;
@@ -1078,6 +1286,17 @@ defineExpose({ center, open, afterSave });
 	}
 }
 
+@container desk (max-width:1380px) {
+	.fact-desk .history-modes span {
+		display: none;
+	}
+
+	.fact-desk .history-modes .fw-button {
+		width: 23px;
+		font-size: 15px;
+	}
+}
+
 @container desk (max-width:890px) {
 	.fact-desk .inventory {
 		position: absolute;
@@ -1104,6 +1323,10 @@ defineExpose({ center, open, afterSave });
 
 	.fact-desk .desk-search {
 		min-width: 130px;
+	}
+
+	.fact-desk .desk-search .el-select__wrapper::after {
+		display: none;
 	}
 }
 

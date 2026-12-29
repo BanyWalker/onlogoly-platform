@@ -42,9 +42,29 @@ class GraphPackageIntegrationTests {
 		call(put(API+"package").header("If-Match", preview.path("previewToken").asString()).content(pack.toString()),code);
 	}
 
+	private ObjectNode addInheritedBranch(ObjectNode emphasis, JsonNode model) {
+		JsonNode child = model.path("objectTypes").valueStream().filter(o -> o.hasNonNull("parentId")).findFirst().orElseThrow();
+		JsonNode relation = model.path("relationTypes").valueStream().filter(r ->
+				r.path("targetIds").valueStream().anyMatch(child.path("parentId")::equals)).findFirst().orElseThrow();
+		emphasis.putArray("objectIds").add(relation.path("sourceId")).add(child.path("id"));
+		emphasis.putArray("branches");
+		ObjectNode branch = emphasis.putArray("inheritedBranches").addObject();
+		branch.set("sourceId", relation.path("sourceId"));
+		branch.set("relationId", relation.path("id"));
+		branch.set("targetId", child.path("id"));
+		return branch;
+	}
+
 	@Test void previewIsReadOnlyAndChecksReferences() throws Exception {
 		JsonNode graph = call(get(API+"graph"),200);
 		ObjectNode pack = (ObjectNode) mapper.readTree(EXAMPLES.resolve("with-views.json").toFile());
+		ObjectNode projection = pack.deepCopy();
+		ObjectNode projected = addInheritedBranch((ObjectNode) projection.at("/views/0/emphasis"), projection.path("model"));
+		preview(projection,200);
+		JsonNode from = projected.path("sourceId"), to = projected.path("targetId");
+		projected.set("sourceId", to);
+		projected.set("targetId", from);
+		preview(projection,400);
 		ObjectNode invalid = pack.deepCopy();
 		((ObjectNode)invalid.at("/views/0/paths/0/steps/1")).put("targetId",UUID.randomUUID().toString());
 		preview(invalid,400);
@@ -155,6 +175,13 @@ class GraphPackageIntegrationTests {
 				emphasis.withArray("branches").add(emphasis.at("/branches/0"));
 				call(put(API+"presentation").header("If-Match",version).content(presentation.toString()),400);
 				emphasis.putArray("branches");
+				call(put(API+"presentation").header("If-Match",version).content(presentation.toString()),200);
+				assertEquals(presentation.path("views"),call(get(API+"package").param("id",model.path("id").asString()),200).path("views"));
+				version = call(get(API+"graph"),200).path("modelVersion").asLong();
+				ObjectNode projected = addInheritedBranch(emphasis, model);
+				emphasis.withArray("inheritedBranches").add(projected.deepCopy());
+				call(put(API+"presentation").header("If-Match",version).content(presentation.toString()),400);
+				emphasis.withArray("inheritedBranches").remove(1);
 				call(put(API+"presentation").header("If-Match",version).content(presentation.toString()),200);
 				JsonNode cleared = call(get(API+"package").param("id",model.path("id").asString()),200);
 				assertEquals(presentation.path("views"),cleared.path("views"));

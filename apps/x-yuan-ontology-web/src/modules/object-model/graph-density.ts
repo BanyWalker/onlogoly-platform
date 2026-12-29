@@ -1,5 +1,6 @@
-import { branchKey, branchRef, bundleBranches, type Branch, type BranchBundle, type Point } from "./topology";
-import type { GraphBranchRef, GraphView } from "./types";
+import { lineage } from "./exploration";
+import { branchKey, branchRef, bundleBranches, inheritedBranches, type Branch, type BranchBundle, type Point } from "./topology";
+import type { GraphBranchRef, GraphObject, GraphView } from "./types";
 
 export type Density = "dynamic" | "story" | "full";
 export type Inspection = { kind: "cross" | "object" | "loops"; id: string };
@@ -17,20 +18,34 @@ export function byDefinition(edges: Branch[]) {
 
 export function hasMainline(view: GraphView) {
 	const ids = view.emphasis?.objectIds;
-	if (ids !== undefined || view.emphasis?.branches !== undefined) return !!ids?.length;
+	if (ids !== undefined || view.emphasis?.branches || view.emphasis?.inheritedBranches) return !!ids?.length;
 	return !!(view.emphasis?.relationIds?.length || view.paths?.some(p => p.steps.length));
 }
 
-export function mainlineNodes(objectIds: string[], branches: GraphBranchRef[]) {
+// Resolve the same projected endpoints as the object inspector. Never add
+// projections to the catalog, domain counts or the path search graph.
+export function inheritedBetween(objects: GraphObject[], edges: Branch[], ids: ReadonlySet<string>) {
+	const byId = new Map(objects.map(o => [o.id, o]));
+	return [...ids].flatMap(id => {
+		const parents = lineage(byId.get(id), byId).slice(1);
+		if (!parents.length) return [];
+		return inheritedBranches(edges, id, new Set(parents.map(o => o.id))).filter(e => ids.has(e.source) && ids.has(e.target));
+	});
+}
+
+export function mainlineNodes(objectIds: string[], branches: GraphBranchRef[], inherited: GraphBranchRef[] = []) {
 	const marked = new Set(objectIds);
-	return { objectIds, branches: branches.filter(b => marked.has(b.sourceId) && marked.has(b.targetId)) };
+	const included = (b: GraphBranchRef) => marked.has(b.sourceId) && marked.has(b.targetId);
+	const projected = inherited.filter(included);
+	return { objectIds, branches: branches.filter(included), ...(projected.length ? { inheritedBranches: projected } : {}) };
 }
 
 // Only older views need to resolve paths or relation IDs. An explicit empty
 // branch list must stay empty even if the view still has saved paths.
 export function mainlineSelection(edges: Branch[], view?: GraphView) {
-	const { objectIds, branches, relationIds } = view?.emphasis ?? {};
-	if (branches !== undefined || objectIds?.length === 0) return mainlineNodes(objectIds ?? [], branches ?? []);
+	const { objectIds, branches, inheritedBranches, relationIds } = view?.emphasis ?? {};
+	if (branches || inheritedBranches || objectIds?.length === 0)
+		return mainlineNodes(objectIds ?? [], branches ?? [], inheritedBranches);
 	const steps = view?.paths?.flatMap(p => p.steps) ?? [];
 	const path = steps.map(s => edges.find(e => e.id === s.relationId && e.target === s.targetId));
 	if (path.length && path.every((e): e is Branch => !!e)) {
@@ -45,12 +60,16 @@ export function mainlineSelection(edges: Branch[], view?: GraphView) {
 
 export function toggleBranch(selection: ReturnType<typeof mainlineSelection>, edge: Branch) {
 	const key = branchKey(edge);
-	const remaining = selection.branches.filter(b => branchKey(b) !== key);
-	if (remaining.length !== selection.branches.length) return { ...selection, branches: remaining };
-	return {
-		objectIds: [...new Set([...selection.objectIds, edge.source, edge.target])],
-		branches: [...selection.branches, branchRef(edge)]
-	};
+	const { objectIds, branches, inheritedBranches = [] } = selection;
+	const inherited = "declarations" in edge;
+	const current = inherited ? inheritedBranches : branches;
+	const next = current.filter(b => branchKey(b) !== key);
+	if (next.length === current.length) next.push(branchRef(edge));
+	return mainlineNodes(
+		[...new Set([...objectIds, edge.source, edge.target])],
+		inherited ? branches : next,
+		inherited ? next : inheritedBranches
+	);
 }
 
 // Resolve each view independently before filtering. Unioning the node sets first
@@ -58,16 +77,18 @@ export function toggleBranch(selection: ReturnType<typeof mainlineSelection>, ed
 export function collectMainlines(edges: Branch[], views: GraphView[]) {
 	const byObject = new Map<string, string[]>();
 	const members = new Set<string>();
+	const inherited = new Set<string>();
 	for (const view of views) {
 		if (!hasMainline(view)) continue;
 		const selection = mainlineSelection(edges, view);
 		for (const branch of selection.branches) members.add(branchKey(branch));
+		for (const branch of selection.inheritedBranches ?? []) inherited.add(branchKey(branch));
 		for (const id of selection.objectIds) {
 			if (!byObject.has(id)) byObject.set(id, []);
 			byObject.get(id)!.push(view.name);
 		}
 	}
-	return { byObject, has: (edge: Branch) => members.has(branchKey(edge)) };
+	return { byObject, inherited, has: (edge: Branch) => ("declarations" in edge ? inherited : members).has(branchKey(edge)) };
 }
 
 // Test the routed geometry in layout units. Zoom and pan never change the selected lines.

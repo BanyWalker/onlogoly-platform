@@ -1,4 +1,4 @@
-/* Real HTTP + UI smoke test. Start the API with an isolated XIYUAN_WORKSPACE_DIR first. */
+/* Real HTTP + UI smoke test. Start the API with an isolated YUAN_ONTOLOGY_WORKSPACE_DIR first. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

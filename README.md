@@ -1,4 +1,6 @@
-# 本体平台产品实现目录
+# 硕元本体平台（yuan-ontology）
+
+前端服务为 `yuan-ontology-web`，后端服务为 `yuan-ontology-api`。部署与升级步骤见[部署说明](./deploy/README.md)。
 
 本目录存放实际产品实现、定义相关资源、数据库脚本、测试和部署配置。项目规格、设计、任务、验证证据和发布记录仍存放在上级的[本体平台 SDD 文档目录](../本体平台需求及设计资料/本体平台SDD开发/)，不在本目录复制一份。
 
@@ -25,8 +27,8 @@
 
 | 工程 | 入口 | 说明 |
 | --- | --- | --- |
-| 前端 | [本体平台前端](./apps/x-yuan-ontology-web/README.md) | Vue 3、TypeScript、Vite、Element Plus |
-| 后端 | [Java API 基础工程](./services/api/README.md) | Java 21、Spring Boot 4.1.1、Spring Modulith 2.1.1；可独立构建启动 |
+| 前端 | [硕元本体平台前端](./apps/x-yuan-ontology-web/README.md) | Vue 3、TypeScript、Vite、Element Plus |
+| 后端 | [硕元本体平台 API](./services/api/README.md) | Java 21、Spring Boot 4.1.1、Spring Modulith 2.1.1；可独立构建启动 |
 | 框架来源 | [下载与落地记录](./tools/backend-bootstrap/README.md) | 官方原包、版本、许可证、校验和及验证记录 |
 
 ## 追溯约定

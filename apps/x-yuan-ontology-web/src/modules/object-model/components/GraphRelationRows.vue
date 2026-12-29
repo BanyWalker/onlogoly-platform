@@ -31,7 +31,7 @@
 			<span>{{ label(edge.target) }}</span>
 		</button>
 		<ElCheckbox
-			v-if="editable && !inheritedFrom"
+			v-if="editable"
 			:model-value="mainline(edge)"
 			:disabled="saving"
 			:aria-label="[label(edge.source), edge.name, label(edge.target), '主线'].join(' ')"
@@ -39,7 +39,7 @@
 			@change="emit('mark', edge)"
 			>主线</ElCheckbox
 		>
-		<small v-else-if="!inheritedFrom && mainline(edge)" class="mainline-tag">主线</small>
+		<small v-else-if="mainline(edge)" class="mainline-tag">主线</small>
 	</div>
 </template>
 <script setup lang="ts">

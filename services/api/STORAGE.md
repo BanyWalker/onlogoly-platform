@@ -53,12 +53,12 @@ Controller / ModelingService
 从项目内的开发环境或构建产物启动时，默认读取 `services/workspace-data/workspaces/ENV-OM-001/`，与启动命令所在目录无关。独立部署的 JAR 默认读取 JAR 同目录下的 `workspace-data`。需要覆盖数据目录时，可指定绝对路径：
 
 ```powershell
-$env:XIYUAN_DATA_DIR = 'D:\code\本体平台\onlogoly-platform\services\workspace-data'
-$env:XIYUAN_STORAGE_BACKEND = 'json'
+$env:YUAN_ONTOLOGY_DATA_DIR = 'D:\code\本体平台\onlogoly-platform\services\workspace-data'
+$env:YUAN_ONTOLOGY_STORAGE_BACKEND = 'json'
 .\mvnw.cmd spring-boot:run
 ```
 
-`XIYUAN_WORKSPACE_ID` 指定活动工作空间；保留 `XIYUAN_WORKSPACE_DIR` 作为完整路径覆盖项。Spring 不自动加载 `.env`。
+`YUAN_ONTOLOGY_WORKSPACE_ID` 指定活动工作空间；保留 `YUAN_ONTOLOGY_WORKSPACE_DIR` 作为完整路径覆盖项。Spring 不自动加载 `.env`。
 
 旧目录迁移应先停止后端写入，从 `onlogoly-platform/` 运行：
 

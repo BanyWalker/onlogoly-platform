@@ -220,6 +220,34 @@ test("全部主线逐视图求并集，重复分支只画一次且不引入不�
 	);
 });
 
+test("继承主线只投影勾选的子类型分支，不改变原关系、兄弟类型或统计", async () => {
+	const { objects, edges, views } = await sample("with-views");
+	const original = structuredClone(edges);
+	const child = objects.find(o => o.parentTypeId);
+	const sibling = objects.find(o => o.id !== child.id && o.parentTypeId === child.parentTypeId);
+	const parent = edges.find(e => e.target === child.parentTypeId);
+	for (const direction of [parent, { ...parent, source: parent.target, target: parent.source }]) {
+		const declared = edges.map(e => (e === parent ? direction : e));
+		const ids = new Set([child.id, sibling.id, parent.source]);
+		const options = density.inheritedBetween(objects, declared, ids).filter(e => e.id === parent.id);
+		assert.equal(options.length, 2);
+		const pick = options.find(e => e.source === child.id || e.target === child.id);
+		const selection = density.toggleBranch(density.mainlineSelection(declared), pick);
+		assert.deepEqual(selection.branches, []);
+		assert.deepEqual(selection.inheritedBranches, [graph.branchRef(pick)]);
+		const saved = { ...views[0], emphasis: JSON.parse(JSON.stringify(selection)) };
+		const resolved = density.collectMainlines(declared, [saved]);
+		assert.deepEqual(options.filter(resolved.has), [pick]);
+		assert.deepEqual(declared.filter(resolved.has), []);
+		assert.deepEqual(density.mainlineSelection(declared, saved), selection);
+		const extra = density.toggleBranch(selection, direction);
+		assert.deepEqual(density.toggleBranch(extra, direction).inheritedBranches, selection.inheritedBranches);
+		assert.equal(density.toggleBranch(selection, pick).inheritedBranches, undefined);
+		assert.equal(density.mainlineNodes([parent.source], [], selection.inheritedBranches).inheritedBranches, undefined);
+	}
+	assert.deepEqual(edges, original);
+});
+
 test("增删节点不推断主线关系，逐条勾选、删除和重选节点只影响明确关联的分支", async () => {
 	const { edges, story, views } = await sample("with-views");
 	const [first, last] = story;
@@ -780,6 +808,14 @@ test("重复的领域颜色使用空闲色，保留其他配置和模型原值",
 	assert.equal(new Set([...tones.values()].map(tone => domainFills.get(tone))).size, Math.min(ids.length, palette.size));
 	assert.deepEqual(domainColors(packages, [...ids].reverse()), tones);
 	assert.deepEqual(packages, before);
+});
+
+test("全量拓扑自动缩放最高为 100%，手动适应窗口仍可放大", async () => {
+	const { compactFrame } = await server.ssrLoadModule("/src/modules/object-model/classification-layout.ts");
+	const frame = compactFrame(2400, 1200, 1600, 800, false);
+	assert.equal(frame.zoom, 1);
+	assert.equal(frame.pan.x, 400);
+	assert.ok(compactFrame(2400, 1200, 1600, 800, true).zoom > 1);
 });
 
 test("全量拓扑默认居中并保留可读字号，手动适应窗口才缩小到整图", async () => {

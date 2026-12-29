@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.xiyuan</groupId>
-	<artifactId>ontology-api</artifactId>
+	<artifactId>yuan-ontology-api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>本体平台 API</name>
-	<description>本体平台后端基础服务</description>
+	<name>硕元本体平台 API</name>
+	<description>硕元本体平台后端基础服务</description>
 	<url/>
 	<licenses>
 		<license/>
