@@ -65,6 +65,7 @@ export interface FactRelationGroup extends Omit<FactRelation, "relationId"> {
 	recordPreview: FactRelation[];
 }
 export interface RelationRecordContext {
+	temporalChanges?: import("../temporal/model").Change[];
 	createRecord?: boolean;
 	groupId?: string;
 	relationTypeRef: string;
@@ -141,6 +142,7 @@ export type RelationOp =
 	| ({ op: "add"; relationTypeRef?: string; sourceInstanceId?: string; targetInstanceId: string } & Partial<CustomRelationDraft>)
 	| { op: "remove"; relationId: string };
 export interface FactEdit {
+	temporalChanges?: import("../temporal/model").Change[];
 	classifications?: Record<string, string[]>;
 	displayName?: string;
 	propertyValues?: Record<string, unknown>;
@@ -149,6 +151,7 @@ export interface FactEdit {
 	deleteInstance?: boolean;
 }
 export interface FactCreate {
+	temporalChanges?: import("../temporal/model").Change[];
 	classifications?: Record<string, string[]>;
 	objectTypeRef: string;
 	displayName: string;

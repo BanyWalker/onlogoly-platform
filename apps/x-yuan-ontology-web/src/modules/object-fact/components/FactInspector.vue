@@ -36,18 +36,21 @@
 				</div>
 				<ClassificationTags v-if="compact" :id="id" :type-id="detail.objectTypeRef" :dimensions="store.catalog.classificationDimensions" />
 				<h3 v-if="compact" class="field-heading">实例属性</h3>
-				<dl class="fw-props">
+				<dl v-if="compact || allFields" class="fw-props">
 					<div v-for="entry in visibleFields" :key="entry.key">
-						<dt>{{ entry.key }}</dt>
+						<dt>{{ entry.key }} <button v-if="!compact && historyPanel?.hasField(entry.key)" type="button" class="av-link" @click="historyPanel.openField(entry.key)">记录</button></dt>
 						<dd>{{ entry.value }}</dd>
 					</div>
 				</dl>
-				<button v-if="fields.length > limit" class="fw-text" @click="allFields = !allFields">
+				<ClassificationTags v-if="!compact" :id="id" :type-id="detail.objectTypeRef" :dimensions="store.catalog.classificationDimensions" />
+				<div :class="{'instance-actions':!compact}"><button v-if="fields.length > limit" class="fw-text" :aria-expanded="allFields" @click="allFields = !allFields">
 					{{ allFields ? "收起属性" : "全部属性 · " + fields.length }}
 					<ElIcon><component :is="allFields ? ArrowUp : ArrowDown" /></ElIcon>
 				</button>
-				<ClassificationTags v-if="!compact" :id="id" :type-id="detail.objectTypeRef" :dimensions="store.catalog.classificationDimensions" />
-				<RouterLink v-if="!compact" class="fw-text" :to="{ name: 'fact-events', query: { instanceId: id } }">查看关联活动与状态历史</RouterLink>
+					<TimeHistory v-if="!compact" ref="historyPanel" :key="detail.instanceId" :values="detail.propertyValues" target="object" :owner-id="detail.instanceId" :type-id="detail.objectTypeRef" :title="detail.displayName" :role="store.role" :catalog="store.catalog" @saved="store.refresh()" />
+					<SeriesExplorer v-if="!compact" :owner-id="detail.instanceId" :role="store.role" @saved="store.refresh()" />
+					<RouterLink v-if="!compact" class="fw-text" :to="{ name: 'fact-events', query: { instanceId: id } }">查看关联活动与状态历史</RouterLink>
+				</div>
 			</div>
 			<div class="fw-record direct">
 				<div class="fw-row">
@@ -157,6 +160,8 @@
 </template>
 
 <script setup lang="ts">
+import TimeHistory from "@/modules/temporal/TimeHistory.vue";
+import SeriesExplorer from "@/modules/temporal/SeriesExplorer.vue";
 import { computed, ref, shallowRef, watch, onBeforeUnmount } from "vue";
 import ClassificationTags from "../../classification/ClassificationTags.vue";
 import { OfficeBuilding, Share, Connection, Box, ArrowRight, ArrowDown, ArrowUp, List } from "@element-plus/icons-vue";
@@ -177,6 +182,7 @@ defineEmits<{
 const store = useObjectFactStore(),
 	detail = shallowRef<FactDetail>(),
 	error = ref("");
+const historyPanel = ref<InstanceType<typeof TimeHistory>>();
 const diagram = ref(true),
 	expanded = ref(new Set<string>());
 watch(diagram, () => (kind.value = ""));
@@ -186,7 +192,7 @@ const query = ref(""),
 	page = ref(1),
 	allFields = ref(false),
 	showMarks = ref(false);
-const limit = computed(() => (props.compact ? 6 : 4)),
+const limit = computed(() => (props.compact ? 6 : 0)),
 	size = 10;
 let turn = 0;
 async function load() {
@@ -298,6 +304,9 @@ watch(filtered, () => (page.value = 1));
 	border-radius: 11px;
 }
 
+.instance-actions {display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin-top:12px}
+.instance-actions .fw-text {margin:0;font-size:13px;white-space:nowrap}
+.instance-actions a.fw-text {margin-left:auto}
 .fw-record h2 {
 	font-size: 21px;
 	font-weight: 650;

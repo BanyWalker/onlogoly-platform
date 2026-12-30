@@ -35,6 +35,7 @@ public class FactCommands {
 
 	public ObjectNode importTopology(JsonNode body, String actor, Long revision) {
 		rejectRetiredFields(body);
+		TemporalCatalog.require(!body.has("temporal") && !body.has("temporalEntries"), "含时序版本的整包请使用完整拓扑恢复");
 		for (JsonNode input : body.path("instances")) rejectRetiredFields(input);
 		FactCatalog inputCatalog = FactCatalog.load(models);
 		for (JsonNode input : body.path("relations")) rejectRelationFields(input, inputCatalog);
@@ -146,6 +147,9 @@ public class FactCommands {
 		}
 		return write(revision, state -> {
 			FactActivities.detach(state, null);
+			if (state.path("temporal").has("seriesBindings") || body.has("temporal"))
+				SeriesRecords.restore(state, body, FactCatalog.load(models));
+			else TemporalEntries.detach(state, null, actor);
 			state.putArray("instances");
 			state.putArray("relationInstances");
 			state.remove("lastCheck");
@@ -280,6 +284,7 @@ public class FactCommands {
 		return write(revision, state -> {
 			FactCatalog catalog = FactCatalog.load(models);
 			ObjectNode created = instance(state, body.path("objectTypeRef").asString(), body.path("displayName"), body.path("propertyValues"), "MANUAL", catalog);
+			TemporalEntries.apply(state, catalog, created, null, body, actor);
 			List<Violation> errors = validator.properties(created, catalog);
 			List<JsonNode> all = list(state.path("instances")); all.add(created);
 			String id = created.path("instanceId").asString();
@@ -306,6 +311,7 @@ public class FactCommands {
 		return write(revision, state -> {
 			FactCatalog catalog = FactCatalog.load(models);
 			ObjectNode current = find(state, id);
+			ObjectNode before = current.deepCopy();
 			if (body.has("displayName")) {
 				if (body.path("displayName").isString()) current.put("displayName", body.path("displayName").asString().strip());
 				else current.set("displayName", body.path("displayName").deepCopy());
@@ -344,6 +350,7 @@ public class FactCommands {
 					if (!id.equals(edge.path("sourceInstanceId").asString()) && !id.equals(edge.path("targetInstanceId").asString()))
 						throw new FactException(400, "OF_RELATION_SCOPE_INVALID", "仅可编辑当前实例关联的关系");
 					affected.add(edge.path("sourceInstanceId").asString()); affected.add(edge.path("targetInstanceId").asString());
+					TemporalEntries.detach(state, relationId, actor);
 					changes.add(edge.deepCopy()); edges.remove(index);
 				} else if ("add".equals(op)) {
 					String source = operation.path("sourceInstanceId").asString(id), target = operation.path("targetInstanceId").asString();
@@ -351,6 +358,7 @@ public class FactCommands {
 					ObjectNode edge = relation(state, operation.path("relationTypeRef").asString(), source, target, catalog);
 					FactPolicy.describe(edge, operation, catalog);
 					RelationRecords.apply(edge, operation, catalog.relations.get(edge.path("relationTypeRef").asString()), true);
+					TemporalEntries.apply(state, catalog, edge, null, operation, actor);
 					state.withArray("relationInstances").add(edge); changes.add(edge.deepCopy());
 					affected.add(source); affected.add(target);
 				} else throw new FactException(400, "OF_FILE_INVALID", "关系操作仅支持 add/remove");
@@ -358,9 +366,10 @@ public class FactCommands {
 			boolean deleting = body.path("deleteInstance").asBoolean(false);
 			if (deleting) {
 				protect(state, id);
-				removeInstance(state, id);
+				TemporalEntries.detach(state, id, actor); removeInstance(state, id);
 				affected.remove(id);
 			} else {
+				TemporalEntries.apply(state, catalog, current, before, body, actor);
 				FactActivities.protectState(state, current);
 				errors.addAll(validator.properties(current, catalog));
 				errors.addAll(validator.unique(list(state.path("instances")), catalog, Set.of(id)));
@@ -394,7 +403,7 @@ public class FactCommands {
 	public ObjectNode delete(String id, String actor, Long revision) {
 		requireRevision(revision);
 		return write(revision, state -> {
-			find(state, id); protect(state, id); removeInstance(state, id);
+			find(state, id); protect(state, id); TemporalEntries.detach(state, id, actor); removeInstance(state, id);
 			ObjectNode record = record(state, "INSTANCE_DELETE", actor); record.put("instanceRef", id);
 			record.putArray("removedRelationRefs");
 			return done(state, JsonNodeFactory.instance.objectNode().put("deleted", true).put("instanceId", id));
@@ -407,6 +416,11 @@ public class FactCommands {
 		return write(revision, state -> {
 			ObjectNode record = record(state, "PURGE", actor);
 			FactActivities.detach(state, null);
+			TemporalEntries.detach(state, null, actor);
+			if (state.path("temporal").has("seriesBindings")) {
+				record.set("archivedSeriesBindings", state.withObject("temporal").remove("seriesBindings"));
+				state.withObject("temporal").putArray("seriesBindings");
+			}
 			record.put("confirmedAt", Instant.now().toString());
 			record.putObject("purgedCounts").put("instances", state.path("instances").size()).put("relations", state.path("relationInstances").size());
 			state.putArray("instances"); state.putArray("relationInstances");

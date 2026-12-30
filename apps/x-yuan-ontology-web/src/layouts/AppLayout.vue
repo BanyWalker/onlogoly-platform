@@ -43,6 +43,7 @@
 				</nav>
 
 				<div class="ctff-topbar-actions">
+					<TemporalSettings v-if="route.name === 'object-model'" />
 					<ElTooltip :content="isDarkTheme ? '切换亮色主题' : '切换暗色主题'" placement="bottom">
 						<ElButton
 							circle
@@ -99,6 +100,7 @@
 </template>
 
 <script setup lang="ts">
+import TemporalSettings from "@/modules/temporal/TemporalSettings.vue";
 import { storeToRefs } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";

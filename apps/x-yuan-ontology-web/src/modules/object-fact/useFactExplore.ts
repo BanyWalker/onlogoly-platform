@@ -1,19 +1,40 @@
-import { computed, ref, shallowRef, watch, onBeforeUnmount, type Ref } from "vue";
+import { computed, ref, shallowRef, watch, type Ref } from "vue";
 import { ElMessage } from "element-plus";
 import { factApi } from "./api";
 import type { FactSummary, FactRelationGroup } from "./types";
-import { indexFacts, neighborhood, pathSteps, countRecords, type FactIndex, type Scope } from "./network";
-import { inventory, traverse, within, neighbors, references, pairPages, unique, ends, citation, subset } from "./network-explore";
+import { indexFacts, neighborhood, pathSteps, type FactIndex, type Scope } from "./network";
+import {
+	inventory,
+	traverse,
+	within,
+	neighbors,
+	references,
+	pairPages,
+	unique,
+	ends,
+	citation,
+	subset,
+	includeSelected,
+	CARD_NEIGHBORS
+} from "./network-explore";
 import { distribution } from "./distribution";
+import { atlasSubset } from "./atlas";
 
-export type Display = "group" | "rel" | "dense";
+export type Display = "group" | "atlas" | "rel" | "dense";
 export function useFactExplore(
-	props: { index: FactIndex; root: FactSummary; revision: number; appearance: (n: FactSummary) => { color: string } },
+	props: {
+		index: FactIndex;
+		root: FactSummary;
+		revision: number;
+		startInOverview: boolean;
+		appearance: (n: FactSummary) => { color: string };
+	},
 	scope: Ref<Scope>,
-	close: () => void
+	close: () => void,
+	selectedIds: () => ReadonlySet<string>
 ) {
 	const mode = ref<Display>("group"),
-		globalView = ref(false);
+		globalView = ref(props.startInOverview);
 	const focus = computed(() => props.root.instanceId);
 	const library = computed(() => inventory(props.index));
 	const walk = computed(() => traverse(props.index, focus.value));
@@ -80,13 +101,21 @@ export function useFactExplore(
 	const packed = computed(() =>
 		pairPages(kind.value === "citation" ? citations.value : pairs.value.filter(e => !name.value || name.value === e.relationName))
 	);
-	const pages = computed(() =>
-		kind.value === "node" ? Math.ceil(visible.value.total / visible.value.size) : packed.value.length
+	const selected = computed(() =>
+		mode.value === "rel" && kind.value === "node" && !reach.value
+			? [...selectedIds()].filter(id => id !== focus.value && props.index.nodes.has(id))
+			: []
 	);
+	const selectedPage = ref(0);
+	watch(selected, (ids, old) => {
+		const last = Math.max(0, Math.ceil(ids.length / CARD_NEIGHBORS) - 1);
+		selectedPage.value = ids.length > old.length ? last : Math.min(selectedPage.value, last);
+	});
 	const names = computed(() => (kind.value === "node" ? visible.value.names : unique(pairs.value.map(e => e.relationName))));
 	const detail = computed(() => {
 		const root = kind.value === "path" ? pathIds.value[0]! : focus.value;
 		let ids: string[], edges: FactRelationGroup[];
+		let selectionPages = 0;
 		switch (kind.value) {
 			case "node": {
 				ids = visible.value.nodes.map(n => n.instanceId);
@@ -95,6 +124,21 @@ export function useFactExplore(
 					: [];
 				ids.push(...docs);
 				edges = [...visible.value.edges, ...docs.map(d => citation(d, anchor.value!.instanceId))];
+				if (selected.value.length) {
+					const result = includeSelected(
+						props.index,
+						root,
+						ids,
+						edges,
+						selected.value,
+						selectedPage.value,
+						direction.value,
+						name.value
+					);
+					ids = result.ids;
+					edges = result.edges;
+					selectionPages = result.pages;
+				}
 				break;
 			}
 			case "path":
@@ -114,10 +158,28 @@ export function useFactExplore(
 				root
 			),
 			edges,
+			selectionPages,
 			refs: edges.filter(e => !e.recordCount)
 		};
 	});
-	const net = computed(() => (mode.value !== "rel" ? all.value : reach.value ? range.value.net : detail.value.net));
+	const pages = computed(() =>
+		kind.value === "node"
+			? detail.value.selectionPages || Math.ceil(visible.value.total / visible.value.size)
+			: packed.value.length
+	);
+	const currentPage = computed({
+		get: () => (detail.value.selectionPages ? selectedPage.value : batch.value),
+		set: (value: number) => {
+			if (detail.value.selectionPages) selectedPage.value = value;
+			else batch.value = value;
+		}
+	});
+	const atlasRelation = ref("");
+	const net = computed(() => {
+		if (mode.value === "atlas") return atlasSubset(library.value.full, atlasRelation.value);
+		if (mode.value !== "rel") return all.value;
+		return reach.value ? range.value.net : detail.value.net;
+	});
 	const dense = computed(() =>
 		distribution(
 			grouped.value.nodes,
@@ -126,44 +188,6 @@ export function useFactExplore(
 			globalView.value ? library.value.isolated : []
 		)
 	);
-	const amount = ref(200),
-		extra = ref(new Set<string>()),
-		density = ref("auto"),
-		running = ref(false);
-	const loaded = computed(() => {
-		const ids = new Set(extra.value);
-		for (const node of dense.value.dots.keys()) {
-			if (ids.size >= amount.value) break;
-			ids.add(node.instanceId);
-		}
-		return ids;
-	});
-	const loadCount = computed(() =>
-		countRecords(all.value.edges.filter(e => loaded.value.has(e.targetInstanceId) && loaded.value.has(e.sourceInstanceId)))
-	);
-	let timer: number | undefined;
-	function pause() {
-		clearInterval(timer);
-		running.value = false;
-	}
-	function loadMore() {
-		amount.value = Math.min(all.value.nodes.length, Math.max(loaded.value.size, amount.value) + 200);
-		if (amount.value >= all.value.nodes.length) pause();
-	}
-	function loadAll() {
-		if (running.value) {
-			pause();
-			return;
-		}
-		running.value = true;
-		timer = window.setInterval(loadMore, 100);
-	}
-	watch(grouped, () => {
-		pause();
-		amount.value = 200;
-		extra.value = new Set();
-	});
-	onBeforeUnmount(pause);
 	function resetFilter() {
 		batch.value = 0;
 		proofPage.value = 0;
@@ -187,14 +211,19 @@ export function useFactExplore(
 	}
 	function reset() {
 		level(1);
+		atlasRelation.value = "";
 		path.value = [];
 		pairs.value = [];
 		pathIds.value = [];
 		if (!props.index.adjacent.get(focus.value)?.length && citations.value.length) kind.value = "citation";
 	}
 	function switchMode(next: Display) {
-		pause();
 		close();
+		atlasRelation.value = "";
+		if (next === "atlas" && !globalView.value) {
+			globalView.value = true;
+			reset();
+		}
 		if (next === "rel" && globalView.value) {
 			globalView.value = false;
 			reset();
@@ -207,7 +236,6 @@ export function useFactExplore(
 		reset();
 	}
 	function openPairs(edges: FactRelationGroup[]) {
-		pause();
 		close();
 		mode.value = "rel";
 		resetFilter();
@@ -262,6 +290,7 @@ export function useFactExplore(
 	watch(
 		[direction, name, search],
 		() => {
+			if (mode.value === "rel" && selectedIds().size) close();
 			batch.value = 0;
 			proofPage.value = 0;
 			branch.value = "";
@@ -271,10 +300,7 @@ export function useFactExplore(
 	watch(batch, () => {
 		proofPage.value = 0;
 	});
-	watch([focus, () => props.index], () => {
-		globalView.value = false;
-		reset();
-	});
+	watch([focus, () => props.index], reset);
 	// The lightweight index omits scalar properties. Read a single snapshot lazily,
 	// only accepting it while the same graph revision is still active.
 	const requested = ref(false);
@@ -331,7 +357,7 @@ export function useFactExplore(
 		proof,
 		showProof,
 		proofPage,
-		batch,
+		batch: currentPage,
 		direction,
 		name,
 		search,
@@ -346,14 +372,8 @@ export function useFactExplore(
 		names,
 		detail,
 		net,
+		atlasRelation,
 		dense,
-		extra,
-		density,
-		running,
-		loaded,
-		loadCount,
-		loadMore,
-		loadAll,
 		level,
 		switchMode,
 		openPairs,

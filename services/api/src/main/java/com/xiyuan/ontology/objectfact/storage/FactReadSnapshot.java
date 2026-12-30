@@ -52,6 +52,63 @@ public final class FactReadSnapshot {
 		graph = new GraphSnapshot(revision(), nodes, edges);
 	}
 	public String constraintMode() { return com.xiyuan.ontology.objectfact.service.FactPolicy.of(state).name(); }
+	public ObjectNode temporalConfig() {
+		var copy = tools.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+		if (state.has("temporal")) copy.set("temporal", state.path("temporal").deepCopy());
+		return copy;
+	}
+	public void exportSeries(ObjectNode output) {
+		if (!state.path("temporal").has("seriesBindings")) return;
+		output.set("temporal", state.path("temporal").deepCopy());
+		output.set("temporalEntries", state.path("temporalEntries").deepCopy());
+	}
+
+	public ObjectNode series() {
+		var result = temporalConfig().put("revision", revision());
+		var rows = result.putArray("entries");
+		var directory = result.putObject("owners");
+		for (var node : instances.values()) {
+			var info = directory.putObject(node.path("instanceId").asString())
+				.put("name", node.path("displayName").asString()).put("type", node.path("objectTypeRef").asString());
+			if (node.has("recordRefs")) info.set("refs", node.path("recordRefs").deepCopy());
+		}
+		for (var edge : relations.values()) {
+			var source = edge.path("sourceInstanceId").asString();
+			var target = edge.path("targetInstanceId").asString();
+			var info = directory.putObject(edge.path("relationId").asString())
+				.put("name", directory.path(source).path("name").asString()+" → "+directory.path(target).path("name").asString())
+				.put("type", edge.path("relationTypeRef").asString()).put("source", source).put("target", target);
+			if (edge.has("recordRefs")) info.set("refs", edge.path("recordRefs").deepCopy());
+			if (edge.has("referenceLinks")) info.set("links", edge.path("referenceLinks").deepCopy());
+		}
+		Map<String,JsonNode> dates = new LinkedHashMap<>();
+		for (var entry : state.path("temporalEntries")) if (!entry.has("metricId"))
+			dates.put(entry.path("id").asString(), entry.path("times"));
+		for (var entry : state.path("temporalEntries")) if (entry.has("metricId")) {
+			var copy = (ObjectNode)entry.deepCopy();
+			if (copy.has("timeRef")) copy.set("times", dates.get(copy.path("timeRef").asString()).deepCopy());
+			rows.add(copy);
+		}
+		return result;
+	}
+
+	public ObjectNode seriesVersion(String id) {
+		for (var entry : state.path("temporalEntries")) {
+			if (!entry.has("metricId") || !(id.equals(entry.path("legacyId").asString("")) || id.equals(entry.path("id").asString()))) continue;
+			var version = (ObjectNode)entry.deepCopy();
+			if (version.has("timeRef")) for (var clock : state.path("temporalEntries"))
+				if (version.path("timeRef").equals(clock.path("id"))) version.set("times",clock.path("times").deepCopy());
+			return version;
+		}
+		return null;
+	}
+
+	public tools.jackson.databind.node.ArrayNode temporalEntries(String ownerId) {
+		var rows = tools.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
+		for (JsonNode item : state.path("temporalEntries"))
+			if (ownerId.equals(item.path("ownerId").asString())) rows.add(item.deepCopy());
+		return rows;
+	}
 	public long revision() { return state.path("revision").asLong(); }
 	public int instanceCount() { return instances.size(); }
 	public int relationCount() { return relations.size(); }

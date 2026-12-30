@@ -32,6 +32,7 @@
 			</div>
 			<ElAlert v-if="feedback" class="editor-feedback" :title="feedback" type="success" :closable="true" show-icon @close="feedback = ''" />
 			<ElAlert v-if="validationError" class="editor-feedback" :title="validationError" type="error" :closable="false" show-icon />
+			<BindPlan v-if="!isCreating && enabled(editingAttribute, object.identitySpec.attributes)" :position="{target:ownerKind || 'object',typeId:object.id,attributeId:editingAttribute.id}" />
 			<ElForm label-position="top" size="small" class="attribute-form">
 				<ElFormItem label="属性标识" required>
 					<ElInput :model-value="editingAttribute.id" @update:model-value="setAttributeId" />
@@ -149,6 +150,8 @@
 	</div>
 </template>
 <script setup lang="ts">
+import BindPlan from "@/modules/temporal/BindPlan.vue";
+import { enabled } from "@/modules/temporal/model";
 /* eslint-disable vue/no-mutating-props */
 import { ArrowLeft } from "@element-plus/icons-vue";
 import { computed, ref, watch } from "vue";

@@ -811,7 +811,9 @@ public class ModelingService {
 		return this.storage.write(this.workspaceId, session -> {
 			ModelDocument document = new ModelDocument(session, this.codec, domains);
 			ObjectNode result = action.apply(document);
-			new TypeSchema(document.schemaSnapshot()).validate();
+			ObjectNode schema = document.schemaSnapshot();
+			new TypeSchema(schema).validate();
+			for (ModelReferenceGuard guard : referenceGuards) guard.validateSchemaChange(schema);
 			ObjectNode properties = document.properties();
 			if (properties.has("graphPackages") || properties.has("workspacePresentation")) {
 				boolean updateObject = "OBJECT_TYPE_UPDATED".equals(eventType);

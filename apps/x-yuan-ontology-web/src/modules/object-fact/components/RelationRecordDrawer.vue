@@ -9,7 +9,15 @@
 			<template v-if="editing">
 				<ElAlert v-if="catalog.constraintMode !== 'STRICT'" type="info" :closable="false" title="除业务标识外，缺少必填关系属性时可先保存，稍后补齐。" />
 				<p>{{ selected ? `编辑关系记录 ${selected.recordId}` : '新增关系记录' }}</p>
-				<FactPropertyField v-for="attribute in scalarAttributes" :key="attribute.id" v-model="fields[attribute.id]" :attribute="attribute" :editing="writable" :creating="!selected" :identity="definition?.recordSchema?.identitySpec?.attributes.includes(attribute.id)" :endpoint-type="fieldEndpointType(attribute)" />
+				<InlineTime :owner-id="selected?.recordId" :link="timeLinks.find(b => !b.attributeId)" :drafts="timeDrafts" @change="setTimes" />
+				<template v-for="attribute in scalarAttributes" :key="attribute.id">
+					<FactPropertyField v-model="fields[attribute.id]" :attribute="attribute" :editing="writable" :creating="!selected" :identity="definition?.recordSchema?.identitySpec?.attributes.includes(attribute.id)" :endpoint-type="fieldEndpointType(attribute)" />
+					<InlineTime
+						:owner-id="selected?.recordId"
+						:previous="selected?.propertyValues?.[attribute.id]"
+						:value="fields[attribute.id]"
+						:link="timeLinks.find(b => b.attributeId === attribute.id)" :drafts="timeDrafts" @change="setTimes" />
+				</template>
 				<ElForm label-position="top">
 					<ElFormItem v-for="attribute in referenceAttributes" :key="attribute.id" :label="attribute.name" :required="attribute.required">
 						<ElSelect v-model="references[attribute.id]" :append-to="overlayTarget" multiple filterable remote :remote-method="(query: string) => loadTargets(attribute, query)" :disabled="!writable || (!!selected && !!attribute.readOnlyNature)" @visible-change="(visible: boolean) => visible && loadTargets(attribute, '')">
@@ -22,9 +30,12 @@
 			</template>
 			<template v-else>
 				<div class="actions"><span>关系记录（{{ total }}）</span><ElButton v-if="writable && canAdd" type="primary" plain @click="beginEdit()">新增关系记录</ElButton></div>
+				<TimeHistory v-if="definition && records.length && timeLinks.some(b => !b.attributeId)" :records="records.filter(r => !r.customName).map(r => ({ id: r.recordId, name: recordTitle(r) }))" :group-id="groupId" :owner-id="groupId" target="relation" :title="relationLabel" :type-id="definition.id" :catalog="catalog" :role="historyRole ?? role" @saved="emit('saved');load()" />
 				<ElEmpty v-if="!records.length" description="暂无关系记录" />
 				<article v-for="record in records" :key="record.recordId" class="record-card">
 					<div class="record-heading"><strong>{{ recordTitle(record) }}</strong><span>{{ record.recordId }}</span></div>
+					<TimeHistory v-if="definition && !record.customName" :group-id="groupId" :single-record="total === 1" :values="record.propertyValues" :owner-id="record.recordId" target="relation" :title="relationLabel+' · '+record.recordId" :type-id="definition.id" :catalog="catalog" :role="historyRole ?? role" @saved="emit('saved');load()" />
+					<SeriesExplorer v-if="definition && !record.customName" :owner-id="record.recordId" :role="historyRole ?? role" @saved="emit('saved');load()" />
 					<p v-if="record.customName"><ElTag size="small">模型外关系</ElTag> {{ record.customName }}</p>
 					<p v-if="record.note">{{ record.note }}</p>
 					<dl><template v-for="attribute in scalarAttributes" :key="attribute.id"><dt>{{ attribute.name }}</dt><dd>{{ displayValue(record.propertyValues?.[attribute.id], attribute) }}</dd></template>
@@ -53,6 +64,10 @@
 </template>
 
 <script setup lang="ts">
+import InlineTime from "@/modules/temporal/InlineTime.vue";
+import { links, loadLibrary, changes, type Values } from "@/modules/temporal/model";
+import TimeHistory from "@/modules/temporal/TimeHistory.vue";
+import SeriesExplorer from "@/modules/temporal/SeriesExplorer.vue";
 import { isInstanceReference } from "@/modules/object-model/types";
 import { computed, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -64,7 +79,7 @@ import { useFactOverlay } from "../fullscreen";
 import type { FactCatalog, FactError, FactRole, FactSummary, RelationRecordContext, RelationRecordDetail } from "../types";
 import FactPropertyField from "./FactPropertyField.vue";
 
-const props = defineProps<{ modelValue: boolean; context: RelationRecordContext | null; catalog: FactCatalog; role: FactRole; revision: number; nodes: FactSummary[] }>();
+const props = defineProps<{ modelValue: boolean; context: RelationRecordContext | null; catalog: FactCatalog; role: FactRole; historyRole?: FactRole; revision: number; nodes: FactSummary[] }>();
 const emit = defineEmits<{ (event: "update:modelValue", value: boolean): void; (event: "saved"): void }>();
 const overlayTarget = useFactOverlay();
 const records = ref<RelationRecordDetail[]>([]), total = ref(0), page = ref(1), snapshotRevision = ref(0);
@@ -134,7 +149,12 @@ const scalarAttributes = computed(() => attributes.value.filter(attribute => !is
 const referenceAttributes = computed(() => attributes.value.filter(isInstanceReference));
 const writable = computed(() => props.role === "MODELER");
 const canAdd = computed(() => !total.value || (!!definition.value?.recordSchema && (props.catalog.constraintMode !== "STRICT" || definition.value.recordPolicy?.maxRecordsPerPair === undefined || definition.value.recordPolicy.maxRecordsPerPair === "N" || total.value < definition.value.recordPolicy.maxRecordsPerPair)));
-const draftText = () => JSON.stringify({ fields: fields.value, references: references.value });
+const timeDrafts = ref<Record<string, Values>>({});
+function setTimes(id: string, times: Values) {
+	timeDrafts.value[id] = times;
+}
+const timeLinks = computed(() => links(props.catalog, "relation", props.context?.relationTypeRef || ""));
+const draftText = () => JSON.stringify({ fields: fields.value, references: references.value, times: timeDrafts.value });
 function clone<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T; }
 function instanceName(id?: string) { return props.nodes.find(node => node.instanceId === id)?.displayName ?? id ?? ""; }
 function fieldEndpointType(attribute: AttributeDef) {
@@ -146,6 +166,7 @@ function recordTitle(record: RelationRecordDetail) {
 	return title ? displayValue(record.propertyValues?.[title.id], title) : `${definition.value?.name ?? '关系'}记录`;
 }
 function beginEdit(record?: RelationRecordDetail) {
+	timeDrafts.value = {};
 	selected.value = record ?? null; error.value = null;
 	fields.value = record ? clone(record.propertyValues ?? {}) : Object.fromEntries(scalarAttributes.value.filter(attribute => attribute.defaultValue !== undefined).map(attribute => [attribute.id, clone(attribute.defaultValue)]));
 	references.value = clone(record?.referenceLinks ?? {});
@@ -172,14 +193,15 @@ async function save() {
 	try {
 		const values = propertyValues({ attributes: scalarAttributes.value.map(attribute => ({ ...attribute, name: attribute.id })) }, fields.value);
 		const referenceLinks = Object.fromEntries(referenceAttributes.value.filter(attribute => !selected.value || !attribute.readOnlyNature || selected.value.referenceLinks?.[attribute.id] !== undefined).map(attribute => [attribute.id, references.value[attribute.id] ?? []]));
-		const body = { propertyValues: values, referenceLinks };
+		const timePatch = Object.keys(timeDrafts.value).length ? { temporalChanges: changes(timeDrafts.value) } : {};
+		const body = { propertyValues: values, referenceLinks, ...timePatch };
 		const revision = snapshotRevision.value;
 		let result: RelationRecordDetail;
 		if (selected.value) result = await factApi.updateRelationRecord(selected.value.recordId, { ...body, unsetProperties: Object.keys(selected.value.propertyValues ?? {}).filter(id => !(id in values)) }, props.role, revision);
 		else {
 			const serialized = JSON.stringify(body); if (requestBody && requestBody !== serialized) requestKey = crypto.randomUUID(); requestBody = serialized;
 			const { relationTypeRef, sourceInstanceId, targetInstanceId } = props.context;
-			result = await factApi.createRelationRecord({ relationTypeRef, sourceInstanceId, targetInstanceId, ...(definition.value?.recordSchema ? body : {}) }, props.role, revision, requestKey);
+			result = await factApi.createRelationRecord({ relationTypeRef, sourceInstanceId, targetInstanceId, ...(definition.value?.recordSchema ? body : timePatch) }, props.role, revision, requestKey);
 		}
 		if (result.warnings?.length) ElMessage.warning("已保存，仍有待复核项。" + result.warnings[0].message);
 		groupId.value = result.groupId ?? ""; snapshotRevision.value = result.revision; editing.value = false; selected.value = null; page.value = 1;
@@ -211,7 +233,7 @@ async function reload() { if (!(await allowLeave())) return; editing.value = fal
 function reset() { promoting.value = false; generation++; records.value = []; total.value = 0; editing.value = false; error.value = null; historyVisible.value = false; }
 watch(() => [props.modelValue, props.context] as const, async ([visible]) => {
 	if (!visible) return;
-	reset(); snapshotRevision.value = props.revision; groupId.value = props.context?.groupId ?? ""; page.value = 1;
+	reset(); void loadLibrary(); snapshotRevision.value = props.revision; groupId.value = props.context?.groupId ?? ""; page.value = 1;
 	if (groupId.value) await load();
 	if (writable.value && (!groupId.value || props.context?.createRecord)) beginEdit();
 });

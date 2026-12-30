@@ -18,8 +18,12 @@
 					>
 				</div>
 				<div class="net-counts">
-					<button @click="showAll(false)">{{ net.nodes.length.toLocaleString() }} 个实例</button> ·
+					<button @click="showAll(false)">
+						{{ net.nodes.length.toLocaleString() }} {{ mode === "atlas" && !atlasRelation ? "个已关联实例" : "个实例" }}
+					</button>
+					·
 					<button @click="showAll(true)">{{ net.records.toLocaleString() }} 条关系</button>
+					<button v-if="mode === 'atlas' && !atlasRelation" @click="showIsolated">· {{ isolatedCount }} 个未关联</button>
 					<span v-if="reach"> · 最远 {{ range.layers.length - 1 }} 跳</span>
 					<button v-if="activeRefs.length" class="evidencecount" @click="listItems('资料引用', activeRefs)">
 						· {{ activeRefs.length }} 条资料引用
@@ -47,6 +51,15 @@
 					<ElIcon><component :is="opt.icon" /></ElIcon>{{ opt.title }}
 				</button>
 			</div>
+			<button
+				v-if="globalView && mode !== 'rel'"
+				class="fw-button atlas-path"
+				title="两点路径"
+				aria-label="两点路径"
+				@click="openAtlasPath"
+			>
+				<ElIcon><Guide /></ElIcon><span>两点路径</span>
+			</button>
 			<button
 				class="fw-button find-toggle"
 				:aria-label="findTitle"
@@ -83,7 +96,7 @@
 						</div>
 					</div>
 					<button v-else class="fw-button" @click="leaveSpecial">
-						<ElIcon><ArrowLeft /></ElIcon>{{ kind === "pairs" ? "返回分组" : "返回实例关系" }}
+						<ElIcon><ArrowLeft /></ElIcon>{{ kind === "pairs" ? "返回概览" : "返回实例关系" }}
 					</button>
 					<template v-if="reach">
 						<select v-model="links" aria-label="连线显示方式" class="fw-input">
@@ -157,7 +170,8 @@
 					class="fw-row moreRels"
 				>
 					<template v-if="pages > 1">
-						<span v-if="kind === 'node'"
+						<span v-if="detail.selectionPages">已选 {{ selectedIds.size }} 个实例</span>
+						<span v-else-if="kind === 'node'"
 							>共 {{ visible.total.toLocaleString() }} 个实例 · {{ visible.direct.toLocaleString() }} 条直接关系</span
 						>
 						<button class="fw-icon" aria-label="上一批" :disabled="batch === 0" @click="batch--">
@@ -196,29 +210,7 @@
 					</button>
 				</div>
 			</template>
-			<div v-else-if="mode === 'dense'" class="fw-row relTools progress">
-				<b
-					>{{ loaded.size === net.nodes.length ? "已全部加载" : "已加载" }} {{ loaded.size.toLocaleString() }} /
-					{{ net.nodes.length.toLocaleString() }}</b
-				>
-				<progress :value="loaded.size" :max="net.nodes.length" />
-				<span>{{ loadCount.toLocaleString() }} / {{ net.records.toLocaleString() }} 条关系</span>
-				<select v-model="density" class="fw-input" aria-label="连线显示方式">
-					<option value="auto">按需显示连线</option>
-					<option value="all">显示全部连线</option>
-					<option value="none">隐藏连线</option>
-				</select>
-				<template v-if="loaded.size < net.nodes.length">
-					<button v-if="!running" class="fw-button fw-end" @click="loadMore">
-						再加载 {{ Math.min(200, net.nodes.length - loaded.size) }} 个
-					</button>
-					<button class="fw-button primary" @click="loadAll">{{ running ? "暂停加载" : "加载全部" }}</button> </template
-				><small v-else class="fw-end">悬停圆点预览名称，点击查看关联</small>
-			</div>
-			<div v-else-if="globalView" class="overview-note fw-row">
-				主连通图 <small>{{ grouped.nodes.length.toLocaleString() }} 个实例 · {{ grouped.records.toLocaleString() }} 条关系</small>
-			</div>
-			<div v-else class="fw-seg group-scopes">
+			<div v-else-if="mode === 'group' && !globalView" class="fw-seg group-scopes">
 				<button :class="{ active: !limited && scope === 'local' }" @click="groupScope('local')">实例全景</button>
 				<button :class="{ active: !limited && scope === 'connected' }" @click="groupScope('connected')">全部连通</button
 				><button v-if="limited" class="active" @click="switchMode('rel')">{{ hopText(depth) }}以内</button>
@@ -238,6 +230,7 @@
 				<div
 					v-if="mode === 'group'"
 					class="world"
+					:class="{ overview: globalView }"
 					:style="{ transform: 'translate(' + x + 'px,' + y + 'px) scale(' + zoom + ')' }"
 				>
 					<section
@@ -249,11 +242,11 @@
 							top: b.y - b.h / 2 + 'px',
 							width: b.w + 'px',
 							height: b.h + 'px',
-							'--c': appearance(b.members[0]!).color
+							'--c': groupAppearance(b.members[0]!).color
 						}"
 					>
 						<div class="fw-row">
-							<ElIcon><component :is="appearance(b.members[0]!).icon" /></ElIcon>
+							<ElIcon><component :is="groupAppearance(b.members[0]!).icon" /></ElIcon>
 							<strong>{{ b.title }} · {{ b.members.length.toLocaleString() }}</strong>
 							<button class="fw-icon fw-end" :aria-label="'收起' + b.title" title="收起分组" @click.stop="collapse(b.key)">
 								<ElIcon><Fold /></ElIcon>
@@ -298,7 +291,14 @@
 					<button
 						v-for="n in graph.cards"
 						:key="n.key"
-						v-memo="[n, active.on, active.cards.has(n), appearance(n.members[0]!).color, appearance(n.members[0]!).icon]"
+						v-memo="[
+							n,
+							active.on,
+							active.cards.has(n),
+							groupAppearance(n.members[0]!).color,
+							groupAppearance(n.members[0]!).icon,
+							groupAppearance(n.members[0]!).mark
+						]"
 						class="node"
 						:class="{ hub: n.center, item: n.branch, weak: active.on && !active.cards.has(n), lit: active.cards.has(n) }"
 						:style="{
@@ -306,19 +306,24 @@
 							top: n.y - n.h / 2 + 'px',
 							width: n.w + 'px',
 							height: n.h + 'px',
-							'--c': appearance(n.members[0]!).color
+							'--c': groupAppearance(n.members[0]!).color
 						}"
 						:title="cardTitle(n)"
 						@click.stop="showCard(n)"
 						@pointerenter="hover = n"
 						@pointerleave="hover = undefined"
 					>
-						<template v-if="n.branch"
-							><i></i><span>{{ n.title }}</span></template
-						>
+						<template v-if="n.branch">
+							<component
+								:is="groupAppearance(n.members[0]!).mark"
+								v-if="groupAppearance(n.members[0]!).mark"
+								class="entry-mark"
+							/>
+							<i v-else></i><span>{{ n.title }}</span>
+						</template>
 						<template v-else>
 							<span class="node-title" :class="{ long: n.center && n.title.length > 10 }">
-								<ElIcon><component :is="appearance(n.members[0]!).icon" /></ElIcon>
+								<ElIcon><component :is="groupAppearance(n.members[0]!).icon" /></ElIcon>
 								<strong :class="{ 'fw-cut': !n.center }">{{ n.title }}</strong>
 								<b v-if="n.members.length > 1">{{ n.members.length.toLocaleString() }}</b>
 							</span>
@@ -331,12 +336,31 @@
 									:title="item.displayName + ' · 查看实例关系'"
 									@click.stop="explore(item.instanceId)"
 								>
-									{{ shortName(item.displayName) }}{{ i === 1 && n.members.length > 2 ? " 等" : "" }}
+									{{ globalView ? item.displayName : shortName(item.displayName)
+									}}{{ i === 1 && n.members.length > 2 ? " 等" : "" }}
 								</span>
 							</template>
 						</template>
 					</button>
 				</div>
+				<FactAtlas
+					v-else-if="mode === 'atlas'"
+					ref="atlasCanvas"
+					:net="net"
+					:selected="selectedIds"
+					:kind="atlasKind"
+					:route="atlasEdges"
+					:active-edge="atlasEdge"
+					:appearance="appearance"
+					:x="x"
+					:y="y"
+					:z="zoom"
+					:width="viewWidth"
+					:height="viewHeight"
+					@node="toggleListNode"
+					@edges="showAtlasEdge"
+					@close="close"
+				/>
 				<FactGraphCanvas
 					v-else-if="mode === 'dense' || reach"
 					ref="mapCanvas"
@@ -345,6 +369,7 @@
 					:layers="reach ? range.layers : []"
 					:target="reach ? target : root"
 					:member="member"
+					:selected-ids="selection?.ids"
 					:links="reach ? links : density"
 					:appearance="appearance"
 					:x="x"
@@ -353,8 +378,7 @@
 					:width="viewWidth"
 					:height="viewHeight"
 					:dense="mode === 'dense' ? dense : undefined"
-					:loaded="mode === 'dense' ? loaded : empty"
-					@node="reach ? setTarget($event) : inspect($event)"
+					@node="toggleNode"
 					@center="explore"
 					@edges="lineHit"
 					@close="close"
@@ -365,16 +389,26 @@
 					:style="{ transform: 'translate(' + x + 'px,' + y + 'px) scale(' + zoom + ')' }"
 				>
 					<FactRelationCards
+						ref="relationCards"
 						:diagram="diagram"
 						:evidence="evidence"
 						:kind="kind"
-						:appearance="appearance"
-						:member="member"
-						@member="inspect"
+						:appearance="cardAppearance"
+						:selected="selectedIds"
+						@member="toggleNode"
 						@edge="inspectEdge"
 						@center="explore"
 					/>
 				</div>
+				<button
+					v-if="mode === 'atlas' && atlasRelation"
+					class="fw-button atlas-filter"
+					aria-label="清除关系筛选"
+					@pointerdown.stop
+					@click.stop="setRelation('')"
+				>
+					{{ atlasRelation }} · {{ net.records }} 条 <ElIcon><Close /></ElIcon>
+				</button>
 				<svg
 					v-if="mode === 'group' && mini"
 					class="minimap"
@@ -406,7 +440,7 @@
 					/>
 				</svg>
 			</div>
-			<div v-if="reach" id="chain">
+			<div v-if="reach || atlasTrail" id="chain">
 				<div class="chainTitle fw-row">
 					<ElIcon><Guide /></ElIcon
 					><b>{{
@@ -416,8 +450,14 @@
 								? "选择其他实例可查看路径"
 								: "该实例没有直接业务关系"
 					}}</b
-					><small>{{ !targetId ? "已选一个最远实例 · " : "" }}箭头为原始关系方向</small
-					><button v-if="steps.length" class="fw-text fw-end" @click="isolatePath">单独查看 ›</button>
+					><small>{{ reach && !targetId ? "已选一个最远实例 · " : "" }}箭头为原始关系方向</small>
+					<template v-if="atlasTrail">
+						<button class="fw-text fw-end" @click="openAtlasPath">更换起终点</button>
+						<button class="fw-icon" aria-label="关闭路径" @click="atlasTrail = undefined">
+							<ElIcon><Close /></ElIcon>
+						</button>
+					</template>
+					<button v-else-if="steps.length" class="fw-text fw-end" @click="isolatePath">单独查看 ›</button>
 				</div>
 				<div class="chainBody">
 					<template v-for="(n, i) in chain" :key="n.instanceId">
@@ -429,7 +469,7 @@
 							class="pathNode"
 							:style="{ '--t': appearance(n).color }"
 							:title="n.displayName"
-							@click="inspect(n.instanceId)"
+							@click="atlasTrail ? selectMember(n.instanceId) : inspect(n.instanceId)"
 						>
 							<small
 								><ElIcon><component :is="appearance(n).icon" /></ElIcon>{{ n.typeName }}</small
@@ -439,40 +479,19 @@
 					</template>
 				</div>
 			</div>
-			<div v-if="globalView && mode === 'group' && (library.others.length || library.isolated.length)" class="islands fw-row">
-				<div v-if="library.others.length">
-					<div class="fw-row">
-						<b>独立关系</b><small>{{ independent.length }} 个实例 · {{ countRecords(separateEdges) }} 条关系</small
-						><button class="fw-text fw-end" @click="openPairs(separateEdges)">查看 ›</button>
-					</div>
-					<div v-if="separateEdges[0]" class="fw-row">
-						<button class="fw-cut" @click="explore(separateEdges[0].sourceInstanceId)">
-							{{ index.nodes.get(separateEdges[0].sourceInstanceId)?.displayName }}</button
-						><button class="fw-text" @click="inspectEdge(separateEdges[0])">{{ separateEdges[0].relationName }} →</button
-						><button class="fw-cut" @click="explore(separateEdges[0].targetInstanceId)">
-							{{ index.nodes.get(separateEdges[0].targetInstanceId)?.displayName }}
-						</button>
-					</div>
-				</div>
-				<div v-if="library.isolated.length">
-					<div class="fw-row">
-						<b>未关联实例</b><small>{{ library.isolated.length }}</small
-						><button class="fw-text fw-end" @click="listItems('未关联实例', library.isolated)">查看全部 ›</button>
-					</div>
-					<div class="fw-row">
-						<button v-for="n in library.isolated.slice(0, 3)" :key="n.instanceId" class="fw-cut" @click="explore(n.instanceId)">
-							{{ n.displayName }}
-						</button>
-					</div>
-				</div>
-			</div>
 			<footer class="fw-row">
 				<template v-if="mode === 'group'">
 					<button v-if="expanded.size || expandable.length" class="fw-button" @click="toggleAll">
 						<ElIcon><component :is="expanded.size ? Fold : Expand" /></ElIcon
 						>{{ expanded.size ? "聚合显示" : net.nodes.length > MAX_CARDS ? "展开说明" : "全部展开" }}
 					</button>
-					<button class="fw-icon" aria-label="定位当前实例" title="定位当前实例" @click="locate(root.instanceId)">
+					<button
+						v-if="!globalView"
+						class="fw-icon"
+						aria-label="定位当前实例"
+						title="定位当前实例"
+						@click="locate(root.instanceId)"
+					>
 						<ElIcon><Aim /></ElIcon>
 					</button>
 					<button class="fw-icon" aria-label="导出当前拓扑" title="导出本图实例和关系" @click="$emit('download')">
@@ -488,10 +507,24 @@
 					<span v-else-if="expanded.size" class="net-help fw-cut">选择分支放大，点击实例查看明细 · 拖拽平移，滚轮缩放</span>
 					<span v-else class="net-help fw-cut">点击节点看实例，点击连线看关系 · 拖拽平移，滚轮缩放</span>
 				</template>
+				<FactAtlasLegend
+					v-else-if="mode === 'atlas'"
+					v-model:kind="atlasKind"
+					:full="library.full"
+					:net="net"
+					:appearance="appearance"
+					:relation="atlasRelation"
+					@filter="setRelation"
+				/>
 				<template v-else>
 					<button class="fw-button" @click="fit">
 						<ElIcon><FullScreen /></ElIcon>适应画布
 					</button>
+					<select v-if="mode === 'dense'" v-model="density" class="fw-input" aria-label="连线显示方式">
+						<option value="auto">按需显示连线</option>
+						<option value="all">显示全部连线</option>
+						<option value="none">隐藏连线</option>
+					</select>
 					<span v-if="mode === 'rel'" class="net-help legend">{{ reach ? "业务关系" : "实例关系" }}</span>
 					<span v-if="mode === 'rel'" class="net-help legend" :class="{ dash: !reach, route: reach }">{{
 						reach ? "最短路径" : "资料依据"
@@ -500,7 +533,7 @@
 						reach
 							? "点击实例看路径，点击线看记录，滚轮放大看名称"
 							: mode === "dense"
-								? "实心为已加载，空心为待加载 · 点击圆点查看实例"
+								? "悬停预览名称，点击圆点查看实例"
 								: "单击看详情、双击切换中心、点击连线看记录"
 					}}</span>
 				</template>
@@ -512,7 +545,7 @@
 					<button class="fw-icon" aria-label="放大" @click="scale(1.25)">
 						<ElIcon><Plus /></ElIcon>
 					</button>
-					<button v-if="mode === 'group'" class="fw-icon" title="适应画布" aria-label="适应画布" @click="fit">
+					<button v-if="mode === 'group' || mode === 'atlas'" class="fw-icon" title="适应画布" aria-label="适应画布" @click="fit">
 						<ElIcon><ScaleToOriginal /></ElIcon>
 					</button>
 					<button
@@ -537,6 +570,10 @@
 				</button>
 			</div>
 			<template v-if="member">
+				<div v-if="mode === 'atlas' && !index.adjacent.has(member)" class="trail">
+					此实例没有业务关系，未在图中绘制。
+					<button @click="navigate('dense')">在实例分布中查看 ›</button>
+				</div>
 				<div class="side-actions fw-row">
 					<button class="fw-button primary" @click="explore(member)">查看实例关系</button>
 					<button v-if="sideBranch" class="fw-button" @click="expandFrom(member)">沿此展开</button>
@@ -573,6 +610,22 @@
 				/>
 			</template>
 			<template v-else-if="selection">
+				<template v-if="(mode === 'atlas' || mode === 'rel') && selection.ids">
+					<div v-if="pickedList" class="trail picked-summary">
+						<span
+							>选中实例之间 <b>{{ pickedEdges.inside }}</b> 条关系</span
+						>
+						<span
+							>与其他实例相连 <b>{{ pickedEdges.outside }}</b> 条关系</span
+						>
+						<span v-if="mode === 'atlas' && pickedIsolated">其中 {{ pickedIsolated }} 个未关联，未在图中绘制</span>
+						<button v-if="selection.ids.size === 2" class="fw-button primary" @click="openAtlasPath">查找两点路径</button>
+						<button v-if="pickedEdges.inside + pickedEdges.outside" class="fw-button" @click="showPickedEdges()">
+							查看关联记录
+						</button>
+					</div>
+					<button v-else class="fw-text pairs-button" @click="showPicked(selection.ids)">‹ 返回已选实例</button>
+				</template>
 				<button v-if="pinned" class="fw-button primary pairs-button" @click="openPairs(pinned.groups)">查看实例关系</button>
 				<div class="side-tools">
 					<button v-if="selection.card && selection.card.members.length > 1" class="fw-button" @click="expand(selection.card)">
@@ -585,9 +638,22 @@
 					v-for="item in items.slice((page - 1) * size, page * size)"
 					:key="'instanceId' in item ? item.instanceId : item.groupId"
 				>
-					<button v-if="'instanceId' in item" class="net-result" @click="selectMember(item.instanceId)">
-						{{ item.displayName }}<small>{{ item.typeName }} · {{ item.businessIdentityText || item.instanceId }}</small>
-					</button>
+					<div v-if="'instanceId' in item" class="fw-row result-wrap">
+						<button class="net-result" @click="selectMember(item.instanceId)">
+							<ElIcon v-if="mode === 'rel' && pickedList" class="picked-icon" :style="{ '--c': cardAppearance(item).color }">
+								<component :is="cardAppearance(item).mark ?? cardAppearance(item).icon" />
+							</ElIcon>
+							{{ item.displayName }}<small>{{ item.typeName }} · {{ item.businessIdentityText || item.instanceId }}</small>
+						</button>
+						<button
+							v-if="pickedList"
+							class="fw-icon"
+							:aria-label="'取消选中' + item.displayName"
+							@click="toggleListNode(item.instanceId)"
+						>
+							<ElIcon><Close /></ElIcon>
+						</button>
+					</div>
 					<div v-else class="net-pair">
 						<div class="fw-row">
 							<b
@@ -604,6 +670,7 @@
 						<button @click="selectMember(item.targetInstanceId)">
 							{{ index.nodes.get(item.targetInstanceId)?.displayName }}
 						</button>
+						<small v-if="atlasEdge" class="edge-ids">{{ item.recordIds.join(" · ") }}</small>
 					</div>
 				</template>
 				<div v-if="!items.length" class="fw-message">未找到匹配项</div>
@@ -616,8 +683,23 @@
 					:total="items.length"
 					layout="prev,pager,next"
 				/>
+				<div v-if="(mode === 'atlas' || mode === 'rel') && pickedList" class="picked-relations">
+					<b>选中实例之间的关系</b>
+					<div v-if="!pickedEdges.inner.length" class="fw-message">这些实例之间没有直接关系</div>
+					<button v-for="e in pickedEdges.inner.slice(0, size)" :key="e.groupId" class="net-result" @click="inspectEdge(e)">
+						{{ e.relationName }} · {{ e.recordCount }} 条记录
+						<small
+							>{{ index.nodes.get(e.sourceInstanceId)?.displayName }} →
+							{{ index.nodes.get(e.targetInstanceId)?.displayName }}</small
+						>
+					</button>
+					<button v-if="pickedEdges.inner.length > size" class="fw-text" @click="showPickedEdges(true)">
+						查看全部 {{ pickedEdges.inner.length }} 组
+					</button>
+				</div>
 			</template>
 		</aside>
+		<FactAtlasPath ref="atlasPath" :index="index" @found="showAtlasPath" />
 		<ElDialog
 			v-model="finder"
 			:title="fileTitle"
@@ -683,6 +765,7 @@ import {
 	Check,
 	Files,
 	Grid,
+	Connection,
 	Guide,
 	List,
 	Search,
@@ -708,7 +791,6 @@ import {
 	type Scope,
 	layoutNetwork,
 	matchesNode,
-	countRecords,
 	otherEnd,
 	pathSteps,
 	wirePath,
@@ -716,19 +798,27 @@ import {
 } from "../network";
 import FactInspector from "./FactInspector.vue";
 import { useFactExplore } from "../useFactExplore";
+import type { CardStyle } from "../topology-symbols";
 import { hopText } from "../network-explore";
 import { relationLayout } from "../network-cards";
 import FactRelationCards from "./FactRelationCards.vue";
 import FactGraphCanvas from "./FactGraphCanvas.vue";
+import FactAtlas from "./FactAtlas.vue";
+import FactAtlasPath from "./FactAtlasPath.vue";
+import FactAtlasLegend from "./FactAtlasLegend.vue";
+import { atlasSelection, pairKey } from "../atlas";
 const props = defineProps<{
+	startInOverview: boolean;
 	revision: number;
 	index: FactIndex;
 	root: FactSummary;
 	editing: boolean;
 	appearance: (node: FactSummary) => { color: string; icon: Component };
+	cardAppearance: (node: FactSummary) => CardStyle;
 }>();
 const emit = defineEmits<{
 	download: [];
+	isolated: [];
 	open: [id: string];
 	center: [id: string];
 	records: [edge: RelationRecordContext];
@@ -753,7 +843,8 @@ const {
 	kind,
 	reach,
 	target,
-	steps,
+	steps: reachSteps,
+	atlasRelation,
 	evidence,
 	proofStatus,
 	proof,
@@ -775,13 +866,6 @@ const {
 	detail,
 	net,
 	dense,
-	extra,
-	density,
-	running,
-	loaded,
-	loadCount,
-	loadMore,
-	loadAll,
 	level,
 	switchMode,
 	openPairs,
@@ -789,16 +873,59 @@ const {
 	findPath,
 	chooseTarget,
 	reset
-} = useFactExplore(props, scope, close);
+} = useFactExplore(props, scope, close, (): ReadonlySet<string> => selectedIds.value);
+const density = ref("auto");
 const modes = [
-	{ key: "group", title: "分组概览", icon: Files },
+	{ key: "group", title: "概览", icon: Files },
+	{ key: "atlas", title: "全库图谱", icon: Connection },
 	{ key: "rel", title: "实例关系", icon: Share },
 	{ key: "dense", title: "实例分布", icon: Grid }
 ] as const;
 const depths = computed(() => [0, ...walk.value.layers.map((_, i) => i).slice(3)]);
-const chain = computed(() => [props.root, ...steps.value.map(s => props.index.nodes.get(s.id)!)]);
-const independent = computed(() => library.value.others.flatMap(n => n.nodes));
-const separateEdges = computed(() => library.value.others.flatMap(n => n.edges));
+const atlasCanvas = ref<InstanceType<typeof FactAtlas>>();
+const relationCards = ref<InstanceType<typeof FactRelationCards>>();
+const atlasPath = ref<InstanceType<typeof FactAtlasPath>>();
+const atlasKind = ref(""),
+	atlasEdge = ref("");
+const atlasTrail = shallowRef<{ start: string; steps: ReturnType<typeof pathSteps> }>();
+const atlasEdges = computed(() => atlasTrail.value?.steps.map(s => s.edge) ?? []);
+const steps = computed(() => atlasTrail.value?.steps ?? reachSteps.value);
+const isolatedCount = computed(() => props.index.nodes.size - props.index.adjacent.size);
+const chain = computed(() => [
+	atlasTrail.value ? props.index.nodes.get(atlasTrail.value.start)! : props.root,
+	...steps.value.map(s => props.index.nodes.get(s.id)!)
+]);
+function showIsolated() {
+	wide.value = false;
+	emit("isolated");
+}
+function openAtlasPath() {
+	const ids = [...selectedIds.value];
+	const item = atlasEdge.value && selection.value?.items[0];
+	const edge = item && "groupId" in item ? item : undefined;
+	const start = atlasTrail.value?.start ?? edge?.sourceInstanceId ?? ids[0] ?? focus.value;
+	const end = atlasTrail.value?.steps.at(-1)?.id ?? edge?.targetInstanceId ?? (ids.length === 2 ? ids[1] : "");
+	atlasPath.value?.show(start, end);
+}
+function showAtlasPath(start: string, trail: ReturnType<typeof pathSteps>) {
+	if (mode.value === "atlas") setRelation("");
+	else switchMode("atlas");
+	atlasTrail.value = { start, steps: trail };
+	nextTick(fit);
+}
+function setRelation(relation: string) {
+	close();
+	atlasRelation.value = relation;
+}
+function showAtlasEdge(groups: FactRelationGroup[]) {
+	const edge = groups[0]!;
+	const key = pairKey(edge.sourceInstanceId, edge.targetInstanceId);
+	if (atlasEdge.value === key) return close();
+	const ids = selection.value?.ids;
+	close();
+	atlasEdge.value = key;
+	selection.value = { title: "关系详情", items: groups, ids };
+}
 const menu = ref(false),
 	finder = ref(false),
 	finderInput = ref<HTMLInputElement>(),
@@ -933,10 +1060,12 @@ function navigate(next: typeof mode.value) {
 	if (next === mode.value) return;
 	if (next === "rel") {
 		if (pinned.value) return openPairs(pinned.value.groups);
-		if (member.value && member.value !== focus.value) return explore(member.value);
+		if (member.value) return explore(member.value);
 		if (globalView.value) return openFinder("focus");
 	}
+	const ids = globalView.value && mode.value !== "rel" ? selectedIds.value : undefined;
 	switchMode(next);
+	if (ids?.size && next !== "rel") showPicked(ids);
 }
 function groupScope(next: Scope) {
 	level(next === "connected" ? 0 : 1);
@@ -948,11 +1077,9 @@ function explore(id: string) {
 	if (id !== focus.value) emit("center", id);
 }
 function selectFromList(id: string) {
+	if (mode.value === "rel" && kind.value === "node" && !reach.value) return toggleListNode(id);
+	if (mode.value === "atlas" || (mode.value === "group" && globalView.value)) return toggleListNode(id);
 	if (reach.value && setTarget(id)) return;
-	if (mode.value === "rel" && !reach.value && detail.value.net.nodes.some(n => n.instanceId === id) && id !== focus.value) {
-		inspect(id);
-		return;
-	}
 	if (mode.value === "dense" && net.value.nodes.some(n => n.instanceId === id)) {
 		inspect(id);
 		return;
@@ -962,6 +1089,63 @@ function selectFromList(id: string) {
 function inspect(id: string) {
 	close();
 	selectMember(id);
+}
+function toggleNode(id: string) {
+	if (mode.value === "rel" && !reach.value && kind.value === "node") return togglePicked(id, false);
+	if (mode.value === "dense" && selection.value?.ids) return toggleListNode(id);
+	if (member.value === id || (reach.value && targetId.value === id)) {
+		deselectNode();
+	} else if (reach.value) setTarget(id);
+	else inspect(id);
+}
+function deselectNode() {
+	if (member.value) close();
+	else if (reach.value && targetId.value && targetId.value !== focus.value) setTarget(focus.value);
+	else home();
+}
+function clearSelection() {
+	atlasRelation.value = "";
+	if (mode.value === "rel" && !reach.value && selectedIds.value.size) {
+		if (kind.value === "node") level(1);
+		else close();
+	} else if (globalView.value) close();
+	else home();
+}
+function toggleListNode(id: string) {
+	if (mode.value === "rel") relationCards.value?.commitPick();
+	togglePicked(id, true);
+}
+function togglePicked(id: string, fromList: boolean) {
+	// Only the initial list choice can change the center. Adding or removing
+	// other instances keeps both the relationship view and its center.
+	const local = mode.value === "rel";
+	if (local && fromList && !selectedIds.value.size && id !== focus.value && kind.value === "node" && !reach.value) {
+		explore(id);
+		nextTick(() => {
+			if (mode.value === "rel" && focus.value === id && !selectedIds.value.size) inspect(id);
+		});
+		return;
+	}
+	const ids = new Set(selectedIds.value);
+	if (!ids.delete(id)) ids.add(id);
+	if (!ids.size) return local || globalView.value ? close() : clearSelection();
+	if (!local && (mode.value !== "dense" || !globalView.value)) {
+		if (mode.value !== "atlas") switchMode("atlas");
+		if (atlasRelation.value && !net.value.nodes.some(n => n.instanceId === id)) atlasRelation.value = "";
+	}
+	showPicked(ids);
+}
+function locateAtlas(id: string) {
+	const p = atlasCanvas.value?.position(id);
+	if (!p || (p.x >= 30 && p.y >= 30 && p.x <= viewWidth.value - 30 && p.y <= viewHeight.value - 30)) return;
+	x.value += viewWidth.value / 2 - p.x;
+	y.value += viewHeight.value / 2 - p.y;
+}
+function showPicked(ids: Set<string>) {
+	const nodes = [...ids].map(id => props.index.nodes.get(id)!);
+	if (nodes.length === 1) return inspect(nodes[0]!.instanceId);
+	close();
+	selection.value = { title: "已选实例", items: nodes, ids };
 }
 function inspectEdge(e: FactRelationGroup) {
 	if (!e.recordCount) {
@@ -1013,20 +1197,43 @@ const sideBranch = computed(
 		props.index.adjacent.get(focus.value)?.some(e => otherEnd(e, focus.value) === member.value)
 );
 const scopeNote = computed(() =>
-	limited.value
-		? "当前范围包含从起点出发指定跳数以内的实例及其全部业务关系。"
-		: globalView.value
-			? "包括全部实例、独立关系和未关联实例。"
-			: mode.value === "rel"
-				? reach.value
-					? "按最短距离分层，保留范围内的全部业务关系。"
-					: "数量为当前画布中的实例和关系记录，虚线资料引用单独计数。"
-				: scope.value === "local"
-					? "包含所有直接关联。在其他同类型实例距离更近或相同的节点处停止扩展，保留范围内的交叉关系。卡片数字为实例数，组内关系显示为回环。" +
-						(net.value.boundary ? "另有 " + net.value.boundary.toLocaleString() + " 条跨范围关系，可切换至全部连通查看。" : "")
-					: "沿入向、出向不限跳数遍历全部可达实例。箭头保持原始方向，关系数量按记录计算。"
+	mode.value === "atlas"
+		? "按实例展示全库业务关系。同向连线合并，关系数按原始记录统计。未关联实例可在左侧查看。"
+		: limited.value
+			? "当前范围包含从起点出发指定跳数以内的实例及其全部业务关系。"
+			: globalView.value
+				? "包括全部实例、独立关系和未关联实例。"
+				: mode.value === "rel"
+					? reach.value
+						? "按最短距离分层，保留范围内的全部业务关系。"
+						: "数量为当前画布中的实例和关系记录，虚线资料引用单独计数。"
+					: scope.value === "local"
+						? "包含所有直接关联。在其他同类型实例距离更近或相同的节点处停止扩展，保留范围内的交叉关系。卡片数字为实例数，组内关系显示为回环。" +
+							(net.value.boundary ? "另有 " + net.value.boundary.toLocaleString() + " 条跨范围关系，可切换至全部连通查看。" : "")
+						: "沿入向、出向不限跳数遍历全部可达实例。箭头保持原始方向，关系数量按记录计算。"
 );
-const graph = computed(() => layoutNetwork(grouped.value, expanded.value));
+function groupAppearance(n: FactSummary): CardStyle {
+	return globalView.value ? props.cardAppearance(n) : props.appearance(n);
+}
+const graph = computed(() => {
+	const g = layoutNetwork(grouped.value, expanded.value);
+	if (!globalView.value || expanded.value.size || !g.cards.length) return g;
+	// Only space out the collapsed overview. Route edges against the final card bounds.
+	const portrait = viewWidth.value < viewHeight.value;
+	for (const c of g.cards) {
+		c.h = c.members.length > 1 ? 100 : 78;
+		if (portrait) [c.x, c.y] = [c.y * 1.24, c.x * 0.77];
+		else {
+			c.x *= 1.055;
+			if (narrow.value) c.y *= 1.18;
+		}
+	}
+	g.left = Math.min(...g.cards.map(c => c.x - c.w / 2)) - 22;
+	g.top = Math.min(...g.cards.map(c => c.y - c.h / 2)) - 50;
+	g.width = Math.max(...g.cards.map(c => c.x + c.w / 2)) + 22 - g.left;
+	g.height = Math.max(...g.cards.map(c => c.y + c.h / 2)) + 50 - g.top;
+	return g;
+});
 const paths = computed(() => {
 	const { cards, links, blocks } = graph.value;
 	const routes = !blocks.length && cards.length <= 40 && links.length <= 100 ? overviewPaths(cards, links) : undefined;
@@ -1038,7 +1245,7 @@ const paths = computed(() => {
 			...(routes?.get(link) ?? wirePath(link, reverse.has(JSON.stringify([link.source.key, link.target.key])))),
 			link,
 			text,
-			width: captionWidth(text)
+			width: captionWidth(text) + (globalView.value ? 3 : 0)
 		};
 	});
 });
@@ -1084,8 +1291,43 @@ const filter = ref(""),
 	page = ref(1),
 	size = 12;
 type Item = FactSummary | FactRelationGroup;
-const selection = shallowRef<{ title: string; items: Item[]; card?: Cluster }>();
+const selection = shallowRef<{ title: string; items: Item[]; card?: Cluster; ids?: Set<string> }>();
 const panel = computed(() => !!(selection.value || member.value));
+const selectedIds = computed<Set<string>>(() => {
+	if (selection.value?.ids) return selection.value.ids;
+	const implicitFocus = !globalView.value && (mode.value !== "rel" || reach.value);
+	const id = member.value || (reach.value && targetId.value) || (implicitFocus ? focus.value : "");
+	return new Set(id ? [id] : []);
+});
+const hasSelection = computed(
+	() =>
+		!!(
+			selectedIds.value.size ||
+			selection.value?.card ||
+			(mode.value === "rel" && (reach.value || !!name.value || !!search.value || direction.value !== "all" || !!branch.value)) ||
+			atlasKind.value ||
+			atlasRelation.value ||
+			atlasEdge.value ||
+			atlasTrail.value
+		)
+);
+const pickedEdges = computed(() =>
+	atlasSelection(mode.value === "rel" ? library.value.full.edges : net.value.edges, selectedIds.value)
+);
+const pickedList = computed(
+	() => !!selection.value?.ids && !!selection.value.items[0] && "instanceId" in selection.value.items[0]
+);
+const pickedIsolated = computed(() => [...selectedIds.value].filter(id => !props.index.adjacent.has(id)).length);
+function showPickedEdges(onlyInner = false) {
+	const { inner, outer } = pickedEdges.value;
+	const ids = selection.value?.ids;
+	close();
+	selection.value = {
+		title: onlyInner ? "选中实例之间的关系" : "已选实例的关联记录",
+		items: onlyInner ? inner : [...inner, ...outer],
+		ids
+	};
+}
 const items = computed(() => {
 	const q = filter.value.toLowerCase();
 	const data = selection.value?.items ?? [];
@@ -1094,6 +1336,7 @@ const items = computed(() => {
 				"instanceId" in item
 					? matchesNode(item, q)
 					: item.relationName.toLowerCase().includes(q) ||
+						item.recordIds.some(id => id.toLowerCase().includes(q)) ||
 						matchesNode(props.index.nodes.get(item.sourceInstanceId)!, q) ||
 						matchesNode(props.index.nodes.get(item.targetInstanceId)!, q)
 			)
@@ -1105,7 +1348,20 @@ const active = computed(() => {
 		links = new Set<Wire>();
 	const picked = hover.value ?? (graph.value.owners.get(member.value) || selection.value?.card);
 	const edge = hoverLink.value ?? pinned.value;
-	if (hoverLink.value || (!hover.value && !member.value && edge)) {
+	const ids = selection.value?.ids;
+	if (ids) {
+		for (const id of ids) {
+			const card = graph.value.owners.get(id);
+			if (card) cards.add(card);
+		}
+		for (const wire of graph.value.links) {
+			if (wire.groups.some(g => ids.has(g.sourceInstanceId) || ids.has(g.targetInstanceId))) {
+				links.add(wire);
+				cards.add(wire.source);
+				cards.add(wire.target);
+			}
+		}
+	} else if (hoverLink.value || (!hover.value && !member.value && edge)) {
 		if (edge) {
 			links.add(edge);
 			cards.add(edge.source);
@@ -1138,6 +1394,8 @@ const active = computed(() => {
 	return { cards, links, on: cards.size > 0 };
 });
 function close() {
+	atlasEdge.value = atlasKind.value = "";
+	atlasTrail.value = undefined;
 	filter.value = "";
 	member.value = "";
 	selection.value = undefined;
@@ -1145,6 +1403,8 @@ function close() {
 	page.value = 1;
 }
 function showCard(c: Cluster) {
+	if (selection.value?.ids && c.members.length === 1) return toggleListNode(c.members[0]!.instanceId);
+	if (selection.value?.card === c || (c.members.length === 1 && member.value === c.members[0]!.instanceId)) return close();
 	close();
 	if (c.members.length === 1) member.value = c.members[0]!.instanceId;
 	else selection.value = { title: c.title, items: c.members, card: c };
@@ -1169,8 +1429,8 @@ function showAll(edges: boolean) {
 }
 function selectMember(id: string) {
 	member.value = id;
-	if (mode.value === "dense") extra.value.add(id);
-	else if (mode.value === "group" && expanded.value.size) locate(id);
+	if (mode.value === "atlas") nextTick(() => locateAtlas(id));
+	if (mode.value === "group" && expanded.value.size) locate(id);
 }
 
 function recenter(id: string) {
@@ -1207,7 +1467,6 @@ const board = ref<HTMLDivElement>(),
 	zoom = ref(1),
 	dragging = ref(false);
 const mapCanvas = ref<InstanceType<typeof FactGraphCanvas>>();
-const empty = new Set<string>();
 const narrow = computed(() => viewWidth.value / Math.max(1, viewHeight.value) < 1.39);
 const diagram = computed(() =>
 	relationLayout(
@@ -1220,7 +1479,15 @@ const diagram = computed(() =>
 	)
 );
 const scene = computed(() =>
-	mode.value === "group" ? graph.value : mode.value === "dense" ? dense.value : reach.value ? range.value : diagram.value
+	mode.value === "atlas"
+		? net.value
+		: mode.value === "group"
+			? graph.value
+			: mode.value === "dense"
+				? dense.value
+				: reach.value
+					? range.value
+					: diagram.value
 );
 const mini = computed(() => {
 	const g = graph.value;
@@ -1260,7 +1527,7 @@ function fit() {
 	if (!el?.clientWidth || !el.clientHeight) return;
 	viewWidth.value = el.clientWidth;
 	viewHeight.value = el.clientHeight;
-	if ("layers" in g || !Number.isFinite(g.width)) {
+	if (!("width" in g) || !Number.isFinite(g.width)) {
 		zoom.value = 1;
 		x.value = 0;
 		y.value = 0;
@@ -1319,13 +1586,13 @@ function catchDrag(e: MouseEvent) {
 function handleKey(e: KeyboardEvent) {
 	if (e.key === "Escape" && !document.querySelector(".el-overlay:not([style*='display: none'])")) {
 		if (menu.value) menu.value = false;
-		else if (panel.value) close();
+		else if (panel.value || atlasTrail.value || atlasKind.value) close();
 		else wide.value = false;
 	}
 }
 let observer: ResizeObserver;
 watch(grouped, () => {
-	close();
+	if (mode.value !== "atlas") close();
 	expanded.value = new Set();
 });
 const poses = new Map<string, { scene: unknown; x: number; y: number; zoom: number; width: number; height: number }>();
@@ -1391,7 +1658,22 @@ onBeforeUnmount(() => {
 	observer?.disconnect();
 	window.removeEventListener("keydown", handleKey);
 });
-defineExpose({ scope, net, fit, wide, home, globalView, selectFromList, activeRefs, mode, evidence });
+defineExpose({
+	scope,
+	net,
+	fit,
+	wide,
+	home,
+	globalView,
+	selectFromList,
+	activeRefs,
+	mode,
+	evidence,
+	selectedIds,
+	hasSelection,
+	toggleListNode,
+	clearSelection
+});
 </script>
 <style scoped>
 .fact-network {
@@ -1650,6 +1932,55 @@ defineExpose({ scope, net, fit, wide, home, globalView, selectFromList, activeRe
 	color: color-mix(in srgb, var(--c) 77%, black);
 	background: color-mix(in srgb, var(--c) 12%, white);
 	border-radius: 5px;
+}
+
+.overview .node {
+	color: #365372;
+	border-color: color-mix(in srgb, var(--c) 13%, #edf1f8);
+	box-shadow: 0 2px 5px #24406908;
+}
+
+.overview .node:not(.item) {
+	gap: 1px;
+	justify-content: flex-start;
+	padding: 9px 10px;
+	font-size: 12.5px;
+	line-height: 21px;
+}
+
+.overview .node-title {
+	gap: 6px;
+	min-height: 30px;
+	margin-bottom: 3px;
+	font-size: 14.5px;
+	color: #193353;
+}
+
+.overview .node-title .el-icon {
+	width: 22px;
+	height: 22px;
+	font-size: 16px;
+	background: color-mix(in srgb, var(--c) 8%, white);
+	border-radius: 6px;
+}
+
+.overview .node-title b {
+	padding: 0 2px;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: color-mix(in srgb, var(--c) 74%, #0b2246);
+	background: transparent;
+}
+
+.overview .node .entry-mark {
+	flex: none;
+	font-size: 18px;
+	color: var(--c);
+}
+
+.overview .node:is(:hover, .lit) {
+	border-color: var(--c);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 8%, white);
 }
 
 .node.hub {
@@ -2016,53 +2347,6 @@ footer {
 	border-top: 2px dashed #43acac;
 }
 
-.progress progress {
-	width: 120px;
-	height: 7px;
-	accent-color: #2866ef;
-}
-
-.overview-note {
-	padding: 0 19px;
-	font-weight: 600;
-	color: #325688;
-}
-
-.overview-note::after {
-	flex: 1;
-	content: "";
-	border-top: 1px solid var(--line);
-}
-
-.overview-note small {
-	font-weight: 400;
-}
-
-.islands {
-	margin: 8px 16px 13px;
-}
-
-.islands > div {
-	flex: 1;
-	min-width: 0;
-	padding: 9px 13px;
-	background: white;
-	border: 1px solid var(--line);
-	border-radius: 10px;
-}
-
-.islands .fw-cut {
-	flex: 1;
-	padding: 6px;
-	font-size: 12px;
-	background: #f3f7fe;
-	border-radius: 5px;
-}
-
-.islands .fw-row + .fw-row {
-	margin-top: 8px;
-}
-
 .side-actions {
 	flex-wrap: wrap;
 	margin: 12px;
@@ -2167,18 +2451,8 @@ footer {
 		margin: 0 9px;
 	}
 
-	.progress progress,
 	.chainTitle small {
 		display: none;
-	}
-
-	.islands {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
-	.islands > div {
-		width: 100%;
 	}
 }
 
@@ -2389,6 +2663,97 @@ footer {
 
 .net-side {
 	min-width: 0;
+}
+
+.atlas-filter {
+	position: absolute;
+	top: 6px;
+	left: 16px;
+	color: #205dc5;
+}
+
+.result-wrap .net-result {
+	min-width: 0;
+}
+
+.result-wrap .picked-icon {
+	float: left;
+	width: 30px;
+	height: 30px;
+	margin: 5px 10px 0 0;
+	font-size: 18px;
+	color: color-mix(in srgb, var(--c) 70%, #7287a4);
+	background: color-mix(in srgb, var(--c) 6%, white);
+	border-radius: 8px;
+}
+
+.result-wrap .fw-icon {
+	margin-right: 10px;
+}
+
+.picked-summary {
+	gap: 9px;
+}
+
+.picked-summary .primary {
+	color: white;
+}
+
+.picked-relations {
+	padding: 14px;
+}
+
+.picked-relations .net-result {
+	padding-inline: 0;
+}
+
+.edge-ids {
+	display: block;
+	margin-top: 6px;
+}
+
+@container network (max-width:1080px) {
+	.atlas-path span {
+		display: none;
+	}
+
+	.atlas-path {
+		width: 34px;
+	}
+}
+
+@container network (max-width:790px) {
+	.net-head:has(.atlas-path) {
+		flex-wrap: wrap;
+		height: auto;
+	}
+
+	.net-head:has(.atlas-path) .fw-fill {
+		flex-basis: 100%;
+	}
+}
+
+@container network (max-width:470px) {
+	.net-head .view-switch button {
+		padding-inline: 4px;
+		font-size: 11px;
+	}
+
+	.net-head .atlas-path,
+	.net-head .find-toggle {
+		width: 28px;
+		height: 28px;
+		padding: 0;
+	}
+
+	.fact-network:not(.wide) .net-head .view-switch {
+		margin-left: calc(0px - var(--actions));
+	}
+
+	.net-head {
+		gap: 3px;
+		padding-inline: 6px;
+	}
 }
 
 #chain .pathNode {

@@ -55,6 +55,7 @@ public class FactQueries {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
 			ObjectNode result = JsonNodeFactory.instance.objectNode().put("schemaVersion", "2.0").put("kind", "instance-topology").put("sourceRef", "WORKSPACE_EXPORT");
 			result.set(FactClassifications.KEY, state.classifications());
+			state.exportSeries(result);
 			ArrayNode instances = result.putArray("instances"), relations = result.putArray("relations");
 			for (String id : state.graph().nodes().keySet()) {
 				JsonNode instance = state.instance(id);
@@ -109,6 +110,7 @@ public class FactQueries {
 			FactCatalog catalog = new FactCatalog(models.snapshot());
 			JsonNode instance = find(state, id);
 			ObjectNode result = summary(instance, catalog); result.set("propertyValues", instance.path("propertyValues").deepCopy());
+			if (instance.has("recordRefs")) result.set("recordRefs", instance.path("recordRefs").deepCopy());
 			ObjectNode classifications = result.putObject("classifications");
 			for (JsonNode dim : state.classifications()) {
 				if (FactClassifications.applies(dim, instance.path("objectTypeRef").asString()) && dim.path("links").has(id))

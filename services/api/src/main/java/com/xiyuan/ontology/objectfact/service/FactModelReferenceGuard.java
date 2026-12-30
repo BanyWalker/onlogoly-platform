@@ -42,6 +42,9 @@ public class FactModelReferenceGuard implements ModelReferenceGuard {
 							&& id.equals(rule.path("ref").asString())))
 						result.addObject().put("kind", "classification").put("id", dim.path("id").asString())
 							.put("name", dim.path("name").asString() + " / " + term.path("name").asString());
+			for (var link : state.path("temporal").path("bindings"))
+				if (kind.equals(link.path("target").asString()) && (id.equals(link.path("typeId").asString()) || TemporalCatalog.contains(link.path("scope"), id)))
+					result.addObject().put("kind", "temporal").put("id", link.path("id").asString()).put("name", "时序方案关联");
 			String field = "object".equals(kind) ? "instances" : "relationInstances";
 			String ref = "object".equals(kind) ? "objectTypeRef" : "relationTypeRef";
 			for (var fact : state.path(field)) if (id.equals(fact.path(ref).asString())) result.addObject().put("kind", "facts").put("id", fact.path("instanceId").asString(fact.path("relationId").asString())).put("name", "现有实例引用");
@@ -49,7 +52,27 @@ public class FactModelReferenceGuard implements ModelReferenceGuard {
 			return result;
 		});
 	}
+	@Override public void validateSchemaChange(tools.jackson.databind.node.ObjectNode snapshot) {
+		var bindings = storage.snapshot().temporalConfig().path("temporal").path("bindings");
+		var config = storage.snapshot().temporalConfig().path("temporal");
+		if (bindings.isEmpty() && !config.has("seriesBindings")) return;
+		var catalog = new FactCatalog(new com.xiyuan.ontology.modeling.TypeSchema(snapshot).factSnapshot());
+		try {
+			SeriesIntegrity.schema(config, catalog);
+		} catch (com.xiyuan.ontology.objectfact.api.FactException invalid) {
+			throw ModelReferenceGuard.typeChangeConflict(invalid.getMessage());
+		}
+		for (var link : bindings) {
+			try {
+				TemporalCatalog.validateLocation(catalog, link);
+			} catch (com.xiyuan.ontology.objectfact.api.FactException invalid) {
+				throw ModelReferenceGuard.typeChangeConflict("请先检查时序方案关联 " + link.path("typeId").asString() + " "
+					+ link.path("attributeId").asString() + "，" + invalid.getMessage());
+			}
+		}
+	}
 	@Override public void validateModelReplacement(tools.jackson.databind.node.ObjectNode snapshot) {
+		validateSchemaChange(snapshot);
 		if (storage.snapshot().classifications().isEmpty()) return;
 		var schema = new com.xiyuan.ontology.modeling.TypeSchema(snapshot);
 		var effective = new FactCatalog(schema.factSnapshot());

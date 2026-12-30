@@ -13,6 +13,7 @@
 					<ElIcon><component :is="t.icon" /></ElIcon>{{ t.title }}
 				</button>
 			</nav>
+			<SeriesExplorer ref="seriesExplorer" :role="store.role" @saved="store.refresh()" />
 			<ElSelect
 				ref="searchBox"
 				class="desk-search"
@@ -25,6 +26,7 @@
 				@visible-change="(v: boolean) => v && search('')"
 			>
 				<template #prefix><ElIcon><Search /></ElIcon></template>
+				<template #empty><ElButton link type="primary" @click="seriesExplorer?.open(searchText)">查找原观测编号或时序版本</ElButton></template>
 				<ElOption v-for="n in found" :key="n.instanceId" :label="n.displayName" :value="n.instanceId"
 					>{{ n.displayName }} <small>{{ n.typeName }} · {{ n.businessIdentityText || n.instanceId }}</small></ElOption
 				>
@@ -128,7 +130,7 @@
 								class="fw-input"
 								placeholder="筛选实例名称或编号"
 								aria-label="筛选实例列表"
-								@keydown.enter="results[0] && choose(results[0].instanceId)"
+								@keydown.enter="results[0] && toggleChoice(results[0].instanceId)"
 							/>
 							<div class="fw-row">
 								<select v-model="type" class="fw-input fw-fill" aria-label="实例类型">
@@ -149,33 +151,36 @@
 								<button class="fw-text" @click="crossId = '';applyFilters(type, {})">清除</button>
 							</div>
 						</div>
-						<template v-if="tab === 'net'">
+						<div v-if="tab === 'net'" class="inventory-scope fw-row">
+							<button :class="{ on: listScope === 'all' }" @click="listScope = 'all'">全部实例</button>
 							<button
-								class="fw-row library-link"
-								:class="{ on: network?.globalView }"
-								@click="
-									inGraph = false;
-									network?.home();
-								"
+								v-if="!network?.globalView || network.mode === 'rel' || listScope === 'graph'"
+								:class="{ on: listScope === 'graph' }"
+								@click="listScope = 'graph'"
 							>
-								<ElIcon><Share /></ElIcon>全库总览<ElIcon class="fw-end"><ArrowRight /></ElIcon>
+								图内实例 {{ network?.net.nodes.length.toLocaleString() }}
 							</button>
-							<div class="inventory-scope fw-row">
-								<button :class="{ on: !inGraph }" @click="inGraph = false">全部实例</button
-								><button :class="{ on: inGraph }" @click="inGraph = true">
-									图内实例 {{ network?.net.nodes.length.toLocaleString() }}
-								</button>
-							</div>
-						</template>
+							<button
+								v-if="(network?.globalView && network.mode !== 'rel') || listScope === 'isolated'"
+								:class="{ on: listScope === 'isolated' }"
+								@click="listScope = 'isolated'"
+							>
+								未关联 {{ isolatedCount.toLocaleString() }}
+							</button>
+						</div>
 						<div ref="list" class="instance-list" @scroll="loadOnScroll">
 							<button
 								v-for="n in shown"
 								:key="n.instanceId"
 								:title="n.displayName + ' · ' + n.instanceId"
-								:class="{ selected: n.instanceId === highlighted }"
-								@click="choose(n.instanceId)"
+								:class="{ selected: highlighted.has(n.instanceId) }"
+								:aria-pressed="tab === 'net' ? highlighted.has(n.instanceId) : undefined"
+								@click="toggleChoice(n.instanceId)"
 							>
-								<span class="entry-icon" :style="{ '--c': appearance(n).color }"
+								<span v-if="tab === 'net'" class="entry-icon topology-icon" :style="{ '--c': cardAppearance(n).color }">
+									<ElIcon><component :is="cardAppearance(n).mark ?? cardAppearance(n).icon" /></ElIcon>
+								</span>
+								<span v-else class="entry-icon" :style="{ '--c': appearance(n).color }"
 									><ElIcon><component :is="appearance(n).icon" /></ElIcon
 								></span>
 								<span class="fw-fill"
@@ -184,11 +189,23 @@
 								>
 								<ElIcon v-if="stars.has(n.instanceId)" color="#ebad26" aria-label="已收藏"><StarFilled /></ElIcon>
 								<ElIcon v-if="n.marks?.length" color="#c5680a" aria-label="需核对"><Warning /></ElIcon>
-								<ElIcon v-if="n.instanceId === highlighted"><ArrowRight /></ElIcon>
+								<small
+									v-if="tab === 'net' && counts.get(n.instanceId)"
+									class="relation-count"
+									:title="counts.get(n.instanceId) + ' 条关系'"
+									>{{ counts.get(n.instanceId) }}</small
+								>
+								<ElIcon v-if="tab !== 'net' && highlighted.has(n.instanceId)"><ArrowRight /></ElIcon>
 							</button>
 							<div v-if="!results.length" class="fw-message">
 								没有匹配的实例<br /><button class="fw-text" @click="clearFilters">清除条件</button>
 							</div>
+						</div>
+						<div v-if="tab === 'net' && canClear" class="fw-row inventory-selection">
+							<span v-if="highlighted.size" aria-live="polite">已选 {{ highlighted.size.toLocaleString() }} 个</span>
+							<button class="fw-button fw-end clear-inventory" @click="clearInventory">
+								<ElIcon><Refresh /></ElIcon>清除筛选
+							</button>
 						</div>
 						<div v-if="tab === 'net'" class="fw-row inv-foot">
 							<small>已加载 {{ shown.length.toLocaleString() }} / {{ results.length.toLocaleString() }}</small>
@@ -234,12 +251,15 @@
 							v-if="tab === 'net'"
 							ref="network"
 							v-model:scope="scope"
+							:start-in-overview="startInOverview"
 							:index="index"
 							:revision="store.graph.revision"
 							:root="current"
 							:appearance="appearance"
+							:card-appearance="cardAppearance"
 							:editing="editing"
 							@download="download"
+							@isolated="showIsolated"
 							@open="open"
 							@center="center"
 							@edit="edit"
@@ -310,12 +330,13 @@ import {
 import { ElMessage } from "element-plus";
 import { factApi } from "../api";
 import { useObjectFactStore } from "../store";
-import { indexFacts, initialFocus, matchesNode } from "../network";
+import { countRecords, indexFacts, initialFocus, matchesNode } from "../network";
 import { objectModelApi } from "../../object-model/api";
 import { graphIcons } from "../../object-model/graph-icons";
 import { palette } from "../../object-model/graph-colors";
 import type { GraphData } from "../../object-model/types";
 import { factTypeColor } from "../presentation";
+import { cardVariant, instanceMarks, type CardStyle } from "../topology-symbols";
 import type { FactSummary, RelationRecordContext } from "../types";
 import { useRoute, useRouter } from "vue-router";
 import { applies, directTypes, detachedTypes, filterScope, tree, missing, predicate, restoreFacets, type Facets } from "../../classification/model";
@@ -323,6 +344,9 @@ import ClassificationFilter from "../../classification/ClassificationFilter.vue"
 import FactPath from "./FactPath.vue";
 import FactNetwork from "./FactNetwork.vue";
 import FactInspector from "./FactInspector.vue";
+import SeriesExplorer from "@/modules/temporal/SeriesExplorer.vue";
+const seriesExplorer = ref<InstanceType<typeof SeriesExplorer>>();
+const searchText = ref("");
 import FactCollection from "./FactCollection.vue";
 
 const route = useRoute(), router = useRouter();
@@ -350,7 +374,7 @@ const tabs = [
 	{ key: "collection", title: "集合分析", icon: DataAnalysis }
 ] as const;
 type Tab = (typeof tabs)[number]["key"];
-const tab = ref<Tab>(route.query.from === "classifications" ? "browse" : "net"),
+const tab = ref<Tab>(route.query.from === "classifications" || route.query.from === "temporal" ? "browse" : "net"),
 	collectionReady = ref(false);
 const index = computed(() => indexFacts(store.graph));
 const start = computed(() => initialFocus(index.value));
@@ -373,7 +397,9 @@ const legend = new Map([
 	["file-text", "#00879e"],
 	["clipboard-check", "#8055d1"]
 ]);
+const marks = computed(() => instanceMarks(store.graph.nodes));
 const styles = computed(() => {
+	const ordinals = new Map<string, number>();
 	const model = presentation.value;
 	const packages = new Map(model?.packages?.map(p => [p.id, p]));
 	return new Map(store.catalog.types.map(t => {
@@ -382,7 +408,12 @@ const styles = computed(() => {
 		const defaults = pkg?.appearance?.domainDefaults?.find(d => d.id === domain?.id);
 		const override = (pkg ?? model?.workspacePresentation)?.appearance?.objectOverrides?.find(o => o.id === t.id);
 		const key = override?.iconKey ?? defaults?.iconKey ?? "";
+		const ordinal = ordinals.get(key) ?? 0;
+		const inherited = !override?.iconKey && !override?.colorKey && !!t.instanceCount;
+		if (inherited) ordinals.set(key, ordinal + 1);
 		return [t.id, {
+			variant: inherited ? cardVariant(key, ordinal) : undefined,
+			marked: override?.iconKey === "building",
 			icon: graphIcons.get(key) ?? Box,
 			color: palette.get(override?.colorKey ?? "") ?? legend.get(key) ?? palette.get(defaults?.colorKey ?? "") ?? factTypeColor(t.id)
 		}];
@@ -390,6 +421,12 @@ const styles = computed(() => {
 });
 function appearance(n: FactSummary) {
 	return styles.value.get(n.objectTypeRef) ?? { color: factTypeColor(n.objectTypeRef), icon: Box };
+}
+function cardAppearance(n: FactSummary): CardStyle {
+	const style = styles.value.get(n.objectTypeRef);
+	if (!style) return appearance(n);
+	if (!style.marked) return style.variant ?? style;
+	return { icon: style.icon, color: style.color, mark: marks.value.get(n.instanceId) };
 }
 const types = computed(() => {
 	const counts = new Map<string, { key: string; title: string; count: number }>();
@@ -493,19 +530,57 @@ const base = computed(() => {
 		(mode.value !== "review" || n.marks?.length) && (mode.value !== "stars" || stars.value.has(n.instanceId)) && matchesInventory(n, search));
 });
 const scopeDimension = computed(() => crossId.value || (route.query.from === "classifications" && route.query.type === type.value && typeof route.query.dim === "string" ? route.query.dim : ""));
-const inGraph = ref(false),
+const startInOverview = ref(!props.focus);
+const listScope = ref<"all" | "graph" | "isolated">("all"),
 	limit = ref(40);
+const counts = computed(() => new Map([...index.value.adjacent].map(([key, edges]) => [key, countRecords(edges)])));
+const isolatedCount = computed(() => index.value.nodes.size - index.value.adjacent.size);
+function showIsolated() {
+	clearFilters();
+	includeChildren.value = false;
+	listScope.value = "isolated";
+	collapsed.value = false;
+}
 const highlighted = computed(() =>
-	tab.value === "net" && network.value?.globalView && network.value.mode !== "rel" ? "" : id.value
+	tab.value === "net" ? (network.value?.selectedIds ?? new Set<string>()) : new Set([id.value])
 );
+const canClear = computed(
+	() =>
+		network.value?.hasSelection ||
+		listScope.value !== "all" ||
+		q.value ||
+		type.value ||
+		mode.value ||
+		crossId.value ||
+		hasFacets.value ||
+		includeChildren.value
+);
+function clearInventory() {
+	listScope.value = "all";
+	includeChildren.value = false;
+	clearFilters();
+	network.value?.clearSelection();
+}
+function toggleChoice(k: string) {
+	if (tab.value === "net" && network.value) {
+		network.value.toggleListNode(k);
+		if (media.matches) collapsed.value = true;
+	} else choose(k);
+}
 const included = computed(() =>
-	tab.value === "net" && inGraph.value && network.value ? new Set(network.value.net.nodes.map(n => n.instanceId)) : undefined
+	tab.value === "net" && listScope.value === "graph" && network.value
+		? new Set(network.value.net.nodes.map(n => n.instanceId))
+		: undefined
 );
 const results = computed(() => {
 	const ids = filterScope(directories.value, store.catalog.types, type.value, includeChildren.value, scopeDimension.value);
 	const test = predicate(directories.value, facets.value);
 	const rows = base.value.filter(
-		n => (!included.value || included.value.has(n.instanceId)) && (!type.value || ids.has(n.objectTypeRef)) && test(n)
+		n =>
+			(tab.value !== "net" || listScope.value !== "isolated" || !counts.value.has(n.instanceId)) &&
+			(!included.value || included.value.has(n.instanceId)) &&
+			(!type.value || ids.has(n.objectTypeRef)) &&
+			test(n)
 	);
 	if (mode.value === "recent") return rows;
 	const term = q.value.toLowerCase();
@@ -522,7 +597,8 @@ function applyFilters(key:string,selection:Facets, children = false) {
 	facets.value = selection;
 	page.value = 1;
 	list.value?.scrollTo(0,0);
-	if (results.value[0] && !results.value.some(n => n.instanceId === id.value)) choose(results.value[0].instanceId);
+	if (tab.value !== "net" && results.value[0] && !results.value.some(n => n.instanceId === id.value))
+		choose(results.value[0].instanceId);
 }
 function dropChip(dim:string,key:string) {
 	applyFilters(type.value,{...facets.value,[dim]:(facets.value[dim] ?? []).filter(v => v !== key)}, includeChildren.value);
@@ -540,7 +616,7 @@ function loadOnScroll() {
 	)
 		limit.value += 40;
 }
-watch([q, mode, type, inGraph, facets], () => {
+watch([q, mode, type, listScope, facets], () => {
 	limit.value = 40;
 	list.value?.scrollTo(0, 0);
 });
@@ -550,6 +626,7 @@ watch([q, mode, type], () => (page.value = 1), { flush: "sync" });
 watch(last, n => (page.value = Math.min(page.value, n)));
 watch(page, () => list.value?.scrollTo(0, 0));
 function align() {
+	if (tab.value === "net" && network.value?.globalView && network.value.mode !== "rel") return;
 	const i = results.value.findIndex(n => n.instanceId === id.value);
 	if (i >= 0) {
 		if (tab.value === "net") limit.value = Math.max(limit.value, Math.ceil((i + 1) / 40) * 40);
@@ -557,7 +634,15 @@ function align() {
 		nextTick(() => list.value?.querySelector(".selected")?.scrollIntoView({ block: "nearest" }));
 	}
 }
-function switchTab(next: Tab) {
+function switchTab(next: Tab, overview = true) {
+	if (next === "net" && tab.value === "net" && overview) {
+		clearInventory();
+		network.value?.home();
+	}
+	if (next === "net" && tab.value !== "net") {
+		startInOverview.value = overview;
+		if (overview) listScope.value = "all";
+	}
 	tab.value = next;
 	if (next === "collection") collectionReady.value = true;
 	else nextTick(align);
@@ -572,7 +657,7 @@ function visit(k: string, next: Tab, fromList = false) {
 	id.value = k;
 	note(k);
 	if (!fromList && !results.value.some(n => n.instanceId === k)) clearFilters();
-	switchTab(next);
+	switchTab(next, false);
 	if (media.matches) collapsed.value = true;
 }
 function choose(k: string) {
@@ -586,6 +671,7 @@ function open(k: string) {
 	visit(k, "browse");
 }
 function center(k: string) {
+	if (network.value) network.value.globalView = false;
 	visit(k, "net");
 }
 function jump(k: string) {
@@ -601,7 +687,7 @@ function back() {
 		id.value = last.id;
 		scope.value = last.scope;
 		if (!results.value.some(n => n.instanceId === last.id)) clearFilters();
-		switchTab(last.tab);
+		switchTab(last.tab, false);
 	}
 }
 function edit(k: string) {
@@ -665,7 +751,8 @@ async function download() {
 				{ type: "application/json" }
 			)
 		);
-		link.download = center.displayName + (selected ? "_实例拓扑" : "_直接关系") + ".json";
+		const title = network.value?.globalView ? "全库总览" : center.displayName;
+		link.download = title + (selected ? "_实例拓扑" : "_直接关系") + ".json";
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 	} catch (e) {
@@ -675,6 +762,7 @@ async function download() {
 const searchBox = ref<{ focus: () => void }>(),
 	found = shallowRef<FactSummary[]>([]);
 function search(value: string) {
+	searchText.value = value.trim();
 	const query = value.trim().toLowerCase(),
 		hits: FactSummary[] = [];
 	for (const n of store.graph.nodes) {
@@ -723,17 +811,29 @@ watch(
 		if (!keys.has(id.value)) {
 			clearFilters();
 			const focus = props.focus;
+			startInOverview.value = !focus || !keys.has(focus);
 			id.value = (focus && keys.has(focus) ? focus : recent.value.find(k => keys.has(k))) ?? start.value;
-			if (focus && !keys.has(focus)) ElMessage.warning("指定的实例已不存在");
-			note(id.value);
+			if (focus && !keys.has(focus)) void nextTick(() => seriesExplorer.value?.open(focus));
+			if (tab.value !== "net" || !startInOverview.value) note(id.value);
 		}
-		if (!props.busy) enterFromDimensions();
+		if (!props.busy) enterFromRoute();
 		align();
 	},
 	{ immediate: true }
 );
-function enterFromDimensions() {
-	if(entered || !store.graph.nodes.length || route.query.from !== "classifications") return;
+function enterFromRoute() {
+	if (entered || !store.graph.nodes.length) return;
+	if (route.query.from === "temporal") {
+		entered = true;
+		if (props.focus && index.value.nodes.has(props.focus)) id.value = props.focus;
+		if (typeof route.query.group === "string") {
+			const edge = store.graph.edges.find(g => g.groupId === route.query.group && g.sourceInstanceId === props.focus);
+			if (edge) emit("records", edge);
+			else ElMessage.warning("未找到对应关系明细，请重新选择");
+		}
+		return;
+	}
+	if (route.query.from !== "classifications") return;
 	entered = true;
 	const {dim,term,type:target} = route.query;
 	if(route.query.filter && typeof target === "string") {
@@ -748,7 +848,7 @@ function enterFromDimensions() {
 	if(props.focus && index.value.nodes.has(props.focus)) id.value=props.focus;
 	align();
 }
-watch(() => props.busy, busy => {if(!busy)enterFromDimensions()});
+watch(() => props.busy, busy => {if(!busy)enterFromRoute()});
 watch(directories, dirs => {
 	const valid: Facets = {};
 	for (const dir of dirs) {
@@ -761,7 +861,8 @@ watch(hasReview, available => { if (!available && mode.value === "review") mode.
 watch(
 	() => props.focus,
 	v => {
-		if (v) center(v);
+		if (v && index.value.nodes.has(v)) center(v);
+		else if (v) void seriesExplorer.value?.open(v);
 	}
 );
 watch(
@@ -1048,23 +1149,18 @@ defineExpose({ center, open, afterSave });
 		border-right: 1px solid var(--line);
 	}
 
-	.library-link {
+	.inventory-selection {
 		flex: none;
-		height: 43px;
-		padding: 0 12px;
-		margin: 10px 10px 5px;
-		font-size: 14px;
-		font-weight: 600;
-		color: #355275;
-		border: 1px solid #e0e9f7;
-		border-radius: 8px;
+		margin: 8px 14px 10px;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--blue);
 	}
 
-	.library-link:hover,
-	.library-link.on {
+	.clear-inventory {
 		color: var(--blue);
-		background: #edf4ff;
-		border-color: #cde0ff;
+		background: #f0f5ff;
+		border-color: #cfdefd;
 	}
 
 	.inventory-scope {
@@ -1182,6 +1278,31 @@ defineExpose({ center, open, afterSave });
 		border-radius: 9px;
 	}
 
+	.entry-icon.topology-icon {
+		width: 30px;
+		height: 30px;
+		font-size: 18px;
+		color: color-mix(in srgb, var(--c) 70%, #7287a4);
+		background: color-mix(in srgb, var(--c) 6%, white);
+		border-radius: 8px;
+	}
+
+	.instance-list button:has(.topology-icon) {
+		min-height: 61px;
+		padding: 9px;
+		margin-bottom: 0;
+		border-color: transparent;
+		border-radius: 6px;
+
+		b {
+			display: block;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			font-size: 14px;
+			white-space: nowrap;
+		}
+	}
+
 	.instance-list .selected .entry-icon {
 		color: var(--blue);
 		background: #fff;
@@ -1200,6 +1321,12 @@ defineExpose({ center, open, afterSave });
 	.instance-list small {
 		display: block;
 		margin-top: 4px;
+	}
+
+	.instance-list .relation-count {
+		flex: none;
+		margin: 0;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.inv-foot {
@@ -1362,8 +1489,23 @@ defineExpose({ center, open, afterSave });
 }
 
 @container desk (max-width:490px) {
+	.fact-desk .fw-bar {
+		flex-wrap: wrap;
+		padding-bottom: 5px;
+	}
+
 	.fact-desk .fw-bar nav {
+		flex-basis: 100%;
 		gap: 9px;
+	}
+
+	.fact-desk .fw-bar nav button {
+		height: 32px;
+	}
+
+	.fact-desk .fw-bar > .el-button {
+		padding: 0;
+		margin-right: auto;
 	}
 
 	.fact-desk .fw-bar button[aria-label="导出"] {

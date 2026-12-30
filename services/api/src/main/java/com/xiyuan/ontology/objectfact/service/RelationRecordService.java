@@ -74,7 +74,9 @@ public class RelationRecordService {
 				}
 				record.put("sourceRef", body.path("sourceRef").asString("MANUAL"));
 				if (body.has("externalRecordId")) record.set("externalRecordId", body.path("externalRecordId").deepCopy());
-				RelationRecords.apply(record, body, type, true); state.withArray("relationInstances").add(record);
+				RelationRecords.apply(record, body, type, true);
+				TemporalEntries.apply(state, catalog, record, null, body, actor);
+				state.withArray("relationInstances").add(record);
 				JsonNode warnings = validate(state, record, catalog);
 				ObjectNode response = detail(state, record, catalog); response.set("warnings", warnings); response.put("revision", state.path("revision").asLong() + 1);
 				ObjectNode event = event(state, "RELATION_RECORD_CREATE", record.path("relationId").asString(), actor); event.set("after", record.deepCopy());
@@ -88,8 +90,10 @@ public class RelationRecordService {
 		for (String field : List.of("relationTypeRef", "sourceInstanceId", "targetInstanceId", "recordId", "relationId")) if (body.has(field)) throw new FactException(400, "OF_RELATION_SCOPE_INVALID", "记录类型和端点不可原地修改");
 		return models.withReferenceRead(() -> storage.write(revision, state -> {
 			FactCatalog catalog = FactCatalog.load(models); ObjectNode record = find(state, id), before = record.deepCopy(); JsonNode type = catalog.relations.get(record.path("relationTypeRef").asString());
-			if (!RelationRecords.enabled(type)) throw new FactException(422, "OF_RELATION_SCHEMA_REQUIRED", "请先配置关系记录结构");
-			RelationRecords.apply(record, body, type, false);
+			if (RelationRecords.enabled(type)) RelationRecords.apply(record, body, type, false);
+			else if (type == null || body.size() != 1 || body.path("temporalChanges").isEmpty())
+				throw new FactException(422, "OF_RELATION_SCHEMA_REQUIRED", "请先配置关系记录结构");
+			TemporalEntries.apply(state, catalog, record, before, body, actor);
 			JsonNode warnings = validate(state, record, catalog);
 			ObjectNode event = event(state, "RELATION_RECORD_UPDATE", id, actor); event.set("before", before); event.set("after", record.deepCopy());
 			ObjectNode result = detail(state, record, catalog).put("revision", state.path("revision").asLong() + 1);
@@ -102,6 +106,7 @@ public class RelationRecordService {
 		return models.withReferenceRead(() -> storage.write(revision, state -> {
 			ObjectNode record = find(state, id).deepCopy(); ArrayNode records = state.withArray("relationInstances");
 			for (int i = 0; i < records.size(); i++) if (id.equals(records.get(i).path("relationId").asString())) { records.remove(i); break; }
+			TemporalEntries.detach(state, id, actor);
 			JsonNode warnings = validate(state, record, FactCatalog.load(models));
 			event(state, "RELATION_RECORD_DELETE", id, actor).set("before", record);
 			ObjectNode result = JsonNodeFactory.instance.objectNode().put("recordId", id).put("deleted", true).put("revision", state.path("revision").asLong() + 1);
@@ -126,6 +131,7 @@ public class RelationRecordService {
 			record.remove("customName");
 			record.put("relationTypeRef", ref).put("relationTypeKey", type.path("elementKey").asString(ref));
 			RelationRecords.apply(record, body, type, false);
+			TemporalEntries.apply(state, catalog, record, before, body, actor);
 			JsonNode warnings = validate(state, record, catalog);
 			ObjectNode event = event(state, "RELATION_PROMOTE", id, actor);
 			event.set("before", before); event.set("after", record.deepCopy());

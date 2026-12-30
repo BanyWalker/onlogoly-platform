@@ -1,0 +1,8 @@
+{
+  "id": "ATTR-SERIES-NAME",
+  "name": "名称",
+  "dataType": "String",
+  "required": false,
+  "nullable": false,
+  "cardinality": { "min": 0, "max": 1 }
+}

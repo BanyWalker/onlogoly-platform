@@ -209,7 +209,7 @@
 			@focus="focusInstance"
 			@open-relation="openRelationRecords"
 		/>
-		<RelationRecordDrawer ref="relationRecordEditor" v-model="recordDrawerVisible" :context="recordContext" :catalog="store.catalog" :role="store.workbench && !editing ? 'VIEWER' : store.role" :revision="store.revision" :nodes="store.graph.nodes" @saved="recordsSaved" />
+		<RelationRecordDrawer ref="relationRecordEditor" v-model="recordDrawerVisible" :history-role="store.role" :context="recordContext" :catalog="store.catalog" :role="store.workbench && !editing ? 'VIEWER' : store.role" :revision="store.revision" :nodes="store.graph.nodes" @saved="recordsSaved" />
 		<ElDialog
 			v-model="importVisible"
 			:append-to="overlayTarget"

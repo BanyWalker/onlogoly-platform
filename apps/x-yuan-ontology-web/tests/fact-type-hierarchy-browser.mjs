@@ -48,7 +48,8 @@ try {
 	await graphCount(catalog.instanceCount);
 	assert.equal((await item(root.id).locator(".fact-type-count").innerText()).trim(), String(total));
 	assert.equal((await item(root.id).locator(".fact-type-abstract").innerText()).trim(), "抽象");
-	assert.equal(await item(child.id).locator("..").getAttribute("data-depth"), "1");
+	const depth = async id => Number(await item(id).locator("..").getAttribute("data-depth"));
+	assert.equal(await depth(child.id), (await depth(root.id)) + 1);
 	assert.equal((await item(child.id).locator(".fact-type-count").innerText()).trim(), String(child.instanceCount));
 	checks.push({
 		name: "abstract parent shows its subtype total",

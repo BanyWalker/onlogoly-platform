@@ -45,4 +45,19 @@ const props = withDefaults(
 	margin-left: 6px;
 	transform: scale(0.85);
 }
+
+.is-static-categories .ctff-nav-badge {
+	flex-shrink: 0;
+	margin-left: auto;
+	font-size: 11px;
+	color: #895100;
+	background: #fff3db;
+	border: 0;
+	transform: none;
+}
+
+html.dark .is-static-categories .ctff-nav-badge {
+	color: #ffda91;
+	background: #513918;
+}
 </style>

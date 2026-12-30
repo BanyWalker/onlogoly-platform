@@ -105,30 +105,40 @@
 						<p v-else class="fact-help">暂无已填写的属性或关联实例，可在属性页查看和编辑。</p>
 					</template>
 					<template v-if="creating">
-						<FactPropertyField
-							v-for="attribute in scalarAttributes"
-							:key="attribute.id"
-							v-model="fields[attribute.name]"
-							:attribute="attribute"
-							:identity="isIdentity(attribute.id, attribute.name)"
-							:editing="true"
-							:creating="true"
-							hide-null-choice
-							:error="fieldError(attribute.name)"
-						/>
+						<template v-for="attribute in scalarAttributes" :key="attribute.id">
+							<FactPropertyField
+								v-model="fields[attribute.name]"
+								:attribute="attribute"
+								:identity="isIdentity(attribute.id, attribute.name)"
+								:editing="true"
+								:creating="true"
+								hide-null-choice
+								:error="fieldError(attribute.name)"
+							/>
+							<div v-if="timeLinks.has(attribute.id)" class="av-extra">
+								<button class="av-link" type="button" aria-haspopup="dialog" @click="historyPanel?.openField(attribute.name)">
+									<ElIcon><Clock /></ElIcon>时序记录<ElIcon><ArrowRight /></ElIcon>
+								</button>
+							</div>
+						</template>
 					</template>
 				</ElTabPane>
 				<ElTabPane v-if="!creating" label="属性" name="properties">
-					<FactPropertyField
-						v-for="attribute in scalarAttributes"
-						:key="attribute.id"
-						v-model="fields[attribute.name]"
-						:attribute="attribute"
-						:identity="isIdentity(attribute.id, attribute.name)"
-						:editing="editing"
-						:creating="false"
-						:error="fieldError(attribute.name)"
-					/>
+					<template v-for="attribute in scalarAttributes" :key="attribute.id">
+						<FactPropertyField
+							v-model="fields[attribute.name]"
+							:attribute="attribute"
+							:identity="isIdentity(attribute.id, attribute.name)"
+							:editing="editing"
+							:creating="false"
+							:error="fieldError(attribute.name)"
+						/>
+						<div v-if="editing && timeLinks.has(attribute.id)" class="av-extra">
+							<button class="av-link" type="button" aria-haspopup="dialog" @click="historyPanel?.openField(attribute.name)">
+								<ElIcon><Clock /></ElIcon>时序记录<ElIcon><ArrowRight /></ElIcon>
+							</button>
+						</div>
+					</template>
 					<div v-for="attribute in referenceAttributes" :key="attribute.id" class="derived-property">
 						<div>{{ attribute.name }} <ElTag size="small" type="info" effect="plain">由关系派生</ElTag></div>
 						<ElButton
@@ -240,6 +250,20 @@
 					<p class="fact-help">双向引用可在关系页签查看并跳转。操作记录可从工作台右上角查阅。</p>
 				</ElTabPane>
 			</ElTabs>
+			<TimeHistory
+				v-if="modelValue && editing && timeLinks.size"
+				ref="historyPanel"
+				:key="typeId"
+				target="object"
+				:owner-id="creating ? '' : detail?.instanceId ?? ''"
+				:type-id="typeId"
+				:title="displayName.trim() || (creating ? '新建实例' : detail?.displayName ?? '实例')"
+				:role="writable ? 'MODELER' : 'VIEWER'"
+				:catalog="catalog"
+				:values="fields"
+				:drafts="timeDrafts"
+				@stage="stageHistory"
+			/>
 		</div>
 		<template #footer>
 			<div class="fact-drawer-footer">
@@ -261,6 +285,10 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowRight, Clock } from "@element-plus/icons-vue";
+import TimeHistory from "@/modules/temporal/TimeHistory.vue";
+import { links, loadLibrary } from "@/modules/temporal/model";
+import { historyPatch, type HistoryDraft } from "@/modules/temporal/history-draft";
 import { computed, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { isInstanceReference, relationTargetIds } from "@/modules/object-model/types";
@@ -317,6 +345,15 @@ const targetOptions = ref<FactSummary[]>([]);
 const targetsLoading = ref(false);
 let targetRequest = 0;
 const type = computed(() => props.catalog.types.find(value => value.id === typeId.value));
+const historyPanel = ref<InstanceType<typeof TimeHistory>>();
+const timeDrafts = ref<Record<string, HistoryDraft>>({});
+function stageHistory(draft: HistoryDraft) {
+	if (JSON.stringify(draft.rows) === JSON.stringify(draft.original)) delete timeDrafts.value[draft.bindingId];
+	else timeDrafts.value[draft.bindingId] = draft;
+	const current = draft.rows.find(row => row.current);
+	if (current) fields.value[draft.name] = current.value;
+}
+const timeLinks = computed(() => new Set(links(props.catalog, "object", typeId.value).map(link => link.attributeId)));
 const typeGraph = computed(() => props.catalog.types.map(value => ({ ...value, identityAttrNames: [], layout: { x: 0, y: 0 } })));
 watch(newRelationType, () => { newTarget.value = ""; targetOptions.value = []; targetRequest++; targetsLoading.value = false; });
 const headerColor = computed(() => factTypeColor(typeId.value));
@@ -375,6 +412,7 @@ const changedTerms = computed(() => Object.fromEntries(Object.entries(selections
 const dirty = computed(
 	() =>
 		(props.business?JSON.stringify(selections.value)!==presetTerms.value:Object.keys(changedTerms.value).length > 0) ||
+		Object.keys(timeDrafts.value).length > 0 ||
 		JSON.stringify(fields.value) !== baseline.value ||
 		displayName.value !== nameBaseline.value ||
 		removed.value.size > 0 ||
@@ -392,6 +430,8 @@ function fieldError(name: string) {
 		.join("；");
 }
 function reset() {
+	timeDrafts.value = {};
+	void loadLibrary();
 	typeId.value = props.creating ? (availableTypes.value.find(t=>t.id===props.business?.owner)?.id ?? availableTypes.value[0]?.id ?? "") : (props.detail?.objectTypeRef ?? "");
 	resetSelections();
 	fields.value = initialFields(type.value, props.creating ? undefined : props.detail?.propertyValues);
@@ -418,6 +458,7 @@ watch(
 	}
 );
 function changeType() {
+	timeDrafts.value = {};
 	resetSelections();
 	fields.value = initialFields(type.value);
 	baseline.value = "";
@@ -547,15 +588,21 @@ function save() {
 	}
 	try {
 		const values = propertyValues(type.value, fields.value);
-		const classificationPatch = Object.keys(changedTerms.value).length ? { classifications: changedTerms.value } : {};
-		if (props.creating) emit("save", { ...classificationPatch, objectTypeRef: typeId.value, displayName: displayName.value.trim(), propertyValues: values });
-		else {
+		const recordPatch = Object.keys(changedTerms.value).length ? { classifications: changedTerms.value } : {};
+		if (props.creating) {
+			emit("save", {
+				...recordPatch,
+				objectTypeRef: typeId.value,
+				displayName: displayName.value.trim(),
+				...historyPatch(values, timeDrafts.value)
+			});
+		} else {
 			const previous = { ...props.detail?.propertyValues };
 			for (const name of unknownFields.value) delete previous[name];
 			emit("save", {
-				...classificationPatch,
+				...recordPatch,
 				...(displayName.value !== nameBaseline.value ? { displayName: displayName.value.trim() } : {}),
-				propertyValues: changedValues(previous, values, type.value),
+				...historyPatch(changedValues(previous, values, type.value), timeDrafts.value),
 				unsetProperties: [...removedProperties.value],
 				relationOps: [...removalOps(), ...additions.value]
 			});

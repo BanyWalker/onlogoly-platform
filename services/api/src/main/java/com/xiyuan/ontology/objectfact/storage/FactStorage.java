@@ -81,6 +81,7 @@ public class FactStorage {
 				|| !document.path("instances").isArray() || !document.path("relationInstances").isArray()
 				|| !document.path("records").isArray() || !document.path("meta").path("idSequence").isObject())
 			throw new IllegalStateException("实例事实存储结构损坏");
+		com.xiyuan.ontology.objectfact.service.SeriesIntegrity.validate(document);
 		var ids = new java.util.HashSet<String>();
 		long maxInstance = 0, maxRelation = 0;
 		for (var instance : document.path("instances")) {

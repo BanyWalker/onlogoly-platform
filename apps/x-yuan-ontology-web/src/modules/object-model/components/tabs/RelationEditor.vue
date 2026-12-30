@@ -72,6 +72,7 @@
 	</ElForm>
 		</ElTabPane>
 		<ElTabPane label="关系属性" name="attributes">
+			<BindPlan v-if="!creating && draft.id" :position="{target:'relation',typeId:draft.id,attributeId:''}" />
 			<p class="field-hint">定义这类关系需要记录的信息，例如任职关系中的职务、开始日期和结束日期。</p>
 			<template v-if="!draft.recordSchema">
 				<ElButton type="primary" plain @click="enableRecords">启用关系属性</ElButton>
@@ -96,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import BindPlan from "@/modules/temporal/BindPlan.vue";
 import { computed, reactive, ref, watch } from "vue";
 import { cardinalityText } from "../../types";
 import type { Cardinality, CompositionKind, GraphObject, ObjectTypeDetail, RelationDetail } from "../../types";

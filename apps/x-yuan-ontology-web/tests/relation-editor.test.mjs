@@ -16,7 +16,7 @@ function loadScript(content) {
 	// The unit tests invoke setup only. The child SFC is mounted by the browser tests.
 	const resolve = id => {
 		if (id === "../../types") return types;
-		if (id === "./AttributesEditor.vue") return { default: {} };
+		if (id === "./AttributesEditor.vue" || id === "@/modules/temporal/BindPlan.vue") return { default: {} };
 		return localRequire(id);
 	};
 	new Function("require", "module", "exports", outputText)(resolve, compiled, compiled.exports);

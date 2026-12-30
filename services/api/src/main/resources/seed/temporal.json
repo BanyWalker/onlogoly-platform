@@ -1,0 +1,185 @@
+{
+  "fields": [
+    {
+      "id": "published",
+      "family": "published",
+      "version": 1,
+      "name": "资料公开时间",
+      "format": "datetime",
+      "description": "资料首次对外公开的时间。"
+    },
+    {
+      "id": "changed",
+      "family": "changed",
+      "version": 1,
+      "name": "变更时间",
+      "format": "datetime",
+      "description": "新取值开始使用的日期或时刻。"
+    },
+    {
+      "id": "stop",
+      "family": "stop",
+      "version": 1,
+      "name": "停止使用时间",
+      "format": "datetime",
+      "description": "从这一日期或时刻起停止使用该取值。"
+    },
+    {
+      "id": "start",
+      "family": "start",
+      "version": 1,
+      "name": "开始时间",
+      "format": "datetime",
+      "description": "本次有效区间的起点，包含该日期或时刻。"
+    },
+    {
+      "id": "observed",
+      "family": "observed",
+      "version": 1,
+      "name": "观测时间",
+      "format": "datetime",
+      "description": "本次读数实际对应的日期或时刻。"
+    },
+    {
+      "id": "first",
+      "family": "first",
+      "version": 1,
+      "name": "统计起始日",
+      "format": "date",
+      "description": "统计涵盖的第一天。"
+    },
+    {
+      "id": "last",
+      "family": "last",
+      "version": 1,
+      "name": "统计截止日",
+      "format": "date",
+      "description": "统计涵盖的最后一天，包含当天。"
+    },
+    {
+      "id": "occurred",
+      "family": "occurred",
+      "version": 1,
+      "name": "发生时间",
+      "format": "datetime",
+      "description": "每笔事项实际发生的日期或时刻。"
+    },
+    {
+      "id": "approved",
+      "family": "approved",
+      "version": 1,
+      "name": "批准时间",
+      "format": "datetime",
+      "description": "相关事项获批的日期或时刻。"
+    }
+  ],
+  "plans": [
+    {
+      "id": "single",
+      "family": "single",
+      "version": 1,
+      "name": "单个时间",
+      "fields": [
+        "changed"
+      ],
+      "start": "",
+      "end": "",
+      "description": "记录属性值发生变化的日期或时刻。"
+    },
+    {
+      "id": "announced",
+      "family": "announced",
+      "version": 1,
+      "name": "变更与公开",
+      "fields": [
+        "changed",
+        "published"
+      ],
+      "start": "",
+      "end": "",
+      "description": "分别记录取值变化和资料公开的时间。"
+    },
+    {
+      "id": "span",
+      "family": "span",
+      "version": 1,
+      "name": "起止日期",
+      "fields": [
+        "first",
+        "last"
+      ],
+      "start": "first",
+      "end": "last",
+      "description": "记录统计期间的第一天和最后一天。"
+    },
+    {
+      "id": "changes",
+      "family": "changes",
+      "version": 1,
+      "name": "变更记录",
+      "fields": [
+        "changed",
+        "stop"
+      ],
+      "start": "changed",
+      "end": "stop",
+      "description": "记录取值的变更时间和停止使用时间。"
+    },
+    {
+      "id": "interval",
+      "family": "interval",
+      "version": 1,
+      "name": "有效区间",
+      "fields": [
+        "start",
+        "stop",
+        "published"
+      ],
+      "start": "start",
+      "end": "stop",
+      "description": "记录每段有效期的开始时间、停止使用时间和资料公开时间。"
+    },
+    {
+      "id": "point",
+      "family": "point",
+      "version": 1,
+      "name": "时点观测",
+      "fields": [
+        "observed",
+        "published"
+      ],
+      "start": "",
+      "end": "",
+      "description": "只记录指定日期或时刻的值，其他时间不自动沿用。"
+    },
+    {
+      "id": "period",
+      "family": "period",
+      "version": 1,
+      "name": "期间统计",
+      "fields": [
+        "first",
+        "last",
+        "published"
+      ],
+      "start": "first",
+      "end": "last",
+      "description": "结果属于整个期间，统计截止日计入期间。"
+    },
+    {
+      "id": "event",
+      "family": "event",
+      "version": 1,
+      "name": "逐笔发生",
+      "fields": [
+        "occurred",
+        "published"
+      ],
+      "start": "",
+      "end": "",
+      "description": "按发生时间和明细标识区分每一笔，同日可以有多笔。"
+    }
+  ],
+  "bindings": [],
+  "timeZone": "UTC+08:00"
+}

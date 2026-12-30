@@ -23,6 +23,7 @@ const props = defineProps<{
 	layers: FactSummary[][];
 	target: FactSummary;
 	member: string;
+	selectedIds?: Set<string>;
 	links: string;
 	appearance: (n: FactSummary) => { color: string };
 	x: number;
@@ -31,7 +32,6 @@ const props = defineProps<{
 	width: number;
 	height: number;
 	dense?: ReturnType<typeof distribution>;
-	loaded: Set<string>;
 }>();
 const emit = defineEmits<{ node: [id: string]; center: [id: string]; edges: [edges: FactRelationGroup[]]; close: [] }>();
 const canvas = ref<HTMLCanvasElement>(),
@@ -84,7 +84,7 @@ const layout = computed(() => {
 });
 function drawMap() {
 	const board = canvas.value;
-	const { x, y, z, width: w, height: h, layers, target, net, index, dense, loaded, member, links } = props;
+	const { x, y, z, width: w, height: h, layers, target, net, index, dense, member, links } = props;
 	const ctx = board?.getContext("2d"),
 		pr = window.devicePixelRatio || 1;
 	if (!board || !ctx || !w || !h) return;
@@ -117,12 +117,16 @@ function drawMap() {
 			ctx.fillStyle = g.color;
 			ctx.fillText(g.ns.length.toLocaleString(), g.left + g.w - 12, g.top + 21);
 		}
-		const current = reachOver?.instanceId || member,
-			neighbors = new Set<string>();
-		for (const { a, b, e } of mapEdges) {
-			const hot = a.n.instanceId === current || b.n.instanceId === current;
-			if (!loaded.has(a.n.instanceId) || !loaded.has(b.n.instanceId)) continue;
-			if (hot) neighbors.add(otherEnd(e, current));
+		const selected = new Set(props.selectedIds);
+		if (member) selected.add(member);
+		if (reachOver) selected.add(reachOver.instanceId);
+		const neighbors = new Set<string>();
+		for (const { a, b } of mapEdges) {
+			const hot = selected.has(a.n.instanceId) || selected.has(b.n.instanceId);
+			if (hot) {
+				neighbors.add(a.n.instanceId);
+				neighbors.add(b.n.instanceId);
+			}
 			if (links === "none" || (!hot && links !== "all")) continue;
 			const mid = (a.x + b.x) / 2;
 			ctx.beginPath();
@@ -135,17 +139,16 @@ function drawMap() {
 		for (const [n, p] of dense.dots) {
 			p.px = x + p.x * z;
 			p.py = y + p.y * z;
-			const on = current === n.instanceId,
+			const on = selected.has(n.instanceId),
 				lit = on || neighbors.has(n.instanceId);
-			ctx.globalAlpha = lit ? 1 : current ? 0.24 : 0.72;
+			ctx.globalAlpha = lit ? 1 : selected.size ? 0.24 : 0.72;
 			ctx.fillStyle = lit ? "#2363ed" : p.t;
-			ctx.strokeStyle = lit ? "#2363ed" : "#abc3e4";
-			ctx.lineWidth = 1 / z;
 			ctx.beginPath();
 			ctx.arc(p.x, p.y, p.r, 0, 2 * Math.PI);
-			if (loaded.has(n.instanceId) || on) ctx.fill();
-			else ctx.stroke();
+			ctx.fill();
 			if (on) {
+				ctx.strokeStyle = "#2363ed";
+				ctx.lineWidth = 1 / z;
 				ctx.beginPath();
 				ctx.arc(p.x, p.y, p.r + 2.5, 0, 2 * Math.PI);
 				ctx.stroke();

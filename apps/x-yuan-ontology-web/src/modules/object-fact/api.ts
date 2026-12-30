@@ -39,6 +39,11 @@ const headers = (role: FactRole, revision?: number) => ({
 });
 
 export const factApi = {
+	series: () => request<import("../temporal/series").SeriesDirectory>(() => http.get("/temporal", { params: { series: true } })),
+	temporal: (ownerId = "", audit = false) =>
+		request<import("../temporal/model").Library>(() => http.get("/temporal", {params:{ownerId,audit}})),
+	configureTime: (body: unknown, role: FactRole, revision: number) =>
+		request<{id: string;revision:number}>(() => http.post("/temporal",body,{headers:headers(role,revision)})),
 	activities: (instanceId = "") => request<{revision:number; items: ActivitySummary[]}>(() => http.get("/activities", {params:{instanceId}})),
 	activity: (id: string) => request<Activity>(() => http.get("/activities/" + encodeURIComponent(id))),
 	startActivity: (body: unknown, role: FactRole, revision: number) =>
@@ -56,7 +61,7 @@ export const factApi = {
 	relationRecordHistory: (id: string) => request<{ items: { operatedAt: string; operatedBy: string; recordKind: string; before?: { propertyValues?: Record<string, unknown> }; after?: { propertyValues?: Record<string, unknown> } }[] }>(() => http.get(`/relation-records/${encodeURIComponent(id)}/history`)),
 	createRelationRecord: (body: RelationRecordContext & { propertyValues?: Record<string, unknown>; referenceLinks?: Record<string, string[]> }, role: FactRole, revision: number, key: string) =>
 		request<RelationRecordDetail>(() => http.post("/relation-records", body, { headers: { ...headers(role, revision), "Idempotency-Key": key } })),
-	updateRelationRecord: (id: string, body: { propertyValues: Record<string, unknown>; referenceLinks: Record<string, string[]>; unsetProperties?: string[] }, role: FactRole, revision: number) =>
+	updateRelationRecord: (id: string, body: { propertyValues?: Record<string, unknown>; referenceLinks?: Record<string, string[]>; unsetProperties?: string[]; temporalChanges?: import("../temporal/model").Change[] }, role: FactRole, revision: number) =>
 		request<RelationRecordDetail>(() => http.patch(`/relation-records/${encodeURIComponent(id)}`, body, { headers: headers(role, revision) })),
 	deleteRelationRecord: (id: string, role: FactRole, revision: number) => request<{ revision: number; warnings?: FactViolation[] }>(() => http.delete(`/relation-records/${encodeURIComponent(id)}`, { headers: headers(role, revision) })),
 	catalog: () => request<FactCatalog>(() => http.get("/object-types")),

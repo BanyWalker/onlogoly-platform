@@ -131,6 +131,42 @@ export function neighbors(index: FactIndex, focus: string, filter: DirectFilter)
 	);
 	return { nodes, edges, names, total: reached.length, direct: countRecords(matches), size };
 }
+// The card layout accommodates a center and up to eight surrounding cards.
+// Keep the current page intact while all selections are already in view.
+export const CARD_NEIGHBORS = 8;
+export function includeSelected(
+	index: FactIndex,
+	focus: string,
+	ids: string[],
+	edges: FactRelationGroup[],
+	selected: string[],
+	page: number,
+	direction: string,
+	name: string
+) {
+	if (selected.every(id => ids.includes(id))) return { ids, edges, pages: 0 };
+	const pages = Math.ceil(selected.length / CARD_NEIGHBORS);
+	const first = Math.min(page, pages - 1) * CARD_NEIGHBORS;
+	const visible = new Set([focus, ...selected.slice(first, first + CARD_NEIGHBORS)]);
+	if (pages === 1) {
+		for (const id of ids) {
+			if (visible.size >= Math.min(ids.length, CARD_NEIGHBORS + 1)) break;
+			visible.add(id);
+		}
+	}
+	const kept = edges.filter(e => visible.has(e.sourceInstanceId) && visible.has(e.targetInstanceId));
+	const included = new Set(kept);
+	for (const id of visible) {
+		for (const e of index.adjacent.get(id) ?? []) {
+			if (e.sourceInstanceId !== id || !visible.has(e.targetInstanceId) || included.has(e)) continue;
+			if (name && e.relationName !== name) continue;
+			if (direction !== "all" && (direction === "in" ? e.targetInstanceId : id) !== focus) continue;
+			kept.push(e);
+		}
+	}
+	return { ids: [...visible], edges: kept, pages };
+}
+
 export function pairPages(edges: FactRelationGroup[]) {
 	const pages: FactRelationGroup[][] = [];
 	let ids = new Set<string>();

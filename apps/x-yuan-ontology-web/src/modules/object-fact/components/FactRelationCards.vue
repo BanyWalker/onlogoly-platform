@@ -1,5 +1,5 @@
 <template>
-	<div ref="world" class="relation-world" :class="{ trace: !!hot }">
+	<div ref="world" class="relation-world" :class="{ trace: !!hot, neighborhood: kind === 'node' }">
 		<svg width="1" height="1" class="card-lines">
 			<defs>
 				<marker id="relTip" viewBox="0 0 10 10" refX="9.3" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto">
@@ -36,13 +36,14 @@
 			</g>
 		</svg>
 		<button
-			v-for="c in diagram.cards"
+			v-for="c in cards"
 			:key="c.key"
 			class="rvCard"
-			:class="{ center: c.center, isDoc: evidence.labels.has(c.key), hot: lit.has(c.key), picked: member === c.key }"
+			:class="{ center: c.center, isDoc: evidence.labels.has(c.key), hot: lit.has(c.key), picked: selected.has(c.key) }"
+			:aria-pressed="selected.has(c.key)"
 			:title="c.n.displayName + ' · ' + c.key"
 			:style="{
-				'--c': appearance(c.n).color,
+				'--c': c.color,
 				width: c.w + 'px',
 				height: c.h + 'px',
 				left: c.x - c.w / 2 + 'px',
@@ -53,13 +54,27 @@
 			@click.stop="pick(c.key)"
 			@dblclick.stop="center(c.key)"
 		>
-			<span class="nodeKind"
-				><ElIcon :size="17"><component :is="evidence.labels.has(c.key) ? Document : appearance(c.n).icon" /></ElIcon
-				><span class="fw-cut">{{ c.n.typeName }}</span
-				><em v-if="c.center">{{ kind === "path" ? "起点" : "中心" }}</em></span
-			>
+			<span class="nodeKind">
+				<svg
+					v-if="c.glyph"
+					class="relation-mark"
+					:style="{ '--mark': c.glyph.color }"
+					aria-hidden="true"
+					width="19"
+					height="19"
+					viewBox="0 0 24 24"
+					fill-rule="evenodd"
+					stroke-linejoin="round"
+					stroke-linecap="round"
+				>
+					<path v-for="(path, index) in c.glyph.paths" :key="index" v-bind="path" />
+				</svg>
+				<ElIcon v-else :size="17"><component :is="c.icon" /></ElIcon>
+				<span class="fw-cut">{{ c.n.typeName }}</span>
+				<em v-if="c.center">{{ kind === "path" ? "起点" : "中心" }}</em>
+			</span>
 			<strong :class="{ long: c.title.length > 13 }">{{
-				c.title.length < 14
+				kind === "node" || c.title.length < 14
 					? c.title
 					: c.title.replace(/（([^）]{5,})）(.{5,})?$/, (_, v, t) => "\n（" + v + "）" + (t ? "\n" + t : ""))
 			}}</strong>
@@ -69,7 +84,9 @@
 </template>
 <script setup lang="ts">
 import { Document } from "@element-plus/icons-vue";
-import { computed, onBeforeUnmount, ref, shallowRef, watchPostEffect, type Component } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, watchPostEffect } from "vue";
+import { palette } from "../../object-model/graph-colors";
+import { relationMark, type CardStyle } from "../topology-symbols";
 import type { FactRelationGroup, FactSummary } from "../types";
 import { ends, type Evidence } from "../network-explore";
 import { positionLabels, type relationLayout } from "../network-cards";
@@ -77,12 +94,25 @@ const props = defineProps<{
 	diagram: ReturnType<typeof relationLayout>;
 	kind: string;
 	evidence: Evidence;
-	member: string;
-	appearance: (n: FactSummary) => { color: string; icon: Component };
+	selected: ReadonlySet<string>;
+	appearance: (n: FactSummary) => CardStyle;
 }>();
 const emit = defineEmits<{ member: [id: string]; center: [id: string]; edge: [e: FactRelationGroup] }>();
 const world = ref<HTMLElement>(),
 	hot = shallowRef<string | FactRelationGroup>();
+const cards = computed(() =>
+	props.diagram.cards.map(c => {
+		const { mark, color, icon } = props.appearance(c.n);
+		const doc = props.evidence.labels.has(c.key);
+		const glyph = props.kind === "node" && mark && !doc ? relationMark(mark) : undefined;
+		return {
+			...c,
+			glyph,
+			icon: doc ? Document : (mark ?? icon),
+			color: glyph && color === palette.get("blue") ? "#306ae9" : color
+		};
+	})
+);
 const active = computed(
 	() =>
 		new Set(
@@ -93,14 +123,24 @@ const active = computed(
 );
 const lit = computed(() => new Set([...active.value].flatMap(ends)));
 let timer: number | undefined;
-function pick(id: string) {
+let pending = "";
+function commitPick() {
 	clearTimeout(timer);
-	timer = window.setTimeout(() => emit("member", id), 220);
+	if (pending) emit("member", pending);
+	pending = "";
+}
+function pick(id: string) {
+	if (pending && pending !== id) commitPick();
+	clearTimeout(timer);
+	pending = id;
+	timer = window.setTimeout(commitPick, 210);
 }
 function center(id: string) {
 	clearTimeout(timer);
+	pending = "";
 	emit("center", id);
 }
+defineExpose({ commitPick });
 onBeforeUnmount(() => clearTimeout(timer));
 watchPostEffect(() => {
 	if (world.value && !props.diagram.custom) positionLabels(world.value, props.diagram);
@@ -125,16 +165,16 @@ watchPostEffect(() => {
 	position: absolute;
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 4px;
 	align-items: stretch;
 	justify-content: center;
-	padding: 14px 15px;
+	padding: 13px 14px;
 	text-align: left;
 	white-space: normal;
 	background: #fff;
-	border: 1px solid #cbdaf0;
-	border-radius: 12px;
-	box-shadow: 0 4px 12px #2543700b;
+	border: 1px solid color-mix(in srgb, var(--c) 13%, #edf1f8);
+	border-radius: 11px;
+	box-shadow: 0 2px 5px #24406908;
 	transition:
 		box-shadow 0.1s,
 		border-color 0.1s;
@@ -144,22 +184,22 @@ watchPostEffect(() => {
 	display: flex;
 	gap: 6px;
 	align-items: center;
-	font-size: 13px;
-	font-weight: 550;
-	color: var(--c);
+	min-height: 22px;
+	font-size: 14px;
+	font-weight: 500;
+	color: color-mix(in srgb, var(--c) 74%, #0b2246);
 }
 
 .nodeKind em {
-	padding: 0 6px;
+	padding: 1px 7px;
 	margin-left: auto;
 	font-size: 11px;
 	font-style: normal;
-	font-weight: 450;
-	line-height: 18px;
-	color: white;
-	background: #ffffff26;
-	border: 1px solid #ffffff47;
-	border-radius: 4px;
+	font-weight: 600;
+	line-height: 19px;
+	color: #225dc3;
+	background: #ebf3ff;
+	border-radius: 5px;
 }
 
 .rvCard strong {
@@ -167,18 +207,19 @@ watchPostEffect(() => {
 	flex-shrink: 0;
 	overflow: hidden;
 	-webkit-line-clamp: 3;
-	font-size: 17px;
+	font-size: 16px;
 	font-weight: 650;
-	line-height: 1.36;
-	color: #152f51;
+	line-height: 1.35;
+	color: #193353;
+	text-wrap: balance;
 	overflow-wrap: anywhere;
 	white-space: pre-line;
 	-webkit-box-orient: vertical;
 }
 
 .rvCard strong.long {
-	font-size: 15px;
-	line-height: 20px;
+	font-size: 14px;
+	line-height: 19px;
 }
 
 .rvCard:has(strong.long) {
@@ -196,32 +237,58 @@ watchPostEffect(() => {
 	color: #6a81a2;
 }
 
-.rvCard.isDoc:not(.center) {
-	background: linear-gradient(120deg, #f3fcfc, #fff 72%);
-	border-color: #addcd9;
-}
-
 .rvCard.center {
-	color: #fff;
-	background: linear-gradient(125deg, #4086ff, #2057e9);
-	border-color: #2d6bf4;
-	box-shadow:
-		0 0 0 5px #dfeaff,
-		0 4px 14px #044eca19;
+	border: 2px solid #6797ed;
+	box-shadow: 0 0 0 4px #3879ed14;
 }
 
-.rvCard.center .nodeKind,
-.rvCard.center small,
 .rvCard.center strong {
-	color: white;
+	color: #194fae;
 }
 
 .rvCard.center strong:not(.long) {
 	font-size: 19px;
 }
 
-.rvCard.center small {
-	opacity: 0.91;
+.neighborhood .rvCard {
+	font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+	line-height: 1.5;
+	background: linear-gradient(115deg, color-mix(in srgb, var(--c) 9%, white), color-mix(in srgb, var(--c) 3%, white));
+	border-color: color-mix(in srgb, var(--c) 34%, white);
+	box-shadow:
+		0 2px 4px #24406908,
+		0 4px 10px color-mix(in srgb, var(--c) 6%, transparent);
+}
+
+.neighborhood .rvCard:has(strong.long) {
+	gap: 4px;
+}
+
+.neighborhood .rvCard:not(.center) .nodeKind {
+	font-weight: 600;
+}
+
+.rvCard:not(.center) .relation-mark {
+	color: var(--mark);
+}
+
+.neighborhood .rvCard.center {
+	background: linear-gradient(132deg, #4082ff, #2159e8);
+	border: 1px solid #346df7;
+	box-shadow: 0 0 0 5px #deebff;
+}
+
+.neighborhood .center :is(.nodeKind, strong, small) {
+	color: white;
+}
+
+.neighborhood .nodeKind em {
+	padding: 0 5px;
+	font-weight: 650;
+	color: white;
+	background: #ffffff17;
+	border: 1px solid #fff5;
+	border-radius: 6px;
 }
 
 .rvCard.hot:not(.center),
@@ -231,19 +298,28 @@ watchPostEffect(() => {
 	box-shadow: 0 0 0 3px #dfeaff;
 }
 
-.rvCard.picked:not(.center) {
-	border-color: #2463ed;
+.rvCard.picked,
+.neighborhood .rvCard.center.picked {
+	border-color: #397cf6;
+	box-shadow: 0 0 0 3px #3678f52b;
+}
+
+.neighborhood {
+	--relation-label: #245fcd;
+	--relation-stroke: #7199e3;
+	--relation-weight: 1.75;
+	--relation-border: #c5d9ff;
 }
 
 .rl {
-	color: #3764ad;
+	color: var(--relation-label, #3764ad);
 	cursor: pointer;
 }
 
 .rl .line {
 	fill: none;
-	stroke: #7398d7;
-	stroke-width: 1.9;
+	stroke: var(--relation-stroke, #7398d7);
+	stroke-width: var(--relation-weight, 1.9);
 }
 
 .rl .hit {
@@ -262,7 +338,7 @@ watchPostEffect(() => {
 
 .rl rect {
 	fill: #fff;
-	stroke: #cfdef6;
+	stroke: var(--relation-border, #cfdef6);
 	stroke-width: 1;
 }
 

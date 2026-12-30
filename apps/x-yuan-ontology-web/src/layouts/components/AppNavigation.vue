@@ -19,7 +19,7 @@
 						:key="child.name"
 						:item="child"
 						:show-children="false"
-						:show-badge="false"
+						:show-badge="!collapsed && child.badge === '设计中'"
 					/>
 				</template>
 				<AppNavigationItem v-else :item="item" :show-children="false" :show-badge="false" />

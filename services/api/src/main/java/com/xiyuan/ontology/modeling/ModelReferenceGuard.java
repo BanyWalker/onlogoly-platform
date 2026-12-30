@@ -16,6 +16,7 @@ public interface ModelReferenceGuard {
 	default ArrayNode references(String kind, String id, String elementKey) { return references(kind, id); }
 	/** Field-level consumers only; implementations may avoid broad type-instance usages. */
 	default ArrayNode fieldReferences(String kind, String id, String elementKey) { return references(kind, id, elementKey); }
+	default void validateSchemaChange(tools.jackson.databind.node.ObjectNode snapshot) { }
 	default void validateModelReplacement(tools.jackson.databind.node.ObjectNode snapshot) { }
 	default void validateRelationChange(tools.jackson.databind.JsonNode previous, tools.jackson.databind.JsonNode proposed, tools.jackson.databind.JsonNode modelSnapshot) { }
 }
