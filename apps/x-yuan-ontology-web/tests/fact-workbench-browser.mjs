@@ -97,6 +97,8 @@ try {
 		assert.equal(await page.locator(".fw-bar .series-status").innerText(), "设计中");
 		assert.equal(await page.locator(".instance-list .choice-mark, .overview-note, .islands").count(), 0);
 		assert.equal(await button("概览").getAttribute("aria-pressed"), "true");
+		assert.ok(parseInt(await page.locator(".percent").innerText(), 10) <= 100);
+		assert.equal(await button("加载更多").count(), 0);
 		assert.equal(await page.locator(".net-counts button").first().innerText(), nodes.length.toLocaleString() + " 个实例");
 		assert.equal(await page.locator(".inventory-scope .on").innerText(), "全部实例");
 		assert.equal(await page.locator(".inventory .library-link, .inventory .clear-inventory").count(), 0);

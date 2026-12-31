@@ -110,6 +110,7 @@ const list = computed(() => {
 	if (!b || !attr.value || raw.value === undefined || current.value) return rows.value;
 	return [{ id: "", bindingId: b.id, planId: b.planId, value: raw.value, current: true, times: {} }, ...rows.value] as Entry[];
 });
+const canCaptureTime = computed(() => !attr.value && writable.value && !list.value.length);
 const filterId = ref("");
 const filterTimes = ref<Values>({});
 const dateFields = computed(() => {
@@ -380,13 +381,13 @@ onMounted(async () => {
 						<b>{{ recordId }}</b
 						><button v-if="records.length > 1" type="button" class="ts-text" @click="choosing = true">选择其他关系记录</button>
 					</div>
-					<div class="record-head">
+					<div v-if="attr || canCaptureTime" class="record-head">
 						<div v-if="attr" class="te-current">
 							<small><i></i>当前值</small>
 							<strong>{{ raw !== undefined ? displayValue(raw, attr) : "尚未指定" }}</strong>
 						</div>
 						<ElButton v-if="attr && writable" type="primary" :icon="Plus" @click="begin('append')">添加时序记录</ElButton>
-						<ElButton v-if="!attr && writable && !list.length" type="primary" @click="begin('capture')">填写明细时间</ElButton>
+						<ElButton v-if="canCaptureTime" type="primary" @click="begin('capture')">填写明细时间</ElButton>
 					</div>
 					<div class="tm-heading record-count">
 						<b

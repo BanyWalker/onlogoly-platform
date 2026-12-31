@@ -209,10 +209,9 @@
 						</div>
 						<div v-if="tab === 'net'" class="fw-row inv-foot">
 							<small>已加载 {{ shown.length.toLocaleString() }} / {{ results.length.toLocaleString() }}</small>
-							<template v-if="shown.length < results.length"
-								><button class="fw-text fw-end" @click="limit += 40">加载更多</button
-								><button class="fw-text" @click="limit = results.length">加载全部</button></template
-							>
+							<button v-if="shown.length < results.length" class="fw-text fw-end" @click="limit = results.length">
+								加载全部
+							</button>
 						</div>
 						<div v-else class="fw-row inv-foot">
 							<small

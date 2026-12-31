@@ -517,7 +517,7 @@
 					@filter="setRelation"
 				/>
 				<template v-else>
-					<button class="fw-button" @click="fit">
+					<button class="fw-button" @click="fit(true)">
 						<ElIcon><FullScreen /></ElIcon>适应画布
 					</button>
 					<select v-if="mode === 'dense'" v-model="density" class="fw-input" aria-label="连线显示方式">
@@ -545,7 +545,13 @@
 					<button class="fw-icon" aria-label="放大" @click="scale(1.25)">
 						<ElIcon><Plus /></ElIcon>
 					</button>
-					<button v-if="mode === 'group' || mode === 'atlas'" class="fw-icon" title="适应画布" aria-label="适应画布" @click="fit">
+					<button
+						v-if="mode === 'group' || mode === 'atlas'"
+						class="fw-icon"
+						title="适应画布"
+						aria-label="适应画布"
+						@click="fit(true)"
+					>
 						<ElIcon><ScaleToOriginal /></ElIcon>
 					</button>
 					<button
@@ -1521,7 +1527,7 @@ function jumpBranch(ev: Event) {
 	if (select.value) focusBranch(select.value);
 	select.value = "";
 }
-function fit() {
+function fit(manual = false) {
 	const el = board.value;
 	const g = scene.value;
 	if (!el?.clientWidth || !el.clientHeight) return;
@@ -1533,7 +1539,9 @@ function fit() {
 		y.value = 0;
 		return;
 	}
-	zoom.value = Math.min(mode.value === "rel" ? 1.24 : 1.35, el.clientWidth / g.width, el.clientHeight / g.height);
+	const autoOverview = !manual && mode.value === "group" && globalView.value && !expanded.value.size;
+	const maxZoom = autoOverview ? 1 : mode.value === "rel" ? 1.24 : 1.35;
+	zoom.value = Math.min(maxZoom, el.clientWidth / g.width, el.clientHeight / g.height);
 	x.value = (el.clientWidth - g.width * zoom.value) / 2 - g.left * zoom.value;
 	y.value = (el.clientHeight - g.height * zoom.value) / 2 - g.top * zoom.value;
 }
