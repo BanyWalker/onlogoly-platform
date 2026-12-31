@@ -60,46 +60,50 @@ public class RelationRecordService {
 				});
 				if (prior != null) return prior;
 			}
-			return storage.write(revision, state -> {
-				FactCatalog catalog = FactCatalog.load(models); String ref = body.path("relationTypeRef").asString();
-				JsonNode type = catalog.relations.get(ref);
-				if (!body.has("customName") && !FactCatalog.active(type)) throw new FactException(422, "RELATION_NOT_FOUND", "关系类型不存在或已停用");
-				ObjectNode record = JsonNodeFactory.instance.objectNode().put("relationId", next(state, "relation", "RELI-")).put("relationTypeRef", ref);
-				FactPolicy.describe(record, body, catalog);
-				if (type != null) record.put("relationTypeKey", type.path("elementKey").asString(ref));
-				record.put("sourceInstanceId", body.path("sourceInstanceId").asString()); record.put("targetInstanceId", body.path("targetInstanceId").asString());
-				for (String endpoint : List.of("sourceInstanceId", "targetInstanceId")) {
-					JsonNode instance = FactCommands.find(state, record.path(endpoint).asString()); JsonNode objectType = catalog.objects.get(instance.path("objectTypeRef").asString());
-					if (objectType != null && "RETIRED".equals(objectType.path("lifecycle").asString())) throw new FactException(422, "TYPE_RETIRED", "已停用类型不能新增关系记录");
-				}
-				record.put("sourceRef", body.path("sourceRef").asString("MANUAL"));
-				if (body.has("externalRecordId")) record.set("externalRecordId", body.path("externalRecordId").deepCopy());
-				RelationRecords.apply(record, body, type, true);
-				TemporalEntries.apply(state, catalog, record, null, body, actor);
-				state.withArray("relationInstances").add(record);
-				JsonNode warnings = validate(state, record, catalog);
-				ObjectNode response = detail(state, record, catalog); response.set("warnings", warnings); response.put("revision", state.path("revision").asLong() + 1);
-				ObjectNode event = event(state, "RELATION_RECORD_CREATE", record.path("relationId").asString(), actor); event.set("after", record.deepCopy());
-				if (idempotencyKey != null && !idempotencyKey.isBlank()) { event.put("idempotencyKey", idempotencyKey); event.put("requestDigest", digest); event.set("response", response.deepCopy()); }
-				return response;
-			});
+			return storage.write(revision, state -> createIn(state, FactCatalog.load(models), body, actor, idempotencyKey, digest));
 		});
+	}
+	ObjectNode createIn(ObjectNode state, FactCatalog catalog, JsonNode body, String actor, String idempotencyKey, String digest) {
+		checkFields(body);
+		String ref = body.path("relationTypeRef").asString();
+		JsonNode type = catalog.relations.get(ref);
+		if (!body.has("customName") && !FactCatalog.active(type)) throw new FactException(422, "RELATION_NOT_FOUND", "关系类型不存在或已停用");
+		ObjectNode record = JsonNodeFactory.instance.objectNode().put("relationId", next(state, "relation", "RELI-")).put("relationTypeRef", ref);
+		FactPolicy.describe(record, body, catalog);
+		if (type != null) record.put("relationTypeKey", type.path("elementKey").asString(ref));
+		record.put("sourceInstanceId", body.path("sourceInstanceId").asString()); record.put("targetInstanceId", body.path("targetInstanceId").asString());
+		for (String endpoint : List.of("sourceInstanceId", "targetInstanceId")) {
+			JsonNode instance = FactCommands.find(state, record.path(endpoint).asString()); JsonNode objectType = catalog.objects.get(instance.path("objectTypeRef").asString());
+			if (objectType != null && "RETIRED".equals(objectType.path("lifecycle").asString())) throw new FactException(422, "TYPE_RETIRED", "已停用类型不能新增关系记录");
+		}
+		record.put("sourceRef", body.path("sourceRef").asString("MANUAL"));
+		if (body.has("externalRecordId")) record.set("externalRecordId", body.path("externalRecordId").deepCopy());
+		RelationRecords.apply(record, body, type, true);
+		TemporalEntries.apply(state, catalog, record, null, body, actor);
+		state.withArray("relationInstances").add(record);
+		JsonNode warnings = validate(state, record, catalog);
+		ObjectNode response = detail(state, record, catalog); response.set("warnings", warnings); response.put("revision", state.path("revision").asLong() + 1);
+		ObjectNode event = event(state, "RELATION_RECORD_CREATE", record.path("relationId").asString(), actor); event.set("after", record.deepCopy());
+		if (idempotencyKey != null && !idempotencyKey.isBlank()) { event.put("idempotencyKey", idempotencyKey); event.put("requestDigest", digest); event.set("response", response.deepCopy()); }
+		return response;
 	}
 	public ObjectNode update(String id, JsonNode body, String actor, Long revision) {
 		checkFields(body); requireRevision(revision);
 		for (String field : List.of("relationTypeRef", "sourceInstanceId", "targetInstanceId", "recordId", "relationId")) if (body.has(field)) throw new FactException(400, "OF_RELATION_SCOPE_INVALID", "记录类型和端点不可原地修改");
-		return models.withReferenceRead(() -> storage.write(revision, state -> {
-			FactCatalog catalog = FactCatalog.load(models); ObjectNode record = find(state, id), before = record.deepCopy(); JsonNode type = catalog.relations.get(record.path("relationTypeRef").asString());
-			if (RelationRecords.enabled(type)) RelationRecords.apply(record, body, type, false);
-			else if (type == null || body.size() != 1 || body.path("temporalChanges").isEmpty())
-				throw new FactException(422, "OF_RELATION_SCHEMA_REQUIRED", "请先配置关系记录结构");
-			TemporalEntries.apply(state, catalog, record, before, body, actor);
-			JsonNode warnings = validate(state, record, catalog);
-			ObjectNode event = event(state, "RELATION_RECORD_UPDATE", id, actor); event.set("before", before); event.set("after", record.deepCopy());
-			ObjectNode result = detail(state, record, catalog).put("revision", state.path("revision").asLong() + 1);
-			result.set("warnings", warnings);
-			return result;
-		}));
+		return models.withReferenceRead(() -> storage.write(revision, state -> updateIn(state, FactCatalog.load(models), id, body, actor)));
+	}
+	ObjectNode updateIn(ObjectNode state, FactCatalog catalog, String id, JsonNode body, String actor) {
+		checkFields(body);
+		ObjectNode record = find(state, id), before = record.deepCopy(); JsonNode type = catalog.relations.get(record.path("relationTypeRef").asString());
+		if (RelationRecords.enabled(type)) RelationRecords.apply(record, body, type, false);
+		else if (type == null || body.size() != 1 || body.path("temporalChanges").isEmpty())
+			throw new FactException(422, "OF_RELATION_SCHEMA_REQUIRED", "请先配置关系记录结构");
+		TemporalEntries.apply(state, catalog, record, before, body, actor);
+		JsonNode warnings = validate(state, record, catalog);
+		ObjectNode event = event(state, "RELATION_RECORD_UPDATE", id, actor); event.set("before", before); event.set("after", record.deepCopy());
+		ObjectNode result = detail(state, record, catalog).put("revision", state.path("revision").asLong() + 1);
+		result.set("warnings", warnings);
+		return result;
 	}
 	public ObjectNode delete(String id, String actor, Long revision) {
 		requireRevision(revision);

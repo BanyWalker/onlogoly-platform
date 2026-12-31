@@ -1,0 +1,165 @@
+{
+  "sourceType": "SourceVersion",
+  "sourceMap": {
+    "code": "材料编号",
+    "edition": "资料版次",
+    "day": "公开日期",
+    "publisher": "发布方代号",
+    "kind": "资料类别",
+    "url": "原件定位",
+    "access": "访问级别说明",
+    "note": "原文位置"
+  },
+  "common": {
+    "code": "本地业务编号",
+    "source": "原文位置",
+    "materials": "资料依据",
+    "recordedAt": "入库时间",
+    "nature": "依据性质",
+    "alias": "别名"
+  },
+  "exclude": [
+    "记录版本号",
+    "业务名称",
+    "资料依据",
+    "本地业务编号",
+    "入库时间",
+    "依据性质",
+    "原文位置"
+  ],
+  "priority": [
+    "INST-001270",
+    "INST-001271",
+    "RELI-000041",
+    "INST-000470",
+    "INST-000086/o/Party/formalName",
+    "INST-001139",
+    "INST-001236",
+    "RELI-004677",
+    "INST-001406",
+    "INST-001313",
+    "INST-001318",
+    "INST-001154",
+    "INST-000085/o/Party/formalName",
+    "INST-001427"
+  ],
+  "display": {
+    "pair": [
+      "INST-001213",
+      "INST-001214"
+    ],
+    "amountRelation": "K06",
+    "pairLabel": "分类收支",
+    "shortNames": {
+      "INST-001213": "收入",
+      "INST-001214": "成本"
+    },
+    "hiddenRelationFields": [
+      "detailKey"
+    ]
+  },
+  "ratioUnits": [
+    "比值"
+  ],
+  "objectMetadata": {
+    "versionId": "1",
+    "recordedAt": "@now",
+    "assessment": "原始披露",
+    "locator": "@location",
+    "evidence": "@evidence"
+  },
+  "relationMetadata": {
+    "versionId": "1",
+    "recordedAt": "@now",
+    "assessment": "原始披露",
+    "locator": "@location",
+    "evidence": "@evidence"
+  },
+  "primaryName": "formalName",
+  "relationClock": {
+    "T016": {
+      "key": "detailKey",
+      "label": "持股基准日",
+      "choices": [
+        {
+          "prefix": "DIRECT-",
+          "label": "直接持股"
+        },
+        {
+          "prefix": "BEFORE-",
+          "label": "增资前股权"
+        }
+      ],
+      "basis": "basis",
+      "from": "股东",
+      "to": "被持股企业"
+    }
+  },
+  "relationLabels": {
+    "T017": {
+      "from": "控制方",
+      "to": "被控制方"
+    }
+  },
+  "sourceSeparator": "｜",
+  "inbox": [
+    {
+      "id": "CL-005",
+      "sources": [
+        "INST-000043"
+      ],
+      "title": "一季度末股东持股",
+      "text": "中国航发成都发动机有限公司\n持股数量　118,907,305 股\n持股比例　36.02%",
+      "loc": "第 3 页 · 前 10 名股东持股情况 · 首行",
+      "type": "文档摘录"
+    },
+    {
+      "id": "CL-004",
+      "sources": [
+        "INST-000059"
+      ],
+      "title": "2022 年营业收入",
+      "text": "合并利润表 · 营业收入（元）\n2023 年度　5,324,045,090.72\n2022 年度　4,941,641,938.38",
+      "loc": "第 76 页 · 合并利润表 · 营业收入 · 2022 年度列",
+      "type": "文档摘录"
+    },
+    {
+      "id": "CL-001",
+      "sources": [
+        "INST-000064"
+      ],
+      "title": "分产品营业收入",
+      "text": "航空发动机及燃气轮机控制系统，本报告期营业收入 2,450,009,879.16 元。",
+      "loc": "K06 第11页 · 营收分产品 · 航空发动机及燃气轮机控制系统 · 收入",
+      "type": "文档摘录"
+    },
+    {
+      "id": "CL-003",
+      "sources": [
+        "INST-000023"
+      ],
+      "title": "合同分类与营业收入的范围差异",
+      "text": "表中营业收入、营业成本合计数与总营业收入、营业成本差异为租赁相关收入、成本。",
+      "loc": "第 122 页 · 附注 61（2） · 其他说明",
+      "type": "文档摘录"
+    },
+    {
+      "id": "CL-002",
+      "sources": [
+        "INST-000023"
+      ],
+      "title": "剩余履约义务的预计确认安排",
+      "text": "21,896,215,401.88 元预计将于 2026 年度下半年确认收入，其余将于以后年度确认收入。",
+      "loc": "第 122 页 · 附注 61（4）",
+      "type": "文档摘录"
+    }
+  ],
+  "preferredTypes": [
+    "Company",
+    "Institution"
+  ],
+  "preferredRelations": [
+    "T016",
+    "T017"
+  ]
+}

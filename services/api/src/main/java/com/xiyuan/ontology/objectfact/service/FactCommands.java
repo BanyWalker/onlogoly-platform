@@ -281,123 +281,127 @@ public class FactCommands {
 
 	public ObjectNode create(JsonNode body, String actor, Long revision) {
 		rejectRetiredFields(body);
-		return write(revision, state -> {
-			FactCatalog catalog = FactCatalog.load(models);
-			ObjectNode created = instance(state, body.path("objectTypeRef").asString(), body.path("displayName"), body.path("propertyValues"), "MANUAL", catalog);
-			TemporalEntries.apply(state, catalog, created, null, body, actor);
-			List<Violation> errors = validator.properties(created, catalog);
-			List<JsonNode> all = list(state.path("instances")); all.add(created);
-			String id = created.path("instanceId").asString();
-			errors.addAll(validator.unique(all, catalog, Set.of(id)));
-			FactPolicy.of(state).enforce(errors);
-			created.set("businessIdentity", validator.identity(created, catalog, new ArrayList<>()));
-			state.withArray("instances").add(created);
-			// Single-point creation validates identity/values. Required relations can be
-			// established in the next whole-card edit; /check reports any missing links.
-			ObjectNode record = record(state, "INSTANCE_CREATE", actor);
-			FactClassifications.patch(state, created, body.path("classifications"), record, catalog);
-			record.put("instanceRef", id); record.put("objectTypeRef", created.path("objectTypeRef").asString());
-			record.set("businessIdentity", created.path("businessIdentity").deepCopy());
-			JsonNode warnings = FactReview.refresh(state, catalog, Set.of(id)).path("warnings");
-			ObjectNode response = created.deepCopy();
-			response.set("warnings", warnings);
-			return done(state, response);
-		});
+		return write(revision, state -> createIn(state, FactCatalog.load(models), body, actor));
+	}
+
+	ObjectNode createIn(ObjectNode state, FactCatalog catalog, JsonNode body, String actor) {
+		rejectRetiredFields(body);
+		ObjectNode created = instance(state, body.path("objectTypeRef").asString(), body.path("displayName"), body.path("propertyValues"), "MANUAL", catalog);
+		TemporalEntries.apply(state, catalog, created, null, body, actor);
+		List<Violation> errors = validator.properties(created, catalog);
+		List<JsonNode> all = list(state.path("instances")); all.add(created);
+		String id = created.path("instanceId").asString();
+		errors.addAll(validator.unique(all, catalog, Set.of(id)));
+		FactPolicy.of(state).enforce(errors);
+		created.set("businessIdentity", validator.identity(created, catalog, new ArrayList<>()));
+		state.withArray("instances").add(created);
+		// Single-point creation validates identity/values. Required relations can be
+		// established in the next whole-card edit; /check reports any missing links.
+		ObjectNode record = record(state, "INSTANCE_CREATE", actor);
+		FactClassifications.patch(state, created, body.path("classifications"), record, catalog);
+		record.put("instanceRef", id); record.put("objectTypeRef", created.path("objectTypeRef").asString());
+		record.set("businessIdentity", created.path("businessIdentity").deepCopy());
+		JsonNode warnings = FactReview.refresh(state, catalog, Set.of(id)).path("warnings");
+		ObjectNode response = created.deepCopy();
+		response.set("warnings", warnings);
+		return done(state, response);
 	}
 
 	public ObjectNode edit(String id, JsonNode body, String actor, Long revision) {
 		rejectRetiredFields(body);
 		requireRevision(revision);
-		return write(revision, state -> {
-			FactCatalog catalog = FactCatalog.load(models);
-			ObjectNode current = find(state, id);
-			ObjectNode before = current.deepCopy();
-			if (body.has("displayName")) {
-				if (body.path("displayName").isString()) current.put("displayName", body.path("displayName").asString().strip());
-				else current.set("displayName", body.path("displayName").deepCopy());
-			}
-			List<Violation> errors = new ArrayList<>();
-			JsonNode type = catalog.objects.get(current.path("objectTypeRef").asString());
-			if (body.has("propertyValues") && !body.path("propertyValues").isObject()) throw new FactException(400, "OF_FILE_INVALID", "propertyValues 必须是对象");
-			for (String name : body.path("propertyValues").propertyNames()) {
-				JsonNode value = body.path("propertyValues").path(name);
-				JsonNode attribute = type == null ? null : FactCatalog.attribute(type, name);
-				if (attribute != null && !attribute.path("readOnlyNature").asString("").isBlank() && !value.equals(current.path("propertyValues").path(name)))
-					errors.add(new Violation(id, "propertyValues." + name, "EDIT_READ_ONLY", "只读属性不可修改：" + attribute.path("readOnlyNature").asString()));
-				current.withObject("propertyValues").set(name, value.deepCopy());
-			}
-			if (body.has("unsetProperties") && !body.path("unsetProperties").isArray()) throw new FactException(400, "OF_FILE_INVALID", "unsetProperties 必须是属性名数组");
-			for (JsonNode field : body.path("unsetProperties")) {
-				if (!field.isString()) throw new FactException(400, "OF_FILE_INVALID", "移除属性时必须提供属性名");
-				String name = field.asString(); JsonNode attribute = type == null ? null : FactCatalog.attribute(type, name);
-				if (attribute != null && !attribute.path("readOnlyNature").asString("").isBlank()) errors.add(new Violation(id, "propertyValues." + name, "EDIT_READ_ONLY", "只读属性不可移除"));
-				current.withObject("propertyValues").remove(name);
-			}
-			Set<String> affected = new HashSet<>(Set.of(id));
-			ArrayNode changes = JsonNodeFactory.instance.arrayNode();
-			JsonNode operations = body.path("relationOps");
-			if (!operations.isMissingNode() && !operations.isArray()) throw new FactException(400, "OF_FILE_INVALID", "relationOps 必须是数组");
-			for (JsonNode operation : operations) {
-				rejectRelationFields(operation, catalog);
-				String op = operation.path("op").asString();
-				if ("remove".equals(op)) {
-					String relationId = operation.path("relationId").asString();
-					ArrayNode edges = state.withArray("relationInstances");
-					int index = -1;
-					for (int i = 0; i < edges.size(); i++) if (relationId.equals(edges.get(i).path("relationId").asString())) index = i;
-					if (index < 0) throw new FactException(404, "OF_RELATION_NOT_FOUND", "待移除关系不存在：" + relationId);
-					JsonNode edge = edges.get(index);
-					if (!id.equals(edge.path("sourceInstanceId").asString()) && !id.equals(edge.path("targetInstanceId").asString()))
-						throw new FactException(400, "OF_RELATION_SCOPE_INVALID", "仅可编辑当前实例关联的关系");
-					affected.add(edge.path("sourceInstanceId").asString()); affected.add(edge.path("targetInstanceId").asString());
-					TemporalEntries.detach(state, relationId, actor);
-					changes.add(edge.deepCopy()); edges.remove(index);
-				} else if ("add".equals(op)) {
-					String source = operation.path("sourceInstanceId").asString(id), target = operation.path("targetInstanceId").asString();
-					if (!id.equals(source) && !id.equals(target)) throw new FactException(400, "OF_RELATION_SCOPE_INVALID", "新增关系必须关联当前实例");
-					ObjectNode edge = relation(state, operation.path("relationTypeRef").asString(), source, target, catalog);
-					FactPolicy.describe(edge, operation, catalog);
-					RelationRecords.apply(edge, operation, catalog.relations.get(edge.path("relationTypeRef").asString()), true);
-					TemporalEntries.apply(state, catalog, edge, null, operation, actor);
-					state.withArray("relationInstances").add(edge); changes.add(edge.deepCopy());
-					affected.add(source); affected.add(target);
-				} else throw new FactException(400, "OF_FILE_INVALID", "关系操作仅支持 add/remove");
-			}
-			boolean deleting = body.path("deleteInstance").asBoolean(false);
-			if (deleting) {
-				protect(state, id);
-				TemporalEntries.detach(state, id, actor); removeInstance(state, id);
-				affected.remove(id);
-			} else {
-				TemporalEntries.apply(state, catalog, current, before, body, actor);
-				FactActivities.protectState(state, current);
-				errors.addAll(validator.properties(current, catalog));
-				errors.addAll(validator.unique(list(state.path("instances")), catalog, Set.of(id)));
-			}
-			if (!operations.isMissingNode() || deleting) {
-				// Check changed relation definitions on both ends. An unrelated missing
-				// required relationship from manual creation must not block this edit.
-				List<Violation> relationErrors = validator.relations(list(state.path("instances")), list(state.path("relationInstances")), catalog, affected, true);
-				errors.addAll(FactPolicy.relevant(relationErrors, changes));
-			}
-			JsonNode warnings = FactPolicy.of(state).enforce(errors);
-			if (!deleting) { current.set("businessIdentity", validator.identity(current, catalog, new ArrayList<>())); current.set("binding", catalog.binding(current)); current.put("updatedAt", Instant.now().toString()); }
-			ObjectNode record = record(state, deleting ? "INSTANCE_DELETE" : "EDIT", actor);
-			record.put("instanceRef", id);
-			ObjectNode summary = record.putObject("changeSummary");
-			if (body.has("displayName")) summary.set("displayName", current.path("displayName").deepCopy());
-			summary.set("propertyValues", body.path("propertyValues").isMissingNode() ? JsonNodeFactory.instance.objectNode() : body.path("propertyValues").deepCopy());
-			summary.set("unsetProperties", body.path("unsetProperties").isMissingNode() ? JsonNodeFactory.instance.arrayNode() : body.path("unsetProperties").deepCopy());
-			summary.set("relationOps", operations.isMissingNode() ? JsonNodeFactory.instance.arrayNode() : operations.deepCopy());
-			summary.put("deleted", deleting);
-			if (!deleting) FactClassifications.patch(state, current, body.path("classifications"), record, catalog);
-			if (deleting) record.set("removedRelationRefs", changes);
-			FactReview.refresh(state, catalog, affected);
-			ObjectNode response = deleting ? JsonNodeFactory.instance.objectNode().put("deleted", true).put("instanceId", id) : current.deepCopy();
-			response.set("warnings", warnings);
-			response.put("operationId", record.path("operationId").asString());
-			return done(state, response);
-		});
+		return write(revision, state -> editIn(state, FactCatalog.load(models), id, body, actor));
+	}
+
+	ObjectNode editIn(ObjectNode state, FactCatalog catalog, String id, JsonNode body, String actor) {
+		rejectRetiredFields(body);
+		ObjectNode current = find(state, id);
+		ObjectNode before = current.deepCopy();
+		if (body.has("displayName")) {
+			if (body.path("displayName").isString()) current.put("displayName", body.path("displayName").asString().strip());
+			else current.set("displayName", body.path("displayName").deepCopy());
+		}
+		List<Violation> errors = new ArrayList<>();
+		JsonNode type = catalog.objects.get(current.path("objectTypeRef").asString());
+		if (body.has("propertyValues") && !body.path("propertyValues").isObject()) throw new FactException(400, "OF_FILE_INVALID", "propertyValues 必须是对象");
+		for (String name : body.path("propertyValues").propertyNames()) {
+			JsonNode value = body.path("propertyValues").path(name);
+			JsonNode attribute = type == null ? null : FactCatalog.attribute(type, name);
+			if (attribute != null && !attribute.path("readOnlyNature").asString("").isBlank() && !value.equals(current.path("propertyValues").path(name)))
+				errors.add(new Violation(id, "propertyValues." + name, "EDIT_READ_ONLY", "只读属性不可修改：" + attribute.path("readOnlyNature").asString()));
+			current.withObject("propertyValues").set(name, value.deepCopy());
+		}
+		if (body.has("unsetProperties") && !body.path("unsetProperties").isArray()) throw new FactException(400, "OF_FILE_INVALID", "unsetProperties 必须是属性名数组");
+		for (JsonNode field : body.path("unsetProperties")) {
+			if (!field.isString()) throw new FactException(400, "OF_FILE_INVALID", "移除属性时必须提供属性名");
+			String name = field.asString(); JsonNode attribute = type == null ? null : FactCatalog.attribute(type, name);
+			if (attribute != null && !attribute.path("readOnlyNature").asString("").isBlank()) errors.add(new Violation(id, "propertyValues." + name, "EDIT_READ_ONLY", "只读属性不可移除"));
+			current.withObject("propertyValues").remove(name);
+		}
+		Set<String> affected = new HashSet<>(Set.of(id));
+		ArrayNode changes = JsonNodeFactory.instance.arrayNode();
+		JsonNode operations = body.path("relationOps");
+		if (!operations.isMissingNode() && !operations.isArray()) throw new FactException(400, "OF_FILE_INVALID", "relationOps 必须是数组");
+		for (JsonNode operation : operations) {
+			rejectRelationFields(operation, catalog);
+			String op = operation.path("op").asString();
+			if ("remove".equals(op)) {
+				String relationId = operation.path("relationId").asString();
+				ArrayNode edges = state.withArray("relationInstances");
+				int index = -1;
+				for (int i = 0; i < edges.size(); i++) if (relationId.equals(edges.get(i).path("relationId").asString())) index = i;
+				if (index < 0) throw new FactException(404, "OF_RELATION_NOT_FOUND", "待移除关系不存在：" + relationId);
+				JsonNode edge = edges.get(index);
+				if (!id.equals(edge.path("sourceInstanceId").asString()) && !id.equals(edge.path("targetInstanceId").asString()))
+					throw new FactException(400, "OF_RELATION_SCOPE_INVALID", "仅可编辑当前实例关联的关系");
+				affected.add(edge.path("sourceInstanceId").asString()); affected.add(edge.path("targetInstanceId").asString());
+				TemporalEntries.detach(state, relationId, actor);
+				changes.add(edge.deepCopy()); edges.remove(index);
+			} else if ("add".equals(op)) {
+				String source = operation.path("sourceInstanceId").asString(id), target = operation.path("targetInstanceId").asString();
+				if (!id.equals(source) && !id.equals(target)) throw new FactException(400, "OF_RELATION_SCOPE_INVALID", "新增关系必须关联当前实例");
+				ObjectNode edge = relation(state, operation.path("relationTypeRef").asString(), source, target, catalog);
+				FactPolicy.describe(edge, operation, catalog);
+				RelationRecords.apply(edge, operation, catalog.relations.get(edge.path("relationTypeRef").asString()), true);
+				TemporalEntries.apply(state, catalog, edge, null, operation, actor);
+				state.withArray("relationInstances").add(edge); changes.add(edge.deepCopy());
+				affected.add(source); affected.add(target);
+			} else throw new FactException(400, "OF_FILE_INVALID", "关系操作仅支持 add/remove");
+		}
+		boolean deleting = body.path("deleteInstance").asBoolean(false);
+		if (deleting) {
+			protect(state, id);
+			TemporalEntries.detach(state, id, actor); removeInstance(state, id);
+			affected.remove(id);
+		} else {
+			TemporalEntries.apply(state, catalog, current, before, body, actor);
+			FactActivities.protectState(state, current);
+			errors.addAll(validator.properties(current, catalog));
+			errors.addAll(validator.unique(list(state.path("instances")), catalog, Set.of(id)));
+		}
+		if (!operations.isMissingNode() || deleting) {
+			// Check changed relation definitions on both ends. An unrelated missing
+			// required relationship from manual creation must not block this edit.
+			List<Violation> relationErrors = validator.relations(list(state.path("instances")), list(state.path("relationInstances")), catalog, affected, true);
+			errors.addAll(FactPolicy.relevant(relationErrors, changes));
+		}
+		JsonNode warnings = FactPolicy.of(state).enforce(errors);
+		if (!deleting) { current.set("businessIdentity", validator.identity(current, catalog, new ArrayList<>())); current.set("binding", catalog.binding(current)); current.put("updatedAt", Instant.now().toString()); }
+		ObjectNode record = record(state, deleting ? "INSTANCE_DELETE" : "EDIT", actor);
+		record.put("instanceRef", id);
+		ObjectNode summary = record.putObject("changeSummary");
+		if (body.has("displayName")) summary.set("displayName", current.path("displayName").deepCopy());
+		summary.set("propertyValues", body.path("propertyValues").isMissingNode() ? JsonNodeFactory.instance.objectNode() : body.path("propertyValues").deepCopy());
+		summary.set("unsetProperties", body.path("unsetProperties").isMissingNode() ? JsonNodeFactory.instance.arrayNode() : body.path("unsetProperties").deepCopy());
+		summary.set("relationOps", operations.isMissingNode() ? JsonNodeFactory.instance.arrayNode() : operations.deepCopy());
+		summary.put("deleted", deleting);
+		if (!deleting) FactClassifications.patch(state, current, body.path("classifications"), record, catalog);
+		if (deleting) record.set("removedRelationRefs", changes);
+		FactReview.refresh(state, catalog, affected);
+		ObjectNode response = deleting ? JsonNodeFactory.instance.objectNode().put("deleted", true).put("instanceId", id) : current.deepCopy();
+		response.set("warnings", warnings);
+		response.put("operationId", record.path("operationId").asString());
+		return done(state, response);
 	}
 
 	public ObjectNode delete(String id, String actor, Long revision) {

@@ -1551,6 +1551,91 @@
           "description": "本次登记的业务时间。"
         }
       },
+      "ProvenanceRequest": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "receive",
+              "register",
+              "reject",
+              "reason",
+              "restore",
+              "draft",
+              "commit",
+              "check"
+            ]
+          },
+          "modelVersion": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string",
+            "description": "线索标识"
+          },
+          "externalId": {
+            "type": "string",
+            "description": "上游接收标识"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "loc": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "当前工作空间来源资料的实例标识"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "news": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "提交未完成项，kind 可为 attribute、history、series、relation、detail、link、edit、unmatched。"
+          },
+          "record": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "确认无误",
+              "修正取值",
+              "暂无法确认"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
       "TemporalSaved": {
         "type": "object",
         "properties": {
@@ -5926,6 +6011,99 @@
         "422",
         "503"
       ]
+    },
+    "ProvenanceController.read.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "查看事实管理工作台",
+      "description": "按当前模型读取事实、资料、线索、核实草稿、核验记录和操作日志。返回 revision 和 modelVersion 供提交校验。",
+      "responseSchema": "JsonObject",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ]
+    },
+    "ProvenanceController.write.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "处理来源资料、核实线索或重新核验事实",
+      "description": "通过 action 指定操作。receive 接收上游线索，externalId 是幂等标识。register 将一份或多份待处理资料登记为一条线索。draft 仅暂存，commit 在同一个事实修订中提交新增实例及核实项，未匹配项保留。check 记录已有事实的核验结论。",
+      "responseSchema": "JsonObject",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "当前事实修订号，取自工作台查询结果。",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前事实写入角色",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ]
+          }
+        }
+      ],
+      "parameters": {
+        "preview": {
+          "description": "为 true 时仅执行校验并返回变更预览，不修改工作空间。"
+        }
+      },
+      "requestSchema": "ProvenanceRequest"
+    },
+    "ProvenanceController.upload.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "手工录入带附件的线索",
+      "description": "使用 multipart/form-data 提交 file，可附 title 和 text。支持 PDF、PNG、JPEG、GIF、WebP、MP4 和 WebM，单文件最多 64 MB。",
+      "responseSchema": "JsonObject",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "ifMatch": "当前事实修订号，取自工作台查询结果。",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前事实写入角色",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "MODELER"
+            ]
+          }
+        }
+      ]
+    },
+    "ProvenanceController.download.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "查看线索原始附件",
+      "description": "根据线索标识读取当前工作空间保存的原始文件。成功时直接返回附件内容。",
+      "responseSchema": "JsonObject",
+      "errors": [
+        "400",
+        "403",
+        "404",
+        "409",
+        "422",
+        "503"
+      ],
+      "binary": true
     },
     "TemporalController.read.GET": {
       "tag": "07 对象实例与事实",

@@ -120,6 +120,8 @@ public class ApiDocumentation implements GlobalOpenApiCustomizer, GlobalOperatio
 		envelope.setRequired(List.of("requestId", "data"));
 		responses.addApiResponse(status, new ApiResponse().description(doc.path("successDescription").asText("请求成功；业务结果见 data。"))
 				.content(content(doc.path("unavailable").asBoolean() ? ref("ApiError") : envelope)));
+		if (doc.path("binary").asBoolean(false)) responses.addApiResponse(status, new ApiResponse().description("原始文件内容")
+				.content(new Content().addMediaType("*/*", new MediaType().schema(new Schema<>().type("string").format("binary")))));
 		for (JsonNode code : doc.path("errors")) {
 			String value = code.asText();
 			responses.addApiResponse(value, new ApiResponse().description(this.catalog.path("statusDescriptions").path(value).asText())

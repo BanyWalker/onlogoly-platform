@@ -56,7 +56,7 @@ class TemporalIntegrationTests {
 			fixture.path("relations").forEach(value -> session.relations().save(codec.definition(UUID.randomUUID(), Kind.RELATION, (ObjectNode) value)));
 			return null;
 		});
-		facts.write(null, state -> { state.putArray("instances"); state.putArray("relationInstances"); state.putArray("records"); state.remove(java.util.List.of("temporal","temporalEntries")); state.withObject("meta").remove("constraintMode"); return null; });
+		facts.write(null, state -> { state.putArray("instances"); state.putArray("relationInstances"); state.putArray("records"); state.remove(java.util.List.of("temporal","temporalEntries","provenance")); state.withObject("meta").remove("constraintMode"); return null; });
 		instances.clear();
 		for (JsonNode input : fixture.path("instances")) instances.add(data(post("/api/v1/facts/instances"), input, 200).path("instanceId").asString());
 	}
@@ -283,6 +283,68 @@ class TemporalIntegrationTests {
 		data(patch("/api/v1/facts/instances/"+owner),request(input),200);
 		assertEquals(1,state(owner).path("entries").size());
 		assertEquals(403,http.perform(post(API).contentType(APPLICATION_JSON).content(field.toString())).andReturn().getResponse().getStatus());
+	}
+
+	@Test void incomingEvidenceIsIdempotentAndAttachmentsSurviveReload() throws Exception {
+		String api="/api/v1/facts/provenance";
+		var raw=json.createObjectNode().put("action","receive").put("externalId","test-01").put("title","资料").put("text","记录");
+		String lead=data(post(api),raw,200).path("lead").asString();
+		long rev=revision();
+		data(post(api),raw,422);
+		assertEquals(rev,revision());
+		assertEquals("自动接收",data(get(api),null,200).path("provenance").path("tasks").path(lead).path("origin").asString());
+		byte[] bytes="%PDF-1.7\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+		var file = new org.springframework.mock.web.MockMultipartFile("file","evidence.pdf","application/pdf",bytes);
+		var uploaded=http.perform(multipart(api+"/attachments").file(file).param("title","原文")
+			.header("X-Xiyuan-Role","MODELER").header("If-Match",revision())).andReturn().getResponse();
+		assertEquals(200,uploaded.getStatus());
+		String id=json.readTree(uploaded.getContentAsByteArray()).path("data").path("lead").asString();
+		var response=http.perform(get(api+"/attachments/"+id)).andReturn().getResponse();
+		assertEquals(200,response.getStatus());
+		assertEquals("application/pdf",response.getContentType());
+		assertArrayEquals(bytes,response.getContentAsByteArray());
+		data(post(api),json.createObjectNode().put("action","manual").put("title","空白"),422);
+	}
+
+	@Test void provenanceBatchIsAtomicAndKeepsUnmatchedItems() throws Exception {
+		String api="/api/v1/facts/provenance";
+		var raw = json.createObjectNode().put("action","manual").put("title","核实").put("text","原文");
+		assertEquals(403,http.perform(post(api).contentType(APPLICATION_JSON).content(raw.toString())).andReturn().getResponse().getStatus());
+		String id=data(post(api),raw,200).path("lead").asString();
+		var cmd=json.createObjectNode().put("action","draft").put("id",id);
+		cmd.putArray("names").add(instances.get(0)).add(instances.get(1));
+		cmd.putArray("news");
+		var items=cmd.putArray("items");
+		var source=body(1,0,1);
+		var first=items.addObject().put("kind","relation").put("id","1").put("text","原文")
+			.put("rel",source.path("relationTypeRef").asString()).put("subject",instances.get(0)).put("other",instances.get(1));
+		first.set("values",source.path("propertyValues"));
+		if(source.has("referenceLinks")) first.set("refs",source.path("referenceLinks"));
+		first.putArray("sources");
+		items.addObject().put("kind","unmatched").put("id","2").put("text","待匹配").putArray("sources");
+		data(post(api),cmd,200);
+		long rev=revision();
+		cmd.put("action","commit");
+		var preview=data(post(api+"?preview=true"),cmd,200);
+		assertEquals(1,preview.path("changes").size());
+		assertEquals(rev,revision());
+		items.add(first.deepCopy().put("id","3"));
+		data(post(api),cmd,422);
+		assertEquals(rev,revision());
+		assertEquals(0,data(get(api),null,200).path("relations").size());
+		items.remove(2);
+		data(post(api),cmd,200);
+		data(post(api).header("If-Match",rev),cmd,409);
+		var now=data(get(api),null,200);
+		assertEquals(1,now.path("relations").size());
+		var lead=now.path("provenance").path("tasks").path(id);
+		assertFalse(lead.path("closed").asBoolean());
+		assertFalse(lead.path("items").path(1).has("done"));
+		var check=json.createObjectNode().put("action","check").put("outcome","确认无误").put("note","核验原文")
+			.put("record",lead.path("items").path(0).path("target").asString());
+		check.putArray("sources");
+		data(post(api),check,200);
+		assertEquals(1,data(get(api),null,200).path("provenance").path("checks").size());
 	}
 
 	private ObjectNode body(int record, int source, int target) { ObjectNode input = (ObjectNode) fixture.path("records").get(record).deepCopy(); input.put("sourceInstanceId", instances.get(source)); input.put("targetInstanceId", instances.get(target)); return input; }
