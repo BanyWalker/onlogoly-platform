@@ -361,3 +361,14 @@ pnpm run lint:prettier
 连线可见性回归：`node --test tests/canvas-visibility.test.mjs`。浏览器检查运行`node tests/canvas-edge-visibility-browser.mjs`，通过`PLAYWRIGHT_MODULE`指定已有Playwright模块路径，`EDGE_VISIBILITY_URL`指定前端地址（默认5174端口）。该检查只读活动实例，并用内存模型验证穿过其他卡片的连线在默认、聚焦和恢复后均可见，拦截全部API写操作。
 
 对象实例左侧按继承树展示类型，可折叠子类，抽象类型的数量汇总全部后代的实例。点击抽象类型筛选整个分支；“包含子类型”控制具体父类型的计数和筛选。数量使用完整目录的直接实例数汇总，不随画布截断或筛选缩减，多选父类与子类不会重复计算实例。相关单测包含在`tests/object-fact.test.mjs`；只读浏览器验证运行`node tests/fact-type-hierarchy-browser.mjs`，使用`PLAYWRIGHT_MODULE`和`FACT_TYPE_TREE_URL`指定浏览器模块与前端地址。
+
+## 指标管理
+
+顶部「指标管理」进入 `/metrics`。通用定义、取值规则可独立保存。对象类型和关系类型的「指标」页签可选用指标、按类型配置来源或切换版本。对象实例和关系明细的「指标」入口用于查看取值依据、填写或更正直接记录的值。已关联的类型保留原版本，升级需显式确认。
+
+`src/modules/metrics` 与对象建模、实例建模共用工作区。页面从 `GET /api/v1/facts/metrics` 读取目录、模型和取值数据，按修订号调用 `PUT /api/v1/facts/metrics`、`POST /api/v1/facts/metrics/values`。原有时序指标在原关联上继续走时序记录接口。包含指标取值的工作区会阻止直接删除相应实例或全量替换实例。
+
+公式在浏览器内按需解析和试算。多次使用同一直接记录指标时，可按实际时间字段或维度写 `字段名=值`，多个条件用逗号分开。其他维度和时间字段用于匹配记录，缺失或不唯一时提示原因。
+
+- 单测运行 `node --test tests/metrics-formula.mjs tests/metrics-ranges.mjs`。
+- 只读浏览器检查运行 `node tests/metrics-browser.mjs`。通过 `METRICS_URL` 指定前端服务地址，通过 `PLAYWRIGHT_MODULE` 指定本机可用的 Playwright 模块。脚本拦截 API 写请求。

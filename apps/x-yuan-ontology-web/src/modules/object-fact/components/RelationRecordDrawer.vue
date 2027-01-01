@@ -35,6 +35,7 @@
 				<article v-for="record in records" :key="record.recordId" class="record-card">
 					<div class="record-heading"><strong>{{ recordTitle(record) }}</strong><span>{{ record.recordId }}</span></div>
 					<TimeHistory v-if="definition && !record.customName" :group-id="groupId" :single-record="total === 1" :values="record.propertyValues" :owner-id="record.recordId" target="relation" :title="relationLabel+' · '+record.recordId" :type-id="definition.id" :catalog="catalog" :role="historyRole ?? role" @saved="emit('saved');load()" />
+					<MetricSlot compact v-if="definition && !record.customName" :subject="record.recordId" :type-id="definition.id" :role="historyRole ?? role" @saved="emit('saved');load()" />
 					<SeriesExplorer v-if="definition && !record.customName" :owner-id="record.recordId" :role="historyRole ?? role" @saved="emit('saved');load()" />
 					<p v-if="record.customName"><ElTag size="small">模型外关系</ElTag> {{ record.customName }}</p>
 					<p v-if="record.note">{{ record.note }}</p>
@@ -64,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import MetricSlot from "@/modules/metrics/MetricSlot.vue";
 import InlineTime from "@/modules/temporal/InlineTime.vue";
 import { links, loadLibrary, changes, type Values } from "@/modules/temporal/model";
 import TimeHistory from "@/modules/temporal/TimeHistory.vue";

@@ -75,6 +75,8 @@ final class TemporalCatalog {
 				} else {
 					for (JsonNode link : cfg.path("bindings")) require(!ids.contains(link.path("planId").asString()), "方案仍有关联，请先检查使用位置");
 					for (JsonNode row : cfg.path("seriesBindings")) require(!ids.contains(row.path("planId").asString()), "指标仍在使用该方案");
+					for (JsonNode row : state.path("metricCatalog").path("definitions"))
+						require(!ids.contains(row.path("planId").asString("")), "指标定义仍在使用该方案");
 					for (JsonNode row : state.path("temporalEntries")) require(!ids.contains(row.path("planId").asString()), "历史时序记录仍在使用该方案");
 				}
 				ArrayNode removed = event.putArray("versions");

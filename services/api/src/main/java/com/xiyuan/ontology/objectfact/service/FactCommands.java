@@ -147,6 +147,8 @@ public class FactCommands {
 		}
 		return write(revision, state -> {
 			FactActivities.detach(state, null);
+			if (!state.path("metricValues").isEmpty())
+				throw new FactException(422, "METRIC_OWNER_IN_USE", "当前工作区已有实例指标记录，不能直接替换全部实例");
 			if (state.path("temporal").has("seriesBindings") || body.has("temporal"))
 				SeriesRecords.restore(state, body, FactCatalog.load(models));
 			else TemporalEntries.detach(state, null, actor);

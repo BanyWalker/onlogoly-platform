@@ -48,6 +48,7 @@
 					<ElIcon><component :is="allFields ? ArrowUp : ArrowDown" /></ElIcon>
 				</button>
 					<TimeHistory v-if="!compact" ref="historyPanel" :key="detail.instanceId" :values="detail.propertyValues" target="object" :owner-id="detail.instanceId" :type-id="detail.objectTypeRef" :title="detail.displayName" :role="store.role" :catalog="store.catalog" @saved="store.refresh()" />
+					<MetricSlot compact v-if="!compact" :subject="detail.instanceId" :type-id="detail.objectTypeRef" :role="store.role" @saved="store.refresh()" />
 					<SeriesExplorer v-if="!compact" :owner-id="detail.instanceId" :role="store.role" @saved="store.refresh()" />
 					<RouterLink v-if="!compact" class="fw-text" :to="{ name: 'fact-events', query: { instanceId: id } }">查看关联活动与状态历史</RouterLink>
 				</div>
@@ -160,6 +161,7 @@
 </template>
 
 <script setup lang="ts">
+import MetricSlot from "@/modules/metrics/MetricSlot.vue";
 import TimeHistory from "@/modules/temporal/TimeHistory.vue";
 import SeriesExplorer from "@/modules/temporal/SeriesExplorer.vue";
 import { computed, ref, shallowRef, watch, onBeforeUnmount } from "vue";

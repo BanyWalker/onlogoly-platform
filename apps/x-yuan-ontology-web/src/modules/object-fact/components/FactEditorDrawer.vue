@@ -239,6 +239,10 @@
 						<p class="fact-help">{{ catalog.constraintMode === 'STRICT' ? '保存时按模型校验关系。' : '可搜索所有类型的实例。关系类型或数量不符时会提示复核。' }}</p>
 					</div>
 				</ElTabPane>
+				<ElTabPane v-if="!creating && detail" label="指标" name="metrics">
+					<MetricSlot v-if="activeTab === 'metrics'" :subject="detail.instanceId" :type-id="typeId" :role="writable ? 'MODELER' : 'VIEWER'" @saved="emit('reload')" />
+					<p v-if="activeTab === 'metrics'" class="metric-tab-hint">指标在此单独保存，关闭抽屉后仍然保留。</p>
+				</ElTabPane>
 				<ElTabPane v-if="!creating" label="来源与引用" name="source">
 					<ElDescriptions v-if="detail" :column="1" border
 						><ElDescriptionsItem label="来源标识">{{ detail.sourceRef }}</ElDescriptionsItem
@@ -285,6 +289,7 @@
 </template>
 
 <script setup lang="ts">
+import MetricSlot from "@/modules/metrics/MetricSlot.vue";
 import { ArrowRight, Clock } from "@element-plus/icons-vue";
 import TimeHistory from "@/modules/temporal/TimeHistory.vue";
 import { links, loadLibrary } from "@/modules/temporal/model";

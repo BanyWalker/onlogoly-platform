@@ -199,6 +199,8 @@ final class TemporalEntries {
 
 	/** Explicit owner deletion archives its history in the same operation ledger, never reattaches it to reused ids. */
 	static void detach(ObjectNode state, String owner, String actor) {
+		for (var row : state.path("metricValues"))
+			require(owner != null && !owner.equals(row.path("ownerId").asString()), "所属方仍有指标记录，不能直接删除");
 		if (!state.has("temporalEntries")) return;
 		if (owner != null) for (var row : state.path("temporalEntries"))
 			require(!row.has("metricId") || !owner.equals(row.path("ownerId").asString()), "所属方仍有指标记录，不能直接删除");

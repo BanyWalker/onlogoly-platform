@@ -825,7 +825,10 @@ function enterFromRoute() {
 	if (route.query.from === "temporal") {
 		entered = true;
 		if (props.focus && index.value.nodes.has(props.focus)) id.value = props.focus;
-		if (typeof route.query.group === "string") {
+		if (typeof route.query.record === "string") {
+			const edge = store.graph.edges.find(g => g.recordIds?.includes(String(route.query.record)));
+			if (edge) emit("records", edge);
+		} else if (typeof route.query.group === "string") {
 			const edge = store.graph.edges.find(g => g.groupId === route.query.group && g.sourceInstanceId === props.focus);
 			if (edge) emit("records", edge);
 			else ElMessage.warning("未找到对应关系明细，请重新选择");

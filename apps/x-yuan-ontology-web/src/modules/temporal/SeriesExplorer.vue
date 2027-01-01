@@ -248,13 +248,30 @@ async function save() {
 </script>
 <template>
 	<ElButton
-		:icon="TrendCharts"
+		:class="{ 'series-launcher': !ownerId }"
+		:icon="ownerId ? TrendCharts : undefined"
 		:loading="busy && !visible"
 		:text="!!ownerId"
 		:size="ownerId ? 'small' : 'default'"
 		@click="open()"
 	>
-		指标时序<span v-if="!ownerId" class="series-status">设计中</span>
+		<svg
+			v-if="!ownerId && !(busy && !visible)"
+			width="18"
+			height="18"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.8"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+		>
+			<path d="M3 3v17h7M6 13l4-5 3 2 6-7" />
+			<circle cx="17" cy="16.5" r="5" />
+			<path d="M17 14v2.5l1.7 1" />
+		</svg>
+		<span title="在存量记录中检索指标、资料和版本">存量指标时序</span>
 	</ElButton>
 	<ElDialog
 		v-model="visible"
@@ -459,6 +476,32 @@ async function save() {
 	</ElDialog>
 </template>
 <style scoped>
+.series-launcher.el-button {
+	--el-button-text-color: #2458cf;
+	--el-button-bg-color: #f3f7ff;
+	--el-button-border-color: #c8dafe;
+	--el-button-hover-text-color: #174dc9;
+	--el-button-hover-bg-color: #e9f1ff;
+	--el-button-hover-border-color: #8fb5ff;
+	--el-button-active-text-color: #1645b4;
+	--el-button-active-bg-color: #dceaff;
+	--el-button-active-border-color: #719ffc;
+
+	height: 34px;
+	padding: 0 12px;
+	font-weight: 500;
+	border-radius: 7px;
+}
+
+.series-launcher svg {
+	margin-right: 7px;
+}
+
+.series-launcher:focus-visible {
+	outline: 2px solid var(--el-button-hover-border-color);
+	outline-offset: 2px;
+}
+
 .series-status {
 	padding: 0 5px;
 	margin-left: 6px;

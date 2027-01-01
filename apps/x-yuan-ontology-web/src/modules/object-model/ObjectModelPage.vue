@@ -388,6 +388,10 @@
 							@open="openRelationFromObject"
 						/>
 					</ElTabPane>
+					<ElTabPane v-if="store.currentObject && store.drawerMode === 'object'" label="指标" name="metrics">
+						<MetricSlot v-if="activeTab === 'metrics'" :type-id="store.currentObject.id" />
+						<p v-if="activeTab === 'metrics'" class="metric-tab-hint">指标在此单独保存，关闭抽屉后仍然保留。</p>
+					</ElTabPane>
 					<ElTabPane label="分类" name="classifications" :disabled="store.drawerMode === 'create-object'">
 						<p v-if="drawerDirty">请先保存或撤销对象修改，再配置分类维度。</p>
 						<ObjectDimensions
@@ -478,6 +482,7 @@
 </template>
 
 <script setup lang="ts">
+import MetricSlot from "@/modules/metrics/MetricSlot.vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
 	Aim,
@@ -881,7 +886,20 @@ watch(
 );
 
 onMounted(() => {
-	void refreshGraph();
+	void refreshGraph().then(async () => {
+		const query = new URLSearchParams(location.search);
+		const key = query.get("metricType");
+		if (!key) return;
+		if (query.get("kind") === "relation") {
+			await store.openRelation(key);
+			await nextTick();
+			relationEditorRef.value?.showMetrics();
+		} else {
+			await store.openObject(key);
+			await nextTick();
+			activeTab.value = "metrics";
+		}
+	});
 	void loadActionServices();
 	window.addEventListener("keydown", handleKeydown);
 	window.addEventListener("focus", refreshVisibleGraph);
@@ -1923,5 +1941,28 @@ async function importModelFile(event: Event) {
 
 .model-tabs {
 	min-height: 520px;
+}
+
+:deep(.model-drawer .el-drawer__body:has(.model-tabs .metric-tab-hint)) {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 6px;
+}
+
+.model-tabs:has(.metric-tab-hint),
+.model-tabs:has(.metric-tab-hint) :deep(.el-tabs__content) {
+	flex: 1;
+	min-height: 0;
+}
+
+.model-tabs :deep(.el-tab-pane:has(> .metric-tab-hint)) {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.model-tabs :deep(.el-tab-pane:has(> .metric-tab-hint) > .metric-viewport) {
+	flex: 1;
+	height: auto;
 }
 </style>

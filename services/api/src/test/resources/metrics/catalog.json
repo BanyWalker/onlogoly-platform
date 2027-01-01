@@ -1,0 +1,20 @@
+{
+  "definitions": [
+    {
+      "id": "m-direct",
+      "name": "数值记录",
+      "mode": "direct",
+      "unit": "",
+      "v": 1,
+      "prec": 2,
+      "type": "数值",
+      "els": [],
+      "dims": [],
+      "desc": "按当前实例记录一个数值"
+    }
+  ],
+  "bindings": [],
+  "categories": {},
+  "domains": {},
+  "knownSeries": []
+}

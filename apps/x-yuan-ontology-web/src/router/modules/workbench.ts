@@ -7,6 +7,7 @@ export const workbenchRoutes: RouteRecordRaw[] = [
 		redirect: { name: "object-model" },
 		meta: { title: "本体建模", icon: "policy", menu: true, order: 1 },
 		children: [
+			{ path: "/metrics", name: "metrics", component: () => import("@/modules/metrics/MetricPage.vue"), meta: { title: "指标管理", icon: "objectModel", menu: false } },
 			{ path: "/object-model", name: "object-model", component: () => import("@/modules/object-model/ObjectModelPage.vue"), meta: { title: "对象建模", icon: "objectModel", menu: true, order: 1 } },
 			{ path: "/classifications", name: "classifications", component: () => import("@/modules/classification/ClassificationPage.vue"), meta: { title: "多维分类", icon: "terminology", menu: true, order: 1.5 } },
 			{ path: "/rule-modeling", name: "rule-modeling", component: () => import("@/modules/rule-modeling/RuleModelingPage.vue"), meta: { title: "规则建模", icon: "ruleModel", menu: true, order: 2, badge: "设计中" } },

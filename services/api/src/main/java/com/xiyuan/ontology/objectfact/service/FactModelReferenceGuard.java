@@ -45,6 +45,9 @@ public class FactModelReferenceGuard implements ModelReferenceGuard {
 			for (var link : state.path("temporal").path("bindings"))
 				if (kind.equals(link.path("target").asString()) && (id.equals(link.path("typeId").asString()) || TemporalCatalog.contains(link.path("scope"), id)))
 					result.addObject().put("kind", "temporal").put("id", link.path("id").asString()).put("name", "时序方案关联");
+			for (var link : state.path("metricCatalog").path("bindings"))
+				if (id.equals(link.path("typeId").asString()))
+					result.addObject().put("kind", "metric").put("id", link.path("metric").asString()).put("name", "指标类型关联");
 			String field = "object".equals(kind) ? "instances" : "relationInstances";
 			String ref = "object".equals(kind) ? "objectTypeRef" : "relationTypeRef";
 			for (var fact : state.path(field)) if (id.equals(fact.path(ref).asString())) result.addObject().put("kind", "facts").put("id", fact.path("instanceId").asString(fact.path("relationId").asString())).put("name", "现有实例引用");

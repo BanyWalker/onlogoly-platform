@@ -548,6 +548,7 @@ final class FactClassifications {
 	}
 
 	static void validate(ObjectNode state, FactCatalog catalog) {
+		MetricService.validateCategories(state, state.path("metricCatalog"));
 		Set<String> ids = new HashSet<>();
 		Map<String, String> instances = instanceTypes(state);
 		for (JsonNode dim : state.path(KEY)) {

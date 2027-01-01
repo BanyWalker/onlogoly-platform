@@ -66,14 +66,33 @@
 			<template v-if="editing">
 				<strong>{{ current?.name }} · {{ editing.name }}</strong>
 				<p>勾选分支会包含其下级。留空时{{ directTypes(editing).includes(objectTypeRef) ? "使用完整目录" : "沿用父级范围" }}。</p>
-				<ElSelect v-model="roots" multiple clearable filterable aria-label="可选分支" placeholder="使用默认范围">
-					<ElOption
-						v-for="row in rangeOptions"
-						:key="row.id"
-						:value="row.id"
-						:label="row.path + (row.code ? ' · ' + row.code : '')"
-					/>
-				</ElSelect>
+				<ElTreeSelect
+					v-model="roots"
+					:data="rangeTree"
+					node-key="id"
+					multiple
+					show-checkbox
+					check-strictly
+					check-on-click-node
+					:expand-on-click-node="false"
+					clearable
+					filterable
+					:filter-node-method="filterBranch"
+					:reserve-keyword="false"
+					collapse-tags
+					collapse-tags-tooltip
+					:max-collapse-tags="2"
+					fit-input-width
+					aria-label="可选分支"
+					placeholder="使用默认范围"
+				>
+					<template #default="{ data }">
+						<span class="branch-option" :title="data.path">
+							<span>{{ data.name }}</span>
+							<small v-if="data.code">{{ data.code }}</small>
+						</span>
+					</template>
+				</ElTreeSelect>
 				<p>实例可选 {{ usable.length }} 项{{ editing.leaf ? " · 仅末级" : "" }}</p>
 				<ElScrollbar max-height="200px"
 					><div v-for="row in usable" :key="row.id">{{ row.path }}</div></ElScrollbar
@@ -153,6 +172,21 @@ const rangeOptions = computed(() => {
 	const limit = directTypes(dim).includes(props.objectTypeRef) ? undefined : effectiveRoots(dim, types.value, parent.value);
 	return tree(dim).rows.filter(row => within(row, limit));
 });
+type BranchOption = (typeof rangeOptions.value)[number] & { label: string; children: BranchOption[] };
+const rangeTree = computed(() => {
+	const top: BranchOption[] = [];
+	const byId = new Map<string, BranchOption>();
+	// Rows are in parent-first order. An inherited range may start below the catalog root.
+	for (const row of rangeOptions.value) {
+		const option: BranchOption = { ...row, label: row.name + (row.code ? " · " + row.code : ""), children: [] };
+		(byId.get(row.parentId)?.children ?? top).push(option);
+		byId.set(row.id, option);
+	}
+	return top;
+});
+function filterBranch(query: string, data: Record<string, unknown>) {
+	return String(data.search).includes(query.trim().toLowerCase());
+}
 const usable = computed(() =>
 	rangeOptions.value.filter(row => (!editing.value?.leaf || !row.branch) && (!roots.value.length || within(row, roots.value)))
 );
@@ -199,6 +233,25 @@ async function unlink(dim: Dimension) {
 }
 </script>
 <style scoped>
+.branch-option {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	min-width: 0;
+}
+
+.branch-option > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.branch-option small {
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--el-text-color-secondary);
+}
+
 .object-dimensions {
 	font-size: 13px;
 	overflow-wrap: anywhere;

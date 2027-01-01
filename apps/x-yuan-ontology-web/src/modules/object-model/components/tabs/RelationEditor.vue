@@ -93,10 +93,15 @@
 				<AttributesEditor v-if="recordOwner" ref="attributesEditor" :object="recordOwner" :objects="objects" :relations="[]" owner-kind="relation" />
 			</template>
 		</ElTabPane>
+	<ElTabPane v-if="!creating && draft.id" label="指标" name="metrics">
+		<MetricSlot v-if="activeTab === 'metrics'" :type-id="draft.id" />
+		<p v-if="activeTab === 'metrics'" class="metric-tab-hint">指标在此单独保存，关闭抽屉后仍然保留。</p>
+	</ElTabPane>
 	</ElTabs>
 </template>
 
 <script setup lang="ts">
+import MetricSlot from "@/modules/metrics/MetricSlot.vue";
 import BindPlan from "@/modules/temporal/BindPlan.vue";
 import { computed, reactive, ref, watch } from "vue";
 import { cardinalityText } from "../../types";
@@ -245,7 +250,7 @@ function validate(): string | null {
 	return null;
 }
 
-defineExpose({ validate });
+defineExpose({ validate, showMetrics() { activeTab.value = "metrics"; } });
 </script>
 
 <style scoped>

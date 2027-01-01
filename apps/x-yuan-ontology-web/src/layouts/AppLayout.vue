@@ -128,6 +128,7 @@ const { isDarkTheme, toggleTheme } = useCtffTheme();
 const modelingPages = [
 	{ name: "object-model", label: "对象建模" },
 	{ name: "object-instance-modeling", label: "实例建模" },
+	{ name: "metrics", label: "指标管理" },
 	{ name: "classifications", label: "多维分类" }
 ];
 const tabsStore = useAppTabsStore();
