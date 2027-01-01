@@ -714,10 +714,6 @@ async function download() {
 	const graph = store.graph,
 		selected = network.value?.net;
 	const ids = new Set(selected ? selected.nodes.map(n => n.instanceId) : [center.instanceId]);
-	const references = network.value?.activeRefs.map(e => ({
-		sourceInstanceId: e.sourceInstanceId,
-		targetInstanceId: e.targetInstanceId
-	}));
 	const groups = selected?.edges ?? index.value.adjacent.get(center.instanceId) ?? [];
 	for (const edge of groups) {
 		ids.add(edge.sourceInstanceId);
@@ -746,7 +742,7 @@ async function download() {
 		const link = document.createElement("a");
 		link.href = URL.createObjectURL(
 			new Blob(
-				[JSON.stringify({ ...data, instances: nodes, relations: edges, ...(references?.length ? { references } : {}) }, null, 2)],
+				[JSON.stringify({ ...data, instances: nodes, relations: edges }, null, 2)],
 				{ type: "application/json" }
 			)
 		);

@@ -111,6 +111,30 @@ public class FactStorage {
 		return action.apply(committed.deepCopy());
 	}
 
+	/** Business queries do not copy the audit ledger, leads, source index or evidence. */
+	public <T> T readBusiness(Function<ObjectNode,T> action) {
+		ObjectNode committed;
+		synchronized (this) { available(); committed = state; }
+		ObjectNode data = mapper.createObjectNode();
+		for (String key : java.util.List.of("revision","instances","relationInstances","temporal","temporalEntries",
+				"metricCatalog","metricValues","classificationDimensions","activities"))
+			if (committed.has(key)) data.set(key,committed.get(key).deepCopy());
+		return action.apply(data);
+	}
+
+	public synchronized ObjectNode trace(String target) {
+		available();
+		return com.xiyuan.ontology.objectfact.service.EvidenceLedger.trace(state,target);
+	}
+
+	public synchronized ObjectNode documents() {
+		available();
+		ObjectNode out = mapper.createObjectNode();
+		if (state.has("evidence")) for (String field : java.util.List.of("documents","requirements"))
+			out.set(field,state.path("evidence").path(field).deepCopy());
+		return out;
+	}
+
 	/** Reuse indexes for a revision, without copying facts or the ledger on each read. */
 	public synchronized FactReadSnapshot snapshot() {
 		available();

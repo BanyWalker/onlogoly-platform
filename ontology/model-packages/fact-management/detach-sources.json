@@ -1,0 +1,15 @@
+{
+  "workspace": "ENV-OM-001",
+  "modelVersion": 30,
+  "revision": 517,
+  "sourceCount": 85,
+  "trail": "Y01",
+  "support": "Y02",
+  "urlField": "版本来源定位",
+  "correctionField": "part",
+  "usageField": "use",
+  "labels": {
+    "资料版本": "事实依据"
+  },
+  "actor": "local-evidence-migration"
+}

@@ -15,6 +15,7 @@
 							detail.fullName
 						}}</small>
 					</div>
+					<EvidenceButton v-if="!compact" :target="'obj:'+id" />
 					<button v-if="!compact" class="fw-button" @click="$emit('map', id)">
 						<ElIcon><Share /></ElIcon>总拓扑
 					</button>
@@ -22,6 +23,7 @@
 				</div>
 				<div v-if="compact" class="fw-row local-tools">
 					<button class="fw-button primary" @click="$emit('open', id)">实例详情</button>
+					<EvidenceButton :target="'obj:'+id" />
 					<button v-if="id !== center" class="fw-button" @click="$emit('map', id)">以此为中心</button>
 					<button v-if="editing" class="fw-button" @click="$emit('edit', id)">编辑</button>
 				</div>
@@ -39,7 +41,7 @@
 				<dl v-if="compact || allFields" class="fw-props">
 					<div v-for="entry in visibleFields" :key="entry.key">
 						<dt>{{ entry.key }} <button v-if="!compact && historyPanel?.hasField(entry.key)" type="button" class="av-link" @click="historyPanel.openField(entry.key)">记录</button></dt>
-						<dd>{{ entry.value }}</dd>
+						<dd>{{ entry.value }} <EvidenceButton v-if="!compact && Object.hasOwn(detail.propertyValues,entry.key)" label="依据" :target="'attr:'+id+':'+entry.key" /></dd>
 					</div>
 				</dl>
 				<ClassificationTags v-if="!compact" :id="id" :type-id="detail.objectTypeRef" :dimensions="store.catalog.classificationDimensions" />
@@ -161,6 +163,7 @@
 </template>
 
 <script setup lang="ts">
+import EvidenceButton from "@/modules/fact-management/EvidenceButton.vue";
 import MetricSlot from "@/modules/metrics/MetricSlot.vue";
 import TimeHistory from "@/modules/temporal/TimeHistory.vue";
 import SeriesExplorer from "@/modules/temporal/SeriesExplorer.vue";

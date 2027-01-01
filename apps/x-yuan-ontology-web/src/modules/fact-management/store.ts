@@ -9,6 +9,7 @@ export const endpoint = "/api/v1/facts/provenance";
 export const actions: Record<string, string> = {
 	manual: "手工录入",
 	receive: "自动接收",
+	source: "接收资料",
 	register: "登记为线索",
 	reject: "不予登记",
 	restore: "恢复待处理",
@@ -81,6 +82,13 @@ export const eventsOf = (id: string): Operation[] =>
 export const docState = (id: string) => (linkedTo(id).length ? "已登记" : eventsOf(id).at(-1)?.state || "待处理");
 export const docReason = (id: string) => (docState(id) === "不予登记" ? eventsOf(id).at(-1)?.reason || "" : "");
 export const docs = computed<Doc[]>(() => {
+	const documents = view().documents;
+	if (documents)
+		return Object.entries(documents).map(([id, d]) => {
+			// Imported display names may already have a short prefix. Never expose storage ids as document numbers.
+			const prefix = d.name.match(/^([A-Za-z]+[A-Za-z0-9_-]*) · /)?.[1];
+			return { ...d, id, code: prefix || "" };
+		});
 	const keys = cfg().sourceMap || {},
 		rules = clock()?.seriesRules;
 	const types = [...(rules?.types.sourceIds || []), cfg().sourceType];
@@ -100,8 +108,15 @@ export const docs = computed<Doc[]>(() => {
 });
 export const papers = computed(() => new Map(docs.value.map(d => [d.id, d])));
 export const dname = (id: string) => papers.value.get(id)?.name || id;
-export const dcode = (id: string) => papers.value.get(id)?.code || id;
+export const dcode = (id: string) => papers.value.get(id)?.code || dname(id);
 export const titleOf = (d: Doc) => (d.name.startsWith(d.code + " · ") ? d.name.slice(d.code.length + 3) : d.name);
+export function domain(d?: Doc) {
+	try {
+		return new URL(d?.url || "").hostname;
+	} catch {
+		return "";
+	}
+}
 export function docURL(d?: Doc, loc = "") {
 	const page = loc.match(/第\s*(\d+)\s*页/)?.[1];
 	return d && /^https?:\/\//i.test(d.url) ? d.url + (page && !d.url.includes("#") ? "#page=" + page : "") : "";

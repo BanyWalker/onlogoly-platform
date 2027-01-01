@@ -25,9 +25,6 @@
 					<button @click="showAll(true)">{{ net.records.toLocaleString() }} 条关系</button>
 					<button v-if="mode === 'atlas' && !atlasRelation" @click="showIsolated">· {{ isolatedCount }} 个未关联</button>
 					<span v-if="reach"> · 最远 {{ range.layers.length - 1 }} 跳</span>
-					<button v-if="activeRefs.length" class="evidencecount" @click="listItems('资料引用', activeRefs)">
-						· {{ activeRefs.length }} 条资料引用
-					</button>
 					<button v-if="customGroups.length" class="review-legend custom" @click="showReview(true)">
 						模型外 {{ customGroups.length }} 组
 					</button>
@@ -125,33 +122,6 @@
 							<option value="">全部关系</option>
 							<option v-for="opt in names" :key="opt">{{ opt }}</option>
 						</select>
-						<template v-if="kind === 'node' && anchor">
-							<label class="proofSwitch"
-								><input
-									type="checkbox"
-									:checked="showing"
-									@change="
-										showProof = !showing;
-										proofPage = 0;
-									"
-								/>显示资料依据</label
-							>
-							<select
-								v-if="showing"
-								class="fw-input proofOwner"
-								:title="anchor.displayName"
-								:value="anchor.instanceId"
-								aria-label="查看哪个实例的资料依据"
-								@change="
-									proof = ($event.target as HTMLSelectElement).value;
-									proofPage = 0;
-								"
-							>
-								<option v-for="n in owners" :key="n.instanceId" :value="n.instanceId">{{ n.displayName }}</option>
-							</select>
-						</template>
-						<small v-else-if="proofStatus === 'failed'">资料依据加载失败，请刷新</small>
-						<small v-if="kind === 'citation'" class="fw-cut">引用此资料的实例和关系</small>
 						<span v-if="kind === 'path'" class="fw-cut"
 							>{{ net.nodes[0]?.displayName }} → {{ net.nodes.at(-1)?.displayName }} · {{ detail.edges.length }} 步</span
 						>
@@ -165,7 +135,7 @@
 				</div>
 				<div
 					v-if="
-						!reach && kind !== 'path' && (pages > 1 || (kind === 'node' && (search || (showing && documents.length > proofSize))))
+						!reach && kind !== 'path' && (pages > 1 || (kind === 'node' && search))
 					"
 					class="fw-row moreRels"
 				>
@@ -184,19 +154,6 @@
 					<template v-if="kind === 'node'">
 						<button v-if="search" class="fw-text" @click="search = ''">{{ search }} ×</button>
 						<button v-else-if="pages > 1" class="fw-text" @click="openFinder('neighbor')">查找相邻实例</button>
-						<template v-if="showing && documents.length > proofSize"
-							><span class="fw-end">资料依据</span
-							><button class="fw-icon" :disabled="!proofPage" aria-label="上一批资料" @click="proofPage--">‹</button
-							>{{ proofPage + 1 }} / {{ Math.ceil(documents.length / proofSize)
-							}}<button
-								class="fw-icon"
-								:disabled="(proofPage + 1) * proofSize >= documents.length"
-								aria-label="下一批资料"
-								@click="proofPage++"
-							>
-								›
-							</button></template
-						>
 					</template>
 				</div>
 				<div v-if="reach" id="hop-bar">
@@ -526,9 +483,7 @@
 						<option value="none">隐藏连线</option>
 					</select>
 					<span v-if="mode === 'rel'" class="net-help legend">{{ reach ? "业务关系" : "实例关系" }}</span>
-					<span v-if="mode === 'rel'" class="net-help legend" :class="{ dash: !reach, route: reach }">{{
-						reach ? "最短路径" : "资料依据"
-					}}</span>
+					<span v-if="mode === 'rel' && reach" class="net-help legend route">最短路径</span>
 					<span class="net-help fw-cut">{{
 						reach
 							? "点击实例看路径，点击线看记录，滚轮放大看名称"
@@ -583,9 +538,6 @@
 				<div class="side-actions fw-row">
 					<button class="fw-button primary" @click="explore(member)">查看实例关系</button>
 					<button v-if="sideBranch" class="fw-button" @click="expandFrom(member)">沿此展开</button>
-					<button v-if="evidence.citedBy.has(member) || evidence.usedBy.has(member)" class="fw-button" @click="showSources">
-						查看引用
-					</button>
 					<button
 						v-if="mode !== 'group'"
 						class="fw-button"
@@ -742,8 +694,7 @@
 					"
 					@keydown.enter="selectFirst"
 				/>
-				<label v-if="pick === 'path'"><input v-model="allowDocs" type="checkbox" /> 允许经过资料依据</label>
-				<p v-if="pick === 'path'">双向查找全库最短路径，箭头保留关系原始方向。资料引用仅用于追溯。</p>
+				<p v-if="pick === 'path'">双向查找全库最短路径，箭头保留关系原始方向。</p>
 
 				<div class="pick-results" @scroll="scrollPick">
 					<button v-for="n in candidates.slice(0, limit)" :key="n.instanceId" @click="take(n)">
@@ -852,21 +803,21 @@ const {
 	steps: reachSteps,
 	atlasRelation,
 	evidence,
-	proofStatus,
-	proof,
-	showProof,
-	proofPage,
+
+
+
+
 	batch,
 	direction,
 	name,
 	search,
 	branch,
 	visible,
-	owners,
-	anchor,
-	showing,
-	documents,
-	proofSize,
+
+
+
+
+
 	pages,
 	names,
 	detail,
@@ -937,7 +888,6 @@ const menu = ref(false),
 	finderInput = ref<HTMLInputElement>(),
 	term = ref(""),
 	limit = ref(50),
-	allowDocs = ref(false),
 	pathStart = ref(""),
 	changingStart = ref(false);
 function hideMenu(ev: FocusEvent) {
@@ -1012,7 +962,6 @@ function openFinder(next: Pick, i = 0) {
 	limit.value = 50;
 	pathStart.value = focus.value;
 	changingStart.value = false;
-	allowDocs.value = evidence.value.labels.has(focus.value);
 	finder.value = true;
 }
 function take(n: FactSummary) {
@@ -1024,11 +973,10 @@ function take(n: FactSummary) {
 			pathStart.value = id;
 			changingStart.value = false;
 			term.value = "";
-			if (evidence.value.labels.has(id)) allowDocs.value = true;
 			finderInput.value?.focus();
 			return;
 		}
-		if (!findPath(id, allowDocs.value, pathStart.value)) return;
+		if (!findPath(id, pathStart.value)) return;
 		globalView.value = false;
 	} else if (pick.value === "neighbor") {
 		search.value = id;
@@ -1039,7 +987,7 @@ function take(n: FactSummary) {
 	finder.value = false;
 }
 function isolatePath() {
-	findPath(target.value.instanceId, false);
+	findPath(target.value.instanceId);
 }
 function leaveSpecial() {
 	if (kind.value === "pairs") {
@@ -1168,15 +1116,6 @@ function lineHit(edges: FactRelationGroup[]) {
 	if (edges.length === 1) inspectEdge(edges[0]!);
 	else listItems("重叠连线 · 选择关系", edges);
 }
-function showSources() {
-	const id = member.value;
-	explore(id);
-	if (id === focus.value) kind.value = "citation";
-	else
-		nextTick(() => {
-			kind.value = "citation";
-		});
-}
 function changeGroup() {
 	globalView.value = false;
 	switchMode("group");
@@ -1189,11 +1128,8 @@ const title = computed(() =>
 			? "实例关系明细"
 			: globalView.value
 				? "全库总览"
-				: mode.value === "rel" && kind.value === "citation"
-					? "资料引用"
-					: props.root.displayName
+				: props.root.displayName
 );
-const activeRefs = computed(() => (mode.value === "rel" && !reach.value ? detail.value.refs : []));
 const sideBranch = computed(
 	() =>
 		mode.value === "rel" &&
@@ -1212,7 +1148,7 @@ const scopeNote = computed(() =>
 				: mode.value === "rel"
 					? reach.value
 						? "按最短距离分层，保留范围内的全部业务关系。"
-						: "数量为当前画布中的实例和关系记录，虚线资料引用单独计数。"
+						: "数量为当前画布中的实例和业务关系记录。"
 					: scope.value === "local"
 						? "包含所有直接关联。在其他同类型实例距离更近或相同的节点处停止扩展，保留范围内的交叉关系。卡片数字为实例数，组内关系显示为回环。" +
 							(net.value.boundary ? "另有 " + net.value.boundary.toLocaleString() + " 条跨范围关系，可切换至全部连通查看。" : "")
@@ -1429,7 +1365,6 @@ function showReview(custom: boolean) {
 		: { title: "偏离模型的关系", items: deviations.value };
 }
 function showAll(edges: boolean) {
-	if (edges && activeRefs.value.length) return listItems("关系列表 · 含资料依据", detail.value.edges);
 	close();
 	selection.value = edges ? { title: "图内关系组", items: net.value.edges } : { title: "图内实例", items: net.value.nodes };
 }
@@ -1674,7 +1609,6 @@ defineExpose({
 	home,
 	globalView,
 	selectFromList,
-	activeRefs,
 	mode,
 	evidence,
 	selectedIds,

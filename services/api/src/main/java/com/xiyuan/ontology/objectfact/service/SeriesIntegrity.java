@@ -32,6 +32,7 @@ public final class SeriesIntegrity {
 	}
 
 	public static void validate(ObjectNode state) {
+		EvidenceLedger.validate(state);
 		JsonNode config = state.path("temporal");
 		if (!config.has("seriesBindings")) {
 			require(!config.has("seriesDefinitions"), "历史指标缺少挂接配置");
@@ -103,6 +104,8 @@ public final class SeriesIntegrity {
 					&& !e.has("times"), "关系指标必须共用整笔时间");
 				times = clock.path("times");
 				var sourceKey = config.path("dateMappings").path(b.path("typeId").asString()).path("sourceField");
+				if (config.path("dateMappings").path(b.path("typeId").asString()).path("sharedEvidence").asBoolean(false))
+					require(EvidenceLedger.primaryIds(state,"edge:"+owner).equals(EvidenceLedger.primaryIds(state,"time:"+e.path("id").asString())), "记录与所属明细须引用同一来源资料");
 				if (sourceKey.isString())
 					require(parent.path("referenceLinks").path(sourceKey.asString()).equals(e.path("sourceIds")), "记录与所属明细须引用同一来源版本");
 				var endpoints = List.of(parent.path("sourceInstanceId"), parent.path("targetInstanceId"));
@@ -122,7 +125,10 @@ public final class SeriesIntegrity {
 			require(keys.add(key), "同一序列、时间和修订号已有取值，请使用更正");
 			String old = e.path("legacyId").asString("");
 			require(old.isEmpty() || (!nodes.containsKey(old) && !archived.containsKey(old) && !entries.containsKey(old) && legacy.add(old)), "旧实例编号已占用");
-			require(nodes.containsKey(e.path("subjectId").asString("")) && !e.path("sourceIds").isEmpty(), "缺少观察对象或来源");
+			boolean independent = state.has("evidence");
+			if (independent) require(!e.has("sourceIds") && !e.has("provenance"),"时序依据应存放在事实管理");
+			var sources = independent ? EvidenceLedger.primaryIds(state,"time:"+e.path("id").asString()) : e.path("sourceIds");
+			require(nodes.containsKey(e.path("subjectId").asString("")) && (!sources.isEmpty() || (independent && e.has("calculation"))), "缺少观察对象或来源");
 			for (String field : List.of("sourceIds","disclosedBy","scopeIds","venueIds")) {
 				if (!e.has(field)) continue;
 				require(e.path(field).isArray(), "引用须为列表");
@@ -273,6 +279,8 @@ public final class SeriesIntegrity {
 		String value = map.path("fields").valueStream().map(k -> text(times,k.asString(),19,true))
 			.collect(Collectors.joining(map.path("separator").asString("")));
 		require(value.equals(original.asString("")), "明细日期和时序不符，请在同一次操作中同步修改");
+		if (map.path("sharedEvidence").asBoolean(false))
+			require(times.has(map.path("published").asString()), "请填写关系公开日期");
 		if (map.has("sourceField")) {
 			var source = nodes.get(edge.path("referenceLinks").path(map.path("sourceField").asString()).path(0).asString(""));
 			require(source!=null && times.has(map.path("published").asString()) && source.path("propertyValues").path(map.path("sourceDate").asString())

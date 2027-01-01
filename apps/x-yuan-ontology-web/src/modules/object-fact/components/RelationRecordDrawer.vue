@@ -9,6 +9,11 @@
 			<template v-if="editing">
 				<ElAlert v-if="catalog.constraintMode !== 'STRICT'" type="info" :closable="false" title="除业务标识外，缺少必填关系属性时可先保存，稍后补齐。" />
 				<p>{{ selected ? `编辑关系记录 ${selected.recordId}` : '新增关系记录' }}</p>
+				<ElFormItem v-if="!selected && sourceRule" label="来源资料" :required="!!sourceRule.min">
+					<ElSelect v-model="sourceId" filterable clearable placeholder="选择本条记录的来源资料">
+						<ElOption v-for="(doc,key) in directory?.documents" :key="key" :label="doc.name" :value="key" />
+					</ElSelect>
+				</ElFormItem>
 				<InlineTime :owner-id="selected?.recordId" :link="timeLinks.find(b => !b.attributeId)" :drafts="timeDrafts" @change="setTimes" />
 				<template v-for="attribute in scalarAttributes" :key="attribute.id">
 					<FactPropertyField v-model="fields[attribute.id]" :attribute="attribute" :editing="writable" :creating="!selected" :identity="definition?.recordSchema?.identitySpec?.attributes.includes(attribute.id)" :endpoint-type="fieldEndpointType(attribute)" />
@@ -41,7 +46,7 @@
 					<p v-if="record.note">{{ record.note }}</p>
 					<dl><template v-for="attribute in scalarAttributes" :key="attribute.id"><dt>{{ attribute.name }}</dt><dd>{{ displayValue(record.propertyValues?.[attribute.id], attribute) }}</dd></template>
 						<template v-for="attribute in referenceAttributes" :key="attribute.id"><dt>{{ attribute.name }}</dt><dd>{{ record.referenceValues[attribute.id]?.map(item => item.displayName).join('、') || '未关联' }}</dd></template></dl>
-					<div class="actions"><span>来源：{{ record.sourceRef }}</span><ElButton v-if="writable && record.customName" text type="primary" @click="startPromotion(record)">提升为模型关系</ElButton><ElButton v-if="writable && definition?.recordSchema" text type="primary" @click="beginEdit(record)">编辑</ElButton><ElButton v-if="writable" text type="danger" @click="remove(record)">删除此记录</ElButton><ElButton text @click="showHistory(record)">修改历史</ElButton></div>
+					<div class="actions"><EvidenceButton :target="'edge:'+record.recordId" /><ElButton v-if="writable && record.customName" text type="primary" @click="startPromotion(record)">提升为模型关系</ElButton><ElButton v-if="writable && definition?.recordSchema" text type="primary" @click="beginEdit(record)">编辑</ElButton><ElButton v-if="writable" text type="danger" @click="remove(record)">删除此记录</ElButton><ElButton text @click="showHistory(record)">修改历史</ElButton></div>
 				</article>
 				<ElPagination v-if="total > 50" v-model:current-page="page" :page-size="50" :total="total" layout="prev, pager, next, total" @current-change="load" />
 			</template>
@@ -65,6 +70,8 @@
 </template>
 
 <script setup lang="ts">
+import EvidenceButton from "@/modules/fact-management/EvidenceButton.vue";
+import { sources, type EvidenceIndex } from "@/modules/fact-management/evidence";
 import MetricSlot from "@/modules/metrics/MetricSlot.vue";
 import InlineTime from "@/modules/temporal/InlineTime.vue";
 import { links, loadLibrary, changes, type Values } from "@/modules/temporal/model";
@@ -156,7 +163,9 @@ function setTimes(id: string, times: Values) {
 	timeDrafts.value[id] = times;
 }
 const timeLinks = computed(() => links(props.catalog, "relation", props.context?.relationTypeRef || ""));
-const draftText = () => JSON.stringify({ fields: fields.value, references: references.value, times: timeDrafts.value });
+const sourceId=ref(""), directory=ref<EvidenceIndex>();
+const sourceRule=computed(()=>directory.value?.requirements?.[props.context?.relationTypeRef || ""]);
+const draftText = () => JSON.stringify({ sourceId:sourceId.value,fields: fields.value, references: references.value, times: timeDrafts.value });
 function clone<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T; }
 function instanceName(id?: string) { return props.nodes.find(node => node.instanceId === id)?.displayName ?? id ?? ""; }
 function fieldEndpointType(attribute: AttributeDef) {
@@ -168,6 +177,8 @@ function recordTitle(record: RelationRecordDetail) {
 	return title ? displayValue(record.propertyValues?.[title.id], title) : `${definition.value?.name ?? '关系'}记录`;
 }
 function beginEdit(record?: RelationRecordDetail) {
+	sourceId.value="";
+	if (!record) sources().then(index=>{directory.value=index;}).catch(()=>ElMessage.warning("来源资料暂时不可用"));
 	timeDrafts.value = {};
 	selected.value = record ?? null; error.value = null;
 	fields.value = record ? clone(record.propertyValues ?? {}) : Object.fromEntries(scalarAttributes.value.filter(attribute => attribute.defaultValue !== undefined).map(attribute => [attribute.id, clone(attribute.defaultValue)]));
@@ -196,7 +207,8 @@ async function save() {
 		const values = propertyValues({ attributes: scalarAttributes.value.map(attribute => ({ ...attribute, name: attribute.id })) }, fields.value);
 		const referenceLinks = Object.fromEntries(referenceAttributes.value.filter(attribute => !selected.value || !attribute.readOnlyNature || selected.value.referenceLinks?.[attribute.id] !== undefined).map(attribute => [attribute.id, references.value[attribute.id] ?? []]));
 		const timePatch = Object.keys(timeDrafts.value).length ? { temporalChanges: changes(timeDrafts.value) } : {};
-		const body = { propertyValues: values, referenceLinks, ...timePatch };
+		if (!selected.value && sourceRule.value?.min && !sourceId.value) { ElMessage.warning("请为该关系记录选择来源资料"); return; }
+		const body = { propertyValues: values, referenceLinks, ...timePatch, ...(!selected.value && sourceId.value ? {evidenceIds:[sourceId.value]} : {}) };
 		const revision = snapshotRevision.value;
 		let result: RelationRecordDetail;
 		if (selected.value) result = await factApi.updateRelationRecord(selected.value.recordId, { ...body, unsetProperties: Object.keys(selected.value.propertyValues ?? {}).filter(id => !(id in values)) }, props.role, revision);

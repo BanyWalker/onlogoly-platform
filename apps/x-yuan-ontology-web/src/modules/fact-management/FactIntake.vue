@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import { Document, Close, UploadFilled } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
-import { papers, docURL, dname, dcode, docReason, useDesk } from "./store";
+import { papers, docURL, dname, domain, docReason, useDesk } from "./store";
 import type { Dialog } from "./types";
 const props = defineProps<Dialog>();
 const emit = defineEmits<{ close: []; save: [value: { lead?: string; source?: string }] }>();
@@ -166,9 +166,9 @@ async function submit() {
 						<el-icon class="accent"><Document /></el-icon>
 						<div class="grow">
 							<b>{{ dname(id) }}</b
-							><small>{{ dcode(id) }} · {{ papers.get(id)?.day || "公开时间未登记" }}</small>
+							><small>{{ domain(papers.get(id)) }}</small>
 						</div>
-						<a v-if="docURL(papers.get(id))" :href="docURL(papers.get(id))" target="_blank" rel="noopener">查看原件 ↗</a>
+						<a v-if="docURL(papers.get(id))" :href="docURL(papers.get(id))" target="_blank" rel="noopener">打开外链 ↗</a>
 						<button v-if="ids.length > 1" class="ln" title="移除" @click="remove(id)">
 							<el-icon><Close /></el-icon>
 						</button>

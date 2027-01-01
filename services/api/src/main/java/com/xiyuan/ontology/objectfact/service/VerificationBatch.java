@@ -197,9 +197,12 @@ final class VerificationBatch {
 			if(item.has("refs")) input.set("referenceLinks",item.path("refs"));
 		} else require(create,"该关系尚未配置明细");
 		if (item.has("bindingId")) input.putArray("temporalChanges").add(pick(item,"bindingId","planId","times").put("action","capture"));
-		if (!item.path("loc").asString("").isBlank()) input.put("sourceRef",text(item,"loc"));
+		if (state.has("evidence")) {
+			input.set("evidenceIds",item.path("sources"));
+			input.put("locator",item.path("loc").asString(""));
+		} else if (!item.path("loc").asString("").isBlank()) input.put("sourceRef",text(item,"loc"));
 		var row=relations.createIn(state,catalog,input,actor,null,null);
-		return change(item,create?"新增关系":"新增明细","edge:"+text(row,"relationId"),null,row.path("propertyValues"));
+		return change(item,create?"新增关系":"新增明细","edge:"+text(row,"relationId"),null,row.path("propertyValues")).put("createsEvidence",true);
 	}
 
 	private ObjectNode series(ObjectNode item,String owner,JsonNode old) {
@@ -216,7 +219,7 @@ final class VerificationBatch {
 				var times=(ObjectNode)old.path("times").deepCopy();
 				var rules=state.path("temporal").path("seriesRules");
 				String key=rules.path("published").asString("");
-				if(!key.isBlank() && times.has(key) && !item.path("sources").isEmpty()) {
+				if(!state.has("evidence") && !key.isBlank() && times.has(key) && !item.path("sources").isEmpty()) {
 					var src=FactCommands.find(state,item.path("sources").path(0).asString());
 					times.set(key,src.path("propertyValues").path(rules.path("sourceDate").asString()));
 				}
@@ -224,7 +227,7 @@ final class VerificationBatch {
 			}
 		}
 		var added=SeriesRecords.change(state,input,actor);
-		return change(item,revise?"修改取值":"新增时序记录","time:"+text(added,"id"),revise?old.path("value"):null,added.path("value"));
+		return change(item,revise?"修改取值":"新增时序记录","time:"+text(added,"id"),revise?old.path("value"):null,added.path("value")).put("createsEvidence",true);
 	}
 
 	private ObjectNode existing(ObjectNode item,boolean edit,String subject) {

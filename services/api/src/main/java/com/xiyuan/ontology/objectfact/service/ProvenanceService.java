@@ -69,6 +69,7 @@ public class ProvenanceService {
 	}
 
 	private Set<String> documents(ObjectNode state, JsonNode cfg) {
+		if (state.has("evidence")) return new LinkedHashSet<>(EvidenceLedger.documents(state).propertyNames());
 		Set<String> types = new HashSet<>();
 		for (var t : state.path("temporal").path("seriesRules").path("types").path("sourceIds")) types.add(t.asString());
 		if (cfg.has("sourceType")) types.add(cfg.path("sourceType").asString());
@@ -88,12 +89,57 @@ public class ProvenanceService {
 		return leads;
 	}
 
+	public ObjectNode sources() { return storage.documents(); }
+
+	public ObjectNode trace(String target) {
+		require(!target.isBlank() && target.length() < 1024, "请提供业务记录标识");
+		return storage.trace(target);
+	}
+
+	// A feed may supply references, but never a file, untrusted content or model attributes.
+	private static String receiveSource(ObjectNode state, JsonNode source) {
+		require(state.has("evidence"),"当前工作空间尚未迁移来源资料");
+		var docs = EvidenceLedger.documents(state);
+		var doc = EvidenceLedger.document(text(source,"name"),text(source,"url"));
+		for (String key : docs.propertyNames()) if (docs.get(key).equals(doc)) return key;
+		String id = "SRC-"+UUID.randomUUID();
+		docs.set(id,doc);
+		return id;
+	}
+
+	private static void recordEvidence(ObjectNode state,ObjectNode event) {
+		if (!state.has("evidence")) return;
+		for (var change : event.path("changes")) {
+			String key = change.path("target").asString("");
+			if (key.isBlank() ||
+					"暂无法确认".equals(change.path("kind").asString(""))) continue;
+			var info = pick(change,"sources","loc","field");
+			if (key.startsWith("time:")) info.remove("field");
+			info.put("at",event.path("operatedAt").asString()).put("operation",event.path("operationId").asString());
+			if (event.has("lead")) info.set("lead",event.path("lead"));
+			if (!info.has("sources")) info.putArray("sources");
+			var rows = state.path("evidence").path("links").path(key);
+			if (change.path("createsEvidence").asBoolean(false)) {
+				require(rows.size()==1 && rows.path(0).path("sources").equals(info.path("sources")), "未能记录核验依据");
+				if (info.path("loc").asString("").isBlank()) info.remove("loc");
+				((ObjectNode)rows.path(0)).setAll(info);
+			} else EvidenceLedger.add(state,key,info.put("role","verification"));
+		}
+	}
+
 	public ObjectNode view() {
 		return models.withReferenceRead(() -> storage.read(state -> {
 			var cfg = profile();
 			var catalog = FactCatalog.load(models);
 			var out = pick(state,"revision","temporal","temporalEntries","provenance");
 			var board = out.withObject("provenance");
+			if (state.has("evidence")) {
+				var evidence = state.path("evidence");
+				out.set("documents",evidence.path("documents"));
+				out.set("evidenceLinks",evidence.path("links"));
+				out.set("requirements",evidence.path("requirements"));
+				out.set("corrections",evidence.path("corrections"));
+			}
 			board.set("tasks", inbox(board,cfg,documents(state,cfg)));
 			cfg.remove("inbox");
 			out.set("profile",cfg);
@@ -170,18 +216,32 @@ public class ProvenanceService {
 					throw new FactException(409,"OF_REVISION_CONFLICT","模型或事实已更新，请刷新后重新核对");
 				String action = text(body,"action");
 				var result = JSON.objectNode().put("revision",revision+(preview?0:1));
+				if (!cfg.has("sourceType")) EvidenceLedger.initializeIfIndependent(state);
 				var board = state.withObject("provenance");
 				var docs = documents(state,cfg);
 				var tasks = inbox(board,cfg,docs);
 				var event = FactCommands.record(state,"PROVENANCE",actor).put("action",action);
 				var batch = new VerificationBatch(state,catalog,instances,relations,actor,docs,event);
 				switch(action) {
+					case "source" -> {
+						String key = receiveSource(state,body);
+						result.put("source",key);
+						event.put("title",text(body,"name")).putArray("sources").add(key);
+					}
 					case "manual", "receive" -> {
 						boolean receive = "receive".equals(action);
 						String id = receive ? "EXT-"+text(body,"externalId") : "CL-"+UUID.randomUUID();
 						require(!tasks.has(id),"该线索已接收，请勿重复登记");
 						require(!receive || id.length()<=260 && id.matches("[\\p{L}\\p{N}_.:-]+"),"外部标识格式无效");
 						var task = newLead(body,id,receive?"自动接收":"手工录入");
+						if (receive && body.has("documents")) {
+							require(body.path("documents").isArray(), "请提供来源资料列表");
+							for (var doc : body.path("documents")) {
+								String key = receiveSource(state,doc);
+								docs.add(key);
+								task.withArray("sources").add(key);
+							}
+						}
 						require(docs.containsAll(ids(task.path("sources"))),"来源资料不存在");
 						for(String source:ids(task.path("sources"))) require(!"不予登记".equals(docStatus(source,tasks,board)),"请先恢复不予登记的资料");
 						require(file!=null || !task.path("text").asString("").isBlank() || !task.path("sources").isEmpty(),"请提供原文、附件或来源资料");
@@ -204,6 +264,7 @@ public class ProvenanceService {
 					default -> throw new FactException(400,"PROVENANCE_ACTION","不支持的事实管理操作");
 				}
 				if (result.has("lead")) event.put("lead",result.path("lead").asString());
+				recordEvidence(state,event);
 				if (preview) SeriesIntegrity.validate(state);
 				result.set("changes",event.withArray("changes"));
 				return result;

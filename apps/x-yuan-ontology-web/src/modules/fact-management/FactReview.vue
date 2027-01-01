@@ -16,7 +16,7 @@ import {
 	who,
 	state,
 	dname,
-	dcode,
+	domain,
 	typed,
 	inputValue,
 	endpoint,
@@ -72,7 +72,6 @@ const {
 	attr,
 	reports,
 	categoryNeeded,
-	setTimes,
 	setMode,
 	changeField,
 	build
@@ -306,11 +305,6 @@ watch(
 	},
 	{ deep: true }
 );
-watch(
-	() => form.value.sources,
-	() => setTimes(),
-	{ deep: true }
-);
 function protect(e: BeforeUnloadEvent) {
 	if (dirty.value) {
 		e.preventDefault();
@@ -343,13 +337,13 @@ defineExpose({ persist });
 						<el-icon><Document /></el-icon> {{ dname(d) }}
 					</button>
 					<div class="line">
-						<small class="grow">{{ dcode(d) }} · {{ papers.get(d)?.day || "日期未登记" }}</small
+						<small class="grow">{{ domain(papers.get(d)) }}</small
 						><a
 							v-if="papers.get(d) && docURL(papers.get(d), l.loc)"
 							:href="docURL(papers.get(d), l.loc)"
 							target="_blank"
 							rel="noopener"
-							>查看原件 ↗</a
+							>打开外链 ↗</a
 						>
 					</div>
 				</div>
@@ -460,9 +454,7 @@ defineExpose({ persist });
 					<div v-if="l.sources.length > 1" class="all">
 						<label>本项依据（可多选） <em v-if="!unmapped(form)">*</em></label
 						><el-checkbox-group v-model="form.sources"
-							><el-checkbox v-for="id in l.sources" :key="id" :value="id"
-								>{{ dcode(id) }} · {{ dname(id) }}</el-checkbox
-							></el-checkbox-group
+							><el-checkbox v-for="id in l.sources" :key="id" :value="id">{{ dname(id) }}</el-checkbox></el-checkbox-group
 						>
 					</div>
 					<label class="all"

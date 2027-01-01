@@ -162,11 +162,6 @@ export function useReview(l: Ref<Lead>, form: Ref<ReturnType<typeof blank>>) {
 	);
 	const reports = computed(() => [...new Set(similar.value.map(e => e.dimensions?.reportScope).filter((s): s is string => !!s))]);
 	const categoryNeeded = computed(() => similar.value.some(e => e.dimensions?.rawCategory));
-	function setTimes() {
-		const key = clock()?.seriesRules?.published;
-		if (key && timeFields.value.some(f => f.id === key))
-			form.value.times[key] = papers.value.get(form.value.sources[0])?.day || "";
-	}
 	function setMode() {
 		const x = form.value;
 		const subject = l.value.names.length === 1 ? l.value.names[0] : "";
@@ -205,7 +200,6 @@ export function useReview(l: Ref<Lead>, form: Ref<ReturnType<typeof blank>>) {
 		}
 		x.val = specific.value && x.op === "修改取值" ? inputValue(matchCell.value?.raw, matchCell.value?.attr) : "";
 		x.times = {};
-		setTimes();
 	}
 	function build(): Item {
 		const x = form.value;
@@ -231,12 +225,15 @@ export function useReview(l: Ref<Lead>, form: Ref<ReturnType<typeof blank>>) {
 				series.value &&
 				timeFields.value.some(a => !x.times[a.id] && (a.id !== clock().seriesRules?.published || project.value?.metricId))
 			)
-				throw new Error("请填写业务时间和资料公开时间");
+				throw new Error("请填写业务时间和公开时间");
 		}
 		if (rel.value) {
 			if (!relation.value || !x.other) throw new Error("请选择关系类型和双方实例");
 			if (pairExists.value === creating.value)
 				throw new Error(creating.value ? "双方已有此关系，请改为关系明细" : "双方尚无此关系，请先新增关系");
+			const rule = view().requirements?.[x.rel];
+			if (rule && (x.sources.length < rule.min || (rule.max != null && x.sources.length > rule.max)))
+				throw new Error("请为该核实项选择一份适用的来源资料");
 			const attrs = relation.value.recordSchema?.attributes || [];
 			const values = metadata(attrs, cfg().relationMetadata, x.sources, x.loc, true);
 			if (date.value) {
@@ -353,7 +350,6 @@ export function useReview(l: Ref<Lead>, form: Ref<ReturnType<typeof blank>>) {
 		attr,
 		reports,
 		categoryNeeded,
-		setTimes,
 		setMode,
 		changeField,
 		build

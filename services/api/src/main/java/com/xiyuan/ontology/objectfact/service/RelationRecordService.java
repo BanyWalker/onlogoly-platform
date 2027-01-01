@@ -24,11 +24,11 @@ public class RelationRecordService {
 	public RelationRecordService(FactStorage storage, ModelingReadFacade models) { this.storage = storage; this.models = models; }
 
 	public ObjectNode detail(String id) {
-		return models.withReferenceRead(() -> storage.read(state -> detail(state, find(state, id), FactCatalog.load(models))));
+		return models.withReferenceRead(() -> storage.readBusiness(state -> detail(state, find(state, id), FactCatalog.load(models))));
 	}
 	public ObjectNode group(String groupId, int page, int pageSize) {
 		if (page < 1 || pageSize < 1 || pageSize > 200) throw new FactException(400, "OF_QUERY_INVALID", "关系记录分页范围为 1..200");
-		return models.withReferenceRead(() -> storage.read(state -> {
+		return models.withReferenceRead(() -> storage.readBusiness(state -> {
 			FactCatalog catalog = FactCatalog.load(models);
 			List<JsonNode> records = new ArrayList<>();
 			for (JsonNode record : state.path("relationInstances")) if (groupId.equals(RelationRecords.groupId(record))) records.add(record);
@@ -81,6 +81,9 @@ public class RelationRecordService {
 		RelationRecords.apply(record, body, type, true);
 		TemporalEntries.apply(state, catalog, record, null, body, actor);
 		state.withArray("relationInstances").add(record);
+		if (state.has("evidence") && body.has("evidenceIds")) {
+			EvidenceLedger.primary(state,"edge:"+record.path("relationId").asString(),body.path("evidenceIds"),body.path("locator").asString(""));
+		}
 		JsonNode warnings = validate(state, record, catalog);
 		ObjectNode response = detail(state, record, catalog); response.set("warnings", warnings); response.put("revision", state.path("revision").asLong() + 1);
 		ObjectNode event = event(state, "RELATION_RECORD_CREATE", record.path("relationId").asString(), actor); event.set("after", record.deepCopy());

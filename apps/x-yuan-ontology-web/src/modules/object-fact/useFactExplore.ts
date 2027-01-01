@@ -1,8 +1,7 @@
 import { computed, ref, shallowRef, watch, type Ref } from "vue";
 import { ElMessage } from "element-plus";
-import { factApi } from "./api";
 import type { FactSummary, FactRelationGroup } from "./types";
-import { indexFacts, neighborhood, pathSteps, type FactIndex, type Scope } from "./network";
+import { neighborhood, pathSteps, type FactIndex, type Scope } from "./network";
 import {
 	inventory,
 	traverse,
@@ -12,7 +11,6 @@ import {
 	pairPages,
 	unique,
 	ends,
-	citation,
 	subset,
 	includeSelected,
 	CARD_NEIGHBORS
@@ -42,7 +40,7 @@ export function useFactExplore(
 		targetId = ref(""),
 		links = ref("all");
 	const range = computed(() => within(walk.value, depth.value));
-	const kind = ref<"node" | "pairs" | "path" | "citation">("node");
+	const kind = ref<"node" | "pairs" | "path">("node");
 	const reach = computed(() => mode.value === "rel" && kind.value === "node" && (depth.value === 0 || depth.value >= 3));
 	const target = computed(
 		() => range.value.net.nodes.find(n => n.instanceId === targetId.value) ?? range.value.layers.at(-1)?.[0] ?? props.root
@@ -59,12 +57,8 @@ export function useFactExplore(
 					: neighborhood(props.index, focus.value, "local")
 	);
 	const all = computed(() => (globalView.value ? library.value.full : grouped.value));
-	const evidence = shallowRef(references(props.index, {})),
-		proofStatus = ref<"ready" | "waiting" | "failed">("waiting");
-	const proof = ref(""),
-		showProof = ref<boolean>(),
-		proofPage = ref(0),
-		batch = ref(0),
+	const evidence = computed(() => references(props.index, {}));
+	const batch = ref(0),
 		direction = ref("all"),
 		name = ref(""),
 		search = ref(""),
@@ -82,25 +76,7 @@ export function useFactExplore(
 			page: batch.value
 		})
 	);
-	const owners = computed(() => visible.value.nodes.filter(n => evidence.value.refs.has(n.instanceId)));
-	const preferred = computed(() => {
-		const candidates = owners.value.filter(n => evidence.value.codes.has(n.instanceId));
-		return (
-			candidates.find(n => n.instanceId === focus.value) ??
-			((props.index.adjacent.get(focus.value)?.length ?? 0) <= 3 ? candidates[0] : undefined)
-		);
-	});
-	const anchor = computed(() => owners.value.find(n => n.instanceId === proof.value) ?? preferred.value ?? owners.value[0]);
-	const showing = computed(() => showProof.value ?? !!preferred.value);
-	const documents = computed(() => evidence.value.refs.get(anchor.value?.instanceId ?? "") ?? []);
-	const proofSize = computed(() => Math.max(1, Math.min(3, 9 - visible.value.nodes.length)));
-	const citations = computed(() => [
-		...(evidence.value.citedBy.get(focus.value) ?? []).map(id => citation(focus.value, id)),
-		...(evidence.value.usedBy.get(focus.value) ?? [])
-	]);
-	const packed = computed(() =>
-		pairPages(kind.value === "citation" ? citations.value : pairs.value.filter(e => !name.value || name.value === e.relationName))
-	);
+	const packed = computed(() => pairPages(pairs.value.filter(e => !name.value || name.value === e.relationName)));
 	const selected = computed(() =>
 		mode.value === "rel" && kind.value === "node" && !reach.value
 			? [...selectedIds()].filter(id => id !== focus.value && props.index.nodes.has(id))
@@ -119,11 +95,7 @@ export function useFactExplore(
 		switch (kind.value) {
 			case "node": {
 				ids = visible.value.nodes.map(n => n.instanceId);
-				const docs = showing.value
-					? documents.value.slice(proofPage.value * proofSize.value, (proofPage.value + 1) * proofSize.value)
-					: [];
-				ids.push(...docs);
-				edges = [...visible.value.edges, ...docs.map(d => citation(d, anchor.value!.instanceId))];
+				edges = [...visible.value.edges];
 				if (selected.value.length) {
 					const result = includeSelected(
 						props.index,
@@ -148,7 +120,6 @@ export function useFactExplore(
 			default:
 				edges = packed.value[batch.value] ?? [];
 				ids = edges.flatMap(ends);
-				if (kind.value === "citation") ids.unshift(root);
 		}
 		const nodes = unique(ids).map(id => props.index.nodes.get(id)!);
 		return {
@@ -190,13 +161,10 @@ export function useFactExplore(
 	);
 	function resetFilter() {
 		batch.value = 0;
-		proofPage.value = 0;
 		direction.value = "all";
 		name.value = "";
 		search.value = "";
 		branch.value = "";
-		proof.value = "";
-		showProof.value = undefined;
 	}
 	function level(i: number) {
 		close();
@@ -215,7 +183,6 @@ export function useFactExplore(
 		path.value = [];
 		pairs.value = [];
 		pathIds.value = [];
-		if (!props.index.adjacent.get(focus.value)?.length && citations.value.length) kind.value = "citation";
 	}
 	function switchMode(next: Display) {
 		close();
@@ -246,22 +213,8 @@ export function useFactExplore(
 		level(2);
 		branch.value = id;
 	}
-	function findPath(to: string, includeRefs: boolean, from = focus.value) {
-		let graph = from === focus.value ? walk.value.full : neighborhood(props.index, from, "connected");
-		if (includeRefs) {
-			const raw = library.value.full;
-			const refs = [...evidence.value.refs].flatMap(([n, ds]) => ds.map(d => citation(d, n)));
-			const index = indexFacts({
-				nodes: raw.nodes,
-				edges: [...raw.edges, ...refs],
-				total: raw.nodes.length,
-				truncated: false,
-				instanceCount: raw.nodes.length,
-				relationCount: raw.records,
-				revision: props.revision
-			});
-			graph = neighborhood(index, from, "connected");
-		}
+	function findPath(to: string, from = focus.value) {
+		const graph = from === focus.value ? walk.value.full : neighborhood(props.index, from, "connected");
 		const trail = pathSteps(graph, to);
 		if (!trail.length) {
 			ElMessage.info("没有找到这两个实例之间的路径");
@@ -292,49 +245,11 @@ export function useFactExplore(
 		() => {
 			if (mode.value === "rel" && selectedIds().size) close();
 			batch.value = 0;
-			proofPage.value = 0;
 			branch.value = "";
 		},
 		{ flush: "sync" }
 	);
-	watch(batch, () => {
-		proofPage.value = 0;
-	});
 	watch([focus, () => props.index], reset);
-	// The lightweight index omits scalar properties. Read a single snapshot lazily,
-	// only accepting it while the same graph revision is still active.
-	const requested = ref(false);
-	watch(mode, v => {
-		if (v === "rel") requested.value = true;
-	});
-	watch([requested, () => props.index], async ([active, index], _, onCleanup) => {
-		let stale = false;
-		onCleanup(() => {
-			stale = true;
-		});
-		proofStatus.value = "waiting";
-		evidence.value = references(index, {});
-		if (!active) return;
-		try {
-			const data = await factApi.export();
-			if (stale) return;
-			const { revision } = await factApi.catalog();
-			if (stale) return;
-			if (revision !== props.revision || !Array.isArray(data.instances)) throw Error();
-			evidence.value = references(index, data);
-			proofStatus.value = "ready";
-			if (
-				mode.value === "rel" &&
-				kind.value === "node" &&
-				depth.value === 1 &&
-				!index.adjacent.get(focus.value)?.length &&
-				citations.value.length
-			)
-				kind.value = "citation";
-		} catch {
-			if (!stale) proofStatus.value = "failed";
-		}
-	});
 	return {
 		limited,
 		mode,
@@ -353,21 +268,12 @@ export function useFactExplore(
 		target,
 		steps,
 		evidence,
-		proofStatus,
-		proof,
-		showProof,
-		proofPage,
 		batch: currentPage,
 		direction,
 		name,
 		search,
 		branch,
 		visible,
-		owners,
-		anchor,
-		showing,
-		documents,
-		proofSize,
 		pages,
 		names,
 		detail,

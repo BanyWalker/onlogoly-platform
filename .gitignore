@@ -4,6 +4,8 @@ dist/
 coverage/
 .cache/
 .tmp/
+/.runtime/
+__pycache__/
 node_modules/
 *.tsbuildinfo
 

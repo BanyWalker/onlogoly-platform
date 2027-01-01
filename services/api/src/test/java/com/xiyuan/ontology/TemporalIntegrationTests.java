@@ -56,7 +56,7 @@ class TemporalIntegrationTests {
 			fixture.path("relations").forEach(value -> session.relations().save(codec.definition(UUID.randomUUID(), Kind.RELATION, (ObjectNode) value)));
 			return null;
 		});
-		facts.write(null, state -> { state.putArray("instances"); state.putArray("relationInstances"); state.putArray("records"); state.remove(java.util.List.of("temporal","temporalEntries","provenance")); state.withObject("meta").remove("constraintMode"); return null; });
+		facts.write(null, state -> { state.putArray("instances"); state.putArray("relationInstances"); state.putArray("records"); state.remove(java.util.List.of("temporal","temporalEntries","provenance","evidence")); state.withObject("meta").remove("constraintMode"); return null; });
 		instances.clear();
 		for (JsonNode input : fixture.path("instances")) instances.add(data(post("/api/v1/facts/instances"), input, 200).path("instanceId").asString());
 	}
@@ -283,6 +283,43 @@ class TemporalIntegrationTests {
 		data(patch("/api/v1/facts/instances/"+owner),request(input),200);
 		assertEquals(1,state(owner).path("entries").size());
 		assertEquals(403,http.perform(post(API).contentType(APPLICATION_JSON).content(field.toString())).andReturn().getResponse().getStatus());
+	}
+
+	@Test void externalSourcesAreLinkedOnlyAfterCommitAndNeverBecomeBusinessObjects() throws Exception {
+		String api="/api/v1/facts/provenance";
+		var before=data(get(api),null,200);
+		var feed=json.createObjectNode().put("action","receive").put("externalId","new-source").put("title","核实");
+		var docs=feed.putArray("documents");
+		docs.addObject().put("name","报告").put("url","https://example.org/report");
+		docs.addObject().put("name","公告").put("url","file:///invalid");
+		long prior=revision();
+		data(post(api),feed,422);
+		assertEquals(prior,revision());
+		((ObjectNode)docs.get(1)).put("url","https://example.org/news");
+		String lead=data(post(api),feed,200).path("lead").asString();
+		var now=data(get(api),null,200);
+		assertEquals(before.path("instances"),now.path("instances"));
+		assertEquals(2,now.path("documents").size());
+		var sources=now.path("provenance").path("tasks").path(lead).path("sources");
+		String target="obj:"+instances.get(0);
+		var cmd=json.createObjectNode().put("id",lead).put("action","draft");
+		cmd.putArray("names").add(instances.get(0));
+		cmd.putArray("news");
+		cmd.putArray("items").addObject().put("kind","link").put("record",target).put("subject",instances.get(0))
+			.put("id","one").put("text","核实主体").put("loc","第一段").set("sources",sources);
+		data(post(api),cmd,200);
+		cmd.put("action","commit");
+		data(post(api+"?preview=true"),cmd,200);
+		assertTrue(data(get(api+"/trace").param("target",target),null,200).path("links").isEmpty());
+		data(post(api),cmd,200);
+		var trace=data(get(api+"/trace").param("target",target),null,200);
+		assertEquals(sources,trace.at("/links/0/sources"));
+		assertEquals(lead,trace.at("/links/0/lead").asString());
+		assertEquals(2,trace.path("documents").size());
+		for (String route:List.of("/instances","/graph/index","/temporal","/metrics")) {
+			var business=data(get("/api/v1/facts"+route),null,200).toString();
+			assertFalse(business.contains("https://example.org/report") || business.contains(sources.get(0).asString()));
+		}
 	}
 
 	@Test void incomingEvidenceIsIdempotentAndAttachmentsSurviveReload() throws Exception {

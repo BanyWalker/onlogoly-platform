@@ -33,7 +33,7 @@ export interface Reading {
 	revision: string;
 	times: Values;
 	value: string;
-	sourceIds: string[];
+	sourceIds?: string[];
 	scopeIds?: string[];
 	disclosedBy?: string[];
 	venueIds?: string[];
@@ -42,7 +42,7 @@ export interface Reading {
 	rowId?: string;
 	calculation?: { inputs: Record<string, string>; methodVersion?: string; computed?: string };
 	dimensions?: Record<string, string>;
-	provenance: { locator: string; label?: string; recordedAt?: string };
+	provenance?: { locator: string; label?: string; recordedAt?: string };
 }
 export interface SeriesDirectory {
 	revision: number;
@@ -53,7 +53,7 @@ export interface SeriesDirectory {
 			timeKeys: Record<string, string[]>;
 		};
 		recordFields?: Record<string, Record<string, { name: string; owned?: boolean; max?: number; bindingIds?: string[] }>>;
-		dateMappings?: Record<string, { sourceField?: string }>;
+		dateMappings?: Record<string, { sourceField?: string; sharedEvidence?: boolean }>;
 	};
 	owners: Record<string, Owner>;
 	entries: Reading[];

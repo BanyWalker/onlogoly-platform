@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import { ArrowLeft, ArrowRight } from "@element-plus/icons-vue";
 import { person, dname, papers, docURL, linkedFacts, dateText, useDesk, view, display } from "./store";
-import { byRecord, allGroups, checksFor, operations, logFor, summarize } from "./projection";
+import { byRecord, allGroups, checksFor, operations, logFor, summarize, place, references } from "./projection";
 import { business } from "./review";
 import type { Group } from "./types";
 const emit = defineEmits<{ doc: [id: string]; lead: [id: string]; check: [group: Group] }>();
@@ -90,13 +90,18 @@ const changes = computed(() =>
 					"
 				>
 					{{ dname(id) }}</button
-				><small v-for="i in group.items.filter(r => r.material.includes(id))" :key="i.id">{{ i.source }}</small
+				><small v-for="i in group.items.filter(r => r.material.includes(id))" :key="i.id"
+					>{{ i.title }} · {{ place(i, id) || "未标注位置" }}
+					<span v-for="(link, n) in references(i, id)" :key="n"
+						>{{ link.field ? " · " + (i.cells.find(c => c.field === link.field)?.key || link.field) : ""
+						}}{{ link.note ? " · " + link.note : "" }}</span
+					></small
 				><a
-					v-if="docURL(papers.get(id), group.source)"
-					:href="docURL(papers.get(id), group.source)"
+					v-if="docURL(papers.get(id), place(group.items.find(i => i.material.includes(id))!, id))"
+					:href="docURL(papers.get(id), place(group.items.find(i => i.material.includes(id))!, id))"
 					target="_blank"
 					rel="noopener"
-					>查看原件 ↗</a
+					>打开外链 ↗</a
 				>
 			</div>
 			<p v-if="!docs.length" class="muted">{{ group.source || "尚未关联来源资料" }}</p>

@@ -18,6 +18,12 @@ public class ProvenanceController {
 	@GetMapping
 	public Map<String,Object> read() { return FactResponses.ok(service.view()); }
 
+	@GetMapping("/sources")
+	public Map<String,Object> sources() { return FactResponses.ok(service.sources()); }
+
+	@GetMapping("/trace")
+	public Map<String,Object> trace(@RequestParam String target) { return FactResponses.ok(service.trace(target)); }
+
 	@PostMapping
 	public Map<String,Object> write(@RequestBody ObjectNode body,
 			@RequestParam(defaultValue="false") boolean preview,

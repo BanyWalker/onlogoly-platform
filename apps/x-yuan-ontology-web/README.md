@@ -4,9 +4,11 @@
 
 从事实孪生进入 `/fact-provenance`。已记录事实按当前模型组织实例、属性、关系明细和时序记录。线索支持手工录入、附件、来源资料登记与接口推送。核实中可关联多个实例，暂存后继续编辑。核对并提交会先预览，确认后同批变更一次生效。未匹配项可继续处理。
 
-工作台使用 `/api/v1/facts/provenance`。外部系统推送使用 `action=receive`，提交稳定的 `externalId`、标题、原文和已入库的来源资料实例标识。写入需使用当前事实修订号作为 `If-Match`。接口详情见 API 文档的对象实例与事实分组。
+工作台使用 `/api/v1/facts/provenance`。所有写入携带当前事实修订号 `If-Match`。外部系统用 `action=source` 和 `name`、`url` 登记链接，或用 `action=receive` 提供稳定的 `externalId`、标题、原文以及 `documents: [{name, url}]`。已有资料可传 `sources` 标识列表。系统不会下载这些外部文件。手工录入的本地附件仅随线索保存。
 
-工作空间根目录可放置 `fact-provenance.json`，示例见[工作空间展示配置](../../ontology/model-packages/fact-management/fact-provenance.json)。资料字段映射、优先展示顺序、单位与明细日期解释依赖对应模型。示例中的 `inbox` 仅适用于原来的资料实例，切换工作空间时应省略或重新匹配。草稿和处理结果随工作空间持久化，附件保存在该工作空间的 `.facts-store/attachments` 下。
+业务页面读取实例、关系和时序值时不查询依据。使用 `GET /api/v1/facts/provenance/trace?target=time:记录标识` 按需追溯。目标也支持 `obj:实例标识`、`attr:实例标识:属性名`、`edge:关系记录标识`，自定义指标取值直接使用 `valueId`。写入时由 `GET /api/v1/facts/provenance/sources` 提供资料选项和关系依据要求。
+
+工作空间根目录可放置 `fact-provenance.json`，示例见[工作空间展示配置](../../ontology/model-packages/fact-management/fact-provenance.json)。展示顺序、单位与明细日期解释依赖对应模型。若配置 `inbox`，请使用本工作空间的来源资料标识。草稿、核验结果和事实依据与业务变更在同一个事实修订中提交。
 
 启动前后端后使用 `node tests/fact-management-browser.mjs` 只读检查三个页签、滚动表头及核验入口。可用 `FACT_TEST_URL` 指定平台地址，用 `PLAYWRIGHT_MODULE` 指定 Playwright 模块。
 

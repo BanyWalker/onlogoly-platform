@@ -187,8 +187,7 @@ export interface Doc {
 	id: string;
 	code: string;
 	name: string;
-	day: string;
-	publisher: string;
+	day?: string;
 	url: string;
 }
 export interface Operation {
@@ -219,7 +218,20 @@ export interface Log {
 	lead?: string;
 	changes: Change[];
 }
+export interface EvidenceLink {
+	sources: string[];
+	role: "primary" | "support" | "verification";
+	field?: string;
+	loc?: string;
+	note?: string;
+	lead?: string;
+	at?: string;
+}
 export interface Snapshot {
+	documents?: Record<string, { name: string; url: string }>;
+	evidenceLinks?: Record<string, EvidenceLink[]>;
+	corrections?: Array<{ from: string; to: string; note: string }>;
+	requirements?: Record<string, { min: number; max?: number }>;
 	modelVersion: number;
 	revision: number;
 	instances: NodeRow[];

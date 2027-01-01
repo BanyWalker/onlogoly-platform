@@ -35,7 +35,7 @@ public class FactActivities implements ActivityRuntime {
 	@Override public boolean isAvailable() { return storage.isAvailable(); }
 
 	public ObjectNode list(String instanceId) {
-		return storage.read(state -> {
+		return storage.readBusiness(state -> {
 			var result = JsonNodeFactory.instance.objectNode().put("revision", state.path("revision").asLong());
 			var items = result.putArray("items");
 			for (var value : state.path("activities")) {
@@ -50,7 +50,7 @@ public class FactActivities implements ActivityRuntime {
 	}
 
 	public ObjectNode detail(String id) {
-		return storage.read(state -> response(state, find(state, id), false, false));
+		return storage.readBusiness(state -> response(state, find(state, id), false, false));
 	}
 
 	public ObjectNode start(ObjectNode input, String actor, Long revision) {

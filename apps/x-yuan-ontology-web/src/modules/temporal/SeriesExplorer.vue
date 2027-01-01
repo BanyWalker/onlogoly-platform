@@ -6,6 +6,8 @@ import { factApi } from "../object-fact/api";
 import type { FactRole } from "../object-fact/types";
 import type { Reading, SeriesDirectory } from "./series";
 import { message, update, type Values } from "./model";
+import EvidenceButton from "../fact-management/EvidenceButton.vue";
+import { sources, trace, type DocumentRef } from "../fact-management/evidence";
 import TimeInputs from "./TimeInputs.vue";
 
 const props = defineProps<{ ownerId?: string; role: FactRole }>();
@@ -40,7 +42,7 @@ const matches = computed(() =>
 			r.ownerId === props.ownerId ||
 			r.metricId === props.ownerId ||
 			references.value.has(r.id) ||
-			r.sourceIds.includes(props.ownerId) ||
+			r.sourceIds?.includes(props.ownerId) ||
 			r.disclosedBy?.includes(props.ownerId) ||
 			r.scopeIds?.includes(props.ownerId) ||
 			r.subjectId === props.ownerId ||
@@ -91,7 +93,7 @@ const filtered = computed(() => {
 						dates(r),
 						name(r.ownerId),
 						name(r.metricId),
-						...r.sourceIds,
+						...(r.sourceIds || []),
 						...Object.values(r.dimensions || {})
 					]
 						.join(" ")
@@ -135,7 +137,10 @@ const binding = ref(""),
 	disclosedBy = ref<string[]>([]),
 	venueIds = ref<string[]>([]);
 const slot = computed(() => slots.value.get(binding.value));
-const sourceOptions = computed(() => choices("sourceIds"));
+const documents = shallowRef<Record<string, DocumentRef>>(),
+	fixedSource = ref(false);
+const sourceOptions = computed(() => (documents.value ? Object.entries(documents.value) : choices("sourceIds")));
+let generation = 0;
 function choices(k: "sourceIds" | "scopeIds" | "disclosedBy" | "venueIds") {
 	const types = cfg.value?.seriesRules?.types[k] || [];
 	return Object.entries(data.value?.owners || {}).filter(([, o]) => types.includes(o.type));
@@ -180,14 +185,16 @@ async function open(key = "") {
 	}
 }
 defineExpose({ open });
-function start(r?: Reading) {
+async function start(r?: Reading) {
+	const sequence = ++generation;
 	error.value = "";
 	mode.value = r ? "revise" : "append";
 	binding.value = r?.bindingId || "";
 	value.value = r?.value || "";
 	series.value = r?.series || "";
 	times.value = { ...r?.times };
-	sourceIds.value = r ? [...r.sourceIds] : [];
+	sourceIds.value = [...(r?.sourceIds || [])];
+	fixedSource.value = false;
 	locator.value = r?.provenance?.locator || "";
 	scope.value = "";
 	category.value = "";
@@ -200,6 +207,22 @@ function start(r?: Reading) {
 	if (owner.value?.source) {
 		const key = cfg.value?.dateMappings?.[owner.value.type]?.sourceField;
 		if (!r && key) sourceIds.value = [...(owner.value.links?.[key] || [])];
+	}
+	try {
+		const id = r?.ownerId || props.ownerId;
+		const type = data.value?.owners[id || ""]?.type;
+		const fixed = !!type && !!cfg.value?.dateMappings?.[type]?.sharedEvidence;
+		const [index, selected] = await Promise.all([sources(), r ? trace("time:" + r.id) : fixed ? trace("edge:" + id) : undefined]);
+		if (generation !== sequence) return;
+		documents.value = index.documents;
+		const link = selected?.links.find(a => a.role === "primary");
+		if (link) {
+			sourceIds.value = [...link.sources];
+			fixedSource.value = fixed;
+			if (r) locator.value = link.loc || "";
+		}
+	} catch {
+		if (generation === sequence) error.value = "来源资料加载失败，请重新打开录入窗口";
 	}
 }
 function pickField(key: string) {
@@ -274,7 +297,7 @@ async function save() {
 			<circle cx="17" cy="16.5" r="5" />
 			<path d="M17 14v2.5l1.7 1" />
 		</svg>
-		<span title="在存量记录中检索指标、资料和版本">存量指标时序</span>
+		<span title="在存量记录中检索指标和版本">存量指标时序</span>
 	</ElButton>
 	<ElDialog
 		v-model="visible"
@@ -376,14 +399,9 @@ async function save() {
 					<ElDescriptionsItem v-if="current.venueIds" label="场所">{{
 						current.venueIds.map(name).join("、")
 					}}</ElDescriptionsItem>
-					<ElDescriptionsItem label="来源" :span="2"
-						><div v-for="id in current.sourceIds" :key="id">
-							<RouterLink :to="{ name: 'object-instance-modeling', query: { focus: id } }" @click="visible = false"
-								>{{ name(id) }} · {{ id }}</RouterLink
-							>
-						</div>
-						{{ current.provenance.locator }}</ElDescriptionsItem
-					>
+					<ElDescriptionsItem label="来源依据" :span="2">
+						<EvidenceButton :target="'time:' + current.id" :calculated="!!current.calculation" />
+					</ElDescriptionsItem>
 					<ElDescriptionsItem v-if="current.previousId" label="更正前"
 						><ElButton link type="primary" @click="view(current.previousId)">{{
 							current.previousId
@@ -462,8 +480,8 @@ async function save() {
 					<ElFormItem v-if="slot" label="时间"
 						><span v-if="relation">使用整笔关系的时间</span><TimeInputs v-else v-model="times" :plan-id="slot.planId"
 					/></ElFormItem>
-					<ElFormItem label="资料版本" required
-						><ElSelect v-model="sourceIds" filterable multiple
+					<ElFormItem label="来源资料" required
+						><ElSelect v-model="sourceIds" filterable multiple :disabled="fixedSource"
 							><ElOption v-for="[id, o] in sourceOptions" :key="id" :label="o.name" :value="id" /></ElSelect
 					></ElFormItem>
 					<ElFormItem label="原文位置" required><ElInput v-model="locator" /></ElFormItem>

@@ -33,7 +33,8 @@ import {
 	who,
 	dname,
 	dcode,
-	titleOf,
+	domain,
+	view,
 	linkedTo,
 	linkedFacts,
 	docState,
@@ -93,11 +94,7 @@ const icons: Record<string, Component> = {
 	文字: EditPen
 };
 const types = computed(() =>
-	t.value === 0
-		? Object.entries(kinds)
-		: t.value === 1
-			? ["自动接收", "手工录入", "资料登记"].map(v => [v, v])
-			: [...new Set(docs.value.map(d => titleOf(d).split(" · ")[0]))].map(v => [v, v])
+	t.value === 0 ? Object.entries(kinds) : t.value === 1 ? ["自动接收", "手工录入", "资料登记"].map(v => [v, v]) : []
 );
 const tone = (s: string) =>
 	["已登记", "已完成", "已记录", "确认无误", "已核验"].includes(s)
@@ -144,11 +141,7 @@ const pool = computed<Row[]>(() => {
 			)
 			.map(x => ({ ...x, status: state(x) }));
 	if (t.value === 2)
-		return docs.value
-			.filter(
-				d => (!a.kind || titleOf(d).split(" · ")[0] === a.kind) && words([d.code, d.name, d.publisher, docReason(d.id)].join(" "))
-			)
-			.map(x => ({ ...x, status: docState(x.id) }));
+		return docs.value.filter(d => words([d.name, d.url, docReason(d.id)].join(" "))).map(x => ({ ...x, status: docState(x.id) }));
 	if (!a.text.trim() && !a.kind && !a.subject && !moreCount.value) return allGroups.value;
 	const sub = a.subject;
 	const matches = records.value.filter(r => {
@@ -349,13 +342,19 @@ onMounted(() => locate(t.value, props.focus));
 				class="fd-search"
 				:prefix-icon="Search"
 				clearable
-				:placeholder="['搜索主体、事实内容或字段', '搜索线索内容、实例或来源', '搜索资料名、编号或原因'][t]"
+				:placeholder="['搜索主体、事实内容或字段', '搜索线索内容、实例或来源', '搜索资料名称、链接或不予登记原因'][t]"
 				aria-label="搜索"
 			/>
 			<el-select v-if="t !== 2" v-model="f.subject" filterable clearable placeholder="全部主体" aria-label="主体"
 				><el-option v-for="s in subjects" :key="s.id" :value="s.id" :label="s.name"
 			/></el-select>
-			<el-select v-model="f.kind" clearable filterable :placeholder="['全部内容', '全部来源', '全部发布方'][t]" aria-label="类型"
+			<el-select
+				v-if="t !== 2"
+				v-model="f.kind"
+				clearable
+				filterable
+				:placeholder="t === 1 ? '全部来源' : '全部内容'"
+				aria-label="类型"
 				><el-option v-for="[key, v] in types" :key="key" :value="key" :label="v"
 			/></el-select>
 			<el-button v-if="!t" :icon="Filter" :type="expand || moreCount ? 'primary' : ''" plain @click="expand = !expand"
@@ -569,7 +568,7 @@ onMounted(() => locate(t.value, props.focus));
 									/>
 								</th>
 								<th>资料名称</th>
-								<th>公开日期</th>
+								<th>关联线索</th>
 								<th>登记状态</th>
 								<th>操作</th>
 							</tr>
@@ -585,20 +584,30 @@ onMounted(() => locate(t.value, props.focus));
 							>
 								<td @click.stop>
 									<el-checkbox
-										:aria-label="'选择 ' + d.code"
+										:aria-label="'选择 ' + d.name"
 										:disabled="!desk.writable || d.status !== '待处理'"
 										:model-value="marked.includes(d.id)"
 										@change="toggle(d.id)"
 									/>
 								</td>
 								<td>
-									<b :title="d.name">{{ titleOf(d) }}</b
+									<b :title="d.name">{{ d.name }}</b
 									><small
-										><el-icon><Document /></el-icon> {{ d.code }}
+										><el-icon><Document /></el-icon>
+										<a
+											v-if="docURL(d)"
+											class="fd-anchor"
+											:href="docURL(d)"
+											:title="d.url"
+											target="_blank"
+											rel="noopener noreferrer"
+											@click.stop
+											>{{ domain(d) }} ↗</a
+										>
 										<template v-if="docReason(d.id)"> · {{ docReason(d.id) }}</template></small
 									>
 								</td>
-								<td>{{ d.day || "—" }}</td>
+								<td>{{ linkedTo(d.id).length }} 条</td>
 								<td>
 									<span class="dot" :class="tone(d.status)">{{ d.status }}</span>
 								</td>
@@ -710,7 +719,7 @@ onMounted(() => locate(t.value, props.focus));
 							:href="docURL(papers.get(id), loc(fact, id))"
 							target="_blank"
 							rel="noopener"
-							>查看原件 ↗</a
+							>打开外链 ↗</a
 						>
 					</div>
 					<p v-if="!refs.length" class="muted">{{ fact.source || "尚未关联来源资料" }}</p>
@@ -748,12 +757,12 @@ onMounted(() => locate(t.value, props.focus));
 							><el-icon><Document /></el-icon
 						></span>
 						<div class="grow">
-							<h2>{{ titleOf(doc) }}</h2>
-							<small>{{ doc.code }}&emsp;·&emsp;{{ doc.day ? "公开于 " + doc.day : "公开日期未登记" }}</small>
+							<h2>{{ doc.name }}</h2>
+							<small :title="doc.url">{{ domain(doc) }}</small>
 						</div>
 					</div>
 					<div class="line wrap">
-						<a v-if="docURL(doc)" class="fd-anchor" :href="docURL(doc)" target="_blank" rel="noopener">查看原件 ↗</a
+						<a v-if="docURL(doc)" class="fd-anchor" :href="docURL(doc)" target="_blank" rel="noopener">打开外链 ↗</a
 						><i class="grow" />
 						<template v-if="desk.writable && doc.status === '待处理'"
 							><el-button size="small" @click="form('不予登记', [doc.id])">不予登记</el-button
@@ -762,6 +771,17 @@ onMounted(() => locate(t.value, props.focus));
 						<el-button v-if="desk.writable && doc.status === '不予登记'" size="small" @click="form('恢复待处理', [doc.id])"
 							>恢复待处理</el-button
 						>
+					</div>
+					<div
+						v-for="x in (view().corrections || []).filter(c => c.from === doc?.id || c.to === doc?.id)"
+						:key="x.from"
+						class="fd-paper spaced"
+					>
+						<b>{{ x.from === doc.id ? "更正涉及" : "更正依据" }}</b>
+						<button class="ln" @click="emit('go', 2, x.from === doc.id ? x.to : x.from)">
+							{{ dname(x.from === doc.id ? x.to : x.from) }}
+						</button>
+						<p>{{ x.note }}</p>
 					</div>
 					<div v-if="docReason(doc.id)" class="fd-paper spaced">
 						<div class="line">

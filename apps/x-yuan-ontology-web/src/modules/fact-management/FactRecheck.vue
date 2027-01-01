@@ -4,7 +4,7 @@ import ValueField from "./ValueField.vue";
 import { Select } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
 import { useDesk, person, dname, papers, docs, docURL, dateText, ratio, typed, inputValue, seriesValue } from "./store";
-import { checksFor, logFor } from "./projection";
+import { place, checksFor, logFor } from "./projection";
 import type { Group, Fact, Cell, Values } from "./types";
 const props = defineProps<{ group: Group }>();
 const emit = defineEmits<{ close: []; saved: [id: string] }>();
@@ -27,7 +27,7 @@ const business = (f: Fact) => [f.start, f.end].filter(Boolean).join(" 至 ");
 const writable = (c: Cell) => c.editable && !r.value.dead;
 const revise = computed(() => form.outcome === "修正取值");
 function source() {
-	form.loc = r.value.material.includes(form.doc) ? r.value.source : "";
+	form.loc = place(r.value,form.doc);
 }
 watch(
 	index,
@@ -36,7 +36,7 @@ watch(
 			outcome: "",
 			note: "",
 			doc: r.value.primaryDoc || "",
-			loc: r.value.source,
+			loc: r.value.primaryDoc ? place(r.value,r.value.primaryDoc) : r.value.source,
 			value: inputValue(choice.value.raw, choice.value.attr)
 		}),
 	{ immediate: true }
@@ -123,7 +123,7 @@ async function next() {
 							><el-option v-for="d in sorted" :key="d.id" :label="d.name" :value="d.id" /></el-select></label
 					><label>原文位置<el-input v-model="form.loc" placeholder="页码、章节或画面位置" /></label>
 				</div>
-				<a v-if="paper && docURL(paper, form.loc)" :href="docURL(paper, form.loc)" target="_blank" rel="noopener">查看原件 ↗</a>
+				<a v-if="paper && docURL(paper, form.loc)" :href="docURL(paper, form.loc)" target="_blank" rel="noopener">打开外链 ↗</a>
 				<label>核验结论 <em>*</em></label>
 				<div class="fd-decisions">
 					<button

@@ -265,7 +265,7 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 			revision: x.revision || 1,
 			entry: x.id,
 			sourceIds: x.sourceIds || [],
-			date: x.provenance?.recordedAt,
+			date: x.recordedAt || x.provenance?.recordedAt,
 			series: x.series
 		};
 	}
@@ -542,7 +542,13 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 	function matches(m, sel = classFilter, skip = "", method = filter) {
 		if (method && m.mode !== method) return false;
 		if (q.trim()) {
-			const keys = [m.name, m.id, m.code || "", srcInfo(m), ...classTerms(assigned(m)).map(({ d, t }) => [d.name, t.path, t.code].join(" "))];
+			const keys = [
+				m.name,
+				m.id,
+				m.code || "",
+				srcInfo(m),
+				...classTerms(assigned(m)).map(({ d, t }) => [d.name, t.path, t.code].join(" "))
+			];
 			if (!keys.some(k => searchKey(k).includes(searchKey(q)))) return false;
 		}
 		return directories.every(d => !d.filter || d.id === skip || !sel[d.id]?.length || sel[d.id].some(id => inClass(m, d, id)));
@@ -755,7 +761,8 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 				.map(node);
 			if (c.filtering && termMatch(d, { path: "未归类", code: "" }, query))
 				rows.push(node({ id: missingTerm, name: "未归类", path: "未归类", lineage: [missingTerm] }));
-			$(".cat-term-title").innerHTML = `<b title="${esc(d.name)}">${esc(d.name)}</b>${tag(many ? "多选" : "单选", "neutral")}${!c.filtering && d.leaf ? tag("仅选末级", "neutral") : ""}`;
+			$(".cat-term-title").innerHTML =
+				`<b title="${esc(d.name)}">${esc(d.name)}</b>${tag(many ? "多选" : "单选", "neutral")}${!c.filtering && d.leaf ? tag("仅选末级", "neutral") : ""}`;
 			$(".cat-term-tools").innerHTML =
 				(sel.length ? btn("clearOne", "清除本维度", "link") : "") + (c.filtering ? '<span class="sub">指标数</span>' : "");
 			scroll.innerHTML = `<div class="cat-tree">${rows.join("")}</div>`;
@@ -2677,7 +2684,9 @@ ${classField()}
 		if (addingValue) $(".p-entry")?.scrollIntoView({ block: "center" });
 	}
 	function renderInst() {
-		const matches = assignedTo(owner).filter(b => matchesSearch([applied(b).name, modes[applied(b).mode], b.metric, applied(b).code]));
+		const matches = assignedTo(owner).filter(b =>
+			matchesSearch([applied(b).name, modes[applied(b).mode], b.metric, applied(b).code])
+		);
 		$("#pRows").innerHTML =
 			matches
 				.map(b => {
@@ -2717,11 +2726,35 @@ ${classField()}
 				})
 				.join("") || `<div class="p-wait">${queryText ? "未找到匹配的指标" : "所属类型尚未关联可用指标"}</div>`;
 	}
+	const traceRecord = target => facts("provenance/trace?target=" + encodeURIComponent(target), { signal });
+	listen(ui, "click", async event => {
+		const button = event.target.closest("[data-evidence]");
+		if (!button || button.disabled) return;
+		button.disabled = true;
+		try {
+			const data = await traceRecord(button.dataset.evidence);
+			button.parentElement.innerHTML =
+				data.links
+					.map(
+						link =>
+							link.sources
+								.map(id => data.documents[id])
+								.filter(Boolean)
+								.map(doc => `<a href="${esc(doc.url)}" target="_blank" rel="noopener noreferrer">${esc(doc.name)} ↗</a>`)
+								.join(" · ") + `<small>${esc(link.loc)} ${esc(link.note)}</small>`
+					)
+					.join("") || "<small>暂无关联依据</small>";
+		} catch {
+			button.disabled = false;
+			button.textContent = "重试追溯";
+		}
+	});
 	function versionDetails(m, row) {
 		const lines = [];
 		let current = row;
 		while (current && lines.length < 100) {
 			const e = entries.get(current.entry);
+			const target = current.entry ? "time:" + current.entry : current.valueId;
 			const info = [
 				current.entry,
 				e?.legacyId && "原观测编号 · " + e.legacyId,
@@ -2732,7 +2765,7 @@ ${classField()}
 				...(e?.provenance?.evidence || [])
 			].filter(Boolean);
 			lines.push(
-				`<div class="p-proof"><b>版本 ${esc(current.revision || 1)}　${esc(fmt(m, current.value))}</b>${info.map(t => `<small>${esc(t)}</small>`).join("")}</div>`
+				`<div class="p-proof"><b>版本 ${esc(current.revision || 1)}　${esc(fmt(m, current.value))}</b>${info.map(t => `<small>${esc(t)}</small>`).join("")}${target ? `<div><button type="button" class="link" data-evidence="${esc(target)}">追溯事实</button></div>` : ""}</div>`
 			);
 			current = e?.previousId ? asRow(m, entries.get(e.previousId)) : current.previous;
 		}
@@ -2750,14 +2783,41 @@ ${classField()}
 	function recordPanel(m, b, rows) {
 		const multi = columns(m).length > 0,
 			can = canEdit() && !m.snapshot;
-		const form = can && (addingValue || editIndex >= 0 || !rows.length);
-		const header = `<div class="p-line p-hist-head"><b>${multi ? "时序记录" : "当前值"}</b>${m.plan ? tag(m.plan, "neutral") : ""}${can && !form ? btn("pAdd", multi ? "添加记录" : "修改当前值", "main", multi ? "plus" : "edit") : ""}</div>`;
+		const form = can && (addingValue || editIndex >= 0);
+		const header = `<div class="p-line p-hist-head"><b>${multi ? "时序记录" : "当前值"}</b>${m.plan ? tag(m.plan, "neutral") : ""}${can && !form ? btn("pAdd", multi ? "添加记录" : rows.length ? "修改当前值" : "录入当前值", "main", multi || !rows.length ? "plus" : "edit") : ""}</div>`;
 		return (
 			header +
 			(form ? entryForm(m, b, rows) : "") +
 			history(m, rows, can && multi && !form) +
 			(!can && !rows.length ? "<p>暂无记录</p>" : "")
 		);
+	}
+	async function loadRecordEvidence(p, rid, native) {
+		const field = $("#entry-proof"),
+			select = $("#pDoc");
+		if (!field || (native && !select)) return;
+		const shared = temporal.dateMappings?.[typeIds.get(owner)]?.sharedEvidence;
+		const target = p.entry ? "time:" + p.entry : p.valueId || (shared ? "edge:" + rid : "");
+		try {
+			const [index, data] = await Promise.all([
+				native ? facts("provenance/sources", { signal }) : null,
+				target ? traceRecord(target) : null
+			]);
+			if (!field.isConnected) return;
+			const link = data?.links.find(a => a.role === "primary");
+			if (link && !field.value && (p.entry || p.valueId)) field.value = link.loc || "";
+			if (index?.documents && select) {
+				const own = objects.get(rid)?.displayName;
+				const items = Object.entries(index.documents).sort(
+					([, a], [, b]) => Number(b.name.includes(own)) - Number(a.name.includes(own))
+				);
+				select.innerHTML = opts([["", "选择来源资料"], ...items.map(([key, doc]) => [key, doc.name])], link?.sources[0] || "");
+				select.dataset.original = JSON.stringify(link?.sources || []);
+				select.disabled = !!shared && !!link?.sources.length;
+			}
+		} catch {
+			if (select) select.innerHTML = '<option value="">来源资料加载失败，请重新打开</option>';
+		}
 	}
 	function entryForm(m, b, rows) {
 		const cols = columns(m),
@@ -2771,8 +2831,7 @@ ${classField()}
 			const id = times[n],
 				f = timeFields.get(id);
 			const v = p.keys?.[n] || (reuse ? clock.times?.[id] : "") || "";
-			const automatic = slot && id === temporal.seriesRules.published;
-			const frozen = editIndex >= 0 || (reuse && id) || automatic;
+			const frozen = (editIndex >= 0 && id !== temporal.seriesRules?.published) || (reuse && id);
 			const type = frozen
 				? "text"
 				: !id
@@ -2786,21 +2845,22 @@ ${classField()}
 								: "date";
 			return label(
 				key,
-				`<input type="${type}" ${frozen ? "readonly" : ""} ${automatic ? 'data-published placeholder="随资料版本带入"' : ""} data-col="${n}" value="${esc(v)}">`,
+				`<input type="${type}" ${frozen ? "readonly" : ""} data-col="${n}" value="${esc(v)}">`,
 				"third",
 				id !== "published" && id !== "stop"
 			);
 		};
 		const rid = subjectId(owner, instance),
 			docIds = relationRecords.get(rid)?.referenceLinks?.[temporal.dateMappings?.[typeIds.get(owner)]?.sourceField];
+		if (slot || p.valueId) queueMicrotask(() => loadRecordEvidence(p, rid, !!slot));
 		const own = objects.get(rid)?.displayName;
 		const sourceList = documents
 			.slice()
 			.sort((a, b) => Number(b.displayName?.includes(own)) - Number(a.displayName?.includes(own)));
 		const extra = slot
 			? label(
-					"资料版本",
-					`<select id="pDoc" ${docIds?.length ? "disabled" : ""}>${opts([["", "选择资料版本"], ...sourceList.map(o => [o.instanceId, o.displayName || o.instanceId])], docIds?.[0] || p.sourceIds?.[0] || "")}</select>`,
+					"来源资料",
+					`<select id="pDoc" ${docIds?.length ? "disabled" : ""}>${opts([["", "选择来源资料"], ...sourceList.map(o => [o.instanceId, o.displayName || o.instanceId])], docIds?.[0] || p.sourceIds?.[0] || "")}</select>`,
 					"half",
 					true
 				)
@@ -2847,14 +2907,15 @@ ${classField()}
 				const doc = $("#pDoc").value,
 					ownerId = subjectId(owner, instance),
 					r = relationRecords.get(ownerId);
-				if (!doc) return err("请选择资料版本");
+				if (!doc) return err("请选择来源资料");
+				const original = JSON.parse($("#pDoc").dataset.original || "null") || old?.sourceIds || [];
 				const body = {
 					kind: "series",
 					action: old ? "revise" : "append",
 					ownerId,
 					bindingId: slot.id,
 					value: String(value),
-					sourceIds: old?.sourceIds?.[0] === doc ? old.sourceIds : [doc],
+					sourceIds: original[0] === doc ? original : [doc],
 					locator: proof
 				};
 				if (!r) body.times = Object.fromEntries(times.map((k, i) => [k, keys[i]]).filter(x => x[1]));
@@ -2870,7 +2931,7 @@ ${classField()}
 					});
 					if (r) {
 						body.scopeIds = [r.targetKey];
-						body.sourceIds = r.referenceLinks?.[temporal.dateMappings?.[typeIds.get(owner)]?.sourceField] || [doc];
+						body.sourceIds = r.referenceLinks?.[temporal.dateMappings?.[typeIds.get(owner)]?.sourceField] || body.sourceIds;
 					}
 				}
 				submit.disabled = true;
@@ -3683,8 +3744,6 @@ ${classField()}
 	});
 	ui.addEventListener("change", e => {
 		if (e.target.id === "pDoc") {
-			const x = $("[data-published]");
-			if (x) x.value = objects.get(e.target.value)?.propertyValues?.[temporal.seriesRules.sourceDate] || "";
 			changed = true;
 		}
 		if (e.target.id === "pRange") {

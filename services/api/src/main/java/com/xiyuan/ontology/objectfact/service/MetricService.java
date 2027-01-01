@@ -26,7 +26,7 @@ public class MetricService {
 	}
 
 	public ObjectNode read() {
-		return models.withReferenceRead(() -> storage.read(state -> {
+		return models.withReferenceRead(() -> storage.readBusiness(state -> {
 			var schema = FactCatalog.load(models);
 			ObjectNode result = JSON.objectNode().put("revision", state.path("revision").asLong()).put("modelVersion", schema.version);
 			result.set("catalog", state.has(CATALOG) ? state.get(CATALOG) : JSON.objectNode());
@@ -374,14 +374,20 @@ public class MetricService {
 				for (int i = 0; i < fields.size(); i++) times.set(fields.get(i).asString(), keys.get(i));
 				TemporalEntries.validateTimes(TemporalCatalog.config(state), metric.path("planId").asString(), times);
 			}
+			EvidenceLedger.initializeIfIndependent(state);
 			var values = state.withArray(VALUES);
 			int last = 0;
 			for (var row : values) if (owner.equals(row.path("ownerId").asString()) && key.equals(version(row))
 					&& type.equals(row.path("typeId").asString()) && sameScope(fields, keys, row.path("keys"))) last = row.path("revision").asInt();
 			require(last == request.path("previousRevision").asInt(-1), "记录已存在或已更正，请刷新后重试");
 			var row = values.addObject().put("ownerId", owner).put("typeId", type).put("metric", key.metric())
-				.put("version", key.v()).put("revision", last + 1).put("proof", proof)
+				.put("version", key.v()).put("revision", last + 1)
 				.put("actor", actor).put("date", Instant.now().toString());
+			if (state.has("evidence")) {
+				String id = "value:"+UUID.randomUUID();
+				row.put("valueId",id);
+				if (!proof.isBlank()) EvidenceLedger.primary(state,id,JSON.arrayNode(),proof).put("at",row.path("date").asString());
+			} else row.put("proof",proof);
 			row.set("keys", keys);
 			row.set("value", value);
 			var response = result(state);

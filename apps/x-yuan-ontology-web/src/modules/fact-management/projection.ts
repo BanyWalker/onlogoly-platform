@@ -10,7 +10,11 @@ export const kinds: Record<string, string> = {
 };
 export const valueText = (r: Fact) => r.cells[0]?.value || "";
 export const summarize = (r: Fact) => (r.target ? r.caption : r.title + (r.project ? "　" + valueText(r) : ""));
-export const place = (r: Fact, id: string) => (r.material.includes(id) ? r.source : "");
+export const references = (r: Fact, id: string) => (view().evidenceLinks?.[r.id] || []).filter(link => link.sources.includes(id));
+export const place = (r: Fact, id: string) => {
+	const links = references(r, id);
+	return links.length ? unique(links.map(a => a.loc || "")).join("、") : r.material.includes(id) ? r.source : "";
+};
 export const checksFor = (g: Group) => g.items.flatMap(record => record.cells.map(c => ({ ...c, record })));
 export const checkLog = computed(() => {
 	const out = new Map<string, Check[]>();
@@ -80,12 +84,17 @@ export const records = computed(() => {
 		unique(extract(v).map(s => (papers.value.has(s) ? s : codes.get(s.split(profile.sourceSeparator || " ")[0]) || "")));
 	const direct = new Map<string, string[]>(),
 		location = new Map<string, string>();
-	for (const event of data.events)
-		for (const c of event.changes || []) {
-			if (!c.target || c.kind === "暂无法确认") continue;
-			direct.set(c.target, unique([...(direct.get(c.target) || []), ...(c.sources || [])]));
-			if (c.loc) location.set(c.target, c.loc);
-		}
+	for (const [target, links] of Object.entries(data.evidenceLinks || {})) {
+		direct.set(target, unique(links.flatMap(link => link.sources)));
+		for (const link of links) if (link.loc) location.set(target, link.loc);
+	}
+	if (!data.evidenceLinks)
+		for (const event of data.events)
+			for (const c of event.changes || []) {
+				if (!c.target || c.kind === "暂无法确认") continue;
+				direct.set(c.target, unique([...(direct.get(c.target) || []), ...(c.sources || [])]));
+				if (c.loc) location.set(c.target, c.loc);
+			}
 	const out: Fact[] = [];
 	function add(
 		kind: string,
@@ -163,8 +172,8 @@ export const records = computed(() => {
 				sid,
 				a.name,
 				[cell(a.name, a.name, values[a.name], a, !a.readOnlyNature)],
-				docs,
-				source,
+				data.evidenceLinks ? [] : docs,
+				data.evidenceLinks ? "" : source,
 				{ group, priority: rank.get(sid + "/o/" + a.originTypeId + "/" + a.id) }
 			);
 		}
@@ -226,7 +235,7 @@ export const records = computed(() => {
 						.join(" · ") || caption,
 				group,
 				priority: rank.get(id),
-				...(owner ? dates(owner) : { start })
+				...(owner ? { ...dates(owner), day: timesOf(owner)[rules?.published || ""] || "" } : { start })
 			}
 		);
 	}
@@ -242,7 +251,10 @@ export const records = computed(() => {
 		const stale = input?.some(k => obsolete.has(k)),
 			dead = obsolete.has(e.id) || e.withdrawn;
 		const unit = e.unit?.name || binding?.unit;
-		const materials = unique([...(e.sourceIds || []), ...(input || []).flatMap(k => history.value.get(k)?.sourceIds || [])]);
+		const materials = unique([
+			...(e.sourceIds || []),
+			...(input || []).flatMap(k => direct.get("time:" + k) || history.value.get(k)?.sourceIds || [])
+		]);
 		const group =
 			amountOwner.get(e.id) ||
 			(!dead && e.rowId && profile.display?.pair?.includes(e.metricId || "") ? "row:" + sid + ":" + e.rowId : undefined);
@@ -268,6 +280,7 @@ export const records = computed(() => {
 				short: profile.display?.shortNames?.[field],
 				priority: rank.get(e.legacyId || e.id),
 				...dates(e),
+				day: timesOf(e)[rules?.published || ""] || "",
 				project: true,
 				input,
 				stale,
@@ -345,18 +358,21 @@ export const docIndex = computed(() => {
 			};
 			if (
 				row.kind === "对象属性" &&
+				!view().evidenceLinks?.[row.id]?.some(a => a.sources.includes(id)) &&
 				!operations.value.some(e => e.changes?.some(c => c.target === row.id && c.sources?.includes(id)))
 			)
 				continue;
 			const key = row.input
 				? "计算引用"
-				: row.dead
+				: references(row, id).some(r => r.role === "support") && !row.target && row.kind !== "对象实例"
 					? "说明及历史"
-					: row.target
-						? "业务记录"
-						: row.kind === "对象实例"
-							? "相关对象"
-							: "直接依据";
+					: row.dead
+						? "说明及历史"
+						: row.target
+							? "业务记录"
+							: row.kind === "对象实例"
+								? "相关对象"
+								: "直接依据";
 			m[key].push(row);
 			result.set(id, m);
 		}

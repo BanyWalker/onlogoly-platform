@@ -61,9 +61,16 @@ final class SeriesRecords {
 			for (String key : List.of("scopeIds","venueIds","disclosedBy")) if(input.has(key)) row.set(key,input.path(key).deepCopy());
 		}
 		row.put("id",id()).put("value",text(input,"value",128,true));
-		require(input.path("sourceIds").isArray() && !input.path("sourceIds").isEmpty(),"请指定资料版本");
-		row.set("sourceIds",input.path("sourceIds").deepCopy());
-		row.putObject("provenance").put("recordedAt",Instant.now().toString()).put("locator",text(input,"locator",2000,true));
+		require(input.path("sourceIds").isArray() && !input.path("sourceIds").isEmpty(),"请选择来源资料");
+		String loc = text(input,"locator",2000,true);
+		String at = Instant.now().toString();
+		if (state.has("evidence")) {
+			row.put("recordedAt",at);
+			EvidenceLedger.primary(state,"time:"+row.path("id").asString(),input.path("sourceIds"),loc).put("at",at);
+		} else {
+			row.set("sourceIds",input.path("sourceIds").deepCopy());
+			row.putObject("provenance").put("recordedAt",at).put("locator",loc);
+		}
 		if (edge) {
 			var clock = state.path("temporalEntries").valueStream().filter(v->ownerId.equals(v.path("ownerId").asString())
 				&& !v.has("metricId") && get(cfg.path("bindings"),v.path("bindingId").asString()).path("attributeId").asString().isEmpty()).findFirst();
