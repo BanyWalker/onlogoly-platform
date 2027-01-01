@@ -26,7 +26,9 @@ const applicable = computed(() => [...slots.value.values()].filter(b => b.typeId
 const fields = computed(() =>
 	Object.entries(cfg.value?.recordFields?.[owner.value?.type || ""] || {}).filter(([, f]) => !f.owned)
 );
-const name = (id: string) => data.value?.owners[id]?.name || id;
+const metricNames = computed(() => new Map(cfg.value?.seriesBindings?.map(b => [b.metricId, b.name])));
+const name = (id: string) => data.value?.owners[id]?.name || metricNames.value.get(id) || id;
+const metricHref = (id: string) => "/metrics?metric=" + encodeURIComponent("series-" + id);
 const byId = computed(() => new Map(data.value?.entries.map(r => [r.id, r])));
 const current = computed(() => byId.value.get(selected.value));
 const previous = computed(() => new Set(data.value?.entries.map(r => r.previousId)));
@@ -163,11 +165,12 @@ async function open(key = "") {
 		if (result.temporal) update({ ...result.temporal, revision: result.revision });
 		if (key) {
 			const hit = result.entries.find(r => r.legacyId === key || r.id === key);
-			if (!hit) {
-				ElMessage.warning("未找到该实例或记录版本");
+			if (hit) view(hit.id);
+			else if (metricNames.value.has(key)) metric.value = key;
+			else {
+				ElMessage.warning("未找到该实例、指标或记录版本");
 				return;
 			}
-			view(hit.id);
 		}
 		visible.value = true;
 	} catch (e) {
@@ -290,6 +293,7 @@ async function save() {
 					<ElSelect v-model="metric" clearable filterable placeholder="全部指标"
 						><ElOption v-for="k in titles" :key="k" :label="name(k)" :value="k"
 					/></ElSelect>
+					<ElLink v-if="metric" type="primary" :href="metricHref(metric)">查看指标定义</ElLink>
 					<ElButton v-if="writeable && fields.length" @click="link">编辑引用</ElButton>
 					<ElButton v-if="writeable && applicable.length" type="primary" @click="start()">新增取值</ElButton>
 				</div>
@@ -350,9 +354,11 @@ async function save() {
 						:label="cfg?.fields.find(f => f.id === k)?.name || String(k)"
 						>{{ v }}</ElDescriptionsItem
 					>
-					<ElDescriptionsItem label="指标版本"
-						>{{ current.metricId }} · {{ slots.get(current.bindingId)?.metricVersion }}</ElDescriptionsItem
-					>
+					<ElDescriptionsItem label="指标版本">
+						<ElLink type="primary" :href="metricHref(current.metricId)">
+							{{ current.metricId }} · {{ slots.get(current.bindingId)?.metricVersion }}
+						</ElLink>
+					</ElDescriptionsItem>
 					<ElDescriptionsItem label="原文取值"
 						>{{ current.unit.rawText || current.value }} {{ current.unit.currency }}</ElDescriptionsItem
 					>
@@ -477,19 +483,14 @@ async function save() {
 </template>
 <style scoped>
 .series-launcher.el-button {
-	--el-button-text-color: #2458cf;
-	--el-button-bg-color: #f3f7ff;
-	--el-button-border-color: #c8dafe;
-	--el-button-hover-text-color: #174dc9;
-	--el-button-hover-bg-color: #e9f1ff;
-	--el-button-hover-border-color: #8fb5ff;
-	--el-button-active-text-color: #1645b4;
-	--el-button-active-bg-color: #dceaff;
-	--el-button-active-border-color: #719ffc;
-
+	flex: none;
 	height: 34px;
 	padding: 0 12px;
+	font-size: 14px;
 	font-weight: 500;
+	color: #2458cf;
+	background: #f3f7ff;
+	border: 1px solid #c8dafe;
 	border-radius: 7px;
 }
 
@@ -497,9 +498,21 @@ async function save() {
 	margin-right: 7px;
 }
 
-.series-launcher:focus-visible {
-	outline: 2px solid var(--el-button-hover-border-color);
+.series-launcher.el-button:hover,
+.series-launcher.el-button:focus-visible {
+	color: #174dc9;
+	background: #e9f1ff;
+	border-color: #8fb5ff;
+}
+
+.series-launcher.el-button:focus-visible {
+	outline: 2px solid #8fb5ff;
 	outline-offset: 2px;
+}
+
+.series-launcher.el-button:active {
+	background: #dceaff;
+	border-color: #719ffc;
 }
 
 .series-status {

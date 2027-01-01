@@ -1,7 +1,60 @@
 import { parseFilter, rowScope, selectRows } from "./ranges.js";
-import { buildSources, facts } from "./sources.js";
+import { buildSources, definitionKey, facts } from "./sources.js";
 import { createEvaluator, functions, byFn, templates, withFormat } from "./formula.js";
 import styles from "./metrics.css?inline";
+
+const modes = { direct: "直接记录", ref: "引用取值", calc: "计算取值" };
+const numeric = p => p.type === "数值" || p.type === "整数";
+const baseType = p => (numeric(p) ? "数值" : p.type);
+const grains = [
+	["day", "日期"],
+	["instant", "时刻（含时区偏移）"]
+];
+const pretty = s => s.replace(/"[^"]*"|'[^']*'|[*\/-]/g, c => ({ "*": "×", "/": "÷", "-": "−" })[c] || c);
+
+function metricPresentation({ domains, fields }) {
+	const descriptionOf = p =>
+		p.type === "整数"
+			? "仅整数"
+			: p.type === "枚举"
+				? domains[p.domain]?.name
+				: p.type === "日期和时间"
+					? grains.find(z => z[0] === p.grain)?.[1]
+					: p.type === "实例引用"
+						? p.target
+						: "";
+	function mSummary(m) {
+		return [baseType(m), descriptionOf(m), numeric(m) && m.unit, m.type === "数值" && m.prec + " 位小数"]
+			.filter(Boolean)
+			.join(" · ");
+	}
+	function from(b) {
+		const f = fields.find(x => x.owner === b.type && x.id === b.field);
+		return f ? f.path + " · " + f.name : b.path;
+	}
+	function bindingInfo(m, b) {
+		if (m.mode === "calc") return pretty(m.formula);
+		if (m.mode === "ref") return from(b);
+		return m.plan || "当前值";
+	}
+	return { descriptionOf, mSummary, from, bindingInfo };
+}
+
+export async function loadMetricIndex(signal) {
+	const { schema, links, typeIds, allVersions } = buildSources(await facts("metrics", { signal }));
+	const { mSummary, bindingInfo } = metricPresentation(schema);
+	const versions = new Map(allVersions.map(m => [m.id + "@" + m.v, m]));
+	const index = new Map();
+	for (const [owner, bindings] of links) {
+		const items = bindings.map(b => {
+			const m = versions.get(b.metric + "@" + b.version);
+			const summary = [bindingInfo(m, b), mSummary(m)].filter(Boolean).join(" · ");
+			return { id: m.id, name: m.name, version: m.v, method: modes[m.mode], summary };
+		});
+		index.set(typeIds.get(owner), items);
+	}
+	return index;
+}
 
 // Use a separate style scope for each editor, including nested type and instance dialogs.
 export function mountMetrics(container, params, onSaved, dialog = null) {
@@ -179,8 +232,8 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 			.join("");
 	const uniq = a => [...new Set(a)],
 		clone = o => JSON.parse(JSON.stringify(o));
-	const modes = { direct: "直接记录", ref: "引用取值", calc: "计算取值" },
-		hints = { direct: "由实例填报或导入", ref: "从已有属性或记录中取值，无需重复填写", calc: "根据输入元素计算" };
+	const { descriptionOf, mSummary, from, bindingInfo } = metricPresentation(dataset);
+	const hints = { direct: "由实例填报或导入", ref: "从已有属性或记录中取值，无需重复填写", calc: "根据输入元素计算" };
 	const { parseValue, evaluate } = createEvaluator({
 		domains,
 		optionsFor: p => optionsFor(p),
@@ -189,7 +242,7 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 		textValue: (p, v) => textValue(p, v)
 	});
 	function nativeSlot(m, b) {
-		if (m.v !== 1 || !m.native) return;
+		if (m.v !== 1) return;
 		return seriesByType.get(JSON.stringify([b.type, m.id]));
 	}
 	const dimensionsOf = x => x.dimensions || {};
@@ -299,12 +352,6 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 	const refKinds = ["对象属性", "关系属性", "时序记录"];
 	const results = ["数值", "布尔值", "枚举"];
 	const inputTypes = [...results, "日期和时间", "文本", "实例引用"];
-	const numeric = p => p.type === "数值" || p.type === "整数";
-	const baseType = p => (numeric(p) ? "数值" : p.type);
-	const grains = [
-		["day", "日期"],
-		["instant", "时刻（含时区偏移）"]
-	];
 
 	const optionsFor = p =>
 		p.type === "枚举"
@@ -316,16 +363,6 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 						["false", "否"]
 					];
 
-	const descriptionOf = p =>
-		p.type === "整数"
-			? "仅整数"
-			: p.type === "枚举"
-				? domains[p.domain]?.name
-				: p.type === "日期和时间"
-					? grains.find(z => z[0] === p.grain)?.[1]
-					: p.type === "实例引用"
-						? p.target
-						: "";
 	function textValue(p, v) {
 		if (v == null || v === "") return "—";
 		if (p.type === "布尔值") return v === true || v === "true" ? "是" : "否";
@@ -399,7 +436,6 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 	const tag = (t, cls = "") => `<span class="tag ${cls}">${esc(t)}</span>`;
 	const symbol = m => `<span class="symbol ${m}">${ic(m)}</span>`;
 	const srcInfo = m => m.bindings.map(b => b.type).join("、") || "未关联";
-	const pretty = s => s.replace(/"[^"]*"|'[^']*'|[*\/-]/g, c => ({ "*": "×", "/": "÷", "-": "−" })[c] || c);
 	function fmt(m, x) {
 		if (x == null || x === "") return "—";
 		if (["布尔值", "枚举"].includes(m.type)) return textValue(m, x);
@@ -506,7 +542,7 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 	function matches(m, sel = classFilter, skip = "", method = filter) {
 		if (method && m.mode !== method) return false;
 		if (q.trim()) {
-			const keys = [m.name, m.id, srcInfo(m), ...classTerms(assigned(m)).map(({ d, t }) => [d.name, t.path, t.code].join(" "))];
+			const keys = [m.name, m.id, m.code || "", srcInfo(m), ...classTerms(assigned(m)).map(({ d, t }) => [d.name, t.path, t.code].join(" "))];
 			if (!keys.some(k => searchKey(k).includes(searchKey(q)))) return false;
 		}
 		return directories.every(d => !d.filter || d.id === skip || !sel[d.id]?.length || sel[d.id].some(id => inClass(m, d, id)));
@@ -516,7 +552,7 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 		return pairs
 			.map(
 				({ d, t }) =>
-					`<span class="cat-chip"><span>${esc(compact ? d.name + " · " + t.name : t.path)}</span>${remove ? btn(remove + ":" + d.id + ":" + t.id, "", "plain cat-x", "close", `aria-label="移除${esc(d.name + " · " + t.path)}"`) : ""}</span>`
+					`<span class="cat-chip"><span title="${esc(d.name + " · " + t.path)}">${esc(compact ? d.name + " · " + t.name : t.path)}</span>${remove ? btn(remove + ":" + d.id + ":" + t.id, "", "plain cat-x", "close", `aria-label="移除${esc(d.name + " · " + t.path)}"`) : ""}</span>`
 			)
 			.join("");
 	}
@@ -593,7 +629,7 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
  <div class="work ${drawer ? "all" : ""}"><aside class="catalog">
  <div class="catalog-top">
  <div class="split listbar"><h1>指标管理 <span class="count"></span></h1>${btn("new", "新建指标", "main", "plus")}</div>
- <div class="list-query"><div class="search">${ic("search")}<input type="search" id="mc-query" aria-label="搜索指标、分类或类型" placeholder="搜索指标、分类或类型" value="${esc(q)}"></div>
+ <div class="list-query"><div class="search">${ic("search")}<input type="search" id="mc-query" aria-label="搜索指标、编号、分类或类型" placeholder="名称、编号、分类或类型" value="${esc(q)}"></div>
  ${btn("filterCats", "", "filter-menu" + (n ? " active" : ""), "sliders", 'aria-label="筛选指标" title="按取值方式或分类筛选" aria-haspopup="dialog"')}</div>
  ${n ? `<div class="cat-chips cat-applied">${methodChip(filter, "clearMethod")}${badges(classFilter, "unfilter", true)}${n > 1 ? btn("clearCats", "清空", "link") : ""}</div>` : ""}
  </div><div class="items"></div></aside><article class="detail"></article></div>`;
@@ -625,7 +661,7 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 			method: filtering ? filter : "",
 			dirs,
 			sel: clone(initial),
-			dim: dirs[0]?.id,
+			dim: dirs.find(d => initial[d.id]?.length)?.id ?? dirs[0]?.id,
 			query: "",
 			closed: new Set(),
 			anchor: root.activeElement
@@ -636,10 +672,15 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
  <div class="cat-find search">${ic("search")}<input id="cat-query" type="search" aria-label="搜索分类名称、路径或编码" placeholder="搜索分类名称、路径或编码" autocomplete="off"></div>
  ${filtering ? "</div>" : ""}
  ${filtering ? '<p class="cat-logic">同一维度满足任一项，不同维度同时满足。选择上级分类包含其下级。</p>' : ""}
- <div class="cat-body"><div class="cat-nav" aria-label="多维分类"></div><div class="cat-items"></div></div>
+ <div class="cat-body">
+ <div class="cat-rail"><div class="cat-cap">多维分类<span class="num"></span></div>
+ <div class="cat-nav" aria-label="多维分类"></div></div>
+ <div class="cat-pane"><div class="split cat-term-head"><select id="cat-dimension" aria-label="选择分类维度"></select><div class="row cat-term-title"></div><div class="row cat-term-tools"></div></div><div class="cat-items"></div></div>
+ </div>
  <div id="cat-current"></div><div class="cat-footer split"><div>${btn("clear", filtering ? "重置筛选" : "清空已选", "link")}</div><div class="row">${btn("dismiss", "取消")}${btn("accept", "", "main")}</div></div></div>`;
 		renderCategories();
 		catDialog.showModal();
+		revealDimension();
 		if (window.matchMedia("(pointer:fine)").matches) $("#cat-query").focus({ preventScroll: true });
 	}
 	function dismissClasses() {
@@ -652,6 +693,9 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 	function termMatch(d, t, query) {
 		return !query || searchKey([d.name, t.path, t.code].join(" ")).includes(query);
 	}
+	function revealDimension() {
+		$('.cat-nav [aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
+	}
 	function renderCategories(focusKey) {
 		const c = classPicker;
 		if (!c) return;
@@ -661,15 +705,19 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 		);
 		if (!matching.some(d => d.id === c.dim) && matching.length) c.dim = matching[0].id;
 		const active = matching.find(d => d.id === c.dim);
-		$(".cat-nav").innerHTML =
-			`<div class="cat-cap">多维分类</div>` +
-			c.dirs
-				.map(d => {
-					const n = c.sel[d.id]?.length || 0,
-						exists = matching.includes(d);
-					return `<button data-do="dim:${esc(d.id)}" data-ct="nav-${esc(d.id)}" aria-pressed="${!!exists && c.dim === d.id}" ${exists ? "" : "disabled"}><span>${esc(d.name)}</span>${n ? `<b>${n}</b>` : ""}${ic("next")}</button>`;
-				})
-				.join("");
+		$(".cat-cap .num").textContent = matching.length;
+		$("#cat-dimension").innerHTML = opts(
+			matching.map(d => [d.id, d.name + (c.sel[d.id]?.length ? `（${c.sel[d.id].length}）` : "")]),
+			c.dim
+		);
+		$(".cat-nav").innerHTML = matching
+			.map(d => {
+				const n = c.sel[d.id]?.length || 0;
+				return `<button data-do="dim:${esc(d.id)}" data-ct="nav-${esc(d.id)}" aria-pressed="${c.dim === d.id}"><span>${esc(d.name)}</span>${n ? `<b>${n}</b>` : ""}${ic("next")}</button>`;
+			})
+			.join("");
+		$(".cat-term-head").hidden = !active;
+		$(".cat-rail").hidden = !active;
 		const scroll = $(".cat-items"),
 			oldTop = scroll.scrollTop;
 		if (!active) scroll.innerHTML = `<div class="empty">没有匹配的分类项<br>${btn("resetQuery", "清除搜索", "link")}</div>`;
@@ -707,7 +755,10 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 				.map(node);
 			if (c.filtering && termMatch(d, { path: "未归类", code: "" }, query))
 				rows.push(node({ id: missingTerm, name: "未归类", path: "未归类", lineage: [missingTerm] }));
-			scroll.innerHTML = `<div class="split cat-term-head"><div class="row"><b>${esc(d.name)}</b>${tag(many ? "多选" : "单选", "neutral")}${!c.filtering && d.leaf ? tag("仅选末级", "neutral") : ""}</div>${sel.length ? btn("clearOne", "清除本维度", "link") : ""}</div><div class="cat-tree">${rows.join("")}</div>`;
+			$(".cat-term-title").innerHTML = `<b title="${esc(d.name)}">${esc(d.name)}</b>${tag(many ? "多选" : "单选", "neutral")}${!c.filtering && d.leaf ? tag("仅选末级", "neutral") : ""}`;
+			$(".cat-term-tools").innerHTML =
+				(sel.length ? btn("clearOne", "清除本维度", "link") : "") + (c.filtering ? '<span class="sub">指标数</span>' : "");
+			scroll.innerHTML = `<div class="cat-tree">${rows.join("")}</div>`;
 		}
 		const n = classTerms(c.sel, c.filtering).length + Number(!!c.method);
 		$("#cat-current").innerHTML =
@@ -720,6 +771,7 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 				: "确定";
 		catDialog.querySelector('[data-do="clear"]').disabled = !n;
 		scroll.scrollTop = focusKey ? oldTop : 0;
+		if (!focusKey && catDialog.open) revealDimension();
 		if (focusKey) {
 			const focus = catDialog.querySelector('[data-ct="' + CSS.escape(focusKey) + '"]');
 			focus?.focus({ preventScroll: true });
@@ -762,6 +814,11 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 	catDialog.addEventListener("change", e => {
 		const c = classPicker,
 			input = e.target;
+		if (c && input.id === "cat-dimension") {
+			c.dim = input.value;
+			renderCategories();
+			return;
+		}
 		if (c?.filtering && input.id === "cat-method") {
 			c.method = input.value;
 			renderCategories();
@@ -870,11 +927,13 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 						["结果类型", "布尔值"],
 						["结果选项", "是 / 否"]
 					];
-		spec.push(["取值区分维度", m.dims.length ? m.dims.join("、") : "无"]);
+		spec.push(["取值区分维度", m.dims.length ? m.dims.join("、") : m.mode === "calc" ? "随输入范围" : "无"]);
 		const bindings = [...m.bindings, ...waiting];
 		d.innerHTML = `<div class="dtop split"><div class="row hero-title"><h2>${esc(m.name)}</h2>${tag(modes[m.mode], m.mode)}<span class="version">v${m.v}</span></div>
  <div class="actions">${btn("copy", "复制并修改", "plain", "copy")}${btn("edit", "编辑", "edit-metric", "direct")}${btn("delete", "", "plain danger", "remove", 'aria-label="删除指标" title="删除指标"')}</div></div>
  <p class="desc">${esc(m.desc)}</p>
+ ${m.code ? `<p class="sub">业务编号 · ${esc(m.code)}　指标编号 · ${esc(m.id)}</p>` : ""}
+ ${m.frequency || m.conversion ? `<p class="sub">${[m.frequency, m.conversion].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
  <div class="specs" style="--spec-count:${spec.length}">${spec.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>
  <section class="block rule-block"><div class="split">${title("取值规则", "calc")}<div class="actions">
  ${m.mode === "calc" ? btn("quickTrial", "试算公式", "link", "play", 'aria-expanded="false"') : ""}${btn("rules", "编辑规则", "link", "direct")}</div></div>
@@ -926,6 +985,9 @@ function renderWorkspace({ workspace, container, root, host, ui, params, dialog,
 		if (copy) {
 			delete draft.native;
 			delete draft.snapshot;
+			delete draft.code;
+			delete draft.frequency;
+			delete draft.conversion;
 			draft.id = "";
 			draft.v = 1;
 			draft.name += " · 副本";
@@ -1153,11 +1215,6 @@ ${classField()}
 	}
 	function keyOf(arr) {
 		return [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(k => !arr.some(p => p.key === k));
-	}
-	function mSummary(m) {
-		return [baseType(m), descriptionOf(m), numeric(m) && m.unit, m.type === "数值" && m.prec + " 位小数"]
-			.filter(Boolean)
-			.join(" · ");
 	}
 	function shapeRow(label, content) {
 		return `<div class="line"><span class="sub">${esc(label)}</span><div class="row">${content}</div></div>`;
@@ -1635,10 +1692,6 @@ ${classField()}
 		testRecord = 0;
 	function refField(m, b) {
 		return fields.find(x => x.owner === b.type && x.id === b.field);
-	}
-	function from(b, p) {
-		const f = fields.find(x => x.owner === b.type && x.id === b.field);
-		return f ? f.path + " · " + f.name : b.path;
 	}
 	function typeBinding(type) {
 		return { type, path: rels.includes(type) ? "当前关系" : "本实例", sources: {} };
@@ -2299,7 +2352,7 @@ ${classField()}
 		if (!numeric(m)) m.unit = "";
 		if (m.mode !== "calc") m.formula = "";
 		const before = lookup(m.id);
-		if (before && JSON.stringify({ ...before, original: false }) !== JSON.stringify(m)) m.v++;
+		if (before && definitionKey(before) !== definitionKey(m)) m.v++;
 		return m;
 	}
 	async function save() {
@@ -2428,7 +2481,10 @@ ${classField()}
 		opened = "";
 		editIndex = -1;
 	}
-	const metricId = params.get("metric");
+	const requested = params.get("metric");
+	const metricId = requested
+		? lookup(requested)?.id || lookup("series-" + requested)?.id || catalog.find(m => m.code === requested)?.id || requested
+		: requested;
 	let queryText = "",
 		rangeKey = "",
 		addingValue = false;
@@ -2474,7 +2530,7 @@ ${classField()}
 	}
 	function renderType() {
 		const list = [...pendingFor(owner), ...assignedTo(owner)].filter(b =>
-			matchesSearch([applied(b).name, modes[applied(b).mode], applied(b).desc])
+			matchesSearch([applied(b).name, modes[applied(b).mode], applied(b).desc, b.metric, applied(b).code])
 		);
 		$("#pRows").innerHTML =
 			list
@@ -2482,13 +2538,7 @@ ${classField()}
 					const m = applied(b),
 						wait = pending.has(pendingKey(owner, m.id)),
 						upgrade = lookup(m.id).v !== m.v;
-					const info = wait
-						? checks(m, b) || "待保存关联"
-						: m.mode === "calc"
-							? pretty(m.formula)
-							: m.mode === "ref"
-								? from(b)
-								: m.plan || "当前值";
+					const info = wait ? checks(m, b) || "待保存关联" : bindingInfo(m, b);
 					return `<section class="p-item"><div class="p-line"><b>${esc(m.name)}</b>${tag("v" + m.v, "neutral")}${wait ? tag("待配置") : tag(modes[m.mode], m.mode)}${upgrade ? tag("有新版本") : ""}</div>
   <p>${esc([info, mSummary(m)].filter(Boolean).join(" · "))}</p>
   ${
@@ -2627,7 +2677,7 @@ ${classField()}
 		if (addingValue) $(".p-entry")?.scrollIntoView({ block: "center" });
 	}
 	function renderInst() {
-		const matches = assignedTo(owner).filter(b => matchesSearch([applied(b).name, modes[applied(b).mode]]));
+		const matches = assignedTo(owner).filter(b => matchesSearch([applied(b).name, modes[applied(b).mode], b.metric, applied(b).code]));
 		$("#pRows").innerHTML =
 			matches
 				.map(b => {
@@ -2655,9 +2705,7 @@ ${classField()}
 							const old = versions.get(m.id + "@" + v);
 							if (old?.mode !== "direct") continue;
 							const oldLink = { ...b, version: v };
-							const prev =
-								records.get(recordKey(old, oldLink, instance)) ||
-								(v === 1 && !nativeSlot(m, b) ? nativeRows(old, oldLink, instance) : []);
+							const prev = readRecords(old, oldLink, instance);
 							if (prev.length)
 								earlier += `<details><summary>指标 v${v} · 历史取值 ${prev.length} 条</summary>${history(old, prev, false)}</details>`;
 						}
@@ -2676,6 +2724,8 @@ ${classField()}
 			const e = entries.get(current.entry);
 			const info = [
 				current.entry,
+				e?.legacyId && "原观测编号 · " + e.legacyId,
+				...Object.entries(e?.calculation?.inputs || {}).map(([role, id]) => role + " · " + id),
 				current.date?.slice(0, 19)?.replace("T", " "),
 				current.proof,
 				...(current.sourceIds || []).map(k => objects.get(k)?.displayName || k),
@@ -3064,7 +3114,9 @@ ${classField()}
 		const m = cur(),
 			uses = usedBy(m.id),
 			held = [...pending.values()].find(b => b.metric === m.id);
-		const stored = !!m.native || [...records.keys()].some(k => JSON.parse(k)[2] === m.id);
+		const stored =
+			temporal.seriesBindings?.some(slot => "series-" + slot.metricId === m.id) ||
+			[...records.keys()].some(k => JSON.parse(k)[2] === m.id);
 		const reason = held
 			? "「" + esc(held.type) + "」有暂存的关联，请先在对象建模中移除。"
 			: uses.length

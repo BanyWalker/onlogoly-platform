@@ -2202,11 +2202,13 @@
 }
 
 #my-metrics #mc-categories {
-	width: 672px;
-	max-width: calc(100% - 20px);
-	max-height: calc(100% - 20px);
+	width: clamp(860px, 64vw, 1040px);
+	max-width: calc(100vw - clamp(24px, 6vw, 96px));
+	height: clamp(640px, 84dvh, 840px);
+	max-height: calc(100dvh - clamp(24px, 8dvh, 72px));
 	padding: 0;
 	margin: auto;
+	overflow: clip;
 	font: inherit;
 	color: var(--ink);
 	background: var(--base);
@@ -2220,26 +2222,38 @@
 }
 
 #my-metrics .cat-window {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
 	container-type: inline-size;
 }
 
+#my-metrics .cat-window > :not(.cat-body) {
+	flex: none;
+}
+
 #my-metrics .cat-head {
+	flex-wrap: nowrap;
 	gap: 8px;
 	padding: 16px 20px;
 }
 
 #my-metrics .cat-head .row {
 	flex: 1;
+	flex-wrap: nowrap;
 	min-width: 0;
 }
 
 #my-metrics .cat-head h2 {
+	flex: none;
 	font-size: 17px;
 }
 
 #my-metrics .cat-head .subtitle {
-	max-width: 280px;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	font-size: 13px;
+	white-space: nowrap;
 }
 
 #my-metrics .cat-head .plain {
@@ -2279,28 +2293,80 @@
 
 #my-metrics .cat-body {
 	display: grid;
-	grid-template-columns: 178px minmax(0, 1fr);
+	flex: 1;
+	grid-template-rows: minmax(0, 1fr);
+	grid-template-columns: clamp(210px, 29%, 288px) minmax(0, 1fr);
+	min-height: 0;
 	border-block: 1px solid var(--bd);
 }
 
-#my-metrics .cat-nav {
-	padding: 10px 9px;
+#my-metrics .cat-rail,
+#my-metrics .cat-pane {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+#my-metrics .cat-rail {
 	background: var(--bg);
 	border-right: 1px solid var(--bd);
 }
 
+#my-metrics .cat-rail[hidden] + .cat-pane {
+	grid-column: 1 / -1;
+}
+
+#my-metrics .cat-items:has(.empty) {
+	display: grid;
+	align-items: safe center;
+}
+
+#my-metrics #cat-dimension {
+	display: none;
+}
+
+#my-metrics .cat-cap,
+#my-metrics .cat-term-head {
+	display: flex;
+	flex: none;
+	flex-wrap: nowrap;
+	gap: 8px;
+	align-items: center;
+	height: 46px;
+	padding: 0 20px;
+	border-bottom: 1px solid var(--bd);
+}
+
 #my-metrics .cat-cap {
-	padding: 0 10px;
-	margin: 4px 0 10px;
-	font-size: 12px;
+	font-weight: 600;
+}
+
+#my-metrics .cat-cap .num {
+	font-size: 13px;
+	font-weight: 400;
 	color: var(--mid);
+}
+
+#my-metrics .cat-nav,
+#my-metrics .cat-items {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	scrollbar-gutter: stable;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+#my-metrics .cat-nav {
+	padding: 7px 9px;
 }
 
 #my-metrics .cat-nav button {
 	gap: 6px;
 	justify-content: flex-start;
 	width: 100%;
-	padding: 9px 10px;
+	padding: 7px 10px;
 	margin: 1px 0;
 	font-size: 14px;
 	background: transparent;
@@ -2341,20 +2407,25 @@
 }
 
 #my-metrics .cat-items {
-	height: clamp(241px, var(--metric-height, 100dvh) - 336px, 372px);
-	padding: 0 14px 11px;
-	overflow: auto;
-	overscroll-behavior: contain;
-	scroll-padding-top: 54px;
+	padding: 0 14px 8px;
 }
 
-#my-metrics .cat-term-head {
-	position: sticky;
-	top: 0;
-	z-index: 1;
-	padding: 12px 5px 10px;
-	background: var(--base);
-	border-bottom: 1px solid var(--bd);
+#my-metrics .cat-term-head .row {
+	flex-wrap: nowrap;
+}
+
+#my-metrics .cat-term-title {
+	min-width: 0;
+}
+
+#my-metrics .cat-term-tools,
+#my-metrics .cat-term-head .tag {
+	flex: none;
+}
+
+#my-metrics .cat-term-head .sub {
+	font-size: 12px;
+	color: var(--mid);
 }
 
 #my-metrics .cat-term-head .link,
@@ -2364,7 +2435,10 @@
 }
 
 #my-metrics .cat-term-head b {
+	overflow: hidden;
+	text-overflow: ellipsis;
 	font-size: 14px;
+	white-space: nowrap;
 }
 
 #my-metrics .cat-term-head .tag {
@@ -2419,6 +2493,7 @@
 	flex: 1;
 	gap: 9px;
 	align-items: center;
+	min-width: 0;
 	min-height: 33px;
 }
 
@@ -2459,10 +2534,23 @@
 
 #my-metrics #cat-current {
 	display: flex;
-	gap: 7px;
-	align-items: baseline;
-	min-height: 50px;
-	padding: 13px 20px;
+	gap: 10px;
+	align-items: center;
+	min-height: 46px;
+	padding: 8px 20px;
+}
+
+#my-metrics #cat-current .cat-chips {
+	max-height: 55px;
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+#my-metrics #cat-current .cat-chip span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 #my-metrics #cat-current > .sub {
@@ -2472,10 +2560,8 @@
 }
 
 #my-metrics .cat-footer {
-	position: sticky;
-	bottom: 0;
-	z-index: 2;
-	padding: 13px 20px;
+	flex-wrap: nowrap;
+	padding: 12px 20px;
 	background: var(--base);
 	border-top: 1px solid var(--bd);
 }
@@ -2515,6 +2601,25 @@
 	}
 }
 
+@container (max-width:620px) {
+	#my-metrics .cat-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	#my-metrics .cat-rail,
+	#my-metrics .cat-term-title b,
+	#my-metrics .cat-term-tools:empty {
+		display: none;
+	}
+
+	#my-metrics #cat-dimension {
+		display: block;
+		flex: 1;
+		height: 34px;
+		font-size: 13px;
+	}
+}
+
 @container (max-width:540px) {
 	#my-metrics .cat-head {
 		padding: 11px;
@@ -2525,38 +2630,17 @@
 	}
 
 	#my-metrics .filter-fields {
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: 126px minmax(0, 1fr);
 		gap: 8px;
 		margin: 0 11px 12px;
 	}
 
-	#my-metrics .cat-body {
-		display: block;
-	}
-
-	#my-metrics .cat-nav {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 3px;
-		padding: 6px;
-		border-right: 0;
-		border-bottom: 1px solid var(--bd);
-	}
-
-	#my-metrics .cat-nav button {
-		gap: 4px;
-		padding: 6px 8px;
-		font-size: 13px;
-	}
-
-	#my-metrics .cat-nav button svg,
-	#my-metrics .cat-cap {
-		display: none;
-	}
-
 	#my-metrics .cat-items {
-		height: clamp(174px, var(--metric-height, 100dvh) - 510px, 278px);
 		padding: 0 8px 8px;
+	}
+
+	#my-metrics .cat-node {
+		padding-inline: min(var(--indent), 16cqw) 3px;
 	}
 
 	#my-metrics .cat-logic {
@@ -2578,6 +2662,7 @@
 	}
 
 	#my-metrics .cat-footer .row {
+		flex-wrap: nowrap;
 		gap: 6px;
 	}
 
@@ -2592,29 +2677,46 @@
 		padding: 3px;
 	}
 
-	#my-metrics #cat-current {
-		display: block;
-	}
-
-	#my-metrics #cat-current .cat-chips:not(:empty) {
-		margin-top: 5px;
-	}
-
 	#my-metrics .cat-term-head .row {
 		gap: 4px;
 	}
 
 	#my-metrics .cat-term-head {
 		gap: 5px;
-		padding: 9px 4px 8px;
-	}
-
-	#my-metrics .cat-term-head b {
-		font-size: 13px;
+		height: 46px;
+		padding: 0 12px;
 	}
 
 	#my-metrics .cat-term-head .link {
 		font-size: 12px;
+	}
+}
+
+@media (height <= 560px) {
+	#my-metrics .cat-head,
+	#my-metrics .cat-footer,
+	#my-metrics #cat-current {
+		min-height: 0;
+		padding-block: 5px;
+	}
+
+	#my-metrics .cat-find,
+	#my-metrics .filter-fields {
+		margin-bottom: 6px;
+	}
+
+	#my-metrics .cat-logic {
+		margin-block: 0 5px;
+	}
+
+	#my-metrics #cat-current .cat-chips {
+		max-height: 25px;
+	}
+}
+
+@media (height <= 420px) {
+	#my-metrics .cat-logic {
+		display: none;
 	}
 }
 

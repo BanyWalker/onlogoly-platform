@@ -58,7 +58,7 @@ async function open(kind: "list" | "create" | "add", owner: string, dimensionId:
 	records.value = [];
 	await nextTick();
 	if (kind === "create") {
-		if (!snapshot.types.some(t => allowed.has(t.id) && !t.isAbstract && t.lifecycle !== "RETIRED" && t.status !== "deprecated")) {
+		if (!snapshot.types.some(t => allowed.has(t.id) && !t.isAbstract && !t.creationDisabled && t.lifecycle !== "RETIRED" && t.status !== "deprecated")) {
 			ElMessage.warning("没有可建档的具体对象类型，请检查适用范围和可选分支。");
 			return;
 		}

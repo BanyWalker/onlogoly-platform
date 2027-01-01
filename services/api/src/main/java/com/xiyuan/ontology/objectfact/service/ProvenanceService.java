@@ -103,7 +103,11 @@ public class ProvenanceService {
 			var links = out.putArray("relations");
 			for (var row : state.path("relationInstances")) links.add(pick(row,"relationId","relationTypeRef","customName","sourceInstanceId","targetInstanceId","propertyValues","referenceLinks","recordRefs","recordRevision","sourceRef","createdAt","updatedAt"));
 			var objects = out.putArray("types");
-			for (var type : catalog.objects.values()) objects.add(pick(type,"id","name","attributes","ancestorIds","identitySpec","isAbstract","lifecycle","status"));
+			for (var type : catalog.objects.values()) {
+				var item = pick(type,"id","name","attributes","ancestorIds","identitySpec","isAbstract","lifecycle","status");
+				if (SeriesIntegrity.creationDisabled(state, type.path("id").asString())) item.put("creationDisabled", true);
+				objects.add(item);
+			}
 			var relTypes = out.putArray("relationTypes");
 			for (var type : catalog.relations.values()) relTypes.add(pick(type,"id","name","sourceType","targetType","recordSchema","recordPolicy","status"));
 			var events = out.putArray("events");

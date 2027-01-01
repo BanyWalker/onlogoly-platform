@@ -366,7 +366,7 @@ const availableTypes = computed(() => {
 	const b=props.business;
 	const dim=props.catalog.classificationDimensions?.find(d=>d.id===b?.dimensionId);
 	const dir=dim && tree(dim);
-	return props.catalog.types.filter(value=>value.status!=="deprecated"&&!value.isAbstract&&value.lifecycle!=="RETIRED"&&
+	return props.catalog.types.filter(value=>value.status!=="deprecated"&&!value.isAbstract&&!value.creationDisabled&&value.lifecycle!=="RETIRED"&&
 		(!b || (dir && businessChoices(dir,props.catalog.types,value.id,b.owner,b.termId).length)));
 });
 const scalarAttributes = computed(() => type.value?.attributes.filter(value => !isInstanceReference(value)) ?? []);
@@ -580,6 +580,10 @@ async function cancelEdit() {
 }
 function save() {
 	if (!props.writable || props.saving) return;
+	if (props.creating && !availableTypes.value.some(t => t.id === typeId.value)) {
+		ElMessage.warning("请选择可新建实例的对象类型");
+		return;
+	}
 	nameError.value = !displayName.value.trim() ? "请填写展示名称" : [...displayName.value.trim()].length > 80 ? "展示名称最多80个字符" : "";
 	if (nameError.value) return;
 	const b=props.business;

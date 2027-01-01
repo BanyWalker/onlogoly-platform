@@ -555,14 +555,14 @@
 									<g
 										v-for="l in tracedLines"
 										:key="l.edge.id + '/' + l.edge.target"
-										:class="{ lit: l.hot, dim: dimWires && !l.hot, cross: !same(l.edge) }"
+										:class="{ lit: l.hot, dim: dimWires && !l.hot, preview: l.preview, cross: !same(l.edge) }"
 										:data-from="l.edge.source"
 										:data-to="l.edge.target"
 									>
 										<path
 											:d="l.d"
 											class="wire"
-											:marker-end="l.arrow ? 'url(#arrow-' + (l.hot ? 'strong' : 'soft') + ')' : undefined"
+											:marker-end="l.arrow ? 'url(#arrow-' + (l.hot || l.preview ? 'strong' : 'soft') + ')' : undefined"
 										/>
 										<path
 											class="branch-hit"
@@ -575,7 +575,7 @@
 									<g v-for="line in projectedRoutes" :key="branchKey(line.edge)" class="projected-mainline">
 										<path
 											class="projected-wire"
-											:class="{ faded: wireFocus && !isLit(line) }"
+											:class="{ faded: wireFocus && !isLit(line) && !hoveredWires?.includes(line.edge) }"
 											:d="line.d"
 											:data-from="line.edge.source"
 											:data-to="line.edge.target"
@@ -594,7 +594,7 @@
 											v-for="line in inheritedRoutes"
 											:key="JSON.stringify([line.edge.source, line.edge.target])"
 											class="inherited-wire"
-											:class="{ faded: wireFocus && !isLit(line) }"
+											:class="{ faded: wireFocus && !isLit(line) && !hoveredWires?.includes(line.edge) }"
 											:data-from="line.edge.source"
 											:data-to="line.edge.target"
 											:d="line.d"
@@ -987,6 +987,14 @@
 										:state="dimensionState"
 									/>
 								</ElTabPane>
+								<ElTabPane name="metrics" lazy :label="configuredMetrics ? '指标 · ' + configuredMetrics.length : '指标'">
+									<ObjectMetricList v-if="configuredMetrics" :items="configuredMetrics" :target-id="linkedMetricId" />
+									<p v-else-if="metricError">
+										指标加载失败
+										<ElButton link type="primary" @click="retryMetrics++">重试</ElButton>
+									</p>
+									<p v-else>正在加载指标…</p>
+								</ElTabPane>
 							</ElTabs>
 						</template>
 					</aside>
@@ -1209,6 +1217,8 @@ import { exportView, serializeModel } from "../graph-export";
 import { objectModelApi } from "../api";
 import { useObjectModelStore } from "../store";
 import ObjectDimensions from "@/modules/classification/ObjectDimensions.vue";
+import ObjectMetricList from "@/modules/metrics/ObjectMetricList.vue";
+import { loadMetricIndex, type MetricSummary } from "@/modules/metrics/workbench.js";
 import { applies } from "@/modules/classification/model";
 import type { useDimensions } from "@/modules/classification/useDimensions";
 import GraphSettings from "./GraphSettings.vue";
@@ -1264,7 +1274,10 @@ import PackageImport from "./PackageImport.vue";
 
 const emit = defineEmits<{ manual: []; attribute: [id: string] }>();
 const store = useObjectModelStore();
-const { dimensionState } = defineProps<{ dimensionState: ReturnType<typeof useDimensions> }>();
+const { dimensionState, metricRevision } = defineProps<{
+	dimensionState: ReturnType<typeof useDimensions>;
+	metricRevision: number;
+}>();
 const { catalog: classificationCatalog, reloadKey: dimensionReloadKey } = dimensionState;
 const dimensions = computed(() =>
 	(classificationCatalog.value?.classificationDimensions ?? []).filter(d => applies(d, current.value?.id ?? ""))
@@ -1317,7 +1330,7 @@ const tabs = [
 ];
 const arrowStyles = {
 	soft: { size: 7, color: "#829bbb" },
-	strong: { size: 10, color: "var(--edge-active)" },
+	strong: { size: 7.5, color: "var(--edge-active)" },
 	inherited: { size: 8, color: "var(--edge-inherited)" }
 };
 const editing = ref(false),
@@ -1892,6 +1905,31 @@ const adjacent = computed(() => {
 	return ids;
 });
 const current = computed(() => allObjects.value.get(inspected.value || selected.value));
+const metricIndex = shallowRef<Map<string, MetricSummary[]>>();
+const metricError = ref(false);
+const retryMetrics = ref(0);
+const configuredMetrics = computed(() => {
+	if (current.value && metricIndex.value) return metricIndex.value.get(current.value.id) ?? [];
+	return undefined;
+});
+// One snapshot covers every type. Invalidate on save or model refresh, not on each node click.
+watch(
+	[() => !!(detail.value && current.value), () => metricRevision, dimensionReloadKey, retryMetrics],
+	async ([visible, revision, model], [, previousRevision, previousModel], onCleanup) => {
+		if (revision !== previousRevision || model !== previousModel) metricIndex.value = undefined;
+		if (!visible || metricIndex.value) return;
+		metricError.value = false;
+		const request = new AbortController();
+		onCleanup(() => request.abort());
+		try {
+			const index = await loadMetricIndex(request.signal);
+			if (!request.signal.aborted) metricIndex.value = index;
+		} catch {
+			if (!request.signal.aborted) metricError.value = true;
+		}
+	},
+	{ immediate: true }
+);
 const actionOwner = computed(() =>
 	current.value ? (current.value.packageId ?? "") : (selectedView.value?.owner ?? store.defaultPackageId)
 );
@@ -2456,10 +2494,12 @@ function showParent(id: string) {
 	pivotTree(id);
 }
 const activePane = ref<string | number>("0");
+const linkedMetricId = ref("");
 watch(
 	inspected,
 	() => {
 		activePane.value = "0";
+		linkedMetricId.value = "";
 	},
 	{ flush: "sync" }
 );
@@ -2777,7 +2817,8 @@ const strokes = computed(() => {
 const tracedLines = computed(() => {
 	const arrows = new Map<string, { hot: boolean; arrow: boolean }>();
 	return painted.value.map(line => {
-		const item = { ...line, hot: isLit(line), arrow: true };
+		const hot = isLit(line);
+		const item = { ...line, hot, preview: !hot && hoveredWires.value?.includes(line.edge), arrow: true };
 		if (bundled.value) {
 			const end = line.points.at(-1)!;
 			const key = end.x + "/" + end.y;
@@ -2951,10 +2992,23 @@ function fit(entire = false) {
 		const frame = compactFrame(w, h, width, height, entire === true);
 		zoom.value = frame.zoom;
 		pan.value = frame.pan;
-		return;
+	} else {
+		zoom.value = Math.max(0.03, fitScale);
+		pan.value = { x: (w - width * zoom.value) / 2, y: (h - height * zoom.value) / 2 };
 	}
-	zoom.value = Math.max(0.03, fitScale);
-	pan.value = { x: (w - width * zoom.value) / 2, y: (h - height * zoom.value) / 2 };
+	if (!entire && mode.value === "all" && activePane.value === "metrics" && inspected.value === metricOwner.value) {
+		const point = diagram.value.positions.get(inspected.value);
+		const area = stage.value?.getBoundingClientRect();
+		if (!point || !area) return;
+		// On narrower screens the inspector overlays the stage instead of resizing it.
+		const right = Math.min(area.right, detailPanel.value?.getBoundingClientRect().left ?? area.right) - area.left;
+		const x = pan.value.x + point.x * zoom.value;
+		const y = pan.value.y + point.y * zoom.value;
+		const dx = Math.min(right / 2, (nodeWidth * zoom.value) / 2 + 44);
+		const dy = Math.min(area.height / 2, (nodeHeight * zoom.value) / 2 + 44);
+		pan.value.x += Math.max(dx - x, Math.min(0, right - dx - x));
+		pan.value.y += Math.max(dy - y, Math.min(0, area.height - dy - y));
+	}
 }
 function scale(factor: number, x = viewport.value.w / 2, y = viewport.value.h / 2) {
 	moved = true;
@@ -3019,6 +3073,24 @@ watch(
 		chooseView(key);
 		await nextTick();
 		if (viewId.value === key) enterStory();
+	},
+	{ immediate: true, flush: "post" }
+);
+// Wait for the same visible node set as a canvas click. A background refresh
+// with the same IDs must not reopen the inspector or undo a later selection.
+const metricOwner = computed(() => {
+	const query = graphRoute?.query;
+	const id = query?.metricType;
+	return query?.kind !== "relation" && typeof id === "string" && allObjects.value.has(id) ? id : "";
+});
+watch(
+	[metricOwner, () => graphRoute?.query.metric],
+	([id, metric]) => {
+		if (!id) return;
+		switchTab("all");
+		select(id);
+		activePane.value = "metrics";
+		linkedMetricId.value = typeof metric === "string" ? metric : "";
 	},
 	{ immediate: true, flush: "post" }
 );
@@ -4042,21 +4114,22 @@ small,
 
 .lit .wire {
 	opacity: 1;
-	stroke: var(--edge-active);
-	stroke-width: 2.9;
 }
 
+.lit .wire,
+.wire-group.highlight .ink,
+.projected-wire {
+	stroke: var(--edge-active);
+	stroke-width: 1.65;
+}
+
+/* Keep the generous pointer target invisible, including while another link is selected. */
 .branch-hit {
 	pointer-events: stroke;
 	cursor: pointer;
 	fill: none;
 	stroke: transparent;
 	stroke-width: 9;
-}
-
-.edges:not(.bundled) .branch-hit:hover {
-	stroke: var(--edge-active);
-	stroke-opacity: 0.16;
 }
 
 .bundled .branch-hit {
@@ -4085,12 +4158,7 @@ small,
 }
 
 .wire-group.highlight .clearance {
-	stroke-width: 6;
-}
-
-.wire-group.highlight .ink {
-	stroke: var(--edge-active);
-	stroke-width: 2.55;
+	stroke-width: 3.5;
 }
 
 .pinned-controls {
@@ -4126,7 +4194,7 @@ small,
 }
 
 .edge-label.strong text {
-	font-weight: 600;
+	font-weight: 500;
 	fill: #4f687e;
 }
 
@@ -4144,8 +4212,6 @@ small,
 
 .projected-wire {
 	fill: none;
-	stroke: var(--edge-active);
-	stroke-width: 2.9;
 	stroke-linecap: round;
 	stroke-dasharray: 8 3;
 }
@@ -4310,6 +4376,12 @@ small,
 	opacity: 1;
 }
 
+.scene .edges g.preview .wire {
+	opacity: 0.74;
+	stroke: var(--edge-active);
+	stroke-width: 1.35;
+}
+
 aside {
 	position: relative;
 	width: min(315px, 80%);
@@ -4346,8 +4418,8 @@ aside h3 {
 
 .details-tabs :deep(.el-tabs__item) {
 	height: 34px;
-	padding: 0 5px;
-	font-size: 13px;
+	padding: 0 3px;
+	font-size: 12px;
 }
 
 .details-tabs :deep(.el-tab-pane > h4:first-child) {
@@ -4858,7 +4930,7 @@ footer {
 
 /* Emphasize the object graph. Keep ordinary links traceable behind the primary path. */
 .workbench.with-classes {
-	--edge-active: #4577a6;
+	--edge-active: #386fb7;
 }
 
 .workbench.with-classes .scene .edge-label.strong text {
@@ -4913,7 +4985,4 @@ footer {
 	opacity: 0.26;
 }
 
-.workbench.with-classes .scene .edges g.lit .wire {
-	stroke-width: 3;
-}
 </style>

@@ -424,8 +424,15 @@ public class FactCommands {
 			FactActivities.detach(state, null);
 			TemporalEntries.detach(state, null, actor);
 			if (state.path("temporal").has("seriesBindings")) {
-				record.set("archivedSeriesBindings", state.withObject("temporal").remove("seriesBindings"));
-				state.withObject("temporal").putArray("seriesBindings");
+				// Only legacy slots backed by active instances disappear with their owners.
+				var cfg = state.withObject("temporal");
+				var archived = SeriesIntegrity.index(cfg.path("seriesDefinitions"), "instanceId");
+				var removed = record.putArray("archivedSeriesBindings");
+				cfg.withArray("seriesBindings").removeIf(slot -> {
+					if (archived.containsKey(slot.path("metricId").asString())) return false;
+					removed.add(slot);
+					return true;
+				});
 			}
 			record.put("confirmedAt", Instant.now().toString());
 			record.putObject("purgedCounts").put("instances", state.path("instances").size()).put("relations", state.path("relationInstances").size());
@@ -461,6 +468,7 @@ public class FactCommands {
 	}
 
 	private ObjectNode instance(ObjectNode state, String type, JsonNode displayName, JsonNode values, String source, FactCatalog catalog) {
+		SeriesIntegrity.requireCreationAllowed(state, type);
 		JsonNode definition = catalog.objects.get(type);
 		if (definition != null && "RETIRED".equals(definition.path("lifecycle").asString())) throw new FactException(422, "TYPE_RETIRED", "已停用类型不能创建实例");
 		ObjectNode instance = JsonNodeFactory.instance.objectNode();

@@ -37,7 +37,13 @@ public class FactQueries {
 			ObjectNode result = base(state);
 			ArrayNode types = result.putArray("types"), relations = result.putArray("relations"), domains = result.putArray("domains");
 			Map<String, Integer> counts = state.typeCounts();
-			for (JsonNode value : catalog.objects.values()) { ObjectNode item = (ObjectNode) value.deepCopy(); item.put("instanceCount", counts.getOrDefault(value.path("id").asString(), 0)); types.add(item); }
+			for (JsonNode value : catalog.objects.values()) {
+				String id = value.path("id").asString();
+				ObjectNode item = (ObjectNode) value.deepCopy();
+				item.put("instanceCount", counts.getOrDefault(id, 0));
+				if (state.creationDisabled(id)) item.put("creationDisabled", true);
+				types.add(item);
+			}
 			catalog.relations.values().forEach(relations::add); catalog.domains.values().forEach(domains::add);
 			result.put("constraintMode", state.constraintMode());
 			result.set("lastCheck", state.lastCheck());

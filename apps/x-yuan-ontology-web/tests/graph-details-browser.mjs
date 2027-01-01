@@ -105,6 +105,32 @@ try {
 	const expand = panel.getByRole("button", { name: "展开连线", exact: true });
 	const collapse = panel.getByRole("button", { name: "收起连线", exact: true });
 	const clearHover = () => page.locator(".range-button").hover();
+	const visiblePoint = paths =>
+		paths.evaluateAll(items => {
+			for (const path of items.sort((a, b) => b.getTotalLength() - a.getTotalLength())) {
+				for (const part of [0.5, 0.25, 0.75]) {
+					const p = path.getPointAtLength(path.getTotalLength() * part).matrixTransform(path.getScreenCTM());
+					if (document.elementFromPoint(p.x, p.y) === path) return [p.x, p.y];
+				}
+			}
+		});
+	const strokeWidth = selector =>
+		page
+			.locator(selector)
+			.first()
+			.evaluate(el => parseFloat(getComputedStyle(el).strokeWidth));
+	// A real pointer activates CSS :hover, unlike dispatching mouseenter alone.
+	const checkHoverStroke = async (paths, visible) => {
+		const point = await visiblePoint(paths);
+		assert.ok(point);
+		await page.mouse.move(...point);
+		const hit = page.locator(".edges .branch-hit:hover");
+		assert.ok((await strokeWidth(".edges .branch-hit:hover")) >= 7);
+		assert.equal(await hit.evaluate(el => getComputedStyle(el).stroke), "rgba(0, 0, 0, 0)");
+		const width = await strokeWidth(visible);
+		assert.ok(width > 0 && width < 2, "连线高亮应保持纤细");
+		return point;
+	};
 	const legend = page.locator(".workbench footer .topology-legend");
 	await legend.locator("i.dashed").waitFor();
 	assert.ok((await legend.innerText()).includes("继承关系"));
@@ -406,7 +432,11 @@ try {
 	assert.equal(await camera(), transform);
 	console.log("动态", initial.length, "/ 完整", complete.length, "个有向连线，", areas.length, "个领域的跨域展开核对通过");
 	const pairs = lines => lines.map(([a, b]) => key(a, b));
+	await checkHoverStroke(page.locator(".edges.diagonal g[data-from] .branch-hit"), ".edges .lit .wire");
+	await clearHover();
 	await toggle("独立连线");
+	await checkHoverStroke(page.locator(".edges g[data-from] .branch-hit"), ".edges .lit .wire");
+	await clearHover();
 	const fullIndependent = await wires();
 	assert.deepEqual(pairs(fullIndependent), pairs(complete));
 	assert.equal(await camera(), transform);
@@ -443,16 +473,7 @@ try {
 	assert.ok(new Set(widths).size <= 1);
 	const trunks = page.locator(".edges .trunk-hit");
 	if (await trunks.count()) {
-		const point = await trunks.evaluateAll(items => {
-			for (const path of items.sort((a, b) => b.getTotalLength() - a.getTotalLength())) {
-				for (const part of [0.5, 0.25, 0.75]) {
-					const p = path.getPointAtLength(path.getTotalLength() * part).matrixTransform(path.getScreenCTM());
-					if (document.elementFromPoint(p.x, p.y) === path) return [p.x, p.y];
-				}
-			}
-		});
-		assert.ok(point);
-		await page.mouse.move(...point);
+		const point = await checkHoverStroke(trunks, ".edges .wire-group.highlight .ink");
 		await page.locator(".edge-label.hover-label").first().waitFor();
 		const hot = page.locator(".edges g.lit[data-from]");
 		const endpoints = await hot.evaluateAll(items => items.map(g => [g.dataset.from, g.dataset.to]));
@@ -499,9 +520,22 @@ try {
 		await checkObjectSelection(id, preview);
 		assert.deepEqual(await wires(), preview);
 		const tabs = panel.locator(".details-tabs").getByRole("tab");
-		assert.equal(await tabs.count(), 3);
-		for (const index of [1, 2, 0]) {
+		assert.equal(await tabs.count(), 4);
+		for (const index of [1, 2, 3, 0]) {
 			await tabs.nth(index).click();
+			if (index === 3) {
+				const metrics = panel.locator(".object-metrics");
+				await metrics.waitFor();
+				const count = await metrics.locator("li").count();
+				assert.equal(await tabs.nth(index).innerText(), "指标 · " + count);
+				if (count) {
+					const search = metrics.getByRole("textbox");
+					await search.fill(await metrics.locator("strong").first().innerText());
+					assert.ok(await metrics.locator("li").count());
+					await search.clear();
+					assert.equal(await metrics.locator("li").count(), count);
+				} else assert.match(await metrics.innerText(), /暂未配置指标/);
+			}
 			assert.equal(await panel.locator(".el-tabs__nav-wrap.is-scrollable").count(), 0);
 			assert.ok(await tabs.evaluateAll(items => items.every(el => el.scrollWidth <= el.clientWidth + 1)));
 			await checkObjectSelection(id, preview);
@@ -555,6 +589,7 @@ try {
 			const preview = page.locator(".edge-label.hover-label");
 			assert.equal(await preview.count(), 1);
 			assert.equal(await preview.evaluate(el => getComputedStyle(el).pointerEvents), "none");
+			assert.ok((await strokeWidth(".edges g.preview .wire")) < (await strokeWidth(".edges g.lit .wire")));
 			assert.deepEqual(await litPairs(), [[a, b]]);
 			await other.dispatchEvent("mouseleave");
 			await checkLabels();

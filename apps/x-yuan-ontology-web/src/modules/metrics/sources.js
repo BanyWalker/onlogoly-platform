@@ -6,6 +6,19 @@ export async function facts(path, init) {
 	if (!response.ok || body.data == null) throw Error(body.error?.message || body.message || "指标工作台读取失败");
 	return body.data;
 }
+// Imported definitions can have empty time fields that the editor omits.
+// Saving a binding alone must not publish a new metric version.
+export function definitionKey(metric) {
+	const definition = { ...metric };
+	delete definition.original;
+	if (metric.mode !== "direct") {
+		delete definition.plan;
+		delete definition.planId;
+		delete definition.timeFields;
+		delete definition.proof;
+	}
+	return JSON.stringify(definition);
+}
 export function buildSources(workspace) {
 	const schema = { domains: Object.assign(Object.create(null), workspace.catalog.domains) };
 
@@ -151,7 +164,10 @@ export function buildSources(workspace) {
 		if (!byOwner.has(k)) byOwner.set(k, []);
 		byOwner.get(k).push(x);
 	}
-	// Native version one is projected from the existing series bindings, never duplicated on save.
+	// An explicit catalog version owns its metadata. Only pre-migration workspaces
+	// need a synthetic v1. Both still resolve their original time series by slot.
+	const published = workspace.catalog.definitions || [];
+	const explicit = new Set(published.filter(m => m.v === 1).map(m => m.id));
 	const native = new Map(),
 		defaults = [];
 	for (const s of temporal.seriesBindings || []) {
@@ -159,8 +175,8 @@ export function buildSources(workspace) {
 			pp = planById(s.planId);
 		if (!t || !pp) continue;
 		const id = "series-" + s.metricId;
-		const dims = workspace.seriesShapes[s.metricId].dims.map(k => ({ rawCategory: "业务分类", scope: "报表范围" })[k] || k);
-		if (!native.has(id))
+		if (!explicit.has(id) && !native.has(id)) {
+			const dims = workspace.seriesShapes[s.metricId].dims.map(k => ({ rawCategory: "业务分类", scope: "报表范围" })[k] || k);
 			native.set(id, {
 				id,
 				native: s.metricId,
@@ -180,6 +196,7 @@ export function buildSources(workspace) {
 				timeFields: pp.fields,
 				snapshot: !!s.readOnly
 			});
+		}
 		seriesByType.set(JSON.stringify([t, id]), s);
 		if (
 			!workspace.catalog.knownSeries?.includes(s.id) &&
@@ -187,7 +204,7 @@ export function buildSources(workspace) {
 		)
 			defaults.push({ metric: id, typeId: s.typeId, version: 1, path: s.target === "object" ? "本实例" : "当前关系" });
 	}
-	const allVersions = [...native.values(), ...(workspace.catalog.definitions || [])];
+	const allVersions = [...native.values(), ...published];
 	const latest = new Map();
 	for (const m of allVersions) if (!latest.has(m.id) || latest.get(m.id).v < m.v) latest.set(m.id, m);
 	schema.catalog = [...latest.values()].sort((a, b) => Number(!!a.native) - Number(!!b.native));

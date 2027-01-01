@@ -81,18 +81,34 @@ public class MetricService {
 			if (model.version != input.path("modelVersion").asLong(-1))
 				throw new FactException(409, "METRIC_SCHEMA_CHANGED", "类型定义已更新，请刷新后重试");
 			var data = input.path("catalog");
-			require(data.path("definitions").isArray() && data.path("bindings").isArray()
-				&& data.path("categories").isObject() && data.path("domains").isObject()
-				&& data.path("knownSeries").isArray(), "指标目录格式不正确");
-			var old = state.path(CATALOG);
-			var definitions = validateDefinitions(data, old, state);
-			validateLinks(model, data, definitions, state);
-			for (var id : data.path("categories").propertyNames())
-				require(definitions.containsKey(new Version(id, 1)), "指标分类无效");
-			validateCategories(state, data);
+			validateCatalog(state, data, model);
 			state.set(CATALOG, data);
 			return result(state);
 		}));
+	}
+
+	static void validateMigration(ObjectNode state, ObjectNode catalog, FactCatalog schema) {
+		validateCatalog(state, catalog, schema);
+		var assigned = new HashSet<Assignment>();
+		for (var link : catalog.path("bindings"))
+			if (!link.path("pending").asBoolean(false))
+				assigned.add(new Assignment(link.path("typeId").asString(), link.path("metric").asString()));
+		for (var slot : state.path("temporal").path("seriesBindings")) {
+			require(TemporalCatalog.contains(catalog.path("knownSeries"), slot.path("id").asString()), "目录缺少原指标使用位置");
+			require(assigned.contains(new Assignment(slot.path("typeId").asString(), "series-" + slot.path("metricId").asString())),
+				"迁移后指标未关联原使用类型");
+		}
+	}
+
+	private static void validateCatalog(ObjectNode state, JsonNode data, FactCatalog schema) {
+		require(data.path("definitions").isArray() && data.path("bindings").isArray()
+			&& data.path("categories").isObject() && data.path("domains").isObject()
+			&& data.path("knownSeries").isArray(), "指标目录格式不正确");
+		var definitions = validateDefinitions(data, state.path(CATALOG), state);
+		validateLinks(schema, data, definitions, state);
+		for (var id : data.path("categories").propertyNames())
+			require(definitions.containsKey(new Version(id, 1)), "指标分类无效");
+		validateCategories(state, data);
 	}
 
 	private static String text(JsonNode obj, String key, int max) {
@@ -104,7 +120,10 @@ public class MetricService {
 		var max = new HashMap<String, Integer>();
 		var previous = new HashMap<Version, JsonNode>();
 		for (var d : old.path("definitions")) previous.put(new Version(d.path("id").asString(), d.path("v").asInt()), d);
+		// Legacy workspaces project v1 from each slot. An archived definition has one explicit v1.
+		var archived = SeriesIntegrity.index(state.path("temporal").path("seriesDefinitions"), "instanceId");
 		for (var link : state.path("temporal").path("seriesBindings")) {
+			if (archived.containsKey(link.path("metricId").asString())) continue;
 			String id = "series-" + link.path("metricId").asString();
 			definitions.put(new Version(id, 1), link);
 			max.put(id, 1);
@@ -143,6 +162,8 @@ public class MetricService {
 				require(mode.equals("direct") && plan.path("fields").equals(d.path("timeFields")), "时序方案已变更");
 			} else require(d.path("plan").asString("").isEmpty() && d.path("timeFields").isEmpty(), "时序方案无效");
 		}
+		for (String id : archived.keySet())
+			require(definitions.containsKey(new Version("series-" + id, 1)), "存量时序使用的指标首版不能删除");
 		var names = new HashSet<String>();
 		for (var entry : max.entrySet()) {
 			require(entry.getValue() <= definitions.size(), "版本号无效");
@@ -291,13 +312,16 @@ public class MetricService {
 	}
 
 	private static JsonNode recordingDefinition(JsonNode state, Version key, String type) {
+		// An explicit catalog v1 still owns historical values in the original series store.
+		if (key.v() == 1 && key.metric().startsWith("series-")) {
+			for (var slot : state.path("temporal").path("seriesBindings"))
+				require(!key.metric().equals("series-" + slot.path("metricId").asString()) || !type.equals(slot.path("typeId").asString()),
+					"存量时序记录请通过时序接口更正");
+		}
 		for (var definition : state.path(CATALOG).path("definitions"))
 			if (key.metric().equals(definition.path("id").asString()) && key.v() == definition.path("v").asInt()) return definition;
 		require(key.v() == 1 && key.metric().startsWith("series-"), "找不到指标定义");
 		String id = key.metric().substring("series-".length());
-		for (var slot : state.path("temporal").path("seriesBindings"))
-			require(!id.equals(slot.path("metricId").asString()) || !type.equals(slot.path("typeId").asString()),
-				"存量时序记录请通过时序接口更正");
 		var shape = seriesShapes(state).path(id);
 		require(shape.isObject(), "找不到指标来源");
 		return shape;

@@ -14,6 +14,14 @@ import tools.jackson.databind.node.ObjectNode;
 public final class SeriesIntegrity {
 	private SeriesIntegrity() {}
 
+	public static boolean creationDisabled(JsonNode state, String type) {
+		return contains(state.path("temporal").path("seriesRules").path("retiredObjects"), type);
+	}
+
+	static void requireCreationAllowed(JsonNode state, String type) {
+		require(!creationDisabled(state, type), "该类型已停用实例建档，请使用指标管理或时序记录");
+	}
+
 	static Map<String, JsonNode> index(JsonNode rows, String key) {
 		Map<String, JsonNode> found = new LinkedHashMap<>();
 		for (JsonNode row : rows) {
@@ -26,6 +34,7 @@ public final class SeriesIntegrity {
 	public static void validate(ObjectNode state) {
 		JsonNode config = state.path("temporal");
 		if (!config.has("seriesBindings")) {
+			require(!config.has("seriesDefinitions"), "历史指标缺少挂接配置");
 			for (JsonNode e : state.path("temporalEntries")) require(!e.has("metricId"), "缺少指标挂接配置");
 			return;
 		}
@@ -36,13 +45,17 @@ public final class SeriesIntegrity {
 		var plans = index(config.path("plans"), "id");
 		var normal = index(config.path("bindings"), "id");
 		var rules = config.path("seriesRules");
+		var archived = archivedDefinitions(state, bindings, plans);
+		for (var id : archived.keySet())
+			require(!nodes.containsKey(id) && !entries.containsKey(id), "历史指标编号已占用：" + id);
 		Map<String, JsonNode> clocks = new HashMap<>();
 		Set<String> legacy = new HashSet<>(), revised = new HashSet<>();
 		Set<List<String>> keys = new HashSet<>();
 		Set<String> resolved = new HashSet<>();
 		for (var b : bindings.values()) verifyFormula(b, bindings, resolved, new HashSet<>());
 		for (var b : bindings.values()) {
-			var metric = nodes.get(b.path("metricId").asString());
+			String metricId = b.path("metricId").asString();
+			var metric = archived.getOrDefault(metricId, nodes.get(metricId));
 			require(metric != null && metric.path("objectTypeRef").equals(rules.path("metricType")), "指标定义已失效");
 			var props = metric.path("propertyValues");
 			require(props.path(rules.path("versionKey").asString()).equals(b.path("metricVersion"))
@@ -61,7 +74,7 @@ public final class SeriesIntegrity {
 				require(edges.get(owner).path("relationTypeRef").equals(base.path("typeId")) && clocks.put(owner,e)==null, "关系时间重复或类型错误");
 		}
 		for (var node : nodes.values()) {
-			require(!contains(rules.path("retiredObjects"), node.path("objectTypeRef").asString()), "已停用逐值建对象，请使用时序记录");
+			requireCreationAllowed(state, node.path("objectTypeRef").asString());
 			checkRefs(node, "objectTypeRef", "instanceId", entries, config);
 		}
 		for (var edge : edges.values()) {
@@ -108,7 +121,7 @@ public final class SeriesIntegrity {
 			key.add(text(e,"revision",32,true));
 			require(keys.add(key), "同一序列、时间和修订号已有取值，请使用更正");
 			String old = e.path("legacyId").asString("");
-			require(old.isEmpty() || (!nodes.containsKey(old) && !entries.containsKey(old) && legacy.add(old)), "旧实例编号已占用");
+			require(old.isEmpty() || (!nodes.containsKey(old) && !archived.containsKey(old) && !entries.containsKey(old) && legacy.add(old)), "旧实例编号已占用");
 			require(nodes.containsKey(e.path("subjectId").asString("")) && !e.path("sourceIds").isEmpty(), "缺少观察对象或来源");
 			for (String field : List.of("sourceIds","disclosedBy","scopeIds","venueIds")) {
 				if (!e.has(field)) continue;
@@ -130,6 +143,39 @@ public final class SeriesIntegrity {
 			}
 			checkInputs(e,b,entries);
 		}
+	}
+
+	/** Archived snapshots identify the exact historical definition. They are never valid business endpoints. */
+	private static Map<String, JsonNode> archivedDefinitions(JsonNode state, Map<String, JsonNode> bindings,
+			Map<String, JsonNode> plans) {
+		var archive = state.path("temporal").path("seriesDefinitions");
+		if (archive.isMissingNode()) return Map.of();
+		require(archive.isArray(), "历史指标定义须为列表");
+		var snapshots = index(archive, "instanceId");
+		Map<String, JsonNode> originals = new HashMap<>();
+		for (var def : state.path("metricCatalog").path("definitions")) {
+			if (def.path("v").asInt() != 1) continue;
+			String id = text(def, "id", 128, true);
+			require(originals.putIfAbsent(id, def) == null, "指标首版重复：" + id);
+		}
+		Set<String> used = new HashSet<>();
+		for (var binding : bindings.values()) {
+			String id = binding.path("metricId").asString();
+			if (!snapshots.containsKey(id)) continue;
+			used.add(id);
+			var v1 = originals.get("series-" + id);
+			require(v1 != null, "缺失历史指标首版，请恢复完整工作空间：" + id);
+			var plan = plans.get(binding.path("planId").asString());
+			require(plan != null && v1.path("planId").equals(binding.path("planId"))
+					&& v1.path("timeFields").equals(plan.path("fields"))
+					&& v1.path("unit").equals(binding.path("unit"))
+					&& v1.path("name").equals(binding.path("name"))
+					&& "direct".equals(v1.path("mode").asString("")) && "数值".equals(v1.path("type").asString(""))
+					&& v1.path("snapshot").asBoolean(false) == binding.path("readOnly").asBoolean(false),
+				"指标首版与原有挂接不符：" + id);
+		}
+		require(used.size() == snapshots.size(), "历史定义缺少对应的时序挂接");
+		return snapshots;
 	}
 
 	static void schema(JsonNode config, FactCatalog catalog) {

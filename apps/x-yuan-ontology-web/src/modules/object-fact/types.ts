@@ -120,7 +120,7 @@ export interface FactCatalog extends Revisioned {
 	classificationNodeStats?: import("../classification/model").ClassificationStat[];
 	classificationDimensions?: import("../classification/model").Dimension[];
 	constraintMode?: ConstraintMode;
-	types: (ObjectTypeDetail & { instanceCount: number })[];
+	types: (ObjectTypeDetail & { instanceCount: number; creationDisabled?: boolean })[];
 	relations: RelationDetail[];
 	domains: DomainDef[];
 	lastCheck?: FactCheck;

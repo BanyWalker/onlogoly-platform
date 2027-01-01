@@ -931,6 +931,21 @@ test("the sidebar exposes abstract structure and collapsing a branch preserves s
 	);
 });
 
+test("关闭某类型的新建入口不影响其子类建档和原有实例查看", async t => {
+	const types = [
+		{ ...objectType, creationDisabled: true },
+		{ ...objectType, id: "CHILD", parentTypeId: objectType.id }
+	];
+	const snapshot = { ...catalog, types };
+	const create = mountDrawer(t, { creating: true, detail: null, catalog: snapshot });
+	await open(create);
+	assert.deepEqual(create.state.availableTypes.value.map(x => x.id), ["CHILD"]);
+	assert.equal(create.state.typeId.value, "CHILD");
+	const read = mountDrawer(t, { catalog: snapshot });
+	await open(read);
+	assert.equal(read.state.type.value.id, objectType.id);
+});
+
 test("abstract selections query all descendants without broadening concrete selections or duplicating IDs", async () => {
 	setActivePinia(createPinia());
 	const store = useStore();

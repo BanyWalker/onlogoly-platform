@@ -26,7 +26,7 @@
 				@visible-change="(v: boolean) => v && search('')"
 			>
 				<template #prefix><ElIcon><Search /></ElIcon></template>
-				<template #empty><ElButton link type="primary" @click="seriesExplorer?.open(searchText)">查找原观测编号或时序版本</ElButton></template>
+				<template #empty><ElButton link type="primary" @click="seriesExplorer?.open(searchText)">查找原指标、观测编号或时序版本</ElButton></template>
 				<ElOption v-for="n in found" :key="n.instanceId" :label="n.displayName" :value="n.instanceId"
 					>{{ n.displayName }} <small>{{ n.typeName }} · {{ n.businessIdentityText || n.instanceId }}</small></ElOption
 				>
@@ -1506,7 +1506,7 @@ defineExpose({ center, open, afterSave });
 	}
 
 	.fact-desk .fw-bar > .el-button {
-		padding: 0;
+		padding: 0 8px;
 		margin-right: auto;
 	}
 

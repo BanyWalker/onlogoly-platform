@@ -83,6 +83,7 @@
 					collapse-tags-tooltip
 					:max-collapse-tags="2"
 					fit-input-width
+					popper-class="dimension-branch-picker"
 					aria-label="可选分支"
 					placeholder="使用默认范围"
 				>
@@ -233,11 +234,25 @@ async function unlink(dim: Dimension) {
 }
 </script>
 <style scoped>
+:global(.dimension-branch-picker .el-tree-node__content) {
+	height: 32px;
+}
+
+:global(.dimension-branch-picker .el-select-dropdown__item) {
+	display: flex;
+	align-items: center;
+}
+
+:global(.dimension-branch-picker .el-select-dropdown__item.is-selected::after) {
+	display: none;
+}
+
 .branch-option {
 	display: flex;
 	gap: 10px;
 	align-items: center;
 	min-width: 0;
+	line-height: 20px;
 }
 
 .branch-option > span {

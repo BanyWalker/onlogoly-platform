@@ -94,7 +94,7 @@ const people = computed(() =>
 	})
 );
 const types = ordered(
-	view().types.filter(t => t.status === "active" && !t.isAbstract),
+	view().types.filter(t => t.status === "active" && !t.isAbstract && !t.creationDisabled),
 	cfg().preferredTypes
 );
 const emptyPerson = () => ({
@@ -148,6 +148,10 @@ function makePerson(p?: { id: string }) {
 function addPerson() {
 	const x = newPerson.value,
 		attrs = objects.value.get(x.type)?.attributes || [];
+	if (!types.some(t => t.id === x.type)) {
+		warn.value = "请选择可新建实例的对象类型";
+		return;
+	}
 	const id = x.id || "TMP-" + uid(),
 		name = x.name.trim() || x.fields[cfg().primaryName || ""]?.trim();
 	if (!name) {

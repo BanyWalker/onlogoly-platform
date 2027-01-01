@@ -9,6 +9,7 @@ import java.util.Map;
 
 import com.xiyuan.ontology.objectfact.graph.GraphSnapshot;
 import com.xiyuan.ontology.objectfact.service.RelationRecords;
+import com.xiyuan.ontology.objectfact.service.SeriesIntegrity;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -52,6 +53,7 @@ public final class FactReadSnapshot {
 		graph = new GraphSnapshot(revision(), nodes, edges);
 	}
 	public String constraintMode() { return com.xiyuan.ontology.objectfact.service.FactPolicy.of(state).name(); }
+	public boolean creationDisabled(String type) { return SeriesIntegrity.creationDisabled(state, type); }
 	public ObjectNode temporalConfig() {
 		var copy = tools.jackson.databind.node.JsonNodeFactory.instance.objectNode();
 		if (state.has("temporal")) copy.set("temporal", state.path("temporal").deepCopy());
@@ -81,15 +83,20 @@ public final class FactReadSnapshot {
 			if (edge.has("recordRefs")) info.set("refs", edge.path("recordRefs").deepCopy());
 			if (edge.has("referenceLinks")) info.set("links", edge.path("referenceLinks").deepCopy());
 		}
+		copySeriesRows(rows, null);
+		return result;
+	}
+
+	private void copySeriesRows(tools.jackson.databind.node.ArrayNode rows, String metricId) {
 		Map<String,JsonNode> dates = new LinkedHashMap<>();
 		for (var entry : state.path("temporalEntries")) if (!entry.has("metricId"))
 			dates.put(entry.path("id").asString(), entry.path("times"));
 		for (var entry : state.path("temporalEntries")) if (entry.has("metricId")) {
+			if (metricId != null && !metricId.equals(entry.path("metricId").asString())) continue;
 			var copy = (ObjectNode)entry.deepCopy();
 			if (copy.has("timeRef")) copy.set("times", dates.get(copy.path("timeRef").asString()).deepCopy());
 			rows.add(copy);
 		}
-		return result;
 	}
 
 	public ObjectNode seriesVersion(String id) {
@@ -99,6 +106,19 @@ public final class FactReadSnapshot {
 			if (version.has("timeRef")) for (var clock : state.path("temporalEntries"))
 				if (version.path("timeRef").equals(clock.path("id"))) version.set("times",clock.path("times").deepCopy());
 			return version;
+		}
+		return null;
+	}
+
+	/** Resolve a former definition link without adding a node to the business graph. */
+	public ObjectNode archivedSeries(String id) {
+		for (var def : state.path("temporal").path("seriesDefinitions")) {
+			String original = def.path("instanceId").asString();
+			if (!id.equals(original) && !id.equals("series-" + original)) continue;
+			var result = tools.jackson.databind.node.JsonNodeFactory.instance.objectNode().put("metricId", "series-" + original);
+			result.set("seriesDefinition", def.deepCopy());
+			copySeriesRows(result.putArray("entries"), original);
+			return result;
 		}
 		return null;
 	}

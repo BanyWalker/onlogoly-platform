@@ -1,0 +1,51 @@
+{
+  "schema": {
+    "version": 1,
+    "objects": [
+      {"id": "Asset", "name": "设备", "attributes": [{"id": "code", "name": "code", "dataType": "String"}], "identitySpec": {"attributes": ["code"]}},
+      {"id": "Report", "name": "报告", "attributes": [{"id": "date", "name": "date", "dataType": "Date"}], "identitySpec": {"attributes": ["date"]}},
+      {"id": "MeasureType", "name": "测量类型", "attributes": []}
+    ],
+    "relations": []
+  },
+  "ownerProperties": {"code": "A001"},
+  "classificationDimensions": [
+    {
+      "id": "groups",
+      "name": "读数分类",
+      "objectTypeRef": "MeasureType",
+      "linked": true,
+      "multi": false,
+      "leaf": true,
+      "filter": true,
+      "summary": true,
+      "terms": [{"id": "length", "name": "长度", "parentId": "", "code": ""}],
+      "links": {"INST-000002": ["length"]}
+    }
+  ],
+  "catalog": {
+    "definitions": [
+      {
+        "id": "series-INST-000002",
+        "v": 1,
+        "name": "距离",
+        "desc": "设备距离读数",
+        "type": "数值",
+        "prec": 3,
+        "unit": "m",
+        "mode": "direct",
+        "proof": "必填",
+        "planId": "point",
+        "timeFields": ["observed", "published"],
+        "els": [],
+        "dims": []
+      }
+    ],
+    "bindings": [
+      {"metric": "series-INST-000002", "typeId": "Asset", "version": 1}
+    ],
+    "knownSeries": ["b"],
+    "categories": {"series-INST-000002": {"groups": ["length"]}},
+    "domains": {}
+  }
+}

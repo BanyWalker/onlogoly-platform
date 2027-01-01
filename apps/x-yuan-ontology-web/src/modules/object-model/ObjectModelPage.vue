@@ -1,6 +1,12 @@
 <template>
 	<div class="object-model-page">
-		<GraphWorkbench v-show="!manualCanvas" :dimension-state="dimensionState" @manual="manualCanvas = true" @attribute="openNewAttribute" />
+		<GraphWorkbench
+			v-show="!manualCanvas"
+			:dimension-state="dimensionState"
+			:metric-revision="metricRevision"
+			@manual="manualCanvas = true"
+			@attribute="openNewAttribute"
+		/>
 		<div v-if="manualCanvas" class="model-body">
 			<aside class="type-browser" aria-label="类型树">
 				<ElButton type="primary" plain @click="manualCanvas = false">返回图谱</ElButton>
@@ -389,7 +395,7 @@
 						/>
 					</ElTabPane>
 					<ElTabPane v-if="store.currentObject && store.drawerMode === 'object'" label="指标" name="metrics">
-						<MetricSlot v-if="activeTab === 'metrics'" :type-id="store.currentObject.id" />
+						<MetricSlot v-if="activeTab === 'metrics'" :type-id="store.currentObject.id" @saved="metricRevision++" />
 						<p v-if="activeTab === 'metrics'" class="metric-tab-hint">指标在此单独保存，关闭抽屉后仍然保留。</p>
 					</ElTabPane>
 					<ElTabPane label="分类" name="classifications" :disabled="store.drawerMode === 'create-object'">
@@ -577,6 +583,7 @@ function overviewFor(object?: ObjectTypeDetail | null): OverviewDraft {
 	};
 }
 const dimensionState = useDimensions();
+const metricRevision = ref(0);
 watch(() => store.modelVersion, (_, old) => { if (old) void dimensionState.load(); });
 const objectDraft = reactive<OverviewDraft>(overviewFor());
 const modelView = ref<"business" | "hierarchy" | "concrete">("business");
@@ -889,16 +896,10 @@ onMounted(() => {
 	void refreshGraph().then(async () => {
 		const query = new URLSearchParams(location.search);
 		const key = query.get("metricType");
-		if (!key) return;
-		if (query.get("kind") === "relation") {
-			await store.openRelation(key);
-			await nextTick();
-			relationEditorRef.value?.showMetrics();
-		} else {
-			await store.openObject(key);
-			await nextTick();
-			activeTab.value = "metrics";
-		}
+		if (!key || query.get("kind") !== "relation") return;
+		await store.openRelation(key);
+		await nextTick();
+		relationEditorRef.value?.showMetrics();
 	});
 	void loadActionServices();
 	window.addEventListener("keydown", handleKeydown);

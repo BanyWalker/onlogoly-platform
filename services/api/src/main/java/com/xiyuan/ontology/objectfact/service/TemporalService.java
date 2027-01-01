@@ -29,8 +29,12 @@ public class TemporalService {
 			if (owner == null) owner = snapshot.relation(ownerId);
 			if (owner == null) {
 				var entry = snapshot.seriesVersion(ownerId);
-				if (entry == null) throw new FactException(404, "TEMPORAL_OWNER", "记录所属实例或关系明细不存在");
-				result.put("ownerId",entry.path("ownerId").asString()).putArray("entries").add(entry);
+				if (entry != null) result.put("ownerId",entry.path("ownerId").asString()).putArray("entries").add(entry);
+				else {
+					var archived = snapshot.archivedSeries(ownerId);
+					if (archived == null) throw new FactException(404, "TEMPORAL_OWNER", "记录所属实例或关系明细不存在");
+					result.setAll(archived);
+				}
 			} else {
 				result.set("values", owner.path("propertyValues").deepCopy());
 				result.set("entries", snapshot.temporalEntries(ownerId));

@@ -22,6 +22,7 @@ export interface Obj {
 	ancestorIds: string[];
 	status: string;
 	isAbstract: boolean;
+	creationDisabled?: boolean;
 }
 export interface Rel {
 	id: string;

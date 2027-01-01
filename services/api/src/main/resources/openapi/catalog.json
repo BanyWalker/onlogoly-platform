@@ -1259,6 +1259,104 @@
         },
         "additionalProperties": true
       },
+      "MetricCatalog": {
+        "type": "object",
+        "description": "指标目录，包含所有保留版本及当前使用的类型关联。首次查询尚未初始化的目录可能返回空对象。",
+        "properties": {
+          "definitions": {
+            "type": "array",
+            "description": "定义按 id 和连续递增的 v 标识。direct 为直接记录，ref 引用属性，calc 依照 formula 和 els 计算。snapshot 为只读历史快照。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "v": {"type": "integer", "minimum": 1},
+                "name": {"type": "string"},
+                "desc": {"type": "string"},
+                "mode": {"type": "string", "enum": ["direct", "ref", "calc"]},
+                "type": {"type": "string", "enum": ["数值", "整数", "布尔值", "枚举"]},
+                "prec": {"type": "integer", "minimum": 0, "maximum": 8},
+                "unit": {"type": "string"},
+                "snapshot": {"type": "boolean"},
+                "planId": {"type": "string"},
+                "timeFields": {"type": "array", "items": {"type": "string"}},
+                "dims": {"type": "array", "items": {}},
+                "els": {"type": "array", "items": {"type": "object"}},
+                "formula": {"type": "string"}
+              },
+              "required": ["id", "v", "name", "desc", "mode", "type", "dims", "els"]
+            }
+          },
+          "bindings": {
+            "type": "array",
+            "description": "每个类型对同一指标只能关联一个版本。计算指标在 sources 中指定输入来源。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "typeId": {"type": "string"},
+                "metric": {"type": "string"},
+                "version": {"type": "integer"},
+                "pending": {"type": "boolean"},
+                "sources": {"type": "object"},
+                "field": {"type": "string"}
+              },
+              "required": ["typeId", "metric", "version"]
+            }
+          },
+          "knownSeries": {"type": "array", "items": {"type": "string"}, "description": "已识别的时序挂接编号。"},
+          "categories": {"type": "object", "description": "按指标编号、分类维度编号保存分类项编号列表。"},
+          "domains": {"type": "object", "description": "枚举值域。"}
+        }
+      },
+      "MetricLibrary": {
+        "type": "object",
+        "properties": {
+          "revision": {"type": "integer", "format": "int64"},
+          "modelVersion": {"type": "integer", "format": "int64"},
+          "catalog": {"$ref": "#/components/schemas/MetricCatalog"},
+          "values": {"type": "array", "items": {"type": "object"}, "description": "指标接口追加的取值版本。"},
+          "temporal": {"type": "object", "description": "时序方案、归档指标定义 seriesDefinitions 和原有挂接 seriesBindings。"},
+          "seriesShapes": {"type": "object", "description": "按原指标编号索引的原生时序字段和维度。"},
+          "temporalEntries": {"type": "array", "items": {"type": "object"}, "description": "原生时序记录，按 metricId 和 bindingId 关联。"},
+          "classificationDimensions": {"type": "array", "items": {"type": "object"}},
+          "types": {"type": "array", "items": {"type": "object"}},
+          "relations": {"type": "array", "items": {"type": "object"}},
+          "instances": {"type": "array", "items": {"type": "object"}},
+          "records": {"type": "array", "items": {"type": "object"}}
+        }
+      },
+      "MetricCatalogRequest": {
+        "type": "object",
+        "required": ["modelVersion", "catalog"],
+        "properties": {
+          "modelVersion": {"type": "integer", "format": "int64"},
+          "catalog": {
+            "allOf": [{"$ref": "#/components/schemas/MetricCatalog"}],
+            "required": ["definitions", "bindings", "knownSeries", "categories", "domains"]
+          }
+        }
+      },
+      "MetricValueRequest": {
+        "type": "object",
+        "required": ["ownerId", "typeId", "metric", "version", "keys", "value", "previousRevision"],
+        "properties": {
+          "ownerId": {"type": "string", "description": "实例或关系明细编号。"},
+          "typeId": {"type": "string", "description": "所属对象类型或关系类型编号。"},
+          "metric": {"type": "string", "description": "指标定义编号。"},
+          "version": {"type": "integer", "description": "当前类型使用的指标版本。"},
+          "keys": {"type": "array", "items": {"type": "string"}, "description": "按 timeFields、dims 顺序填写时间和维度，无维度和时间时传空数组。"},
+          "value": {"description": "符合定义的数值、整数、布尔值或枚举代码。"},
+          "proof": {"type": "string", "description": "取值依据，定义要求提供凭据时必填。"},
+          "previousRevision": {"type": "integer", "minimum": 0, "description": "同一取值的上一修订号，首次填写用 0。此字段与请求头中的事实修订号分别校验。"}
+        }
+      },
+      "MetricSaved": {
+        "type": "object",
+        "properties": {
+          "revision": {"type": "integer", "format": "int64", "description": "保存后的事实修订号。"},
+          "row": {"type": "object", "description": "追加取值时返回，含取值修订号、操作人和登记时间。"}
+        }
+      },
       "TemporalField": {
         "type": "object",
         "properties": {
@@ -1385,6 +1483,12 @@
       "TemporalLibrary": {
         "type": "object",
         "properties": {
+          "metricId": {"type": "string", "description": "按归档定义查询时返回的指标目录编号。"},
+          "seriesDefinition": {"type": "object", "description": "按归档定义查询时返回的只读历史定义。"},
+          "seriesDefinitions": {"type": "array", "items": {"type": "object"}},
+          "seriesBindings": {"type": "array", "items": {"type": "object"}},
+          "temporal": {"type": "object", "description": "series=true 时返回的时序配置。"},
+          "owners": {"type": "object", "description": "series=true 时返回的对象和关系明细索引。"},
           "revision": {
             "type": "integer",
             "format": "int64"
@@ -1470,11 +1574,24 @@
       "TemporalRequest": {
         "type": "object",
         "properties": {
+          "ownerId": {"type": "string", "description": "series 操作的所属实例或关系明细编号。"},
+          "bindingId": {"type": "string", "description": "指标时序挂接编号。"},
+          "entryId": {"type": "string", "description": "revise 更正的原始记录版本编号。"},
+          "series": {"type": "string", "description": "时序取值的序列标识。"},
+          "times": {"type": "object", "description": "对象指标按时间字段编号填写。关系指标共用明细时间，省略此字段。"},
+          "value": {"type": "string", "description": "按原始精度填写数值。"},
+          "sourceIds": {"type": "array", "items": {"type": "string"}, "description": "取值对应的来源资料版本。"},
+          "locator": {"type": "string", "description": "资料中的取值位置。"},
+          "field": {"type": "string", "description": "reference 操作要维护的记录引用字段。"},
+          "ids": {"type": "array", "items": {"type": "string"}, "description": "reference 操作指定的记录版本列表。"},
           "action": {
             "type": "string",
             "enum": [
               "save",
-              "delete"
+              "delete",
+              "append",
+              "revise",
+              "reference"
             ]
           },
           "kind": {
@@ -1482,7 +1599,8 @@
             "enum": [
               "fields",
               "plans",
-              "bindings"
+              "bindings",
+              "series"
             ]
           },
           "id": {
@@ -6015,7 +6133,7 @@
     "ProvenanceController.read.GET": {
       "tag": "07 对象实例与事实",
       "summary": "查看事实管理工作台",
-      "description": "按当前模型读取事实、资料、线索、核实草稿、核验记录和操作日志。返回 revision 和 modelVersion 供提交校验。",
+      "description": "按当前模型读取事实、资料、线索、核实草稿、核验记录和操作日志。返回 revision 和 modelVersion 供提交校验。types 中 creationDisabled 为 true 的类型禁止新建实例。",
       "responseSchema": "JsonObject",
       "errors": [
         "400",
@@ -6105,6 +6223,49 @@
       ],
       "binary": true
     },
+    "MetricController.read.GET": {
+      "tag": "07 对象实例与事实",
+      "summary": "查询指标目录、类型关联和取值版本",
+      "description": "返回指标定义、分类、类型关联、取值和原生时序记录。保存时使用这里的 revision 和 modelVersion。",
+      "responseSchema": "MetricLibrary",
+      "errors": ["400", "403", "503"]
+    },
+    "MetricController.save.PUT": {
+      "tag": "07 对象实例与事实",
+      "summary": "保存指标目录与类型关联",
+      "description": "提交完整目录。已有定义的口径变更须新增版本。保留原生时序使用的首版，计算指标的依赖须在所属类型上完成关联且不能循环。",
+      "requestSchema": "MetricCatalogRequest",
+      "responseSchema": "MetricSaved",
+      "ifMatch": "使用查询指标目录时返回的事实修订号 revision。",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前事实写入角色",
+          "schema": {"type": "string", "enum": ["MODELER"], "default": "MODELER"}
+        }
+      ],
+      "errors": ["400", "403", "404", "409", "422", "503"]
+    },
+    "MetricController.record.POST": {
+      "tag": "07 对象实例与事实",
+      "summary": "追加或更正直接记录的指标取值",
+      "description": "校验所属对象或关系明细、当前关联版本和取值修订号，按追加方式保留历史。已有原生时序挂接的首版请通过 /api/v1/facts/temporal 写入。只读快照、引用和计算指标不接受手工填值。",
+      "requestSchema": "MetricValueRequest",
+      "responseSchema": "MetricSaved",
+      "ifMatch": "使用当前事实修订号 revision。",
+      "additionalParameters": [
+        {
+          "name": "X-Xiyuan-Role",
+          "in": "header",
+          "required": true,
+          "description": "当前事实写入角色",
+          "schema": {"type": "string", "enum": ["MODELER"], "default": "MODELER"}
+        }
+      ],
+      "errors": ["400", "403", "404", "409", "422", "503"]
+    },
     "TemporalController.read.GET": {
       "tag": "07 对象实例与事实",
       "summary": "查看时序配置与记录",
@@ -6112,7 +6273,10 @@
       "responseSchema": "TemporalLibrary",
       "parameters": {
         "ownerId": {
-          "description": "实例或关系明细编号，可省略。"
+          "description": "可填实例、关系明细、时序记录版本、归档定义原编号或带 series- 前缀的指标编号。"
+        },
+        "series": {
+          "description": "为 true 时返回全部指标时序取值、所属方索引和时序配置，忽略 ownerId 和 audit。"
         },
         "audit": {
           "description": "同时读取时序操作日志，默认关闭。"
@@ -6126,8 +6290,8 @@
     },
     "TemporalController.save.POST": {
       "tag": "07 对象实例与事实",
-      "summary": "维护时间字段、时序方案或关联",
-      "description": "保存字段和方案时生成新版本，原有关联和记录保留原版本。删除前检查全版本引用。关联操作不会修改实例取值。",
+      "summary": "维护时序配置、指标记录或记录引用",
+      "description": "字段、方案及关联使用 save 或 delete。kind 为 series 时，append 追加原生指标记录，revise 更正指定版本并保留历史，reference 设置精确版本引用。",
       "responseSchema": "TemporalSaved",
       "errors": [
         "400",
@@ -6279,7 +6443,7 @@
     "FactController.catalog.GET": {
       "tag": "07 对象实例与事实",
       "summary": "查询实例可用类型",
-      "description": "返回对象类型、属性、领域、关系、分类目录、实例归属和当前事实集合 revision。",
+      "description": "返回对象类型、属性、领域、关系、分类目录、实例归属和当前事实集合 revision。types 中 creationDisabled 为 true 的类型禁止新建和导入实例。",
       "responseSchema": "FactCatalog",
       "errors": [
         "400",
